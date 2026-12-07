@@ -106,6 +106,21 @@ for (const queueMode of [false, true]) test(`${queueMode ? 'queue' : 'chapter'}:
   const g = game({ queueMode }); g.ns.App.current = 'dex'; g.run('tick()'); g.fire();
   assert.deepEqual(g.calls, [['set', 0]]); assert.equal(g.ns.App.current, 'dex');
 });
+for (const queueMode of [false, true]) test(`${queueMode ? 'queue' : 'chapter'}: a horde in progress holds the replay until its battle ends`, () => {
+  const g = game({ queueMode }); g.adv.battle = { kind: 'wild', horde: true }; g.run('tick()');
+  assert.equal(g.timers.size, 0);
+  g.adv.battle = null; g.run('tick()'); g.fire(); assert.deepEqual(g.calls, [['restart', 0]]);
+});
+test('a horde that starts during the delay cancels the move', () => {
+  const g = game(); g.run('tick()'); g.adv.battle = { kind: 'wild', horde: true }; g.fire(); assert.deepEqual(g.calls, []);
+});
+test('shiny steering leaves a horde only for a shiny still standing in it', () => {
+  const g = game(); g.run('shinyAuto = true; landing = { live: { id: 1 } }');
+  g.adv.battle = { kind: 'wild', horde: true, wk: 5, enemies: [{ id: 1, hp: 10 }, { id: 1, shiny: true, hp: 10 }] };
+  assert.equal(g.run('canAutomate()'), true);
+  g.adv.battle.enemies[1].hp = 0; assert.equal(g.run('canAutomate()'), false);
+  g.adv.battle.enemies[1].hp = 10; g.run('landing = { live: null }'); assert.equal(g.run('canAutomate()'), false);
+});
 
 test('chapter: cleared picks cannot replay through a stale callback', () => {
   const g = game(); g.run('tick(); picks.clear()'); g.fire(); assert.deepEqual(g.calls, []);
@@ -636,6 +651,32 @@ test('Pokédex: type filter and the forms switch narrow the list; a form follows
   g.run('dexForms = false'); assert.deepEqual(ids(), [1, 3]);
   g.run('dexScope = "hoenn"; dexForms = true; dexType = "ground"'); assert.deepEqual(ids(), [10002]);
   g.run('dexType = "all"; dexFilter = "all"; dexScope = "national"'); assert.deepEqual(ids(), [1, 2, 3, 7, 243, 333, 387, 10001, 10002]);
+});
+test('Pokédex: a Mega is listed after its region, never hunted, with its stone and Mega Raid as sources; a nocatch boss is not a later catch', () => {
+  const g = dexGame();
+  g.ns.Game.DEX[70031] = {}; g.ns.Game.DEX[38701] = {};
+  Object.assign(g.ns.FORMS, { baseOf: id => ({ 70031: 3, 38701: 387 })[id] ?? id, regionOf: id => (id === 70031 ? 'kanto' : undefined), isMega: id => id === 70031 });
+  g.run(`NS = { ...NS, POKEDEX: Object.keys(NS.Game.DEX).map(id => ({ id: +id })), MEGA_GEMS: [{ key: 'venusaurite', mega: 70031 }],
+    MegaChapters: { RAIDS: [{ key: 'venusaurite', mega: 70031, reg: 'kanto', at: ['Cave'], when: 'rain' }], chapterOf: () => 0 } }`);
+  g.run('dexForms = true');
+  assert.deepEqual(Array.from(g.run('dexEntries().map(r => r.id)')), [1, 2, 3, 7, 243, 333, 387, 38701, 70031]);
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(dexEntries().filter(r => r.id === 70031).map(r => [r.huntable, r.add, r.plan]))')), [[false, null, null]]);
+  assert.equal(g.run('noHunt(70031)'), true);
+  assert.deepEqual(Array.from(g.run('howOf(70031).map(h => h.k)')), ['mega', 'megaRaid']);
+  assert.match(g.run('dexMethodText(howOf(70031).find(h => h.k === "megaRaid"))'), /venusaurite/);
+  g.ns.STORY.CHAPTERS.push({ steps: [{ kind: 'static', name: 'Boss', id: 500, nocatch: true }, { kind: 'static', name: 'Lake', id: 501 }] });
+  assert.deepEqual(Array.from(g.run('laterCache.stamp = ""; [laterIndex().has(500), laterIndex().has(501)]')), [false, true]);
+});
+test('Pokédex: a Vivillon pattern of another part of the world comes only by trade; one of yours is a normal row', () => {
+  const g = dexGame();
+  Object.assign(g.ns.FORMS, { baseOf: id => (id > 66600 && id < 66620 ? 666 : id), vivillonPool: () => [666, 66602, 66609], vivillonTier: id => [666, 66602, 66609].indexOf(id) });
+  g.run(`NS = { ...NS, Raids: { RAID_FORMS: { 666: [66604, 66613] } } }`);
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify([vivOf(66601), vivOf(66602), vivOf(66604), vivOf(25)])')),
+    [{ local: false, away: true, tier: null }, { local: true, away: false, tier: 1 }, { raid: true, away: true }, null]);
+  assert.deepEqual(Array.from(g.run('[noHunt(66601), noHunt(66602)]')), [true, false]);
+  assert.deepEqual(Array.from(g.run('howOf(66601).map(h => h.k)')), ['vivAway']);
+  assert.deepEqual(Array.from(g.run('howOf(66604).map(h => h.k)')), ['raidForm']);
+  assert.equal(g.run('dexSource(66601, false).add'), null);
 });
 test('Pokédex: bulk addition sorts the queue by place, includes waiting sources and skips unavailable methods', () => {
   const g = dexGame(); g.run('dexScope="open"; dexFilter="missing"; enqueue([333])');
@@ -1191,7 +1232,7 @@ test('preview: habitat display sorting is reversed before the deterministic draw
 test('preview: evolution stays probabilistic, weighted by active buffs', () => {
   const g = previewGame(); g.ns.EVOLUTIONS[1] = [{ to: 2, level: 16 }];
   g.ns.Game.tierOf = id => ({ key: id === 2 ? 'rare' : 'normal' });
-  g.ns.CONFIG.BUFF_BERRIES.razz = { family: 'rare', mult: 2 }; g.state.buffs.rare = { key: 'razz', until: Date.now() + 600000 };
+  g.ns.CONFIG.BUFF_BERRIES.razz = { family: 'rare', mult: 2, tier: 'rare' }; g.state.buffs.rare = { key: 'razz', until: Date.now() + 600000 };
   const r = drawAt(g);
   assert.deepEqual(Array.from(r.entries, e => e.id), [1, 2]);
   assert.ok(Math.abs(r.entries[0].p - 70 / 120) < 1e-12);
@@ -1202,7 +1243,7 @@ test('preview: a habitat draw applies an active berry exactly once', () => {
   g.ns.Adventure.zonePool = () => [{ id: 20, w: 1, min: 5, max: 5, on: true }, { id: 1, w: 1, min: 5, max: 5, on: true }];
   g.ns.Game.tierOf = id => ({ key: id === 20 ? 'rare' : 'normal' });
   g.state.dex[1] = { regs: { unova: true } }; g.state.dex[20] = { regs: { unova: true } };
-  g.ns.CONFIG.BUFF_BERRIES.razz = { family: 'rare', mult: 3 }; g.state.buffs.rare = { key: 'razz', until: Date.now() + 600000 };
+  g.ns.CONFIG.BUFF_BERRIES.razz = { family: 'rare', mult: 3, tier: 'rare' }; g.state.buffs.rare = { key: 'razz', until: Date.now() + 600000 };
   // Weights 1 and 3 of 4: a roll of .2 stays on 1 (a double boost would reach 20), .3 reaches 20 (no boost would stay on 1)
   g.ns.Game.fixedRoll = () => .2; assert.equal(drawAt(g).entries[0].id, 1);
   g.ns.Game.fixedRoll = () => .3; assert.equal(drawAt(g).entries[0].id, 20);
@@ -1213,7 +1254,7 @@ test('preview: a berry eaten for a battle weighs its draw as one working then; o
   g.ns.Adventure.zonePool = () => [{ id: 20, w: 1, min: 5, max: 5, on: true }, { id: 1, w: 1, min: 5, max: 5, on: true }];
   g.ns.Game.tierOf = id => ({ key: id === 20 ? 'rare' : 'normal' });
   g.state.dex[1] = { regs: { unova: true } }; g.state.dex[20] = { regs: { unova: true } };
-  g.ns.CONFIG.BUFF_BERRIES.razz = { family: 'rare', mult: 3 };
+  g.ns.CONFIG.BUFF_BERRIES.razz = { family: 'rare', mult: 3, tier: 'rare' };
   g.ns.Game.fixedRoll = () => .3;   // 1 with no berry, 20 under it
   g.state.wildN = 50;
   const draw = (k, draws = []) => g.run(`previewWild(ADV().nodes[0], ADV().chapter, ${50 + k}, drawBoosts(${50 + k}, "unova", ${JSON.stringify(draws)})).entries[0].id`);
@@ -1237,7 +1278,7 @@ function buffGame() {
   let now = Date.now();
   g.ns.Game.now = g.ns.Game.time = () => now;
   g.ns.Game.tierOf = id => ({ key: id === 2 || id === 529 ? 'rare' : 'normal' });
-  Object.assign(g.ns.CONFIG.BUFF_BERRIES, { razz: { family: 'rare', mult: 3 }, nanab: { family: 'dex', mult: 2 } });
+  Object.assign(g.ns.CONFIG.BUFF_BERRIES, { razz: { family: 'rare', mult: 3, tier: 'rare' }, nanab: { family: 'dex', mult: 2 } });
   g.adv.nodes = [{ type: 'wild', name: 'Grass', species: [1, 2], lv: [20, 20] }];
   for (const id of [1, 2, 3]) g.state.dex[id] = { regs: { unova: true } };
   const eat = (family, key, ms = 600000, side) => { g.state.buffs[family] = { key, until: now + ms, ...(side ? { side } : {}) }; };
@@ -1309,6 +1350,63 @@ test('buffs: source rates follow a berry within the same minute; phenomena and f
   assert.ok(Math.abs(exp(1) - 40 / 3) < 1e-9 && Math.abs(exp(2) - 80 / 3) < 1e-9);
   g.catchMon(2, 'unova'); assert.deepEqual(all(), [20, 20, fixed, phenom]);
   assert.deepEqual(g.calls, []);
+});
+test('buffs: Cheri keeps only Common species, Bluk doubles Uncommon ones, and a table with no Common is drawn as without a berry', () => {
+  const g = buffGame(); g.adv.nodes[0].species = [1, 2, 3];
+  g.ns.Game.tierOf = id => ({ key: id === 1 ? 'common' : id === 2 ? 'rare' : 'uncommon' });
+  Object.assign(g.ns.CONFIG.BUFF_BERRIES, { cheri: { family: 'rare', mult: 1, only: 'common' }, bluk: { family: 'rare', mult: 2, tier: 'uncommon' } });
+  g.eat('rare', 'cheri'); near(g.shares(), { 1: 30 });
+  assert.equal(g.run('berryOn("unova")'), true);
+  g.eat('rare', 'bluk'); near(g.shares(), { 1: 7.5, 2: 7.5, 3: 15 });
+  g.ns.Game.tierOf = () => ({ key: 'rare' }); g.eat('rare', 'cheri'); near(g.shares(), { 1: 10, 2: 10, 3: 10 });
+});
+test('forms: a Vivillon entry splits into the time zone\'s patterns by the game\'s tier odds', () => {
+  const g = buffGame(); g.adv.nodes[0].species = [1, 666];
+  Object.assign(g.ns.FORMS, { baseOf: id => (id > 66600 && id < 66700 ? 666 : id), vivillonPool: () => [666, 66602, 66609], vivillonTier: id => [666, 66602, 66609].indexOf(id) });
+  near(g.shares(), { 1: 10, 666: 6, 66602: 3, 66609: 1 });
+  g.ns.FORMS.vivillonPool = () => [66603, 66616, 66605, 66619, 66615, 66608];
+  g.ns.FORMS.vivillonTier = id => Math.floor([66603, 66616, 66605, 66619, 66615, 66608].indexOf(id) / 2);
+  near(g.shares(), { 1: 10, 66603: 3, 66616: 3, 66605: 1.5, 66619: 1.5, 66615: 0.5, 66608: 0.5 });
+});
+test('statics: a Mega boss on the route (nocatch) is no catch source, and a waiting Mega Stone makes its route an item route', () => {
+  const g = game({ more: () => ({ Mega: { SPOTS: [{ gem: 'gengarite', at: 'unova:Grass', team: [94] }] } }) });
+  g.ns.STORY.CHAPTERS[0].steps = [{ kind: 'route', name: 'Grass', wild: 2, species: [1] }, { kind: 'static', name: 'Cave', id: 73031, once: 'mega-mawile', nocatch: true }];
+  assert.equal(g.run('chapterSpecies(0).some(s => s.id === 73031)'), false);
+  assert.equal(g.run('spotIndex("unova").has(73031)'), false);
+  assert.deepEqual(g.run('poolOfNode({ type: "static", id: 73031, nocatch: true }, 0)').length, 0);
+  assert.equal(g.run('itemRoutes(0).length'), 0);
+  g.state.mega = { wait: { gengarite: 0 } };
+  assert.deepEqual(Array.from(g.run('itemRoutes(0)'), s => s.name), ['Grass']);
+  g.state.mega = { wait: {}, spot: { key: 'gengarite', shiny: false } };
+  assert.deepEqual(Array.from(g.run('itemRoutes(0)'), s => s.name), ['Grass']);
+});
+test('preview: a drawn Vivillon takes the pattern of its battle number; Cheri and Bluk weigh the draw by tier; a Mega Raid node is no pool and takes no number', () => {
+  const g = previewGame(); g.adv.nodes[0].species = [666];
+  Object.assign(g.ns.FORMS, { baseOf: id => (id > 66600 && id < 66700 ? 666 : id), vivillonHere: (id, k) => (id === 666 ? (k == null ? 66603 : 66605) : id) });
+  assert.deepEqual(Array.from(drawAt(g).entries, e => e.id), [66605]);
+  g.adv.nodes[0].species = [1, 20];
+  g.ns.Game.tierOf = id => ({ key: id === 20 ? 'uncommon' : 'common' });
+  Object.assign(g.ns.CONFIG.BUFF_BERRIES, { cheri: { family: 'rare', mult: 1, only: 'common' }, bluk: { family: 'rare', mult: 3, tier: 'uncommon' } });
+  g.state.dex[1] = { regs: { unova: true } }; g.state.dex[20] = { regs: { unova: true } };
+  // Weights 1 and 1: a roll of .6 reaches 20; under Cheri only 1 is left; under Bluk (×3) .3 reaches 20
+  g.ns.Game.fixedRoll = () => .6; assert.equal(drawAt(g).entries[0].id, 20);
+  g.state.buffs.rare = { key: 'cheri', until: Date.now() + 600000 }; assert.equal(drawAt(g).entries[0].id, 1);
+  g.ns.Game.fixedRoll = () => .3; g.state.buffs.rare = { key: 'bluk', until: Date.now() + 600000 }; assert.equal(drawAt(g).entries[0].id, 20);
+  delete g.state.buffs.rare;
+  assert.equal(g.run('JSON.stringify(drawBoosts(60, "unova", ["bluk"]))'), '{"rare":"bluk","dex":1}');
+  assert.equal(g.run('drawHas(drawBoosts(60, "unova", ["cheri"]), "bluk")'), false);
+  g.state.wildN = 9; g.adv.nodes = [{ type: 'wild', megaRaid: 'gyaradosite' }, { type: 'wild', species: [1], lv: [20, 20] }];
+  assert.equal(g.run('poolOfNode(ADV().nodes[0], 0).length'), 0);
+  assert.equal(g.run('JSON.stringify(numberedAhead().map(x => [x.i, x.n]))'), '[[1,9]]');
+});
+test('shiny: a horde\'s shiny counts wherever it stands while it stands; an ordinary battle reads its one enemy', () => {
+  const g = previewGame();
+  const live = (b) => { g.adv.battle = b; return g.run('liveShiny(ADV().battle)?.id ?? null'); };
+  const horde = (hp) => ({ kind: 'wild', wk: 9, horde: true, enemies: [{ id: 1, hp: 5 }, { id: 1, hp: 5 }, { id: 1, shiny: true, hp, wk: 9 }, { id: 1, hp: 5 }, { id: 1, hp: 5 }] });
+  assert.equal(live(horde(5)), 1);
+  assert.equal(live(horde(0)), null);
+  assert.equal(live({ kind: 'wild', wk: 9, enemies: [{ id: 4, shiny: true }] }), 4);
+  assert.equal(live({ kind: 'wild', wk: 9, enemies: [{ id: 4 }] }), null);
 });
 test('preview: an ongoing battle, a free roamer and static nodes take no wild number', () => {
   const g = previewGame(), numbers = []; g.state.wildN = 9;
@@ -1398,7 +1496,7 @@ function berryGame({ wildN, eats, stored = {} }) {
   const clicks = [];
   let have = 2;
   g.ns.Game.itemCount = (key) => (key === 'starf' ? have : 0);
-  g.document.querySelector = (sel) => (sel !== '#bag-panel .bag-cell[data-k="starf"]' ? null : { click: () => {
+  g.document.querySelector = (sel) => (sel !== '#bag-panel .bag-cell[data-k="starf"]:not(.empty)' ? null : { click: () => {
     clicks.push(g.state.wildN);
     if (eats) { have--; g.state.buffs.shiny = { key: 'starf', until: Date.now() + 3600e3 }; }
   } });
@@ -1770,7 +1868,7 @@ function drawGame({ have = 1, stored = {} } = {}) {
   g.run('previewWild = (node, ch, n, bm) => ({ kind: "guess", level: 5, entries: [{ id: bm && bm.dex > 1 ? 444 : node.species?.[0] ?? 1, p: 1 }] })');
   g.run('shinyRecs = () => []');
   g.ns.Game.itemCount = (key) => (key === 'enigma' ? have : 0);
-  g.document.querySelector = (sel) => (sel !== '#bag-panel .bag-cell[data-k="enigma"]' ? null : { click() {
+  g.document.querySelector = (sel) => (sel !== '#bag-panel .bag-cell[data-k="enigma"]:not(.empty)' ? null : { click() {
     clicks.push(g.state.wildN); have--; g.state.buffs.dex = { key: 'enigma', until: Date.now() + 3600e3 };
   } });
   return { ...g, clicks, setHave: (k) => { have = k; } };
@@ -2096,15 +2194,16 @@ test('names: language files are fetched only from the game origin, even when cac
     assert.equal(vm.runInContext('rawName(25)', ctx), fetches ? 'Pikachu' : '#25');
   }
 });
-test('names: a form goes by its own name as the game writes it, not by its species', () => {
+test('names: a form goes by its own name as the game writes it, not by its species; a Mega the pack does not name, by the panel\'s pattern', () => {
   const names = source.slice(source.indexOf('  // ---------- Pokémon names,'), source.indexOf('  // ---------- Static sprites'));
-  const pokemon = { 646: ['酋雷姆'], 641: ['龙卷云'], 648: ['美洛耶塔'], 493: ['阿尔宙斯'], 201: ['未知图腾'], 25: ['皮卡丘'] };
+  const pokemon = { 646: ['酋雷姆'], 641: ['龙卷云'], 648: ['美洛耶塔'], 493: ['阿尔宙斯'], 201: ['未知图腾'], 25: ['皮卡丘'], 6: ['喷火龙'], 382: ['盖欧卡'] };
   const ctx = vm.createContext({
-    lang: 'zh', T: () => ({ typeNames: { water: '水' } }),
+    lang: 'zh', T: () => ({ typeNames: { water: '水' }, megaNames: { M: '超级{name}', XY: '超级{name}{xy}', P: '原始{name}' } }),
     window: { I18N_DATA: { 'zh-Hans': { pokemon } }, I18N: { 'zh-Hans': { 'Kyurem Noir': '暗黑酋雷姆', 'Forme Totémique': '灵兽形态' } } },
     NS: {
       FORMS: {
-        LIST: [{ id: 64601, base: 646, form: 'Kyurem Noir', full: true }, { id: 64101, base: 641, form: 'Forme Totémique' }, { id: 64801, base: 648, form: 'Forme Danse' }, { id: 49302, base: 493, form: 'Eau', plate: 'water' }],
+        LIST: [{ id: 64601, base: 646, form: 'Kyurem Noir', full: true }, { id: 64101, base: 641, form: 'Forme Totémique' }, { id: 64801, base: 648, form: 'Forme Danse' }, { id: 49302, base: 493, form: 'Eau', plate: 'water' },
+          { id: 70061, base: 6, form: 'Méga X', tag: 'MX', mega: true }, { id: 73821, base: 382, form: 'Primo', tag: 'P', mega: true }],
         // The game's own label, in the game's language: used when this language's pack has none
         label: (id) => ({ 64801: '舞步形态' }[id] || null),
       },
@@ -2115,7 +2214,7 @@ test('names: a form goes by its own name as the game writes it, not by its speci
   vm.runInContext(names, ctx);
   vm.runInContext('loadNames("zh")', ctx);
   const name = (id) => vm.runInContext(`rawName(${id})`, ctx);
-  assert.deepEqual([646, 64601, 64101, 64801, 49302, 20102, 90025].map(name), ['酋雷姆', '暗黑酋雷姆', '龙卷云 (灵兽形态)', '美洛耶塔 (舞步形态)', '阿尔宙斯 (水)', '未知图腾 C', '皮卡丘']);
+  assert.deepEqual([646, 64601, 64101, 64801, 49302, 20102, 90025, 70061, 73821].map(name), ['酋雷姆', '暗黑酋雷姆', '龙卷云 (灵兽形态)', '美洛耶塔 (舞步形态)', '阿尔宙斯 (水)', '未知图腾 C', '皮卡丘', '超级喷火龙X', '原始盖欧卡']);
 });
 test('names: in a language the game has not loaded, form labels come from its pack, fetched once and kept', async () => {
   const names = source.slice(source.indexOf('  // ---------- Pokémon names,'), source.indexOf('  // ---------- Static sprites'));
@@ -2141,6 +2240,25 @@ test('names: in a language the game has not loaded, form labels come from its pa
     assert.deepEqual([64101, 64601].map((id) => vm.runInContext(`rawName(${id})`, ctx)), ['Tornadus (Therian Forme)', 'Black Kyurem']);
     assert.equal(fetched.length, n);
   }
+});
+test("names: labels asked for before the game's forms are there are read once they are, without fetching the pack again", async () => {
+  const names = source.slice(source.indexOf('  // ---------- Pokémon names,'), source.indexOf('  // ---------- Static sprites'));
+  const mons = { ...Object.fromEntries(Array.from({ length: 120 }, (_, i) => [i + 1, `Mon ${i + 1}`])), 641: 'Tornadus' };
+  const pack = `window.I18N_DATA["en"]={pokemon:{${Object.entries(mons).map(([id, n]) => `${id}:["${n}"]`).join(',')}}};(window.I18N=window.I18N||{})["en"]={"Méga-{name} {xy}":"Mega {name} {xy}","Forme Totémique":"Therian Forme"};`;
+  const fetched = [], forms = { label: () => null };
+  const ctx = vm.createContext({
+    URL, lang: 'en', T: () => ({ typeNames: {} }), window: { LANG_FILES: { en: ['https://pokecatch-online.app/bundle/lang-en.1.js'] } },
+    location: { href: 'https://pokecatch-online.app/', origin: 'https://pokecatch-online.app' },
+    localStorage: { getItem: () => null, setItem: () => {} },
+    fetch: async (url) => { fetched.push(url); return { text: async () => pack }; },
+    NS: { FORMS: forms },
+  });
+  vm.runInContext(names, ctx);
+  await vm.runInContext('loadNames("en")', ctx);
+  forms.LIST = [{ id: 70061, base: 6, form: 'Méga X', tag: 'MX', mega: true }, { id: 64101, base: 641, form: 'Forme Totémique' }];
+  await vm.runInContext('loadNames("en")', ctx);
+  assert.deepEqual([70061, 64101].map((id) => vm.runInContext(`rawName(${id})`, ctx)), ['Mega Mon 6 X', 'Tornadus (Therian Forme)']);
+  assert.equal(fetched.length, 1);
 });
 
 // ---------- Game Corner ----------
@@ -2240,6 +2358,17 @@ test('drops: a reload carries on, a counter the game started over counts from no
   h.run('trackDrops()');
   assert.equal(h.run('dropGains().xp'), 130);
 });
+test('drops: Mega Stones count by key, a shiny one apart, from what the game holds and has used', () => {
+  const g = game();
+  g.state.stats = { battles: 1 };
+  g.state.mega = { g: { venusaurite: [1, 0] }, s: {} };
+  g.run('trackDrops()');
+  // One Venusaurite used and another found, a Charizardite X and a shiny Venusaurite found
+  g.state.mega = { g: { venusaurite: [0, 2], 'charizardite-x': [1, 0] }, s: { venusaurite: [1, 0] }, n: { venusaurite: 40 } };
+  g.run('trackDrops()');
+  assert.deepEqual(Array.from(g.run('dropGains().megas'), (x) => Array.from(x)), [['charizardite-x', false, 1], ['venusaurite', false, 1], ['venusaurite', true, 1]]);
+  assert.deepEqual(Array.from(g.run('dropGains().items')), []);
+});
 test('pachinko: box prizes follow the box count, the shop\'s stones and its largest candy', () => {
   const g = game();
   g.state.casino = { shotN: 246, n: { mys: 46 } };
@@ -2273,6 +2402,8 @@ test('pachinko: box prizes follow the box count, the shop\'s stones and its larg
   f = g.run('pachiForecast()');
   assert.equal(f.next[0].id, 'rare-candy');
   assert.equal(JSON.stringify(g.state), before.replace('"mys":46', '"mys":47'));
+  // Since v0.6.0 the Cheri Berry has the Razz Berry's share
+  assert.equal(g.run('pachiPick(0.5)'), 'cheri-berry');
 });
 
 // ---------- Eggs ----------
@@ -2285,10 +2416,28 @@ function eggHash01(str) {
   b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
   return (4294967296 * (2097151 & b) + (a >>> 0)) / 9007199254740992;
 }
+// The game's v0.6.0 daycare data the forecast reads: PENSION config, pre-evolutions (family links included), rarity
+// flags, form eggs and region ranges, trimmed to the species these tests use
+const EGG_PENSION = {
+  LAYS: { 490: 489, 489: 489 }, NO_EGG: [137, 442, 479, 47901, 47902, 47903, 47904, 47905, 556, 707],
+  QUEST_EGG: [442, 479, 47901, 47902, 47903, 47904, 47905], SPIKY_PICHU: { egg: 172, form: 17201, parents: [25, 26], rate: 0.01 }, NO_EGG_FORMS: [17201],
+};
+const EGG_PREVO = { 5: { from: 4 }, 6: { from: 5 }, 25: { from: 172 }, 26: { from: 25 }, 233: { from: 137, family: true }, 474: { from: 233, family: true },
+  413: { from: 412 }, 41301: { from: 41201 }, 41302: { from: 41202 }, 586: { from: 585 }, 58601: { from: 58501 }, 58602: { from: 58502 }, 58603: { from: 58503 },
+  654: { from: 653 }, 655: { from: 654 }, 670: { from: 669 }, 671: { from: 670 }, 67001: { from: 66901 }, 67101: { from: 67001 } };
+const EGG_DEX = { 150: { legendary: true }, 489: { mythical: true }, 490: { mythical: true }, 716: { legendary: true }, 721: { mythical: true },
+  6: {}, 70061: { mega: true }, 25: {}, 26: {}, 172: {}, 17201: {} };
+const EGG_FORMS = [[41201, 41201], [41202, 41202], [41301, 41201], [41302, 41202], ...[1, 2, 3, 4, 5].map((i) => [47900 + i, 47900 + i]),
+  ...[1, 2, 3].flatMap((i) => [[58500 + i, 58500 + i], [58600 + i, 58500 + i]]), ...[1, 2, 3, 4].flatMap((i) => [669, 670, 671].map((b) => [b * 100 + i, 66900 + i])),
+  [17201, null]].map(([id, egg]) => ({ id, base: Math.floor(id / 100), ...(egg ? { egg } : {}) }));
+const EGG_REGIONS = [['kanto', 1, 151], ['johto', 152, 251], ['hoenn', 252, 386], ['sinnoh', 387, 493], ['unova', 494, 649], ['kalos', 650, 721]]
+  .map(([key, a, b]) => ({ key, dex: [a, b] }));
 function eggGame(mons, { linked = false, patch = () => {}, stored = {} } = {}) {
   const g = game({ stored: { ...stored, ...(linked ? { 'pokecatch-cloud-user': 'test' } : {}) } });
-  // baseId lives in the names section, outside the evaluated slice; a global property never shadows a real binding
-  g.run('globalThis.baseId ??= (id) => (id >= 10000 ? Math.floor(id / 100) : id)');
+  Object.assign(g.ns.FORMS, { baseOf: (id) => (id >= 10000 ? Math.floor(id / 100) : id), LIST: EGG_FORMS });
+  Object.assign(g.ns.Game, { PREVO: EGG_PREVO, DEX: EGG_DEX });
+  g.ns.CONFIG.PENSION = EGG_PENSION;
+  g.ns.STORY.REGIONS = EGG_REGIONS;
   Object.assign(g.state, { trainer: { since: 1, id: 2 }, pension: { mons: mons.map((mon) => ({ mon })), laid: 5, bx: 1 } });
   patch(g.state);
   g.rolls = [];
@@ -2362,6 +2511,32 @@ test('eggs: form eggs, LAYS and pre-evolutions follow the regions the trainer ha
   assert.equal(g.run('eggSpeciesOf(eggRead(), 26)'), 172);
   assert.equal(g.run('eggCanLay({ id: 150 }, null, {})'), false);
   assert.equal(g.run('eggCanLay({ id: 490 }, null, {})'), true);
+});
+test('eggs: Klefki, the Spiky-eared Pichu, Megas and Kalos legendaries never lay; Kalos forms and chains lay as the game does', () => {
+  const g = eggGame([{ id: 132 }, { id: 707 }, { id: 17201 }, { id: 70061 }, { id: 716 }, { id: 721 }, { id: 26 }, { id: 67102 }, { id: 655 }]);
+  assert.deepEqual(Array.from(g.run('eggRead().parents'), (m) => m.id), [26, 67102, 655]);
+  g.run('var eggSt = eggRead()');
+  assert.equal(g.run('eggSpeciesOf(eggSt, 67102)'), 66902);   // a Florges flower lays its Flabébé flower
+  assert.equal(g.run('eggSpeciesOf(eggSt, 655)'), 655);       // Fennekin's line waits for Kalos to open
+  g.state.travel = { to: ['kalos'] };
+  assert.equal(g.run('eggSpeciesOf(eggRead(), 655)'), 653);
+});
+test('eggs: a Pichu egg from Pikachu or Raichu is the Spiky-eared Pichu when fixedRoll("egg", k, 2) < 1%', () => {
+  const g = eggGame([{ id: 132 }, { id: 26 }], { patch: (s) => { s.travel = { to: ['johto'] }; } });
+  g.run('var eggSt = eggRead(); eggSt.roll = (k, slot) => (slot === 2 && k === 9 ? 0.005 : 0.5)');
+  assert.deepEqual([[26, 9], [26, 10], [25, 9], [26, null]].map(([id, k]) => g.run(`eggSpeciesOf(eggSt, ${id}, ${k})`)), [17201, 172, 17201, 172]);
+  // Before Johto opens a Raichu lays Pikachu, which is never the Spiky-eared Pichu
+  g.state.travel = { to: [] };
+  g.run('eggSt = eggRead(); eggSt.roll = () => 0');
+  assert.equal(g.run('eggSpeciesOf(eggSt, 26, 9)'), 25);
+  // The live roll is the egg's third slot
+  g.state.travel = { to: ['johto'] };
+  g.rolls.length = 0;
+  g.run('eggSpeciesOf(eggRead(), 26, 12)');
+  assert.deepEqual(g.rolls, [['egg', 12, 2]]);
+  // The forecast shows it on the egg it falls on
+  g.ns.Game.fixedRoll = (key, n, slot = 0) => (slot === 2 && n === 6 ? 0.001 : 0.5);
+  assert.deepEqual(Array.from(g.run('eggView()').upcoming.slice(0, 3), (e) => e.species), [172, 17201, 172]);
 });
 test('eggs: berry charges double the rate only for the next bx eggs', () => {
   const g = eggGame([{ id: 132 }, { id: 6 }], { patch: (s) => { s.pension.bx = 2; } });
@@ -2484,27 +2659,27 @@ test('eggs: Egg Stargazing check records carry over; one cap, other trainers go 
 });
 test("build check: any of the game's own bundles passes under the verified BUILD; another build, origin, path, query or hash does not", () => {
   const check = source.slice(source.indexOf('  const BUILD ='), source.indexOf('  const warn ='));
-  const window = { BUILD: '8885fc8fa9' };
+  const window = { BUILD: 'a33a9a6f05' };
   const verified = vm.runInNewContext(`(() => {\n${check}\nreturn verified; })()`, { window, location: { origin: 'https://pokecatch-online.app' }, URL });
   const ok = (href, script = true) => verified(new URL(href), script);
   const base = 'https://pokecatch-online.app/bundle/app.';
-  for (const h of ['97fd6e958f', '55e31666b6', '79501d32e8', 'f203bbb4dc']) assert.equal(ok(`${base}${h}.js`), true);
-  assert.equal(ok(`${base}97fd6e958f.js?r=8885fc8fa9`), true);
-  assert.equal(ok(`${base}97fd6e958f.js?r=8885fc8fa9`, false), false);
-  assert.equal(ok(`${base}97fd6e958f.js?r=ad27572ea1`), false);
+  for (const h of ['8820ddabc4', 'be9b7301f7', '6f2c3ea644', 'b695578207', 'f203bbb4dc']) assert.equal(ok(`${base}${h}.js`), true);
+  assert.equal(ok(`${base}8820ddabc4.js?r=a33a9a6f05`), true);
+  assert.equal(ok(`${base}8820ddabc4.js?r=a33a9a6f05`, false), false);
+  assert.equal(ok(`${base}8820ddabc4.js?r=e1512b5c91`), false);
   for (const href of [`${base}f203bbb4dc.js?r=x`, `${base}f203bbb4dc.js#x`, `${base}F203BBB4DC.js`, `${base}f203bbb4d.js`,
     'https://pokecatch-online.app/bundle/app.js', 'https://example.com/bundle/app.f203bbb4dc.js', 'https://pokecatch-online.app/assets/app.f203bbb4dc.js']) {
     assert.equal(ok(href), false, href);
   }
   window.BUILD = 'ffffffffff'; assert.equal(ok(`${base}f203bbb4dc.js`), false);
 });
-// The Underground on a fake game, the game's simulate and fixedRoll faked; every wall roll that is not money finds a
-// geode of the given tier. Each simulation yields a turn to the page in between.
-function ugGame({ simulate, roll = () => 0, geode = 0, mons = [], ug = {}, under = {}, dex = {}, stored = {}, holdsOne = () => false }) {
-  const g = game({ stored, more: () => ({ Underground: { dayKey: () => 'd1', themeOf: (key) => ({ key }), arceusOut: () => false, progress: () => null, simulate } }) });
-  Object.assign(g.ns.Game, { fixedRoll: roll, statsOf: (mon) => ({ hp: mon.power }), can: () => null, holdsOne, DEX: dex, getMon: (uid) => g.state.mons.find((m) => m.uid === uid) || null });
+// The Underground on a fake game, the game's simulate faked; every wall roll draws money or a geode of the given tier
+// alike. Each simulation yields a turn to the page in between.
+function ugGame({ simulate, geode = 0, mons = [], ug = {}, under = {}, dex = {}, stored = {}, holdsOne = () => false, mega = false }) {
+  const g = game({ stored, more: () => ({ Underground: { dayKey: () => 'd1', themeOf: (key) => ({ key }), arceusOut: () => false, progress: () => null, simulate }, ...(mega ? { Mega: { open: () => true } } : {}) }) });
+  Object.assign(g.ns.Game, { statsOf: (mon) => ({ hp: mon.power }), can: () => null, holdsOne, DEX: dex, getMon: (uid) => g.state.mons.find((m) => m.uid === uid) || null });
   Object.assign(g.ns.CONFIG, { UNDERGROUND: {
-    OPEN_BADGE: 'Forêt', PER_DAY: 2, PER_BOUGHT: [1, 1, 2], SLOTS: 1, SLOT_BUY: [150, 500, 1000], STEP_MS: 2800, GUARD_EVERY: 0,
+    OPEN_BADGE: 'Forêt', PER_DAY: 2, PER_BOUGHT: [1, 1, 0], SLOTS: 1, SLOT_BUY: [150, 500, 1000], STEP_MS: 2800, GUARD_EVERY: 0,
     START_FLOORS: [], START_BONUS: {}, MILESTONES: [], GEODE_UP: [], GEM_PRICE: [100, 170, 340, 1000], THEMES: [{ key: 'volcanic', name: 'Volcaniques', types: [] }],
     LOOT: { BANDS: [1], FIGHT: [100], MONEY: [100], SHARDS: [1], GUARD_SHARDS: [1], GUARD_MULT: 3, WALL_ROLLS: 1, GUARD_ROLLS: 0, PLATE_THEME: 4,
       ITEMS: [{ id: 'money', kind: 'money', w: [1] }, { id: `geode${geode}`, kind: 'geode', tier: geode, w: [1] }], PLATES: {}, FOSSILS: {}, GEODES: [] },
@@ -2562,20 +2737,32 @@ test('underground teams: three that go deep only together are found when alone e
   assert.equal(first.floors, 100);
   assert.deepEqual(Array.from(first.mons, (m) => m.part).sort(), ['a', 'b', 'c']);
 });
-test('underground teams: a team starts deeper when only from there it reaches a legendary geode, and from floor 1 when it falls on the floor it would start on', async () => {
+test("underground teams: a team starts deeper when the start floor's bonus brings more there on average, and from floor 1 when it falls on the floor it would start on", async () => {
   // From floor 1 the strong three get 10 floors deep and any other team 3; started at floor 25 the strong three get to 32
-  // while the others fall on floor 25. Only the next expedition's wall roll on floor 30 finds a geode, a legendary one.
+  // while the others fall on floor 25. Every wall roll finds a legendary geode half the time, and floor 25's bonus
+  // doubles each roll: 5 on average from floor 1 to 10, 8 from floor 25 to 32.
   const g = ugGame({
     simulate: async (team, _theme, start) => ({ floors: team.every((m) => m.uid.startsWith('strong')) ? (start > 1 ? 32 : 10) : (start > 1 ? start - 1 : 3) }),
-    roll: (_key, seed, i) => (seed === '0:30' && i === 2 ? 0.9 : 0), geode: 3, ug: { START_FLOORS: [25] },
+    geode: 3, ug: { START_FLOORS: [25], START_BONUS: { 25: 2 } },
     mons: [1, 2, 3].flatMap((i) => [ugMon(`strong${i}`, 900), ugMon(`weak${i}`, 300)]),
   });
   const [row] = (await ugTeamsOf(g)).rows;
   assert.deepEqual(Array.from(row.teams, (t) => [ugUids(t), t.start, t.floors]), [[['strong1', 'strong2', 'strong3'], 25, 32], [['weak1', 'weak2', 'weak3'], 1, 3]]);
 });
-// The order's steps as [number, bay, tunnel, team], a number no bay takes as [number, null], one the bay drawing a
-// tunnel takes after the first round as [number, 'drawn', tunnel, team]
-const ugSteps = (plan) => Array.from(plan.steps, (x) => (x.drawn ? [x.n, 'drawn', x.th, x.k] : x.bay == null ? [x.n, null] : [x.n, x.bay, x.th, x.k]));
+test('underground average loot: LOOT_MULT adds draws by chance, and the Mega Geode drops only while Mega Evolution is open', () => {
+  // Each wall roll draws money or a geode alike, and again 20% of the time (LOOT_MULT 1.2): 0.6 geodes a floor
+  const ug = { LOOT_MULT: 1.2 };
+  const shut = ugGame({ simulate: async () => ({ floors: 0 }), ug });
+  shut.ns.CONFIG.UNDERGROUND.LOOT.ITEMS.push({ id: 'geode4', kind: 'geode', tier: 4, w: [1] });
+  const at = (g) => JSON.parse(g.run('JSON.stringify(ugExpect(1).tiers[9].map((x) => Math.round(x * 100) / 100))'));
+  assert.deepEqual(at(shut), [6, 0, 0, 0, 0]);
+  const open = ugGame({ simulate: async () => ({ floors: 0 }), ug, mega: true });
+  open.ns.CONFIG.UNDERGROUND.LOOT.ITEMS.push({ id: 'geode4', kind: 'geode', tier: 4, w: [1] });
+  assert.deepEqual(at(open), [4, 0, 0, 0, 4]);
+  assert.equal(Math.round(open.run('ugExpect(1).legend[9]') * 100) / 100, 4);
+});
+// The order's steps as [number, bay, tunnel, team], a number no bay takes as [number, null]
+const ugSteps = (plan) => Array.from(plan.steps, (x) => (x.bay == null ? [x.n, null] : [x.n, x.bay, x.th, x.k]));
 test("underground order: free bays take the next numbers with their next tunnels' teams, no Pokémon sent twice, the most floors in all", async () => {
   // "star" goes deepest in both tunnels, so both first teams have it. Flooded's first brings the most; Volcanic's first
   // shares star with it and its second team (the x's) brings less than most, so Volcanic's bay sends the deepest three
@@ -2612,49 +2799,36 @@ test("underground apply: a number's three go in its bay's team as the game's tea
   assert.deepEqual(teams(), { 'under:0': ['x3'], 'under:1': ['f1', 'f2', 'star'] });
   assert.equal(g.run('ugBest.stale'), 0);
 });
-test('underground order: the strong team waits for the number whose legendary geode only it reaches while the other free bay takes the next; a bay gone otherwise is kept no more', async () => {
-  // Only number 2's wall roll on floor 30 finds a geode, a legendary one. The s's get 36 floors deep in Volcanic (bay
-  // 1's next tunnel) and 6 in Flooded, the f's 24 in Flooded: only the s's reach it, and only from bay 1. With two bays
-  // and three tunnels, the tunnels drawn after this round are left to chance, so the bay waits.
+test('underground order: no bay waits, as no expedition is known before it leaves: the free bays take the next numbers; a bay whose next tunnel changed is kept no more', async () => {
+  // The s's get 36 floors deep in Volcanic (bay 0's next tunnel), the f's 24 in Flooded (bay 1's): each free bay sends
+  // its tunnel's first team on the next numbers, and the numbers after wait for a bay back.
   const deep = {};
   for (const i of [1, 2, 3]) Object.assign(deep, { [`s${i}`]: { volcanic: 12, flooded: 2, dark: 1 }, [`v${i}`]: { volcanic: 4, flooded: 1, dark: 1 }, [`f${i}`]: { volcanic: 1, flooded: 8, dark: 1 } });
   const g = ugGame({
-    simulate: ugDepths(deep), roll: (_key, seed, i) => (seed === '2:30' && i === 2 ? 0.9 : 0), geode: 3,
+    simulate: ugDepths(deep),
     ug: { THEMES: [...UG_TWO, { key: 'dark', name: 'Sombres', types: [] }], PER_DAY: 4 }, under: { extra: 1, next: { 0: 'volcanic', 1: 'flooded' } }, mons: Object.keys(deep).map((uid, i) => ugMon(uid, 100 - i)),
   });
   const out = await ugTeamsOf(g);
-  assert.deepEqual(ugSteps(out.plan), [[0, 1, 'flooded', 0], [1, null], [2, 0, 'volcanic', 0], [3, null], [4, null]]);
-  assert.deepEqual(ugUids(out.plan.steps[2]), ['s1', 's2', 's3']);
+  assert.deepEqual(ugSteps(out.plan), [[0, 0, 'volcanic', 0], [1, 1, 'flooded', 0], [2, null], [3, null], [4, null]]);
+  assert.deepEqual(ugUids(out.plan.steps[0]), ['s1', 's2', 's3']);
   const kept = () => JSON.parse(g.run('JSON.stringify([...ugPlanOf(ugState())].map(([bay, x]) => [bay, x.n]))'));
-  // Number 0 has gone from bay 2 as planned, its next tunnel drawn: bay 1 is still kept for number 2
+  // Number 0 has gone from bay 0 as planned, its next tunnel drawn: bay 1 is still kept for number 1
   const slot = (id, bay, theme) => ({ id, bay, theme, start: 0, end: 9e15, mons: [], res: { floors: 1 } });
-  Object.assign(g.state.under, { n: 1, sent: 1, slots: [slot('e1', 1, 'flooded')], next: { 0: 'volcanic', 1: 'volcanic' } });
-  assert.deepEqual(kept(), [[0, 2]]);
-  // Bay 1 went on number 1 instead, and its next tunnel was drawn again: it is kept no more
-  Object.assign(g.state.under, { n: 2, sent: 2, slots: [slot('e1', 1, 'flooded'), slot('e2', 0, 'volcanic')], next: { 0: 'flooded', 1: 'volcanic' } });
+  Object.assign(g.state.under, { n: 1, sent: 1, slots: [slot('e1', 0, 'volcanic')], next: { 0: 'dark', 1: 'flooded' } });
+  assert.deepEqual(kept(), [[1, 1]]);
+  // Bay 1's next tunnel was drawn again before it went: it is kept no more
+  Object.assign(g.state.under, { next: { 0: 'dark', 1: 'volcanic' } });
   assert.deepEqual(kept(), []);
 });
-test("underground order: a number's team is the three going deepest on that very number, not the best over the next ones", async () => {
-  // a3 shines on numbers 1 and 2 but less on number 0, where b1 does: over the next three numbers the a's go deepest,
-  // on number 0 a1, a2 and b1
+test("underground order: a bay's team is the three going deepest on average over the sample runs, not on the next number alone", async () => {
+  // a3 shines on numbers 1 and 2 but less on number 0, where b1 does: on average over the three sample runs the a's go
+  // deepest, so the bay sends them too
   const deep = { a1: [30, 30, 30], a2: [30, 30, 30], a3: [10, 40, 40], b1: [25, 0, 0], c1: [5, 5, 5], c2: [5, 5, 5], c3: [5, 5, 5] };
   const g = ugGame({ simulate: async (team, _theme, _start, n) => ({ floors: team.reduce((sum, m) => sum + deep[m.uid][n], 0) }),
     under: { next: { 0: 'volcanic' } }, mons: Object.keys(deep).map((uid, i) => ugMon(uid, 100 - i)) });
   const out = await ugTeamsOf(g);
   assert.deepEqual(ugUids(out.rows[0].teams[0]), ['a1', 'a2', 'a3']);
-  assert.deepEqual([ugUids(out.plan.steps[0]), out.plan.steps[0].floors], [['a1', 'a2', 'b1'], 85]);
-});
-test('underground order: a number whose legendary geode every team reaches keeps no bay waiting: the bays take the next numbers', async () => {
-  // As above, but number 2's legendary geode lies on floor 3, which every team gets past: whoever takes number 2 later
-  // finds it, so no bay waits for it
-  const deep = {};
-  for (const i of [1, 2, 3]) Object.assign(deep, { [`s${i}`]: { volcanic: 12, flooded: 2 }, [`v${i}`]: { volcanic: 4, flooded: 1 }, [`f${i}`]: { volcanic: 1, flooded: 8 } });
-  const g = ugGame({
-    simulate: ugDepths(deep), roll: (_key, seed, i) => (seed === '2:3' && i === 2 ? 0.9 : 0), geode: 3,
-    ug: { THEMES: UG_TWO, PER_DAY: 4 }, under: { extra: 1, next: { 0: 'volcanic', 1: 'flooded' } }, mons: Object.keys(deep).map((uid, i) => ugMon(uid, 100 - i)),
-  });
-  const out = await ugTeamsOf(g);
-  assert.deepEqual(ugSteps(out.plan), [[0, 0, 'volcanic', 0], [1, 1, 'flooded', 0], [2, null], [3, null], [4, null]]);
+  assert.deepEqual([ugUids(out.plan.steps[0]), out.plan.steps[0].floors], [['a1', 'a2', 'a3'], 90]);
 });
 test("underground order: a free bay whose tunnel's two teams both go from other bays sends the three going deepest there of the Pokémon the order leaves", async () => {
   // The s's then the v's lead every tunnel: two bays take them, so the third gets the deepest three left, the w's
@@ -2684,29 +2858,21 @@ test("underground order: a bay sends the best three the other bays leave when th
   assert.deepEqual(ugSteps(out.plan), [[0, 0, 'volcanic', 0], [1, 1, 'flooded', null], [2, null]]);
   assert.deepEqual([ugUids(out.plan.steps[1]), out.plan.steps[1].floors], [['f1', 'f2', 'x1'], 45]);
 });
-test('underground order: once every bay has gone, the tunnels drawn next are sure, and a team is kept for one no bay has drawn when only there it reaches a legendary geode', async () => {
-  // Three bays and six tunnels: once the bays go to Flooded, Ancient and Crystal, their next tunnels are sure to be the
-  // other three, one each. Only number 3's wall roll on floor 40 finds a geode, a legendary one, and only the s's in
-  // Tunnels get that deep (45; 36 in the bays' tunnels, where they are the first team). Kept for Tunnels on number 3,
-  // they leave the first round to the a's, b's and c's.
-  const six = ['flooded', 'volcanic', 'crystal', 'dark', 'ancient', 'tunnels'];
-  const deep = {}, at = (here) => Object.fromEntries(six.map((k) => [k, here[k] ?? 1]));
-  for (const i of [1, 2, 3]) {
-    Object.assign(deep, {
-      [`s${i}`]: at({ flooded: 12, ancient: 12, crystal: 12, tunnels: 15 }),
-      [`a${i}`]: at({ flooded: 10 }), [`b${i}`]: at({ ancient: 10 }), [`c${i}`]: at({ crystal: 10 }),
-    });
-  }
+test('underground order: the free bay takes the next number, then the bays out take the numbers after in the order they come back', async () => {
+  // The s's then the v's lead every tunnel. Bay 1 is free, bay 2 is back before bay 0: bay 2 and bay 0 send the two
+  // teams and bay 1, going now either way, the deepest three they leave, the w's.
+  const deep = {};
+  for (const i of [1, 2, 3]) Object.assign(deep, { [`s${i}`]: 10, [`v${i}`]: 5, [`w${i}`]: 3, [`z${i}`]: 1 });
+  const out = (id, bay, theme, end) => ({ id, bay, theme, start: 0, end, mons: [], res: { floors: 1 } });
   const g = ugGame({
-    simulate: ugDepths(deep), roll: (_key, seed, i) => (seed === '3:40' && i === 2 ? 0.9 : 0), geode: 3,
-    ug: { THEMES: six.map((key) => ({ key, name: key, types: [] })), PER_DAY: 4 }, under: { extra: 2, next: { 0: 'flooded', 1: 'ancient', 2: 'crystal' } },
+    simulate: async (team) => ({ floors: team.reduce((sum, m) => sum + deep[m.uid], 0) }),
+    ug: { THEMES: [...UG_TWO, { key: 'crystal', name: 'Cristaux', types: [] }] },
+    under: { extra: 2, next: { 0: 'volcanic', 1: 'flooded', 2: 'crystal' }, slots: [out('e1', 0, 'crystal', 5e15), out('e2', 2, 'volcanic', 4e15)] },
     mons: Object.keys(deep).map((uid, i) => ugMon(uid, 100 - i)),
   });
-  const out = await ugTeamsOf(g), steps = ugSteps(out.plan);
-  assert.deepEqual(Array.from(out.plan.drawn).sort(), ['dark', 'tunnels', 'volcanic']);
-  assert.deepEqual(steps.slice(0, 3).map((x) => x.slice(1)).sort(), [[0, 'flooded', 1], [1, 'ancient', 1], [2, 'crystal', 1]]);
-  assert.deepEqual(steps.slice(3), [[3, 'drawn', 'tunnels', 0], [4, null], [5, null]]);
-  assert.deepEqual([ugUids(out.plan.steps[3]), out.plan.steps[3].floors], [['s1', 's2', 's3'], 45]);
+  const plan = (await ugTeamsOf(g)).plan;
+  assert.deepEqual(ugSteps(plan), [[0, 1, 'flooded', null], [1, 2, 'crystal', 0], [2, 0, 'volcanic', 1], [3, null]]);
+  assert.deepEqual(ugUids(plan.steps[0]), ['w1', 'w2', 'w3']);
 });
 test('mining record: each expedition counts once; a team keeps its deepest run whatever order its Pokémon went in; a malformed record starts over', () => {
   const g = ugGame({ simulate: async () => ({ floors: 0 }), stored: { 'cc-ugLog': '{"teams":5}' } });
@@ -2883,6 +3049,25 @@ test('battles: a zone shut now by its time window is played as when it next open
   // Shut for good (a phase the game holds): nothing is played, and the result says so
   const never = await battleOf(battleGame({ need: () => 140, shut: () => true, mons: fillers() }));
   assert.equal(never.shut, true);
+});
+test('battles: past Elite V the ✦ step is listed and played as the game plays it, Elite V against the shiny legend, with no tier\'s rewards handed out on the copy', async () => {
+  const g = battleGame({ elite: true, need: () => 140, mons: [{ uid: 'mewtwo', id: 150, power: 100 }, ...fillers()] });
+  Object.assign(g.ns.LegendZones, { eliteBest: () => 5, chromaStage: () => 2 });
+  g.state.elite = { 145: { t: 5, r: { t: 5, ats: {} } } };
+  const seen = [], step = g.ns.Adventure.step;
+  g.ns.Adventure.step = () => { const S = g.ns.Game.S; seen.push([S.adv.zone?.elite, S.adv.zone?.chroma, S.adv.nodes.at(-1).shiny, S.elite?.[145]?.r?.t]); return step(); };
+  const f = g.run('btFights().find((x) => x.kind === "elite")');
+  assert.deepEqual([f.key, f.tier, f.chroma], ['elite:145:c2', 6, 2]);
+  const res = await battleOf(g, 'elite');
+  assert.equal(res.best.wins, 60);
+  assert.deepEqual(seen[0], [5, 1, true, 5]);
+  assert.deepEqual(JSON.parse(JSON.stringify(g.state.elite)), { 145: { t: 5, r: { t: 5, ats: {} } } });
+  // Elite I, never beaten: the copy holds it beaten, so a win hands no reward out; the save holds no Elite record still
+  const g1 = battleGame({ elite: true, need: () => 140, mons: [{ uid: 'mewtwo', id: 150, power: 100 }, ...fillers()] }), seen1 = [], step1 = g1.ns.Adventure.step;
+  g1.ns.Adventure.step = () => { const S = g1.ns.Game.S; seen1.push([S.adv.zone?.elite, S.adv.zone?.chroma, S.elite?.[145]?.r?.t]); return step1(); };
+  await battleOf(g1, 'elite');
+  assert.deepEqual(seen1[0], [1, undefined, 5]);
+  assert.equal(g1.state.elite, undefined);
 });
 
 // The daily modes on a fake game. The Pokéblock boss's attack comes from a stand-in for the game's plan, worked out from

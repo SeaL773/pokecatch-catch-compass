@@ -2,9 +2,9 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      5.15.3
-// @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results and what the pachinko's middle hole gives next, what each Underground expedition brings with each tunnel's best teams and a mining record, your odds in legend, Elite and gym fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
-// @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果和弹珠台中间洞的奖品预测、地下通道每次探险的奖励、每条通道的推荐队伍和挖矿记录、传说/精英/道馆对战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
+// @version      6.0.0
+// @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results and what the pachinko's middle hole gives next, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
+// @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果和弹珠台中间洞的奖品预测、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
 // @author       SeaL773
 // @match        https://pokecatch-online.app/*
@@ -23,7 +23,7 @@
   'use strict';
   // Start only when the game's main script is inserted under the verified BUILD, before it executes.
   // BUILD and URL are deployment identifiers, not a digest of the response bytes.
-  const BUILD = '8885fc8fa9';
+  const BUILD = 'a33a9a6f05';
   // Each deploy rebuilds the main script under a new name, even when only boot.js settings change: under this BUILD,
   // every bundle seen differed only in its re-obfuscated domain-lock code. So any of the game's own bundles passes.
   const MAIN = /^\/bundle\/app\.[0-9a-f]{10}\.js$/;
@@ -96,9 +96,11 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '5.15.3';
+  const VERSION = '6.0.0';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
+  // The game version whose rules on tools the panel's risk notice states; a newer one shows the notice again
+  const RULES = '0.6.0';
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
   if (isOff()) { offNotice(); return; }
 
@@ -137,6 +139,7 @@
       modeTips: { off: '不自动操作', chapter: '越过本章最后一个目标后重玩', items: '取完本轮道具点后重玩', steps: (n) => `第 ${n} 步后重玩`, queue: '按追捕页的队列跨章节捕捉' },
       modeStepA: '第', modeStepB: '步', stepNum: '第几步后重玩', setTitle: '设置', setLang: '语言', extra: '重玩前追加', extraUnit: '步',
       setUpd: '自动检查更新', setVer: '版本', updOn: '开', updOff: '关', updLatest: '已是最新', updNotes: '更新内容', updNow: '检查更新', updAsking: '检查中…',
+      riskTitle: '游戏规则风险', riskText: '游戏 v0.6.0 起，替你玩或提前读取抽取结果的工具都算作弊，本工具两样都有。确认作弊会清空存档；再犯，或清空的存档又回来，永久封号。风险自负。', riskOk: '我知道了', setRisk: '游戏规则', riskShow: '风险说明',
       updChip: (v) => `新版本 ${v}`, updGo: '更新', updTip: (v, cur) => `有新版本 ${v}（当前 ${cur}）：点击打开安装链接，脚本管理器会提示更新`,
       updToast: (v) => `PokeCatch 工具箱有新版本 ${v}：打开面板，点右上角的「新版本 ${v}」即可更新`, updUpToDate: (v) => `已是最新版本 ${v}`, updFail: '检查更新失败，请稍后再试',
       willReplay: (s) => `本轮会在第 ${s} 步之后重玩`, restarted: (n) => `已自动操作 ${n} 次`,
@@ -171,6 +174,7 @@
       dexRoamDone: '已捕获，无法再次追捕', dexWait: '等待条件',
       dexPrev: '上一页', dexNext: '下一页', dexPage: (n, k) => `第 ${n}/${k} 页`, dexCard: '打开游戏图鉴卡片',
       typeNames: { normal: '一般', fire: '火', water: '水', grass: '草', electric: '电', ice: '冰', fighting: '格斗', poison: '毒', ground: '地面', flying: '飞行', psychic: '超能力', bug: '虫', rock: '岩石', ghost: '幽灵', dragon: '龙', dark: '恶', steel: '钢', fairy: '妖精' },
+      megaNames: { M: '超级{name}', XY: '超级{name}{xy}', P: '原始{name}' },
       phenom: '现象', rare: '稀有', phKinds: { grass: '摇晃的草丛', dust: '尘土飞扬', shadow: '掠过的影子', ripple: '水面涟漪' },
       noPhenom: '本轮没有能出目标的野生现象', qPhenom: (k, c) => `现象 · ${k} · ${c}`,
       secRoam: '游荡神兽', roamNone: '击败地区冠军后出现', roamAllCaught: '已全部捕获',
@@ -197,6 +201,15 @@
       howBoss: '世界 Boss · 每周五', howUnique: '特殊个体，仅限活动或赠送', howLater: (p) => `${p} · 章节未解锁`,
       howOnce: '仅一次', howChoice: (n) => `${n} 选 1，仅一次`, howRandom: (n) => `随机 ${n} 种之一，仅一次`, howDone: '已领取或使用，无法再次获得',
       howStarter: (n) => `初始选择为${n}时`, howBlocked: '不符合当前初始选择', howLocked: '尚未解锁',
+      howMega: (n, s) => `用${s}让${n}超级进化（仅限 0 阶的${n}）`, howMegaStory: (s, p) => `${s} · 剧情 · ${p}`, howMegaUnder: (s) => `${s} · 地下大洞穴的超级晶洞（卡洛斯联盟后）`,
+      howMegaRaid: (p, w, s) => `超级团体战 · ${p} · ${w}时 · 首领无法捕捉，可能掉落${s}（卡洛斯联盟后）`,
+      howMegaLegend: (n) => `传说超级团体战 · 卡洛斯联盟后每周二 · 拥有${n}，打过第 I 阶即获得`, howWeek: '本周就是它',
+      howChroma: '异色：精英 V 之后的 ✦ 阶，再在团体战中捕获（每球 1%，仅一次）', howChromaMega: '异色：打完传说超级团体战的最后一阶后捕获（仅一次）',
+      howCells: (a, n, k) => `收集基格尔德细胞：拥有${a}后，在卡洛斯打倒野生宝可梦有时掉落 · ${n}/${k}`,
+      howVivHere: (n, tier) => `你所在地区的花纹（按设备时区）· ${n}进化或野生 · ${tier}`, howVivAway: '其他地区的花纹 · 只能交换获得', vivTiers: ['常见', '少见', '稀有'],
+      howRaidForm: (n) => `异色团体战（活动页）· 当天首领是${n}时`,
+      howTrim: (like, hate) => `多丽米亚的造型随口味变化 · 最喜欢${like}，讨厌${hate}`,
+      howSpiky: (a, p) => `培育屋：${a}产下的皮丘蛋 · ${p}% 几率`, howHorde: '总是成群出现（一次 5 只）', howFlip: '升级后把它的卡片倒过来',
       shNextLabel: '下一只野生异色', shToGo: (k) => `还要 ${k} 场`, shOn: (n) => `第 ${n} 场异色正在进行`, shNone: (k) => `之后 ${k} 场野生内没有异色`,
       shEta: (s) => `约 ${s}后`, shPace: (n) => `每小时 ${n} 场`,
       shHM: (h, m) => (h ? `${h} 小时 ${m} 分钟` : `${m} 分钟`),
@@ -215,11 +228,11 @@
       shStepHere: (n, s, k) => (k > 0 ? `第 ${n} 场异色在第 ${s} 步，还剩 ${k} 步` : `第 ${n} 场异色在本步`), shNotRun: (n) => `第 ${n} 场异色不在本轮`, shShiny: '异色',
       shTargets: '异色目标', shSearch: '搜索宝可梦，设为异色目标', shOwned: '已有异色', shAdd: '添加',
       shAuto: '异色定位', shAutoTip: (a) => `异色定位：下一只异色还有 ${a} 场以内时，换到能让它落在目标上的章节，在合适的时候重开（需打开游戏的自动捕捉）。要吃果子才抓得住或才出现时，到时替你吃一颗。`,
-      shAutoPick: '自动选定', shAutoPickTip: (a) => `自动选定：下一只异色还有 ${a} 场以内、你没选、目标也落不到时，从「推荐」里选攻略名次最高、抓得住的那只（不选要吃蕉香果或谜芝果的）。可以改选或取消。`,
+      shAutoPick: '自动选定', shAutoPickTip: (a) => `自动选定：下一只异色还有 ${a} 场以内、你没选、目标也落不到时，从「推荐」里选攻略名次最高、抓得住的那只（不选要吃樱子果、墨莓果、蕉香果或谜芝果的）。可以改选或取消。`,
       shCanBe: (n) => `第 ${n} 场可捕获`, shCanBeNone: (n) => `第 ${n} 场在可安排的范围内无可捕获的宝可梦`, shWhenBerry: (b) => `（需${b}）`,
       shOptWorth: (k) => `推荐 ${k}`, shOptAll: (k) => `全部 ${k}`, shOptNoWorth: (k) => `本场没有目标或推荐的宝可梦；「全部」中有 ${k} 种`,
       shOptRec: (k, to) => `攻略推荐第 ${k} 名${to ? `，进化为${to}` : ''}`,
-      shOptRare: '稀有', shOptRareTip: (lack) => (lack ? '游戏里的「稀有」宝可梦，你还没有它的异色' : '游戏里的「稀有」宝可梦，你已有它的异色；异色各项能力值高 10%'),
+      shOptRare: '稀有', shOptRareTip: (lack) => (lack ? '游戏里的「稀有」宝可梦，你还没有它的异色' : '游戏里的「稀有」宝可梦，你已有它的异色；再抓一只不会提高异色图鉴加成'),
       shOptShare: (p) => `出现 ${p}`, shOptShareTip: (n) => `这一场在这里遇到的是这条进化链，哪一阶段每次重开重新抽：以${n}出现的机会。捕获由场次固定，遇到就抓得住（有果子图标的要先吃捕获果子）`,
       shMissDraw: (n, names) => `${names.join('、')}：第 ${n} 场在其出没处都是别的宝可梦`, shMissRate: (n, names) => `${names.join('、')}：第 ${n} 场在其地区不是异色`,
       shMissRoam: (n, names) => `${names.join('、')}：所在章节有游荡宝可梦，无法安排`, shMissNone: (n, names) => `${names.join('、')}：当前没有道路能遇到`,
@@ -261,30 +274,33 @@
       ugTeamsStale: '之后派出过探险，或者已经过了一天；重新计算更准。', ugCandyRedo: (n) => `有 ${n} 只宝可梦在这之后进了糖果工厂，派不出去；重新计算。`, ugPlanFail: '计算失败，请重试。',
       ugNoneLeft: '今天的次数用完了。', ugNoTeam: '可派的宝可梦不足 3 只。',
       ugTeam: ['一队', '二队'], ugNoTeam2: '剩下的宝可梦不足 3 只',
-      ugDeep: (f, exact) => (exact ? `${f} 层` : `约 ${f} 层`), ugDeepTip: (list) => `按接下来 ${list.length} 次的编号模拟：${list.map(([n, f]) => `${n} 号到第 ${f} 层`).join('，')}`,
+      ugDeep: (f, exact) => (exact ? `${f} 层` : `约 ${f} 层`), ugDeepTip: (list) => `估计：${list.length} 次模拟分别到第 ${list.join('、')} 层`,
+      ugAvgTip: (g) => `${g}：平均数量（估计）`,
       ugNextOf: (b) => `${b}的下一条`, ugSendTo: (b, n) => `${b}派 ${n} 号`, ugStart: (f) => `${f} 层出发`,
       ugKeepTo: (b, n) => `${b}留到 ${n} 号`, ugBackTo: (b, n) => `${b}回来后派 ${n} 号`, ugFor: (n) => `派 ${n} 号`,
       ugOrder: '派遣顺序', ugAny: '任选计划外的 3 只', ugWait: '等栏位回来',
       ugWaitFor: (b) => `等 ${b}回来`, ugOr: '或 ', ugTwinTip: (lv, sum) => `Lv.${lv} · 能力值总和 ${sum}`,
-      ugRest: '剩下最强的三只', ugShiny: '(闪)', ugDrawnBay: (th) => `抽到${th}的栏位`, ugDrawnTo: (n) => `抽到它的栏位派 ${n} 号`,
+      ugRest: '剩下最强的三只', ugShiny: '(闪)',
       ugNowTag: '现在派', ugKeepTag: '先留着', rankTip: (r) => `等阶 ${r}`,
       ugApplyTip: '把这三只放进这个栏位的队伍，和在地下页选队一样，出发层也一起选好；不会派出。', ugApplyAway: '栏位回来后才能应用',
       ugFromPick: (n) => `出发层要在地下页选第 ${n} 层`, ugApplyStale: '这支队伍有宝可梦已经派出、进了糖果工厂或不在电脑里，请重新计算。',
       ugMore: (n) => `另有 ${n} 次，派完这些再排`,
       ugInParty: '队伍中', ugBuddy: '伙伴', ugInCandy: '糖果工厂',
       ugLog: '挖矿记录', ugLogNone: '还没有记录', ugRuns: (n) => `共 ${n} 次`,
-      ugAhead: '奖励透视', ugFromH: '出发层', ugFloors: (fs) => `${fs}\u00a0层`, ugNoGeode: (n) => `${n} 层内没有晶洞`,
+      ugFloors: (fs) => `${fs}\u00a0层`,
       ugAway: '探险中', ugStill: '还会拿到', ugGot: '带回',
-      btLegends: '传说', btElite: '精英·传说', btLeague: '精英·联盟', btGyms: '道馆',
-      btTabs: { raid: '团体战', zone: '传说', elite: '精英', league: '联盟', gym: '道馆' },
+      btLegends: '传说', btElite: '精英·传说', btLeague: '精英·联盟', btGyms: '道馆', btMega: '超级团体战',
+      btTabs: { raid: '团体战', zone: '传说', elite: '精英', mega: '超级', league: '联盟', gym: '道馆' },
       btCalc: '计算', btRecalc: '重新计算', btStop: '停止', btApply: '应用', btNow: '当前', btBest: '最佳',
       btWorking: (p) => `模拟中 ${p}%`, btWon: (w, n) => `${n} 场赢 ${w} 场`,
       btSame: '已是最佳', btApplied: '已应用', btRate: (p) => `胜率 ${p}%`, btNoWin: '都打不过', btNoWinBest: '都打不过；最佳是离赢最近的队伍', btAll: '全部计算', btQueued: '排队中',
       btAwayIn: (s, d) => `${s} 在地下探险，${d}后回来，领取后才能应用`, btAwayBack: (s) => `${s} 已探险回来，领取后才能应用`, btAwayTag: '探险中',
       btNoMons: '没有能在这里出战的宝可梦', btFail: '计算失败，请重试。', btNone: '现在没有可以计算的对战。',
       btOpenNow: '开放中', btSealed: '封印未解', btTier: (r) => `精英 ${r}`, btLeagueName: (r) => `${r}联盟`,
+      btChroma: (catching, p) => (catching ? `精英 ✦ · 每赢一次投一个球，${p}% 抓到` : '精英 ✦（异色）'),
+      btMegaWeek: '本周传说超级团体战', btMch: (c) => `超级团体战 · ${c}`, btShinyBoss: '异色',
       btHere: '本章', btFurthest: '最远章节', btFighting: '这场对战正在进行，打完再应用', btStale: '队伍里有宝可梦已不能上场，请重新计算。',
-      btCutKind: '同种宝可梦只能带一只', btCutApart: (s) => `不能和${s}同队`, btCutLegend: '精英战只能带一只传说宝可梦', btCutHere: '不能在这里出战',
+      btCutKind: '同种宝可梦只能带一只', btCutApart: (s) => `不能和${s}同队`, btCutLegend: '精英战和精英联盟只能带一只传说宝可梦', btCutMega: '每队只能带一只超级进化', btCutHere: '不能在这里出战',
       btCutNote: (s, why) => `${s}不会出战：${why}`, btAtOpen: '区域现在关闭，按它开放时模拟。', btShut: '这个区域一个月内都不开放，算不出来。',
       btRaids: '团体战', btBloc: '宝可方块首领', btCandy: '糖果工厂', btPlayed: '今天已打过',
       btTastes: { atk: '辣', def: '酸', spa: '涩', spd: '苦', spe: '甜', all: '全部口味' },
@@ -296,7 +312,7 @@
       btTowerCont: '这一局', btTowerFresh: '重新开始', btTowerFrom: (floor, n) => `从第 ${floor} 层起，${n} 只能上场`,
       btTowerRuns: (n, mean, lo, hi) => `${n} 局：平均到第 ${mean} 层，最低第 ${lo} 层，最高第 ${hi} 层`, btTowerNo: '游戏现在不让开始对战塔。',
       btRaid: (r) => `${r}团体战`, btRaidTries: (n) => `今天挑战 ${n} 次`, btRaidPity: (n, max) => `大师球进度 ${n}/${max}`, btRaidPityReady: '大师球已就绪', btRaidDone: '今天已抓到',
-      btRaidNoDay: '游戏还没载入今天的团体战：团体战要登录游戏账号，在游戏里打开一次团体战页面。', btRaidNoAllies: '游戏还没在你的存档里备好这场团体战的同伴，先在游戏里打开它一次。',
+      btRaidNoDay: '游戏还没载入今天的团体战：团体战要登录游戏账号，在游戏里打开一次 Event（活动）页面。', btRaidNoAllies: '游戏还没在你的存档里备好这场团体战的同伴，先在游戏里打开它一次。',
       btRaidFriend: (s) => `好友 ${s}`, btRaidWith: (s) => `同伴：${s}`, btRaidWon: (w, n, turns) => `${n} 场赢 ${w} 场，平均 ${turns} 回合打倒首领`, btRaidBusy: '正在打这场团体战，离开后再应用',
       btWbDay: (d, n) => `护盾第 ${d}/${n} 天`, btWbBoost: (x) => `×${x}`, btWbLeft: (n) => `今天剩 ${n} 次`, btWbCatch: '现在可以捕获，去游戏里挑战',
       btWbNoLeft: '今天的攻击已经用完，明天再来。', btWbDmg: (n) => `伤害 ${n}`, btWbTip: (lo, hi, s) => `实际在 ${lo} 到 ${hi} 之间（游戏随机 ±10%）；这支队伍撑 ${s} 秒`,
@@ -304,7 +320,7 @@
       help: {
         route: '每格是一步：金框是目标，绿线是重玩点，星星是野生异色那一场，白框是当前这一步。点格子看这一步有什么。',
         mons: '点一下设为目标，再点取消。绿点：还没抓到；变淡：已经有了。底部模式选「目标」，走过最后一个目标就重玩本章。',
-        drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；道具也算买到的。',
+        drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；道具也算买到的，超级石也算在内。',
         auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩。\n队列：按追捕页的队列换章节去抓。\n重玩前多走几步，在右上角设置里调。',
         queue: '从上往下抓，拖左边的把手调整顺序。只去已解锁、现在就抓得到的地方。底部模式选「队列」开始。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
@@ -317,9 +333,8 @@
         slots: '数字是还要转几次。绿色：你的钱够转到那一次。小奖下面是那一转赢的代币。',
         pachi: '中间的洞有时会留住弹珠并给一件道具。第几颗给什么是定好的，这里列出接下来的奖品。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。每个栏位只知道下一条通道（再下一条要等出发时随机抽）。',
-        ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。\n派遣顺序：每次探险都有编号，掉什么由编号定好。强队留给只有它拿得到好东西（尤其传说晶洞）的编号，前面的编号派弱一点的队。\n「现在派」：现在该派的编号。「先留着」：空着但要留给后面编号的栏位。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出。\n每派出一次再算一遍，后面的安排可能会变。头像角上的 I–V 是等阶，地下按等阶加强能力。',
-        ugAhead: '探险按派出的先后编号（从第一次起累计，不按天重置）。每层掉什么由编号定好，队伍只决定走多深。这里列出接下来每个编号的晶洞在第几层。',
-        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（不存档、不联网），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「团体战」标签里还有今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔。悬停结果可看细节。',
+        ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。探险出发时才由服务器决定战斗和掉落，所以层数和晶洞数都是估计（几次模拟的平均）。\n派遣顺序：空闲的栏位先派，外出的栏位回来后再派。\n「现在派」：现在该派的编号。「先留着」：空着但要留给后面编号的栏位。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n每派出一次再算一遍，后面的安排可能会变。头像角上的 I–V 是等阶，地下按等阶加强能力。',
+        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「团体战」标签里还有今日团体战（游戏 Event 页面里的，含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔；「超级」标签里是本周传说超级团体战和现在开放的超级团体战。悬停结果可看细节。',
       },
     },
     en: {
@@ -331,6 +346,7 @@
       modeTips: { off: 'No automatic moves', chapter: 'Replay the chapter after its last target', items: 'Replay the chapter after this run’s item steps', steps: (n) => `Replay the chapter after step ${n}`, queue: 'Hunt the Hunt tab’s queue across chapters' },
       modeStepA: 'Step', modeStepB: '', stepNum: 'Replay after this step', setTitle: 'Settings', setLang: 'Language', extra: 'Extra steps before a replay', extraUnit: '',
       setUpd: 'Auto update check', setVer: 'Version', updOn: 'On', updOff: 'Off', updLatest: 'Up to date', updNotes: "What's new", updNow: 'Check now', updAsking: 'Checking…',
+      riskTitle: "The game's rules", riskText: 'Since game v0.6.0, a tool that plays for you or reads draws in advance counts as cheating, and this tool does both. A certain cheat resets your game to zero; a second time, or an erased game coming back, means a permanent ban. Use it at your own risk.', riskOk: 'Got it', setRisk: 'Game rules', riskShow: 'Risk note',
       updChip: (v) => `Update ${v}`, updGo: 'Update', updTip: (v, cur) => `Version ${v} is out (you have ${cur}): click to open the install link, where your userscript manager offers the update`,
       updToast: (v) => `PokeCatch Tools ${v} is out: open the panel and click "Update ${v}" at the top to update`, updUpToDate: (v) => `Up to date: ${v}`, updFail: 'Could not check for updates; try again later',
       willReplay: (s) => `This run replays after step ${s}`, restarted: (n) => `${n} automatic moves`,
@@ -365,6 +381,7 @@
       dexRoamDone: 'Roamer already caught; cannot hunt it again', dexWait: 'Waiting for conditions',
       dexPrev: 'Previous', dexNext: 'Next', dexPage: (n, k) => `Page ${n}/${k}`, dexCard: 'Open the game’s Pokédex card',
       typeNames: { normal: 'Normal', fire: 'Fire', water: 'Water', grass: 'Grass', electric: 'Electric', ice: 'Ice', fighting: 'Fighting', poison: 'Poison', ground: 'Ground', flying: 'Flying', psychic: 'Psychic', bug: 'Bug', rock: 'Rock', ghost: 'Ghost', dragon: 'Dragon', dark: 'Dark', steel: 'Steel', fairy: 'Fairy' },
+      megaNames: { M: 'Mega {name}', XY: 'Mega {name} {xy}', P: 'Primal {name}' },
       phenom: 'Phenomenon', rare: 'Rare', phKinds: { grass: 'Rustling grass', dust: 'Dust cloud', shadow: 'Passing shadow', ripple: 'Rippling water' },
       noPhenom: 'No wild phenomenon in this run can give a target', qPhenom: (k, c) => `Phenomenon · ${k} · ${c}`,
       secRoam: 'Roaming legendaries', roamNone: 'They appear after a region’s Champion', roamAllCaught: 'All caught',
@@ -391,6 +408,15 @@
       howBoss: 'World boss · every Friday', howUnique: 'Unique Pokémon from events or gifts only', howLater: (p) => `${p} · chapter not unlocked yet`,
       howOnce: 'Once only', howChoice: (n) => `Choose one of ${n}, once only`, howRandom: (n) => `One of ${n} at random, once only`, howDone: 'Already claimed or used; no repeat from this source',
       howStarter: (n) => `With ${n} as your starter`, howBlocked: 'Not for your current starter', howLocked: 'Not unlocked yet',
+      howMega: (n, s) => `Mega Evolve ${n} with the ${s} (a rank 0 ${n} only)`, howMegaStory: (s, p) => `${s} · story · ${p}`, howMegaUnder: (s) => `${s} · Mega Geode in the Underground (after the Kalos League)`,
+      howMegaRaid: (p, w, s) => `Mega Raid · ${p} · in ${w} · the boss cannot be caught; it may leave the ${s} (after the Kalos League)`,
+      howMegaLegend: (n) => `Legendary Mega Raid · Tuesdays after the Kalos League · win tier I while owning ${n} to get it`, howWeek: 'this week’s boss',
+      howChroma: 'Shiny: the ✦ tier after Elite V, then catch it in a raid (1 % per Ball, once)', howChromaMega: 'Shiny: caught at the end of its Legendary Mega Raid, after the last tier (once)',
+      howCells: (a, n, k) => `Zygarde Cells: once you own ${a}, a wild Pokémon beaten in Kalos sometimes leaves one · ${n}/${k}`,
+      howVivHere: (n, tier) => `Pattern of your part of the world (from your device’s time zone) · evolve ${n} or find it wild · ${tier}`, howVivAway: 'Pattern of another part of the world · by trade only', vivTiers: ['Common', 'Uncommon', 'Rare'],
+      howRaidForm: (n) => `Shiny raid (Event tab) · on a day ${n} is the boss`,
+      howTrim: (like, hate) => `Furfrou’s trim follows its tastes · likes ${like} most, dislikes ${hate}`,
+      howSpiky: (a, p) => `Daycare: a Pichu egg laid by ${a} · ${p} % chance`, howHorde: 'Always comes as a Horde (5 at once)', howFlip: 'then turn its card upside down',
       shNextLabel: 'Next wild shiny', shToGo: (k) => `${k} to go`, shOn: (n) => `Battle ${n}, a shiny, is on now`, shNone: (k) => `No shiny in the next ${k} wild battles`,
       shEta: (s) => `Due in about ${s}`, shPace: (n) => `${n} battles an hour`,
       shHM: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
@@ -409,11 +435,11 @@
       shStepHere: (n, s, k) => (k > 0 ? `Shiny battle ${n} at step ${s}, ${k} to go` : `Shiny battle ${n} is at this step`), shNotRun: (n) => `Shiny battle ${n} is not on this run`, shShiny: 'Shiny',
       shTargets: 'Shiny targets', shSearch: 'Search a Pokémon to target its shiny', shOwned: 'shiny owned', shAdd: 'Add',
       shAuto: 'Steer to shinies', shAutoTip: (a) => `Steer to shinies: when the next shiny is within ${a} wild battles, moves to a chapter where it lands on a target and restarts at the right moment (the game's auto capture must be on). When a berry is needed to catch it or make it appear, eats one in time.`,
-      shAutoPick: 'Pick for me', shAutoPickTip: (a) => `Pick for me: when the next shiny is within ${a} wild battles, has no pick and lands on no target, picks the top-ranked one in Worth it that can be caught (never one needing a Nanab or Enigma Berry). Change or cancel it anytime.`,
+      shAutoPick: 'Pick for me', shAutoPickTip: (a) => `Pick for me: when the next shiny is within ${a} wild battles, has no pick and lands on no target, picks the top-ranked one in Worth it that can be caught (never one needing a Cheri, Bluk, Nanab or Enigma Berry). Change or cancel it anytime.`,
       shCanBe: (n) => `What battle ${n} can catch`, shCanBeNone: (n) => `Battle ${n} catches nothing anywhere still in reach`, shWhenBerry: (b) => ` (with a ${b})`,
       shOptWorth: (k) => `Worth it ${k}`, shOptAll: (k) => `All ${k}`, shOptNoWorth: (k) => `No target or guide pick at this battle; All has ${k}`,
       shOptRec: (k, to) => `Guide rank ${k}${to ? `, evolves into ${to}` : ''}`,
-      shOptRare: 'Rare', shOptRareTip: (lack) => (lack ? 'A Pokémon the game ranks Rare, whose shiny you do not have yet' : 'A Pokémon the game ranks Rare, whose shiny you have; a shiny has 10% higher stats'),
+      shOptRare: 'Rare', shOptRareTip: (lack) => (lack ? 'A Pokémon the game ranks Rare, whose shiny you do not have yet' : 'A Pokémon the game ranks Rare, whose shiny you have; another one adds nothing to the Shiny Pokédex bonus'),
       shOptShare: (p) => `${p} chance`, shOptShareTip: (n) => `This battle here meets this evolution line, its stage drawn anew on each restart: the chance it shows as ${n}. The capture is fixed by the battle: met is caught (with a berry icon, after a capture berry)`,
       shMissDraw: (n, names) => `${names.join(', ')}: battle ${n} is another Pokémon wherever it appears`, shMissRate: (n, names) => `${names.join(', ')}: battle ${n} is no shiny in its region`,
       shMissRoam: (n, names) => `${names.join(', ')}: a roamer holds its chapters, so it cannot be steered there`, shMissNone: (n, names) => `${names.join(', ')}: no route gives it now`,
@@ -455,30 +481,33 @@
       ugTeamsStale: 'Expeditions have left or a new day began since; work it out again for a closer fit.', ugCandyRedo: (n) => `${n} of these went on a Candy Factory run since and cannot go; work it out again.`, ugPlanFail: 'Could not work it out; try again.',
       ugNoneLeft: 'No expeditions left today.', ugNoTeam: 'Fewer than 3 Pokémon can go.',
       ugTeam: ['Team 1', 'Team 2'], ugNoTeam2: 'Fewer than 3 others can go',
-      ugDeep: (f, exact) => (exact ? `floor ${f}` : `~floor ${f}`), ugDeepTip: (list) => `Played on the next ${list.length} numbers: ${list.map(([n, f]) => `#${n} to floor ${f}`).join(', ')}`,
+      ugDeep: (f, exact) => (exact ? `floor ${f}` : `~floor ${f}`), ugDeepTip: (list) => `Estimate: ${list.length} simulated runs reached floors ${list.join(', ')}`,
+      ugAvgTip: (g) => `${g}: average count (estimate)`,
       ugNextOf: (b) => `${b} next`, ugSendTo: (b, n) => `${b}: #${n} now`, ugStart: (f) => `from floor ${f}`,
       ugKeepTo: (b, n) => `${b}: keep for #${n}`, ugBackTo: (b, n) => `${b}: #${n} once back`, ugFor: (n) => `for #${n}`,
       ugOrder: 'Order', ugAny: 'any three the order leaves', ugWait: 'Once a bay is back',
       ugWaitFor: (b) => `Once ${b} is back`, ugOr: ' or ', ugTwinTip: (lv, sum) => `Lv.${lv} · stat total ${sum}`,
-      ugRest: 'best three left', ugShiny: ' (shiny)', ugDrawnBay: (th) => `the bay drawing ${th}`, ugDrawnTo: (n) => `the bay drawing it: #${n}`,
+      ugRest: 'best three left', ugShiny: ' (shiny)',
       ugNowTag: 'Now', ugKeepTag: 'Keep', rankTip: (r) => `Rank ${r}`,
       ugApplyTip: "Puts these three in the bay's team, as picking them on the Underground screen does, with the start floor; it does not send them.", ugApplyAway: 'Once the bay is back',
       ugFromPick: (n) => `Pick start floor ${n} on the Underground screen`, ugApplyStale: 'One of this team has gone, is on a Candy Factory run or left the PC: work it out again.',
       ugMore: (n) => `${n} more once these have gone`,
       ugInParty: 'In party', ugBuddy: 'Buddy', ugInCandy: 'Candy run',
       ugLog: 'Mining record', ugLogNone: 'No record yet', ugRuns: (n) => `${n} runs`,
-      ugAhead: 'Rewards ahead', ugFromH: 'Start floor', ugFloors: (fs, n) => `${n > 1 ? 'floors' : 'floor'} ${fs}`, ugNoGeode: (n) => `No geodes within ${n} floors`,
+      ugFloors: (fs, n) => `${n > 1 ? 'floors' : 'floor'} ${fs}`,
       ugAway: 'Out now', ugStill: 'Still to come', ugGot: 'Bringing back',
-      btLegends: 'Legends', btElite: 'Elite legends', btLeague: 'Elite leagues', btGyms: 'Gyms',
-      btTabs: { raid: 'Raids', zone: 'Legends', elite: 'Elite', league: 'Leagues', gym: 'Gyms' },
+      btLegends: 'Legends', btElite: 'Elite legends', btLeague: 'Elite leagues', btGyms: 'Gyms', btMega: 'Mega Raids',
+      btTabs: { raid: 'Raids', zone: 'Legends', elite: 'Elite', mega: 'Mega', league: 'Leagues', gym: 'Gyms' },
       btCalc: 'Work it out', btRecalc: 'Again', btStop: 'Stop', btApply: 'Apply', btNow: 'Current', btBest: 'Best',
       btWorking: (p) => `Playing it out ${p}%`, btWon: (w, n) => `Won ${w} of ${n}`,
       btSame: 'Already best', btApplied: 'Applied', btRate: (p) => `Wins ${p}%`, btNoWin: 'No team wins', btNoWinBest: 'No team wins; the best comes closest', btAll: 'Work out all', btQueued: 'Queued',
       btAwayIn: (s, d) => `${s} out on an expedition, back in ${d}; Apply once collected`, btAwayBack: (s) => `${s} back from the expedition; Apply once collected`, btAwayTag: 'On an expedition',
       btNoMons: 'No Pokémon can fight here', btFail: 'Could not work it out; try again.', btNone: 'No fight to work out right now.',
       btOpenNow: 'Open now', btSealed: 'Still sealed', btTier: (r) => `Elite ${r}`, btLeagueName: (r) => `${r} League`,
+      btChroma: (catching, p) => (catching ? `Elite ✦ · each win throws a Ball, ${p}% to catch` : 'Elite ✦ (shiny)'),
+      btMegaWeek: 'Legendary Mega Raid of the week', btMch: (c) => `Mega Raid · ${c}`, btShinyBoss: 'shiny',
       btHere: 'This chapter', btFurthest: 'Furthest chapter', btFighting: 'This fight is under way; apply once it is over', btStale: 'A Pokémon of this team can no longer fight here; work it out again.',
-      btCutKind: 'one of each kind', btCutApart: (s) => `not with ${s}`, btCutLegend: 'Elite takes one legendary', btCutHere: 'cannot fight here',
+      btCutKind: 'one of each kind', btCutApart: (s) => `not with ${s}`, btCutLegend: 'Elite fights take one legendary', btCutMega: 'one Mega per team', btCutHere: 'cannot fight here',
       btCutNote: (s, why) => `${s} will not fight: ${why}`, btAtOpen: 'The zone is shut now; played as when it opens.', btShut: 'This zone does not open within a month, so it cannot be worked out.',
       btRaids: 'Raids', btBloc: 'Pokéblock boss', btCandy: 'Candy Factory', btPlayed: 'Done today',
       btTastes: { atk: 'Spicy', def: 'Sour', spa: 'Dry', spd: 'Bitter', spe: 'Sweet', all: 'All flavors' },
@@ -490,7 +519,7 @@
       btTowerCont: 'This run', btTowerFresh: 'Start over', btTowerFrom: (floor, n) => `from floor ${floor}, ${n} Pokémon able to fight`,
       btTowerRuns: (n, mean, lo, hi) => `${n} runs: floor ${mean} on average, ${lo} at worst, ${hi} at best`, btTowerNo: 'The game will not start the Battle Tower now.',
       btRaid: (r) => `${r} raid`, btRaidTries: (n) => `${n} ${n === 1 ? 'try' : 'tries'} today`, btRaidPity: (n, max) => `Master Ball gauge ${n}/${max}`, btRaidPityReady: 'Master Ball ready', btRaidDone: 'Caught today',
-      btRaidNoDay: 'The game has not loaded today’s raids: they need you signed in to the game; open its Raids page once.', btRaidNoAllies: 'The game has not drawn this raid’s trainers in your save yet: open it in the game once.',
+      btRaidNoDay: 'The game has not loaded today’s raids: they need you signed in to the game; open its Event page once.', btRaidNoAllies: 'The game has not drawn this raid’s trainers in your save yet: open it in the game once.',
       btRaidFriend: (s) => `friend ${s}`, btRaidWith: (s) => `Allies: ${s}`, btRaidWon: (w, n, turns) => `Won ${w} of ${n}, the boss down in ${turns} turns on average`, btRaidBusy: 'This raid is under way; apply once you leave it',
       btWbDay: (d, n) => `shield day ${d}/${n}`, btWbBoost: (x) => `×${x}`, btWbLeft: (n) => `${n} left today`, btWbCatch: 'catchable now: take it on in the game',
       btWbNoLeft: 'No attack left today; come back tomorrow.', btWbDmg: (n) => `${n} damage`, btWbTip: (lo, hi, s) => `${lo} to ${hi} as the game rolls it (±10%); this team holds ${s} s`,
@@ -498,7 +527,7 @@
       help: {
         route: 'Each cell is a step: gold holds a target, the green line is where the run replays, the star is the wild shiny battle, and the white frame is where you are. Tap a cell to see what it holds.',
         mons: 'Click to target a Pokémon, again to drop it. Green dot: not caught yet; faded: you have it. With Auto on Targets, the chapter replays after the last target.',
-        drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; items include bought ones.',
+        drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; items include bought ones and Mega Stones.',
         auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N.\nQueue: hunt the Hunt tab’s queue across chapters.\nExtra steps before a replay: Settings, top right.',
         queue: 'Caught top to bottom; drag a row by its handle to reorder. It only goes where the Pokémon can be caught now. Set Auto to Queue to start.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
@@ -511,9 +540,8 @@
         slots: 'Numbers are spins to go. Green: your money lasts that long. Under the small win: the coins that spin pays.',
         pachi: 'The middle hole sometimes keeps a ball and gives an item. What each kept ball gives is fixed, so the next prizes are listed here.',
         ugToday: 'Expeditions refill at midnight Paris time, and each Pokémon can go once a day. Each bay only knows its next tunnel (the one after is drawn when it leaves).',
-        ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel.\nOrder: every expedition has a number that fixes its loot. Strong teams wait for the numbers where only they reach the best finds (legendary geodes above all); weaker teams take the numbers before.\nNow: the number to send now. Keep: a free bay saved for a later number.\nApply puts a number’s three Pokémon in its bay’s team, as the Underground screen does; it never sends them.\nWork it out again after each expedition leaves: the plan may change. The I–V on a sprite is its rank, which boosts its stats underground.',
-        ugAhead: 'Expeditions are numbered in the order they leave (counting from your first, not per day). What each floor holds is fixed by the number; your team only decides how deep it gets. Listed: the floors of each coming number’s geodes.',
-        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (nothing saved or sent), for your current team’s chance and the best team in your PC.\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nThe Raids tab covers today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower. Hover a result for details.',
+        ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. The server decides an expedition’s fights and loot only when it leaves, so floors and geode counts are estimates (the average of a few simulated runs).\nOrder: free bays go first, bays that are out go once back.\nNow: the number to send now. Keep: a free bay saved for a later number.\nApply puts a number’s three Pokémon in its bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nWork it out again after each expedition leaves: the plan may change. The I–V on a sprite is its rank, which boosts its stats underground.',
+        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC.\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nThe Raids tab covers today’s raid (on the game’s Event page, with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower; the Mega tab, the week’s Legendary Mega Raid and the Mega Raids open now. Hover a result for details.',
       },
     },
   };
@@ -568,7 +596,6 @@
   let catchQueued = null, catchRun = { n: -1, tries: 0 }, catchState = null;   // the capture berry steering eats
   let drawQueued = null, drawRun = { n: -1, key: null, tries: 0 }, drawState = null;   // the draw berries a pick needs
   let casinoView = oneOf(store.get('casinoView', 'slots'), ['slots', 'pachi'], 'slots');
-  let ugFrom = Math.max(1, Math.floor(+store.get('ugFrom', 1) || 1));   // the underground forecast's start floor
   let shinyView = savedTab === 'eggs' ? 'eggs' : oneOf(store.get('shinyView', 'wild'), ['wild', 'eggs'], 'wild');
   // Up to v2.5.2 a roaming legendary had its own lock; normQueue turns a saved one into a queue entry
   let legacyRoamLock = store.get('roamLock', null);
@@ -613,41 +640,74 @@
   }
   const regCaught = (id, reg) => { try { return !!NS.Game.S.dex?.[id]?.regs?.[reg]; } catch { return false; } };
   const caughtHere = (id) => ownedIn(id);
-  // ---------- Berry buffs (game v0.5.221) ----------
+  // ---------- Berry buffs (game v0.6.0) ----------
   // The game keeps one buff per family in S.buffs[family] = { key, until, side }, working while `until` is ahead of its
   // clock, read here on the real clock, so draws made ahead on the game's clock (shinyLater) see those working now, and
   // drawBoosts tells which still work then. One eaten on the side an unfinished link leaves from (side "from") does
-  // nothing in the region the link opened. A wild draw weighs a species by the rare berry when its tier is rare, and by
-  // the Pokédex berry while the species is not registered in that region's Pokédex. Read only: nothing here eats or
+  // nothing in the region the link opened. A wild draw weighs a species by the berry of the rare family working: one with
+  // `only` keeps that tier alone (Cheri: Common), one with `tier` multiplies that tier (Bluk: Uncommon, Nanab: Rare); and
+  // by the Pokédex berry while the species is not registered in that region's Pokédex. Read only: nothing here eats or
   // changes a buff.
-  function berryMult(family, reg) {
+  function buffOn(family, reg) {
     try {
       const G = NS.Game, b = G.S.buffs?.[family], berry = b && NS.CONFIG?.BUFF_BERRIES?.[b.key];
-      if (!berry || !(b.until > G.time())) return 1;
-      if (b.side === 'from' && G.S.link && G.homeKey(reg ?? curRegion()) === G.S.link.to) return 1;
-      return +berry.mult > 1 ? +berry.mult : 1;
-    } catch { return 1; }
+      if (!berry || !(b.until > G.time())) return null;
+      if (b.side === 'from' && G.S.link && G.homeKey(reg ?? curRegion()) === G.S.link.to) return null;
+      return { key: b.key, berry };
+    } catch { return null; }
   }
-  const berryLeft = (family, reg) => { try { return berryMult(family, reg) > 1 ? Math.max(0, NS.Game.S.buffs[family].until - NS.Game.time()) : 0; } catch { return 0; } };
+  const berryMult = (family, reg) => { const on = buffOn(family, reg); return on && +on.berry.mult > 1 ? +on.berry.mult : 1; };
+  // Time left on a family's buff working in a region (0 when none works there)
+  const berryLeft = (family, reg) => { try { return buffOn(family, reg) ? Math.max(0, NS.Game.S.buffs[family].until - NS.Game.time()) : 0; } catch { return 0; } };
   const homeOf = (reg) => { try { return NS.Game.homeKey(reg) ?? reg; } catch { return reg; } };
-  const berryOn = (reg) => berryMult('rare', reg) > 1 || berryMult('dex', reg) > 1;
-  // The berry weight a species drawn in a region gets: the rare berry's when its tier is rare, times the Pokédex
-  // berry's while the species is not registered there. bm sets the two (by family) for a draw at another time or with
-  // berries eaten for it (drawBoosts); null takes those working now.
+  // A rare-family berry changes the draw even at ×1 (Cheri), so any one working counts
+  const rareBerry = (reg) => buffOn('rare', reg);
+  const berryOn = (reg) => !!rareBerry(reg) || berryMult('dex', reg) > 1;
+  // The weight a rare-family berry (its BUFF_BERRIES entry) gives a species, by the species' tier
+  function rareWeight(id, b) {
+    if (!b) return 1;
+    let tier = null;
+    try { tier = NS.Game.tierOf(id)?.key ?? null; } catch {}
+    return b.only ? (tier === b.only ? 1 : 0) : tier === b.tier ? +b.mult || 1 : 1;
+  }
+  // The game draws Vivillon as its base species and picks the pattern after the draw (FORMS.vivillonHere), so its berry
+  // weight is the base species'
+  const VIVILLON = 666;
+  const drawBase = (id) => { try { return NS.FORMS?.baseOf?.(id) === VIVILLON ? VIVILLON : id; } catch { return id; } };
+  // The berry weight a species drawn in a region gets: the rare-family berry's for its tier, times the Pokédex berry's
+  // while the species is not registered there. bm sets the two ({ rare: key or null, dex: multiplier }) for a draw at
+  // another time or with berries eaten for it (drawBoosts); null takes those working now.
   function boostOf(id, reg, bm = null) {
-    let rare = false;
-    try { rare = NS.Game.tierOf(id)?.key === 'rare'; } catch {}
-    return (rare ? (bm ? bm.rare : berryMult('rare', reg)) : 1) * (regCaught(id, homeOf(reg)) ? 1 : bm ? bm.dex : berryMult('dex', reg));
+    const base = drawBase(id), rare = bm ? (bm.rare && NS.CONFIG?.BUFF_BERRIES?.[bm.rare]) || null : rareBerry(reg)?.berry;
+    return rareWeight(base, rare) * (regCaught(base, homeOf(reg)) ? 1 : bm ? bm.dex : berryMult('dex', reg));
+  }
+  // A Vivillon entry split into the patterns the device's time zone gives (FORMS.vivillonPool), by the game's tier odds
+  // (VIV_TIERS; the last tier takes what is left) shared evenly within a tier. Other patterns only come by trade.
+  const VIV_TIERS = [0.6, 0.3, 0.1];
+  function vivillonSplit(pool) {
+    const F = NS.FORMS;
+    if (!F?.vivillonPool || !pool.some((e) => drawBase(e.id) === VIVILLON)) return pool;
+    let ids = [];
+    try { ids = F.vivillonPool(); } catch {}
+    if (!ids.length) return pool;
+    const tierOf = (id) => Math.max(0, F.vivillonTier(id)), last = Math.max(...ids.map(tierOf));
+    const share = (id) => {
+      const t = tierOf(id), p = t < last ? VIV_TIERS[t] : 1 - VIV_TIERS.slice(0, last).reduce((s, x) => s + x, 0);
+      return p / ids.filter((x) => tierOf(x) === t).length;
+    };
+    return pool.flatMap((e) => (drawBase(e.id) === VIVILLON ? ids.map((id) => ({ ...e, id, pct: (+e.pct || 0) * share(id) })) : [e]));
   }
   // zonePool's shares with the berries working in the chapter's region. The game weighs each species it can draw by
   // that species' boost, so every share that is on scales by its boost and the shares that are on keep their total;
-  // shares that are off stay as the game reports them.
+  // shares that are off stay as the game reports them. A species the berry rules out (Cheri: all but Common) is left
+  // out while it works; a table it leaves nothing of is drawn as if no berry worked, as in the game.
   function encounterPool(node, ch) {
     const pool = NS.Adventure.zonePool(node, ch, true, null, true) || [], reg = regionOfCh(ch);
-    if (!berryOn(reg)) return pool;
+    if (!berryOn(reg)) return vivillonSplit(pool);
     let total = 0, sum = 0;
     const w = pool.map((e) => { if (!e.on) return 0; const p = +e.pct || 0, x = p * boostOf(e.id, reg); total += p; sum += x; return x; });
-    return sum > 0 ? pool.map((e, i) => (e.on ? { ...e, pct: w[i] / sum * total } : e)) : pool;
+    if (!(sum > 0)) return vivillonSplit(pool);
+    return vivillonSplit(pool.flatMap((e, i) => (!e.on ? [e] : w[i] > 0 ? [{ ...e, pct: w[i] / sum * total }] : [])));
   }
   const chapterName = (ch) => tr(NS.STORY.CHAPTERS[ch]?.name || '');
   // A chapter's name, with its region when that is not the one you are in
@@ -656,9 +716,10 @@
 
   function poolOfNode(node, ch) {
     if (!node) return [];
-    // A spirit battle ends in a gift, not a catch
-    if (node.type === 'static') return node.id && !node.spirit ? [{ id: node.id, on: true }] : [];
-    if (node.type !== 'wild') return [];
+    // A spirit battle ends in a gift, not a catch, and a Mega boss on the route (nocatch) only leaves its stone
+    if (node.type === 'static') return node.id && !node.spirit && !node.nocatch ? [{ id: node.id, on: true }] : [];
+    // A Mega Raid's boss (megaRaid, in its own zone) cannot be caught
+    if (node.type !== 'wild' || node.megaRaid) return [];
     // A free roamer takes precedence over both the regular and phenomenon encounter pools.
     if (node.roamer && roamFree(node.roamer)) return [{ id: node.roamer, on: true }];
     let pool = [];
@@ -680,17 +741,35 @@
   // The conditions a step waits for now, or at time t
   const stepWhen = (step, t = null) => stepNeeds(step).filter((k) => !condAt(k, t));
   // Route steps that can hold an item step in a run built now. The game rolls one for each route marked with
-  // items, at ITEM_EVENT_CHANCE per run; League chapters line up only trainers.
+  // items, at ITEM_EVENT_CHANCE per run, and puts a Mega Stone found earlier and still waiting on its route step
+  // (Mega.SPOTS, kept in S.mega.wait) in every run; League chapters line up only trainers.
   function itemRoutes(ch) {
     const chapter = NS.STORY.CHAPTERS[ch];
     if (!chapter || chapter.league) return [];
-    return (chapter.steps || []).filter((s) => s.kind === 'route' && s.item && !stepWhen(s).length);
+    const gems = gemSteps(ch);
+    return (chapter.steps || []).filter((s) => s.kind === 'route' && (s.item || gems.has(s.name)) && !stepWhen(s).length);
+  }
+  // Names of a chapter's route steps where a Mega Stone waits to be picked up. Read off the save, since the game's
+  // Mega.waitingAt also files a stone just found (S.mega.spot) into S.mega.wait; that one counts here too.
+  function gemSteps(ch) {
+    const out = new Set();
+    try {
+      const m = NS.Game.S.mega, reg = regionOfCh(ch);
+      const wait = new Set([...(m?.wait && typeof m.wait === 'object' && !Array.isArray(m.wait) ? Object.keys(m.wait) : []), ...(m?.spot?.key ? [m.spot.key] : [])]);
+      if (!wait.size) return out;
+      for (const s of NS.Mega?.SPOTS || []) {
+        const i = String(s.at).indexOf(':');
+        if (wait.has(s.gem) && s.at.slice(0, i) === reg) out.add(s.at.slice(i + 1));
+      }
+    } catch {}
+    return out;
   }
   // Each entry keeps what its step needs (need: all of it) and its own conditions (any: one is enough;
-  // null when it is off for a reason the clock does not change), for the forecast
+  // null when it is off for a reason the clock does not change), for the forecast. The node carries its chapter, as
+  // a built run's does, so a roamer's or a Mega Raid's weather (MegaChapters.weatherAt) reads the right chapter.
   function stepPool(ch, steps, i) {
     try {
-      const pool = encounterPool({ ...steps[i], lv: steps[i].lv || NS.STORY.routeBand(ch, i, steps.length) }, ch);
+      const pool = encounterPool({ ...steps[i], ch, lv: steps[i].lv || NS.STORY.routeBand(ch, i, steps.length) }, ch);
       const need = stepNeeds(steps[i]), when = need.filter((k) => !condAt(k));
       return pool.map((e) => {
         const any = e.when?.length ? e.when : e.on ? [] : null;
@@ -701,11 +780,12 @@
   // A fixed encounter on a chapter's path (Snorlax, Rotom and its appliance forms, Spiritomb, Axew…). A run built now
   // holds it when all of the game's checks pass: no catch through it yet (once), the unlock it waits for, the items it
   // costs (spent only on a catch), the species it wants registered first, the time of day, its weather and a chance per
-  // run. Like the game's Pokédex, a spirit battle (it ends in a gift) and a shiny one-off are not sources.
+  // run. Like the game's Pokédex, a spirit battle (it ends in a gift) and a shiny one-off are not sources, nor is a Mega
+  // boss on the route (nocatch: it only leaves its stone), though it stays a battle of the run.
   // need/any are clock conditions as for route steps; req lists what the clock does not change.
   function staticSource(ch, step) {
     const adv = ADV(), dex = NS.Game.S.dex || {};
-    if (step?.kind !== 'static' || step.spirit || step.shiny || !Number.isInteger(step.id) || step.id <= 0 || (step.once && adv.gifts?.[step.once])) return null;
+    if (step?.kind !== 'static' || step.spirit || step.shiny || step.nocatch || !Number.isInteger(step.id) || step.id <= 0 || (step.once && adv.gifts?.[step.once])) return null;
     const req = [];
     if (step.after && !adv.gifts?.[step.after]) req.push({ after: step.after });
     if (step.needs) {
@@ -737,7 +817,7 @@
     for (let i = adv.node | 0; i < (adv.nodes?.length || 0); i++) {
       const node = adv.nodes[i];
       if (CATCH_TYPES.has(node?.type) || node?.type === 'trainer' || node?.type === 'gym') upto++;
-      if (node?.type === 'static' && !node.spirit && !node.shiny && Number.isInteger(node.id) && node.id > 0) out.push({ node, upto });
+      if (node?.type === 'static' && !node.spirit && !node.shiny && !node.nocatch && Number.isInteger(node.id) && node.id > 0) out.push({ node, upto });
     }
     return out;
   }
@@ -816,7 +896,7 @@
     const stamp = [unlocked, adv.chapter, phase, Math.floor(Date.now() / 60000)].join('|');
     if (spotCache.stamp !== stamp) spotCache = { stamp, maps: new Map() };
     // Berry shares follow a berry starting or running out, and a Pokédex berry species getting registered
-    const boost = berryMult('rare', reg) + ':' + berryMult('dex', reg), home = homeOf(reg), known = spotCache.maps.get(reg);
+    const boost = (rareBerry(reg)?.key || '') + ':' + berryMult('dex', reg), home = homeOf(reg), known = spotCache.maps.get(reg);
     if (known && known.boost === boost && !known.unreg.some((id) => regCaught(id, home))) return known.map;
     const map = new Map();
     const CH = NS.STORY.CHAPTERS;
@@ -884,7 +964,7 @@
         }
       }
     }
-    spotCache.maps.set(reg, { map, boost, unreg: berryMult('dex', reg) > 1 ? [...map.keys()].filter((id) => !regCaught(id, home)) : [] });
+    spotCache.maps.set(reg, { map, boost, unreg: berryMult('dex', reg) > 1 ? [...new Set([...map.keys()].map(drawBase))].filter((id) => !regCaught(id, home)) : [] });
     return map;
   }
   function spotIndex(reg) {
@@ -942,7 +1022,7 @@
   // A run holds the targets catchable here now only by chance when all of them are such fixed encounters: the best chance
   const pickChance = (species, targets) => { const hit = species.filter((s) => s.on && targets.has(s.id)); return hit.length && hit.every((s) => s.chance < 1) ? Math.max(...hit.map((s) => s.chance)) : 1; };
 
-  // ---------- Read-only encounter forecast (game v0.5.221) ----------
+  // ---------- Read-only encounter forecast (game v0.6.0) ----------
   // zonePool sorts and merges entries for display. A roll needs the original order and level ranges.
   // Never call nextWild, random, simulate, step or a save-mutating initialization method here.
   const previewInRegion = (id, ch) => (NS.FORMS?.baseOf(id) ?? id) <= (NS.STORY.regionOf(ch)?.dex?.[1] ?? 151);
@@ -957,18 +1037,24 @@
     }
     return chain;
   }
+  // The stage odds of an evolution line, weighed by the berries when boosted; like the game, a line the berries leave
+  // nothing of (Cheri, no Common stage) keeps its plain odds
   function previewStages(id, level, ch, boosted = true, bm = null) {
     const chain = previewChain(id, level, ch), odds = NS.CONFIG.STAGE_ODDS;
-    const entries = chain.map((id, i) => ({ id, p: odds[i] * (boosted ? previewBoost(id, ch, bm) : 1) }));
-    const total = entries.reduce((n, e) => n + e.p, 0);
+    let entries = chain.map((id, i) => ({ id, p: odds[i] * (boosted ? previewBoost(id, ch, bm) : 1) }));
+    let total = entries.reduce((n, e) => n + e.p, 0);
+    if (!(total > 0)) { entries = chain.map((id, i) => ({ id, p: odds[i] })); total = entries.reduce((n, e) => n + e.p, 0); }
     return entries.map((e) => ({ id: e.id, p: e.p / total }));
   }
   // The berry weight a species drawn in the chapter's region gets, with the berries bm sets (those working now if null)
   const previewBoost = (id, ch, bm = null) => boostOf(id, regionOfCh(ch), bm);
+  // Each table entry weighed by its line's berry weight; a table the berries leave nothing of is drawn plain, as in the
+  // game
   function previewBoostPool(pool, ch, bm = null) {
-    if (bm ? !(bm.rare > 1 || bm.dex > 1) : !berryOn(regionOfCh(ch))) return pool;
-    return pool.map((e) => ({ ...e, w: e.w * previewStages(e.id, e.max, ch, false)
+    if (bm ? !(bm.rare || bm.dex > 1) : !berryOn(regionOfCh(ch))) return pool;
+    const out = pool.map((e) => ({ ...e, w: e.w * previewStages(e.id, e.max, ch, false)
       .reduce((n, s) => n + s.p * previewBoost(s.id, ch, bm), 0) }));
+    return out.some((e) => e.w > 0) ? out : pool;
   }
   function previewAreas(areas, ch, lv) {
     const pool = [], game = NS.Game, story = NS.STORY;
@@ -1041,8 +1127,10 @@
     const key = NS.Adventure.habitatKey(node);
     // Habitat entries are unique numeric object keys: zonePool preserves their weights/ranges but sorts by probability.
     // All game habitats have eligible base entries on this verified build; restore numeric-key order for the draw.
+    // zonePool shows Vivillon as a pattern; the table holds it as the base species, which the order goes by.
     if (NS.HABITATS?.[key]) {
-      const pool = NS.Adventure.zonePool(node, ch, false, null, false, false).filter((e) => e.on && e.w > 0).sort((a, b) => a.id - b.id);
+      const pool = NS.Adventure.zonePool(node, ch, false, null, false, false).filter((e) => e.on && e.w > 0)
+        .map((e) => (drawBase(e.id) === VIVILLON ? { ...e, id: VIVILLON } : e)).sort((a, b) => a.id - b.id);
       if (pool.length) return pool.filter((e) => previewInNode(e.id, node));
     }
     let pool;
@@ -1090,10 +1178,14 @@
     let entries = [{ id: encounter.id, p: 1 }];
     if (node.way) entries[0].id = previewChain(encounter.id, encounter.level, node.dexCh ?? ch, true, Infinity).at(-1);
     else if (!node.event && (!node.phenom || local)) entries = previewStages(encounter.id, encounter.level, ch, true, bm);
+    // A drawn Vivillon then takes its pattern from the battle's number (FORMS.vivillonHere, a fixed roll); never a
+    // mythical
+    const pattern = (id) => { try { return !encounter.myth && NS.FORMS?.vivillonHere ? NS.FORMS.vivillonHere(id, number) ?? id : id; } catch { return id; } };
     const merged = new Map();
     for (const e of entries) {
       let id = e.id;
       while (!previewInNode(id, node) && game.PREVO[id]) id = game.PREVO[id].from;
+      id = pattern(id);
       merged.set(id, (merged.get(id) || 0) + e.p);
     }
     const cap = !encounter.myth && !node.event ? game.capFor({ reg: story.regionOf(ch)?.key }) : 0;
@@ -1101,13 +1193,13 @@
     return { kind: 'guess', level, entries: [...merged].map(([id, p]) => ({ id, p })) };
   }
   // The wild battles this run still numbers, in step order: the next number goes to the first wild node ahead whose
-  // battle has not started; a free roamer's node takes none
+  // battle has not started; a free roamer's node and a Mega Raid's take none
   function numberedAhead(adv = ADV()) {
     const nodes = Array.isArray(adv?.nodes) ? adv.nodes : [], out = [];
     let n = wildNext();
     for (let i = Math.max(0, adv.node | 0); i < nodes.length; i++) {
       const node = nodes[i];
-      if (node?.type !== 'wild' || (i === adv.node && adv.battle?.enemies?.[0]) || (!node.event && node.roamer && roamFree(node.roamer))) continue;
+      if (node?.type !== 'wild' || node.megaRaid || (i === adv.node && adv.battle?.enemies?.[0]) || (!node.event && node.roamer && roamFree(node.roamer))) continue;
       out.push({ i, n: n++ });
     }
     return out;
@@ -1239,9 +1331,13 @@
     }
     return best && !(best.items && direct) ? best : null;
   }
+  // An evolution can also wait for the time of day, one of the weathers in its list (Goodra), or for you to hold your
+  // device upside down (Malamar, CONFIG.FLIP_EVOLUTIONS)
   const evolveHow = (steps) => steps.map((s) => {
-    const time = NS.CONFIG?.TIME_EVOLUTIONS?.[s.to];
-    return (s.item ? itemName(s.item) : `Lv ${s.level}`) + (time ? ' ' + cond(time).icon : '') + (s.party ? ' + ' + rawName(s.party) : '');
+    const time = NS.CONFIG?.TIME_EVOLUTIONS?.[s.to], skies = Array.isArray(s.weather) ? s.weather : [];
+    return (s.item ? itemName(s.item) : `Lv ${s.level}`) + (time ? ' ' + cond(time).icon : '') +
+      (skies.length ? ' ' + skies.map((w) => cond(w).icon).join('/') : '') +
+      (NS.CONFIG?.FLIP_EVOLUTIONS?.[s.to] ? ' · ' + T().howFlip : '') + (s.party ? ' + ' + rawName(s.party) : '');
   }).join(' → ');
   // The nearest lower form held now on the side of a region, which can evolve before the queue brings another
   function ownedLower(id, reg) {
@@ -1251,10 +1347,12 @@
   // The form the queue hunts for a species: the lower form the same rule reaches it from, or the species itself when it
   // is held where the queue hunts it, a roamer or has no such lower form
   const queueId = (id) => (isRoamer(id) || ownedIn(id, queueReg) ? id : evolvePlan(id, hasSource(id))?.from ?? id);
-  // ---------- Pokédex ----------
+  // ---------- Pokédex (game v0.6.0) ----------
   // The national species in the game's regional Pokédex ranges, in its order. A form (Unown's letters, regional forms,
-  // event Pokémon) belongs to its base species and is listed only with the forms switch. Ownership comes from the game's
-  // own API, so daycare, underground and trading Pokémon count as they do there; an evolved descendant is not its parent.
+  // event Pokémon) belongs to its base species and is listed only with the forms switch; a form the game files under a
+  // region of its own (the Megas, under Kalos) is listed after that region's species, as the game's Pokédex does.
+  // Ownership comes from the game's own API, so daycare, underground and trading Pokémon count as they do there; an
+  // evolved descendant is not its parent.
   function dexBase(mon) {
     const id = mon.id;
     let base = id;
@@ -1269,19 +1367,39 @@
     return all.filter((r) => r.key === key);
   }
   function dexSpecies() {
-    const ranges = dexRegions().map((r) => r.dex), forms = new Map(), out = [];
+    const regions = dexRegions(), ranges = regions.map((r) => r.dex), forms = new Map(), regionForms = new Map(), out = [];
     for (const mon of NS.POKEDEX || []) {
       if (!Number.isInteger(mon?.id)) continue;
       const base = dexBase(mon);
-      if (base !== mon.id) forms.set(base, [...(forms.get(base) || []), mon]);
+      if (base === mon.id) continue;
+      let reg = null;
+      try { reg = NS.FORMS?.regionOf?.(mon.id) || null; } catch {}
+      if (reg) regionForms.set(reg, [...(regionForms.get(reg) || []), mon]);
+      else forms.set(base, [...(forms.get(base) || []), mon]);
     }
     for (const mon of NS.POKEDEX || []) {
       if (!Number.isInteger(mon?.id) || dexBase(mon) !== mon.id || !ranges.some(([a, b]) => mon.id >= a && mon.id <= b)) continue;
       out.push(mon);
       if (dexForms) out.push(...(forms.get(mon.id) || []));
     }
+    if (dexForms) for (const r of regions) out.push(...(regionForms.get(r.key) || []));
     return out;
   }
+  // A Mega (or Primal) form: reached with a stone, or given by the Legendary Mega Raid, never met in the wild
+  const isMegaId = (id) => { try { return !!NS.FORMS?.isMega?.(id); } catch { return false; } };
+  // A Vivillon pattern: the game gives the patterns of your part of the world (from the device's time zone) in the wild
+  // and when Spewpa evolves; the others come by trade, two of them in shiny raids too (Raids.RAID_FORMS)
+  function vivOf(id) {
+    try {
+      const F = NS.FORMS;
+      if (!F?.vivillonPool || F.baseOf(id) !== 666) return null;
+      if (NS.Raids?.RAID_FORMS?.[666]?.includes(id)) return { raid: true, away: true };
+      const local = F.vivillonPool().includes(id);
+      return { local, away: !local, tier: local ? F.vivillonTier(id) : null };
+    } catch { return null; }
+  }
+  // Forms no battle the queue can play gives: a Mega, and a Vivillon pattern of another part of the world
+  const noHunt = (id) => isMegaId(id) || !!vivOf(id)?.away;
   // A number finds exactly that Pokédex number; other text searches the name in the panel's language, the game's name
   // and its key, ignoring case and accents
   const fold = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -1308,22 +1426,26 @@
     return rows;
   }
   // Where a species comes from: its best spot in its hunting region, its roaming or legend zone state, and what to queue
-  // for it (itself, or a lower form you evolve). An owned species is never queued.
+  // for it (itself, or a lower form you evolve). An owned species is never queued; neither is a Mega, which no wild
+  // battle gives, nor a Vivillon pattern from another part of the world, which only trades give.
   function dexSource(id, owned) {
     const reg = queueReg(id), roam = isRoamer(id), r = roam ? roamInfo(id) : null, zone = roam ? null : zoneInfo(id);
-    const spots = regionOpen(reg) ? roam ? roamSpots(id) : spotIndex(reg).get(id) || [] : [];
+    const fixed = noHunt(id);
+    const spots = fixed || !regionOpen(reg) ? [] : roam ? roamSpots(id) : spotIndex(reg).get(id) || [];
     const best = spots.reduce((a, b) => !a || spotRate(b) > spotRate(a) || (spotRate(b) === spotRate(a) && shownRate(b) > shownRate(a)) ? b : a, null);
     // A legend zone's Pokémon waits in the queue until the game opens its zone
     const huntable = roam ? r.unlocked && !r.caught && regionOpen(reg) : zone ? regionOpen(reg) && !zone.spent : spots.length > 0;
     // The species to queue for this row: its lower form when you evolve it yourself, else itself when it has a source
-    const plan = owned || roam || zone ? null : evolvePlan(id, huntable);
+    const plan = owned || roam || zone || fixed ? null : evolvePlan(id, huntable);
     const add = owned ? null : plan ? plan.from : huntable ? id : null;
     return { reg, huntable, plan, add, spot: best, zone, roamerCaught: !!r?.caught, queued: add != null && inQueue(add) };
   }
   function dexEntries() { return dexList().map((r) => Object.assign(r, dexSource(r.id, r.owned))); }
   // How the game hands out a Pokémon outside the wild, read from the tables its own Pokédex "where to find" list uses:
   // story gifts (a calmed spirit's too), story eggs, revived fossils, eggs found on a route, trades, Game Corner prizes,
-  // daycare eggs, honey trees, the weather a form hatches in, Arceus plates and the world boss. Shown, never automated.
+  // daycare eggs, honey trees, the weather a form hatches in, Arceus plates and the world boss; and since v0.6.0 Mega
+  // stones and raids, Vivillon patterns, Furfrou trims, Zygarde Cells, Spiky-eared Pichu eggs, Hordes and the shiny ✦
+  // tier. Shown, never automated.
   let howCache = null, howBranchStamp = '', howBranches = [];
   // A few story gifts have live getters selected by the starter. Rebuild only when their exposed choices change.
   const howBranchKey = () => howBranches.map((s) => s.gift?.choices?.join(',') || '').join('|');
@@ -1358,18 +1480,19 @@
     howBranchStamp = howBranchKey();
     return (howCache = map);
   }
-  // Availability is live, not part of the static index: claiming one gift must not hide another source.
+  // Availability is live, not part of the static index: claiming one gift must not hide another source. A source built
+  // with its own state (done, locked) keeps it.
   function howState(h) {
-    const adv = ADV(), done = !!(h.once && adv.gifts?.[h.once] || h.trade && NS.Game.S.npcTrades?.includes(h.trade));
+    const adv = ADV(), done = !!(h.done || h.once && adv.gifts?.[h.once] || h.trade && NS.Game.S.npcTrades?.includes(h.trade));
     let chosen = adv.gifts?.[h.starterKey];
     if (h.starterKey && NS.STORY.starterOf) chosen = NS.STORY.starterOf(h.starterKey, h.starterChoices);
     const blocked = !!h.starter && Number.isInteger(chosen) && !h.starter.includes(chosen);
-    const locked = h.k === 'later' || h.ch != null && (h.ch > (adv.unlocked | 0) || !regionOpen(regionOfCh(h.ch))) ||
+    const locked = h.locked || h.k === 'later' || h.ch != null && (h.ch > (adv.unlocked | 0) || !regionOpen(regionOfCh(h.ch))) ||
       !!h.regions?.length && !h.regions.some(regionOpen) || !!h.badge && !adv.badges?.includes(h.badge) || !!h.starter && !Number.isInteger(chosen);
     return { ...h, done, blocked, locked: !!locked };
   }
   // The first chapter you have not reached where a species is wild or a fixed encounter, rebuilt once an hour like the
-  // game's own Pokédex list
+  // game's own Pokédex list. A fixed encounter that cannot be caught (a chapter's Mega boss, nocatch) is not one.
   let laterCache = { stamp: '', map: null };
   function laterIndex() {
     const from = (ADV().unlocked | 0) + 1, stamp = from + '|' + Math.floor(gameNow() / HOUR);
@@ -1379,7 +1502,7 @@
       if (!CH[ch] || CH[ch].league) continue;
       const steps = (CH[ch].steps || []).filter((s) => s.kind === 'route');
       steps.forEach((s, i) => { if (s.wild !== 0) for (const e of stepPool(ch, steps, i)) add(e.id, ch, s); });
-      for (const s of CH[ch].steps || []) if (s.kind === 'static' && !s.spirit && !s.shiny && Number.isInteger(s.id) && s.id > 0) add(s.id, ch, s);
+      for (const s of CH[ch].steps || []) if (s.kind === 'static' && !s.spirit && !s.shiny && !s.nocatch && Number.isInteger(s.id) && s.id > 0) add(s.id, ch, s);
     }
     laterCache = { stamp, map };
     return map;
@@ -1397,9 +1520,99 @@
     if (family) list.push({ k: 'family', from: family });
     if ((NS.POKEDEX || []).find((m) => m.id === id)?.unique) list.push({ k: 'unique' });
     const link = evoLink(id);
-    if (link) list.push({ k: 'evolve', from: link.from });
+    if (link) {
+      // The game never evolves a flip evolution (Inkay) by itself; a time or weather evolution waits for its phase or sky
+      const time = C.TIME_EVOLUTIONS?.[id], skies = (link.weather || []).map((k) => cond(k).name).join(' / ');
+      const detail = [time && cond(time).name, skies, C.FLIP_EVOLUTIONS?.[id] && T().howFlip].filter(Boolean).join(' · ');
+      list.push({ k: 'evolve', from: link.from, ...(detail ? { detail } : {}) });
+    }
+    list.push(...kalosHow(id, base));
     const rank = (h) => h.done || h.blocked ? 2 : h.locked ? 1 : 0;
     return list.map(howState).sort((a, b) => rank(a) - rank(b));
+  }
+  // The ways v0.6.0 added, each read from the game's own data
+  function kalosHow(id, base) {
+    const out = [], C = NS.CONFIG || {}, G = NS.Game, LZm = LZ();
+    const kalosDone = () => { try { return !!G.regionDone?.('kalos'); } catch { return false; } };
+    let kalosCh;
+    try { kalosCh = Math.max(0, NS.STORY.firstChapterOf('kalos')); } catch { kalosCh = undefined; }
+    try {
+      if (isMegaId(id)) {
+        // Legendary Megas come from the Tuesday raid's tier I reward (Adventure's Elite reward "capture" makes the Mega
+        // itself); the others from Mega Evolving a rank 0 Pokémon with the stone, which story bosses, the Underground and
+        // the chapters' Mega Raids give. A chapter's Mega Raid boss is never caught.
+        const MR = NS.MegaRaid;
+        if (MR?.BOSSES?.includes(id)) {
+          out.push({ k: 'megaLegend', base, week: MR.boss?.() === id, locked: !MR.unlocked?.() });
+          // Its shiny is the catch at the end of the raid, once its last tier is won
+          const stage = LZm?.chromaOn ? +LZm.chromaStage(id) || 0 : 0;
+          if (MR.on?.()) out.push({ k: 'chromaMega', done: stage >= 3, locked: stage < 2 });
+        }
+        const gem = NS.Mega?.byMega?.[id]?.key || (NS.MEGA_GEMS || []).find((g) => g.mega === id)?.key;
+        if (gem) {
+          out.push({ k: 'mega', base, gem });
+          (NS.STORY.CHAPTERS || []).forEach((c, ch) => (c?.steps || []).forEach((s) => {
+            if (s.reward?.items?.includes(gem)) out.push({ k: 'megaStory', gem, ch, s, once: s.once });
+          }));
+          if (C.UNDERGROUND?.MEGA_STONES?.KEYS?.includes(gem)) out.push({ k: 'megaUnder', gem, locked: !kalosDone() });
+          for (const r of NS.MegaChapters?.RAIDS || []) {
+            if (r.key !== gem) continue;
+            let ch = null;
+            try { ch = NS.MegaChapters.chapterOf(r.key); } catch {}
+            out.push({ k: 'megaRaid', gem, ch: Number.isInteger(ch) && ch >= 0 ? ch : undefined, place: r.at?.[0] || r.chapter, when: r.when, locked: !kalosDone() });
+          }
+        }
+        return out;
+      }
+      // The shiny of an area's legendary: the ✦ tier after Elite V (a Legendary Mega Raid's after its last tier)
+      const z = LZm?.get?.(id);
+      if (z && z.id === id && !z.wb && !z.mch && LZm.chromaOn?.()) {
+        const stage = +LZm.chromaStage(id) || 0;
+        out.push({ k: 'chroma', done: stage >= 3, locked: stage < 1 });
+      }
+      // Zygarde: its zone's condition asks for Cells, which wild battles in Kalos drop once you own Xerneas and Yveltal
+      const cells = C.CELLS, conds = z?.cond ? [z.cond, ...(z.cond.list || [])] : [];
+      if (cells && conds.some((q) => q.item === cells.item)) {
+        const have = Math.min(cells.need, +G.keyHeld?.(cells.item) || 0), owns = cells.owns || [];
+        out.push({ k: 'cells', have, need: cells.need, owns, done: have >= cells.need, locked: !regionOpen(cells.region) || !owns.every((o) => inDex(o)) });
+      }
+      const viv = vivOf(id);
+      if (viv?.raid) out.push({ k: 'raidForm', base, locked: !kalosDone() });
+      else if (viv) out.push(viv.local ? { k: 'viv', tier: viv.tier, ch: kalosCh } : { k: 'vivAway' });
+      for (const [up, row] of Object.entries(C.FURFROU_TRIMS || {})) {
+        const hates = Object.entries(row || {}).filter(([, to]) => to === id).map(([dn]) => dn);
+        if (hates.length) out.push({ k: 'trim', up, hates, ch: kalosCh });
+      }
+      const spiky = C.PENSION?.SPIKY_PICHU;
+      if (spiky?.form === id) out.push({ k: 'spiky', parents: spiky.parents || [], rate: spiky.rate, locked: !G.pensionUnlocked?.() });
+      if (C.HORDE?.ONLY?.includes(id)) out.push({ k: 'horde' });
+    } catch {}
+    return out;
+  }
+  // The text of a source kalosHow adds; howMethodText falls back to it
+  function dexMethodText(h) {
+    const t = T(), stone = () => tr(itemName(h.gem)), name = (o) => rawName(o);
+    switch (h?.k) {
+      case 'mega': return t.howMega(name(h.base), stone());
+      case 'megaStory': return t.howMegaStory(stone(), `${placeName(h.ch)} · ${tr(h.s.name)}`);
+      case 'megaUnder': return t.howMegaUnder(stone());
+      case 'megaRaid': return t.howMegaRaid([h.ch != null ? placeName(h.ch) : '', tr(h.place || '')].filter(Boolean).join(' · '), cond(h.when).name, stone());
+      case 'megaLegend': return t.howMegaLegend(name(h.base)) + (h.week ? ` · ${t.howWeek}` : '');
+      case 'chroma': return t.howChroma;
+      case 'chromaMega': return t.howChromaMega;
+      case 'cells': return t.howCells(h.owns.map(name).join(lang === 'zh' ? '和' : ' and '), h.have, h.need);
+      case 'viv': return t.howVivHere(name(665), t.vivTiers[h.tier] || '');
+      case 'vivAway': return t.howVivAway;
+      case 'raidForm': return t.howRaidForm(name(h.base));
+      case 'trim': {
+        let likes = null, flavors = null;
+        try { likes = NS.Tastes?.LIKES?.(); flavors = NS.Tastes?.FLAVOR?.(); } catch {}
+        return t.howTrim(likes?.[h.up] || h.up, h.hates.map((k) => flavors?.[k] || k).join(' / '));
+      }
+      case 'spiky': return t.howSpiky(h.parents.map(name).join(' / '), Math.round((+h.rate || 0) * 1000) / 10);
+      case 'horde': return t.howHorde;
+      default: return null;
+    }
   }
   const pendingQueue = () => queue.filter((e) => !isDone(e));
   const qKey = (e) => e.id + ':' + e.reg;
@@ -1525,13 +1738,16 @@
   // Runs that keep missing a target: try other entries for a while. A roamer is skipped until the game moves it.
   const skipFor = (id) => { const at = isRoamer(id) && roamInfo(id).at; return at ? Math.max(60000, at.until - gameNow()) : 10 * 60000; };
 
-  // ---------- Legend zones ----------
+  // ---------- Legend zones (game v0.6.0) ----------
   // A legend zone (the legendary panels on the map) holds one legendary, or one of its forms a week. Once you go in, the
   // game repeats the zone by itself, win or lose, until that Pokémon is caught or the zone's time window shuts, then goes
   // back to the chapter you came from. The queue goes in only in the game's own "open" state: a wall inscription, a
-  // closed time or moon window and an unmet condition wait for you or the clock. The world boss is not hunted.
+  // closed time or moon window and an unmet condition wait for you or the clock (Kalos adds a Cell count, hatched eggs,
+  // knock-outs and an Elite item; the game's own progress text says which). The world boss is not hunted, nor the
+  // Legendary Mega Raid (LegendZones.MEGA_ZONES, which zoneOf also returns: never "open", a weekly Elite-like raid) or a
+  // chapter's Mega Raid (mch), whose boss cannot be caught.
   const LZ = () => { try { return NS.LegendZones || null; } catch { return null; } };
-  const zoneFor = (id) => { try { const z = LZ()?.zoneOf(id); return z && !z.wb ? z : null; } catch { return null; } };
+  const zoneFor = (id) => { try { const z = LZ()?.zoneOf(id); return z && !z.wb && !z.mega && !z.mch ? z : null; } catch { return null; } };
   const ZONE_LOSSES = 5;
   let zoneRun = null;          // the zone the queue went into on this page: { ref, zone, foe, back, where, nodes, lost, tries }
   const zoneLost = new Set();  // Pokémon it gave up on, until queue hunting is switched off and on
@@ -1669,6 +1885,11 @@
     if (isOff() || warned()) { shutDown(); return false; }
     const adv = ADV(), catchUp = NS?.CatchUp, mode = moveMode();
     if (!ownsGameLock() || !mode || !adv || document.hidden || restoring || catchUp?.held || catchUp?.pending || catchUp?.busy || adv.paused) return false;
+    // A horde (CONFIG.HORDE) is one battle of 5 wild Pokémon under one wild number, each caught as it falls: no move
+    // cuts it short, which would hand that number back and lose the catches still to come. Only shiny steering leaving
+    // a shiny still standing in it (to meet it again where a fresh run gives a target) may go.
+    const b = adv.battle;
+    if (b?.horde && !(mode === 'shiny' && landing?.live && b.enemies?.some((e) => e?.shiny && e.hp > 0))) return false;
     if (mode === 'shiny') return shinyAuto && !special(adv);
     if (mode === 'back') return !special(adv) || ownZone(adv);
     // Inside an event, League, tower or legend zone nothing moves, except the queue leaving a zone it went into
@@ -1892,14 +2113,22 @@
     });
   }
 
-  // ---------- Wild shinies (game v0.5.221) ----------
-  // A wild battle of a chapter run takes the save's next number (S.wildN) as it starts; a free roamer, an event and a
-  // legend zone take none. The number fixes the battle: fixedRoll('wild', n) under the region's shiny rate (doubled once
-  // that region's Pokédex is complete) times the shiny berry makes it shiny, fixedRoll('wildsp', n, …) draws the species
-  // from the step's table, and fixedRoll('wildcatch', n, …) shakes the one ball thrown after a won wild battle. Only the
-  // evolution stage is random. Leaving the chapter while its latest wild battle is on hands the number back to the next
-  // wild battle. Read only: nothing here takes a number.
+  // ---------- Wild shinies (game v0.6.0) ----------
+  // A wild battle of a chapter run takes the save's next number (S.wildN) as it starts; a free roamer, an event, a
+  // legend zone and a Mega Raid (a zone too) take none. The number fixes the battle: fixedRoll('wild', n) under the
+  // region's shiny rate (doubled once that region's Pokédex is complete) times the shiny berry makes it shiny,
+  // fixedRoll('wildsp', n, …) draws the species from the step's table, fixedRoll('vivillon', n, …) a Vivillon's pattern,
+  // and fixedRoll('wildcatch', n, …) shakes the one ball thrown after a won wild battle. Only the evolution stage is
+  // random, and whether the battle is a horde (Math.random, once Kalos is reached): a horde is five of the drawn species
+  // with the same number, one of them (at random) shiny when the battle is. Leaving the chapter while its latest wild
+  // battle is on hands the number back to the next wild battle. Read only: nothing here takes a number.
   const wildNext = () => { const S = NS.Game.S; return Number.isFinite(S.wildN) ? S.wildN : Math.max(0, Math.floor(+S.stats?.battles || 0)); };
+  // The shiny of a numbered wild battle on now, or null: the one enemy of an ordinary battle, or the shiny member of a
+  // horde (at a random place, the only one carrying the number) while it still stands
+  function liveShiny(b) {
+    if (b?.kind !== 'wild' || !Number.isInteger(b.wk) || !Array.isArray(b.enemies)) return null;
+    return b.horde ? b.enemies.find((e) => e?.shiny && e.hp > 0) || null : b.enemies[0]?.shiny ? b.enemies[0] : null;
+  }
   // The number the first wild battle after a restart or chapter switch made now takes
   function wildAfterMove() {
     const b = ADV()?.battle, n = wildNext();
@@ -1994,7 +2223,7 @@
   // far in every opened region.
   function shinyForecast() {
     const adv = ADV(), reg = curRegion(), w = wildNext(), base = shinyBase(reg), mult = berryMult('shiny', reg), b = adv.battle;
-    const live = !special(adv) && b?.kind === 'wild' && Number.isInteger(b.wk) && b.enemies?.[0]?.shiny ? { n: b.wk, id: b.enemies[0].id } : null;
+    const sh = special(adv) ? null : liveShiny(b), live = sh ? { n: b.wk, id: sh.id } : null;
     const top = topBerry('shiny'), tm = top ? +top[1].mult || 1 : 1, regs = openRegions();
     const floor = Math.min(base, ...regs.map(shinyBase).filter((r) => r > 0));
     const any = Math.max(0, ...regs.map(shinyRate)), wide = Math.min(1, base * Math.max(mult, tm));
@@ -2051,7 +2280,7 @@
     try {
       if (!adv || special(adv)) return null;
       const b = adv.battle;
-      if (b?.kind === 'wild' && Number.isInteger(b.wk) && b.enemies?.[0]?.shiny) return { i: adv.node | 0, n: b.wk };
+      if (liveShiny(b)) return { i: adv.node | 0, n: b.wk };
       const next = landNext();
       if (!next) return null;
       if (!shinyAt(next.n, regionOfCh(adv.chapter), next.mult)) return { i: -1, n: next.n, away: shinyElsewhere(next.n, next.mult) || [] };
@@ -2093,31 +2322,36 @@
     return m > 1 && pace && berryLeft('capture', reg) < (n - wildNext()) / pace * HOUR ? 1 : m;
   }
   // ---------- Draw berries ----------
-  // The rare and Pokédex berries change which species a wild battle draws, not whether it is shiny: the game weighs the
-  // table by them as the battle starts. Battle n meets, in a region, each one working now while it lasts until then (at
-  // the recent pace, and no sooner than `after` ms from now for a draw at a later moment), and the berries eaten for it
-  // (draws, their keys), unless eaten on the side an unfinished link leaves from, where they do nothing in the region it
-  // opened.
+  // The rare-family berries (Cheri, Bluk, Nanab) and the Pokédex berry change which species a wild battle draws, not
+  // whether it is shiny: the game weighs the table by them as the battle starts. Battle n meets, in a region, each one
+  // working now while it lasts until then (at the recent pace, and no sooner than `after` ms from now for a draw at a
+  // later moment), and the berries eaten for it (draws, their keys), unless eaten on the side an unfinished link leaves
+  // from, where they do nothing in the region it opened. One family holds one buff, so a rare-family berry eaten
+  // replaces the one working. As { rare: key or null, dex: multiplier } (boostOf).
   const DRAW_FAMILIES = ['rare', 'dex'];
   function drawBoosts(n, reg, draws = [], after = 0) {
-    const pace = pacePerHour(), wait = Math.max(after, pace ? Math.max(0, n - wildNext()) / pace * HOUR : 0), out = {};
-    for (const f of DRAW_FAMILIES) { const m = berryMult(f, reg); out[f] = m > 1 && berryLeft(f, reg) <= wait ? 1 : m; }
+    const pace = pacePerHour(), wait = Math.max(after, pace ? Math.max(0, n - wildNext()) / pace * HOUR : 0);
+    const lasts = (f) => berryLeft(f, reg) > wait;
+    const out = { rare: lasts('rare') ? rareBerry(reg).key : null, dex: lasts('dex') ? berryMult('dex', reg) : 1 };
     for (const key of draws) {
       const b = NS.CONFIG?.BUFF_BERRIES?.[key];
-      if (b && DRAW_FAMILIES.includes(b.family) && berryFits(reg)) out[b.family] = Math.max(out[b.family], +b.mult || 1);
+      if (!b || !berryFits(reg)) continue;
+      if (b.family === 'rare') out.rare = key;
+      else if (b.family === 'dex') out.dex = Math.max(out.dex, +b.mult || 1);
     }
     return out;
   }
+  // Whether battle n meeting `meets` (drawBoosts) already has what berry `key` would give its draw
+  const drawHas = (meets, key) => { const b = NS.CONFIG?.BUFF_BERRIES?.[key]; return !b || (b.family === 'rare' ? meets.rare === key : meets[b.family] >= (+b.mult || 1)); };
   const heldCount = (key) => { try { return Math.max(0, +NS.Game.itemCount(key) || 0); } catch { return 0; } };
-  // The draw berries to list what battle n gives with: of each family the strongest in the bag, when it weighs the draw
-  // more than what battle n meets; each alone, then both. The first, none.
+  // The draw berries to list what battle n gives with, those in the bag that change what it meets: each rare-family
+  // berry (they work differently, none is the strongest) and the strongest Pokédex berry; each alone, then each
+  // rare-family one with the Pokédex one. The first, none.
   function drawWorlds(n) {
-    const keys = [], meets = drawBoosts(n, curRegion());
-    for (const f of DRAW_FAMILIES) {
-      const top = topBerry(f);
-      if (top && heldCount(top[0]) > 0 && +top[1].mult > meets[f]) keys.push(top[0]);
-    }
-    return [[], ...keys.map((k) => [k]), ...(keys.length > 1 ? [keys] : [])];
+    const meets = drawBoosts(n, curRegion()), B = NS.CONFIG?.BUFF_BERRIES || {};
+    const rare = Object.keys(B).filter((k) => B[k]?.family === 'rare' && heldCount(k) > 0 && !drawHas(meets, k));
+    const top = topBerry('dex'), dex = top && heldCount(top[0]) > 0 && !drawHas(meets, top[0]) ? top[0] : null;
+    return [[], ...rare.map((k) => [k]), ...(dex ? [[dex], ...rare.map((k) => [k, dex])] : [])];
   }
   // The draw berries steering can eat for battle n: those its pick needs, in the bag, with steering on
   const landDraw = (n) => (shinyAuto && n !== pickOff ? (choiceAt(n)?.draws || []).filter((k) => heldCount(k) > 0) : []);
@@ -2204,7 +2438,7 @@
     const adv = ADV();
     if ((!shinyPicks.size && !shinyChoices.length) || !adv || special(adv)) return null;
     const w = wildNext(), b = adv.battle;
-    const live = b?.kind === 'wild' && Number.isInteger(b.wk) && b.wk === w - 1 && b.enemies?.[0]?.shiny ? b.enemies[0] : null;
+    const live = b?.wk === w - 1 ? liveShiny(b) : null;
     const next = live ? { n: b.wk, mult: 1, berry: null } : landNext();
     if (!next) return null;
     const ids = landIds(next.n);
@@ -2375,7 +2609,8 @@
   // Consumables box after the usual 1.5–4 second wait, so the game's own handler eats it with its own checks. One
   // battle gets two tries at most.
   const BERRY_TRIES = 2;
-  const berryCell = (key) => document.querySelector(`#bag-panel .bag-cell[data-k="${key}"]`);
+  // The game lists every buff berry there, one you hold none of as an empty cell
+  const berryCell = (key) => document.querySelector(`#bag-panel .bag-cell[data-k="${key}"]:not(.empty)`);
   function berryDue() {
     const f = shinyForecast(), h = berryAims(f)[0];
     return h ? { f, ...berryWhen(h, f, pacePerHour()) } : null;
@@ -2453,8 +2688,8 @@
   // shiny.
   function drawDue(plan) {
     if (plan.live || !plan.draws?.length) return null;
-    const meets = drawBoosts(plan.n, curRegion()), B = NS.CONFIG.BUFF_BERRIES;
-    const key = plan.draws.find((k) => meets[B[k].family] < +B[k].mult);
+    const meets = drawBoosts(plan.n, curRegion());
+    const key = plan.draws.find((k) => !drawHas(meets, k));
     if (!key) return null;
     const span = eatSpan(pacePerHour());
     return { key, n: plan.n, now: plan.n - plan.w <= span, at: plan.n - span };
@@ -2662,8 +2897,8 @@
   // The game's own rarity tiers: Rare, Legendary and Unique, those it gives an Ultra or Master Ball
   const rareTier = (id) => { try { return ['rare', 'legendary', 'unique'].includes(NS.Game.tierOf(id)?.key); } catch { return false; } };
   // The rows of what battle n can catch: those worth catching (the pick, the targets in order, the guide's
-  // recommendations by rank, then the Rare ones, those whose shiny the save lacks first: a shiny's stats are 10% higher,
-  // so one the save holds is worth another; on a tie, those needing no berry, then those caught now before those caught
+  // recommendations by rank, then the Rare ones, those whose shiny the save lacks first: the shiny stat bonus grows with
+  // the species of a region's Shiny Pokédex, so a second one adds nothing; on a tie, those needing no berry, then those caught now before those caught
   // later) or, with all, every line after them; with both counts. With later, the lines battle n gives in reach only at
   // another time of day, weather or tide in the next 24 hours join (ahead), each at its earliest moment. Then those only
   // draw berries in the bag give now (drawWorlds), each with the berries it needs (draws), fewest first. opts holds
@@ -2769,7 +3004,7 @@
     return shinyRecCache.list.filter((r) => !shinyHeld(r.target));
   }
 
-  // ---------- Game Corner slots (game v0.5.221) ----------
+  // ---------- Game Corner slots (game v0.6.0) ----------
   // A spin's three stops come from fixedRoll('slot', `${bet}x${tier}:${count}`, reel): one count per bet multiplier,
   // shared by every Game Corner and moved on only by a spin at that bet. The game always plays tier 3, all five lines:
   // its tier starts at 3 and the only call that sets it passes the current one. A reel shows its stop and the two
@@ -2829,13 +3064,13 @@
     return out;
   }
 
-  // ---------- Game Corner pachinko (game v0.5.221) ----------
+  // ---------- Game Corner pachinko (game v0.6.0) ----------
   // The hole in the middle sometimes keeps a ball and gives an item: fixedRoll('mys', balls it kept so far) on the game's
   // weighted table; a stone takes fixedRoll('mys', n, 1) among the shop's stones, and an EXP candy steps down to the
   // largest one the shop sells. Every kept ball counts, however it got there. Which ball the hole keeps is the physics
   // (Math.random): only balls a reload interrupted are settled by their shot number, so shots are not forecast.
   const PACHI_BOX = [
-    [['exp-candy-s', 19], ['berry-oran', 17], ['berry-pecha', 9], ['razz-berry', 8.5]],
+    [['exp-candy-s', 19], ['berry-oran', 17], ['berry-pecha', 9], ['cheri-berry', 8.5]],
     [['exp-candy-m', 10], ['pinap-berry', 5], ['lansat-berry', 5], ['berry-sitrus', 5]],
     [['stone', 4], ['golden-razz-berry', 3], ['nanab-berry', 3], ['enigma-berry', 3], ['rowap-berry', 3]],
     [['rare-candy', 1], ['exp-candy-xl', 0.5], ['starf-berry', 1.5], ['belue-berry', 2.5]],
@@ -2883,19 +3118,28 @@
     return { ...pachiScan, shots };
   }
 
-  // ---------- Drop stats (game v0.5.221) ----------
+  // ---------- Drop stats (game v0.6.0) ----------
   // What the game's own counters gained since this chapter started here, or since a reset: battles, catches, eggs
-  // hatched, prize money (Game.earn), coins, and every item into the bag, bought ones too. EXP has no counter: each
-  // team member's level and progress is read every tick, with xpForNext for the levels in between, so EXP lost at the
-  // level cap does not count. Kept in cc-drops: a reload carries on for the same trainer and chapter.
+  // hatched, prize money (Game.earn), coins, and every item into the bag, bought ones too. Mega Stones never reach the
+  // bag: the game keeps each one's [held, used] count in S.mega (g normal, s shiny), and their sum only grows. EXP has
+  // no counter: each team member's level and progress is read every tick, with xpForNext for the levels in between, so
+  // EXP lost at the level cap does not count. Kept in cc-drops: a reload carries on for the same trainer and chapter.
   const DROP_COUNTS = ['battles', 'caught', 'hatched', 'earned', 'coinIn'];
   const dropsState = (v) => (v && typeof v === 'object' && typeof v.who === 'string' && Number.isFinite(v.at) && Number.isFinite(v.xp)
     && v.base && typeof v.base === 'object' && v.team && typeof v.team === 'object' ? v : null);
   let drops = dropsState(store.get('drops', null));
   function dropCounts() {
-    const st = NS.Game.S.stats || {}, out = { items: {} };
+    const S = NS.Game.S, st = S.stats || {}, out = { items: {}, megas: {} };
     for (const k of DROP_COUNTS) out[k] = Math.max(0, Math.floor(+st[k] || 0));
     for (const [id, n] of Object.entries(st.itemIn && typeof st.itemIn === 'object' ? st.itemIn : {})) if (+n > 0) out.items[id] = Math.floor(+n);
+    // A shiny Mega Stone counts under its key with a trailing *
+    for (const [side, mark] of [['g', ''], ['s', '*']]) {
+      const held = S.mega?.[side];
+      for (const [key, v] of Object.entries(held && typeof held === 'object' ? held : {})) {
+        const n = Array.isArray(v) ? Math.max(0, Math.floor(+v[0] || 0)) + Math.max(0, Math.floor(+v[1] || 0)) : 0;
+        if (n > 0) out.megas[key + mark] = n;
+      }
+    }
     return out;
   }
   // The EXP one Pokémon took in between two readings: the rest of its old level, the levels between, its new progress
@@ -2920,8 +3164,10 @@
     // A counter the game started over counts again from nought
     const now = dropCounts(), base = drops.base;
     for (const k of DROP_COUNTS) if (!Number.isFinite(base[k])) base[k] = now[k]; else if (now[k] < base[k]) base[k] = 0;
-    if (!base.items || typeof base.items !== 'object') base.items = { ...now.items };
-    for (const [id, n] of Object.entries(base.items)) if (!((now.items[id] || 0) >= n)) base.items[id] = 0;
+    for (const k of ['items', 'megas']) {
+      if (!base[k] || typeof base[k] !== 'object') base[k] = { ...now[k] };
+      for (const [id, n] of Object.entries(base[k])) if (!((now[k][id] || 0) >= n)) base[k][id] = 0;
+    }
     // A member that joins the team counts from its first reading
     const mons = new Map((S.mons || []).map((m) => [m.uid, m])), team = {};
     for (const uid of Array.isArray(S.team) ? S.team : []) {
@@ -2934,52 +3180,62 @@
     drops.team = team;
     if (JSON.stringify(drops) !== before) store.set('drops', drops);
   }
-  // What came in so far: the counts, the items by how many came in, and the shinies caught or hatched since the start
+  // What came in so far: the counts, the items and the Mega Stones ([key, shiny, n]) by how many came in, and the
+  // shinies caught or hatched since the start
   function dropGains() {
     if (!drops) return null;
     const now = dropCounts(), base = drops.base, out = { ms: Math.max(0, Date.now() - drops.at), xp: Math.round(drops.xp) };
     for (const k of DROP_COUNTS) out[k] = Math.max(0, now[k] - (base[k] || 0));
-    out.items = Object.entries(now.items).map(([id, n]) => [id, n - (+base.items?.[id] || 0)]).filter(([, n]) => n > 0)
+    const gained = (k) => Object.entries(now[k]).map(([id, n]) => [id, n - (+base[k]?.[id] || 0)]).filter(([, n]) => n > 0)
       .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+    out.items = gained('items');
+    out.megas = gained('megas').map(([id, n]) => [id.replace(/\*$/, ''), id.endsWith('*'), n]);
     out.shiny = (NS.Game.S.mons || []).filter((m) => m.shiny && +m.caughtAt >= drops.at).length;
     return out;
   }
   const resetDrops = () => { drops = null; trackDrops(); };
 
-  // ---------- Eggs (game v0.5.221) ----------
-  // Read-only daycare forecast (was Egg Stargazing). Egg #k is shiny when fixedRoll('egg', k) < rate;
-  // fixedRoll('egg', k, 1) picks the laying parent. Tables are the game's PENSION config.
+  // ---------- Eggs (game v0.6.0) ----------
+  // Read-only daycare forecast (was Egg Stargazing). Egg #k: fixedRoll('egg', k, 1) picks the laying parent,
+  // fixedRoll('egg', k, 2) makes a Pichu egg from Pikachu or Raichu the Spiky-eared Pichu, and the egg is shiny when
+  // fixedRoll('egg', k) < rate. Who lays and what follow the game's own data, read live: its PENSION config, its
+  // pre-evolutions (Game.PREVO), rarities (Game.DEX), form eggs (FORMS.LIST) and regions (STORY.REGIONS).
   const EGG_DITTO = 132;
   const EGG_BASE = 1 / 512;     // base shiny rate
   const EGG_PARENT = 1 / 16;    // the laying parent is shiny (including a second Ditto)
   const EGG_PARENT_OLD = 0.1;   // eggs laid by older game versions
   const EGG_BERRY = 2;          // Ditto ate a Belue Berry: rate x2
-  const EGG_NO_EGG = new Set([137, 233, 474, 442, 479, 47901, 47902, 47903, 47904, 47905, 556]);
   // v0.5.22 QUEST_EGG exceptions, keyed by the HABITATS quest recorded in adv.gifts.
   const EGG_QUEST_EGG = { 442: 'spiritomb', 479: 'rotom-tv', 47901: 'rotom-heat', 47902: 'rotom-wash', 47903: 'rotom-frost', 47904: 'rotom-fan', 47905: 'rotom-mow' };
-  const EGG_LAYS = { 490: 489, 489: 489 };
-  const EGG_FORM_EGG = { 41201: 41201, 41202: 41202, 41301: 41201, 41302: 41202, 47901: 47901, 47902: 47902, 47903: 47903, 47904: 47904, 47905: 47905, 58501: 58501, 58502: 58502, 58503: 58503, 58601: 58501, 58602: 58502, 58603: 58503 };
-  const EGG_REGIONS = { kanto: [1, 151], johto: [152, 251], hoenn: [252, 386], sinnoh: [387, 493], unova: [494, 649] };
-  const eggRange = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-  const EGG_LEGEND = new Set([...eggRange(144, 146), 150, 151, ...eggRange(243, 245), ...eggRange(249, 251), ...eggRange(377, 386), ...eggRange(480, 494), ...eggRange(638, 649)]);
-  // Pre-evolution map (child:parent, from the game's EVOLUTIONS), used to work out what hatches
-  const EGG_FROM = Object.fromEntries('2:1,3:2,5:4,6:5,8:7,9:8,11:10,12:11,14:13,15:14,17:16,18:17,20:19,22:21,24:23,25:172,26:25,28:27,30:29,31:30,33:32,34:33,35:173,36:35,38:37,39:174,40:39,42:41,44:43,45:44,47:46,49:48,51:50,53:52,55:54,57:56,59:58,61:60,62:61,64:63,65:64,67:66,68:67,70:69,71:70,73:72,75:74,76:75,78:77,80:79,82:81,85:84,87:86,89:88,91:90,93:92,94:93,97:96,99:98,101:100,103:102,105:104,106:236,107:236,110:109,112:111,113:440,117:116,119:118,121:120,122:439,124:238,125:239,126:240,130:129,134:133,135:133,136:133,139:138,141:140,143:446,148:147,149:148,153:152,154:153,156:155,157:156,159:158,160:159,162:161,164:163,166:165,168:167,169:42,171:170,176:175,178:177,180:179,181:180,182:44,183:298,184:183,185:438,186:61,188:187,189:188,192:191,195:194,196:133,197:133,199:79,202:360,205:204,208:95,210:209,212:123,217:216,219:218,221:220,224:223,226:458,229:228,230:117,232:231,233:137,237:236,242:113,247:246,248:247,253:252,254:253,256:255,257:256,259:258,260:259,262:261,264:263,266:265,267:266,268:265,269:268,271:270,272:271,274:273,275:274,277:276,279:278,281:280,282:281,284:283,286:285,288:287,289:288,291:290,292:290,294:293,295:294,297:296,301:300,305:304,306:305,308:307,310:309,315:406,317:316,319:318,321:320,323:322,326:325,329:328,330:329,332:331,334:333,340:339,342:341,344:343,346:345,348:347,350:349,354:353,356:355,358:433,362:361,364:363,365:364,367:366,368:366,372:371,373:372,375:374,376:375,388:387,389:388,391:390,392:391,394:393,395:394,397:396,398:397,400:399,402:401,404:403,405:404,407:315,409:408,411:410,413:412,414:412,416:415,419:418,421:420,423:422,424:190,426:425,428:427,429:200,430:198,432:431,435:434,437:436,444:443,445:444,448:447,450:449,452:451,454:453,457:456,460:459,461:215,462:82,463:108,464:112,465:114,466:125,467:126,468:176,469:193,470:133,471:133,472:207,473:221,475:281,476:299,477:356,478:361,496:495,497:496,499:498,500:499,502:501,503:502,505:504,507:506,508:507,510:509,512:511,514:513,516:515,518:517,520:519,521:520,523:522,525:524,526:525,528:527,530:529,533:532,534:533,536:535,537:536,541:540,542:541,544:543,545:544,547:546,549:548,552:551,553:552,555:554,558:557,560:559,563:562,565:564,567:566,569:568,571:570,573:572,575:574,576:575,578:577,579:578,581:580,583:582,584:583,586:585,589:588,591:590,593:592,596:595,598:597,600:599,601:600,603:602,604:603,606:605,608:607,609:608,611:610,612:611,614:613,617:616,620:619,623:622,625:624,628:627,630:629,634:633,635:634,637:636'
-    .split(',').map((p) => p.split(':').map(Number)));
   const EGG_GRID = 20;
+  const eggPension = () => NS.CONFIG?.PENSION || {};
+  const eggBase = (id) => { try { return NS.FORMS?.baseOf?.(id) ?? id; } catch { return id; } };
+  // The egg a form lays (Burmy's cloaks, Rotom's appliances, Deerling's seasons, Flabébé's flowers, Pumpkaboo's sizes)
+  const eggFormEgg = (id) => { try { return (NS.FORMS?.LIST || []).find((f) => f.id === id)?.egg ?? null; } catch { return null; } };
+  // Legendary, Mythical, Mega and unique Pokémon never lay (the game's rarity tier 3 and up); a form other than a Mega
+  // ranks as its species
+  function eggRare(id) {
+    const dex = NS.Game.DEX || {}, d = dex[id], base = eggBase(id);
+    const x = base !== id && !d?.mega && dex[base] ? dex[base] : d;
+    return !!(x && (x.legendary || x.mythical || x.unique || x.mega));
+  }
   // Save fields are untrusted (imports, other tools): ids and egg numbers end up in markup and loops
   const eggArr = (v) => (Array.isArray(v) ? v : []);
   const eggIsId = (v) => Number.isInteger(v) && v > 0;
   const eggCount = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 
   // Egg #k: parent = parents[floor(fixedRoll('egg', k, 1) * parents.length)], shiny when fixedRoll('egg', k) < rate
-  const eggRoot = (id) => { let k = baseId(id); while (EGG_FROM[k]) k = EGG_FROM[k]; return k; };
+  // The family root the game checks bans and rarity on: pre-evolutions (and its family links, as Porygon's) walked from
+  // the Pokémon itself, its form included
+  const eggRoot = (id) => { const prevo = NS.Game.PREVO || {}; let k = id; while (prevo[k]) k = prevo[k].from; return k; };
   function eggCanLay(m, breeder, gifts) {
     if (m === breeder || m.noEgg) return false;
-    const blocked = EGG_NO_EGG.has(m.id) || EGG_NO_EGG.has(eggRoot(m.id));
-    // Quest eligibility uses the base-form root, independently of FORM_EGG's laid species.
+    const P = eggPension(), root = eggRoot(m.id);
+    if (eggArr(P.NO_EGG_FORMS).includes(m.id)) return false;
+    // Quest eligibility uses the base-form root, independently of the form egg's laid species.
     // A Rotom appliance needs both its own quest and the base Rotom quest, not just ownership.
-    const questReady = EGG_QUEST_EGG[m.id] && gifts?.[EGG_QUEST_EGG[m.id]] && gifts?.[EGG_QUEST_EGG[baseId(m.id)]];
-    return (!blocked || !!questReady) && (!EGG_LEGEND.has(eggRoot(m.id)) || EGG_LAYS[m.id] != null);
+    const questReady = EGG_QUEST_EGG[m.id] && gifts?.[EGG_QUEST_EGG[m.id]] && gifts?.[EGG_QUEST_EGG[eggBase(m.id)]];
+    return (!eggArr(P.NO_EGG).includes(root) || !!questReady) && (!eggRare(root) || P.LAYS?.[m.id] != null);
   }
 
   // Since v0.5.192 a game linked to an account asks the server for the shiny result of a numbered egg.
@@ -2995,7 +3251,9 @@
     const laid = eggArr(p.eggs);
     const eggs = laid.filter((e) => e && typeof e === 'object' && eggIsId(e.id));
     const me = `${s.trainer?.since ?? ''}:${s.trainer?.id ?? ''}`;
-    const ranges = ['kanto', ...eggArr(s.travel?.to), s.link?.to].filter((k) => typeof k === 'string' && Object.hasOwn(EGG_REGIONS, k)).map((k) => EGG_REGIONS[k]);
+    const regions = NS.STORY?.REGIONS || [];
+    const ranges = ['kanto', ...eggArr(s.travel?.to), s.link?.to].filter((k) => typeof k === 'string')
+      .map((k) => regions.find((r) => r.key === k)?.dex).filter((d) => Array.isArray(d) && d.length === 2);
     const mons = eggArr(p.mons).map((x) => x && x.mon).filter((m) => m && typeof m === 'object' && eggIsId(m.id));
     // v0.5.20 reserves only the first Ditto in saved daycare order for breeding.
     const breeder = mons.find((m) => m.id === EGG_DITTO);
@@ -3008,17 +3266,25 @@
       next: eggCount(p.laid) ?? eggCount((+s.stats?.hatched || 0) + laid.length) ?? 0,
       parents: mons.filter((m) => eggCanLay(m, breeder, s.adv?.gifts)),
       charges: +p.bx || 0,
-      isOpen: (id) => { const n = baseId(id); return ranges.some(([a, b]) => n >= a && n <= b); },
+      // A species counts by its national number, as the game's own check does
+      isOpen: (id) => { const b = eggBase(id), n = NS.Game.DEX?.[b]?.num ?? b; return ranges.some(([a, z]) => n >= a && n <= z); },
     };
   }
 
   const eggParentAt = (st, k) => (st.parents.length ? st.parents[Math.floor(st.roll(k, 1) * st.parents.length)] : null);
-  function eggSpeciesOf(st, pid) {
-    if (EGG_LAYS[pid] != null) return EGG_LAYS[pid];
-    if (EGG_FORM_EGG[pid] != null) return EGG_FORM_EGG[pid];
-    let k = baseId(pid);
-    while (EGG_FROM[k] && st.isOpen(EGG_FROM[k])) k = EGG_FROM[k];
-    return k;
+  // What parent pid lays: the game's LAYS, else its form's egg, else the earliest pre-evolution it reaches through open
+  // regions. Given the egg number, a Pichu egg from Pikachu or Raichu is the Spiky-eared Pichu when
+  // fixedRoll('egg', k, 2) < rate.
+  function eggSpeciesOf(st, pid, k = null) {
+    const P = eggPension(), prevo = NS.Game.PREVO || {};
+    let sp = P.LAYS?.[pid] ?? eggFormEgg(pid);
+    if (sp == null) {
+      sp = eggBase(pid);
+      while (prevo[sp] && st.isOpen(prevo[sp].from)) sp = prevo[sp].from;
+    }
+    const spiky = P.SPIKY_PICHU;
+    if (k !== null && spiky && sp === spiky.egg && eggArr(spiky.parents).includes(pid) && st.roll(k, 2) < spiky.rate) sp = spiky.form;
+    return sp;
   }
   function eggWillBeShiny(st, k) {
     const p = eggParentAt(st, k);
@@ -3114,7 +3380,7 @@
     };
     const p0 = eggParentAt(st, st.next);
     if (!p0) return view;
-    const egg = (k, p) => ({ k, parent: p.id, parentShiny: !!p.shiny, species: eggSpeciesOf(st, p.id) });
+    const egg = (k, p) => ({ k, parent: p.id, parentShiny: !!p.shiny, species: eggSpeciesOf(st, p.id, k) });
     view.nextEgg = { ...egg(st.next, p0), shiny: predOff ? null : eggWillBeShiny(st, st.next) };
     for (let i = 0; i < EGG_GRID; i++) {
       const k = st.next + i;
@@ -3128,19 +3394,24 @@
     return view;
   }
 
-  // ---------- Underground (game v0.5.221) ----------
-  // An expedition is settled when it leaves: Underground.send plays simulate(team, tunnel, start, n) on the expedition
-  // number n (S.under.n), keeps the result and moves n on by one. Every floor's loot comes from fixedRoll('under', 'n:floor')
-  // whatever the team, so what each coming number brings is known at any depth (ugLoot follows the game roll for roll);
-  // the team only decides how deep it gets. That takes the game's own simulate, which plays in the game's sandbox, where
-  // nothing is saved, and runs here only when asked. A bay's next tunnel is drawn by chance (Math.random) when its
-  // expedition leaves, so one tunnel per bay is known ahead.
+  // ---------- Underground (game v0.6.0) ----------
+  // An expedition is settled when it leaves: Underground.send asks the server for a seed (Cloud.underSeed: the number
+  // and a secret; you must be signed in), plays simulate(team, tunnel, start, seed), keeps the result and moves the
+  // number S.under.n on. Its fights run on awayDice('under|<seed>|…') and each floor's loot on fixedRoll('under',
+  // '<seed>:<floor>'), so nothing of an expedition is known before it leaves. Here simulate runs on the next few
+  // numbers alone, as sample runs of how deep a team gets (an estimate), and what a run brings is the game's average
+  // loot by floor (ugExpect). simulate plays in the game's sandbox, where nothing is saved, and runs here only when
+  // asked. A bay's next tunnel is drawn by chance (Math.random) when its expedition leaves, so one tunnel per bay is
+  // known ahead.
   const UGC = () => NS.CONFIG?.UNDERGROUND;
-  const UG_GEODES = ['common', 'uncommon', 'rare', 'legendary'];
-  const UG_FOSSIL_ITEM = { 138: 'helix-fossil', 140: 'dome-fossil', 142: 'old-amber', 345: 'root-fossil', 347: 'claw-fossil', 408: 'skull-fossil', 410: 'armor-fossil', 564: 'cover-fossil', 566: 'plume-fossil' };
-  const UG_SCAN = 400;   // floors the forecast reads ahead
+  const UG_GEODES = ['common', 'uncommon', 'rare', 'legendary', 'mega'];
+  const UG_FOSSIL_ITEM = { 138: 'helix-fossil', 140: 'dome-fossil', 142: 'old-amber', 345: 'root-fossil', 347: 'claw-fossil', 408: 'skull-fossil', 410: 'armor-fossil', 564: 'cover-fossil', 566: 'plume-fossil', 696: 'jaw-fossil', 698: 'sail-fossil' };
   const ugOpen = () => { try { return (ADV()?.badges || []).includes(UGC().OPEN_BADGE); } catch { return false; } };
   const ugBand = (floor) => { let band = 0; UGC().LOOT.BANDS.forEach((from, i) => { if (floor >= from) band = i; }); return band; };
+  // The Mega Geode drops only while Mega Evolution is open in the game (Mega.open, a pure getter)
+  const ugMegaOpen = () => { try { return !!NS.Mega?.open?.(); } catch { return false; } };
+  // What a start floor multiplies the loot by: its bonus times the game's LOOT_MULT
+  const ugBonus = (start) => (+UGC().START_BONUS?.[start] || 1) * (+UGC().LOOT_MULT || 1);
   // S.under as the game reads it today: on a new day (midnight in Paris) the count and who went start over, which the
   // game writes only on its next look
   function ugState() {
@@ -3172,11 +3443,11 @@
       return { bay: b, slot, prog, next: redraw ? null : key };
     });
   }
-  // Underground.send's loot, roll for roll: what the game can give (items of opened regions, fossils, plates while Arceus
-  // is out), each floor's fight money and two wall rolls, every 10th floor the guard's shards and two rolls, and a start
-  // floor's bonus doubling rolls by chance. The tunnel only picks which plate.
-  function ugLoot(n, start, upto, themeKey) {
-    const G = NS.Game, C = UGC(), L = C.LOOT, S = G.S, U = S.under || {};
+  // What the game's loot draws from now, as Underground's own pool: items of opened regions, fossils (a region's after
+  // its League only once its family is in your Pokédex), plates while Arceus is out and not had yet, the Mega Geode while
+  // Mega Evolution is open
+  function ugLootPool() {
+    const G = NS.Game, L = UGC().LOOT, S = G.S, U = S.under || {};
     const regionOk = (reg) => { try { return !!NS.STORY.regionUnlocked(reg, S.adv); } catch { return false; } };
     const itemOk = (id) => {
       if (id.endsWith('-stone') && !/^(fire|water|thunder|leaf|moon)-/.test(id)) return regionOk(id === 'sun-stone' ? 'johto' : 'sinnoh');
@@ -3188,54 +3459,20 @@
       .flatMap(([reg, list]) => list.filter(([id]) => !L.FOSSIL_AFTER?.includes(reg) || fam(id)).map(([id, lv]) => ({ id, lv, reg })));
     let arceus = false;
     try { arceus = !!NS.Underground.arceusOut(); } catch {}
+    const mega = ugMegaOpen();
     const items = L.ITEMS.map((x) => ({ ...x, of: x.kind === 'item' ? (x.of || [x.id]).filter(itemOk) : x.kind === 'fossil' ? fossils : null }))
-      .filter((x) => (!x.of || x.of.length) && (x.kind !== 'plate' || arceus));
+      .filter((x) => (!x.of || x.of.length) && (x.kind !== 'plate' || arceus) && (x.tier !== 4 || mega));
     const pending = new Set((Array.isArray(U.slots) ? U.slots : []).flatMap((s) => (s?.res?.loot || []).flat()).filter((x) => x?.k === 'plate').map((x) => x.type));
     const plates = Object.keys(L.PLATES).filter((p) => !U.plates?.[p] && !G.owns(NS.FORMS?.plateForm(p)) && !pending.has(p));
-    const types = ugTheme(themeKey)?.types || [], bonus = +C.START_BONUS?.[start] || 1, out = [];
-    let roll = Math.random;
-    const pick = (list, w) => { let r = roll() * list.reduce((s, x) => s + w(x), 0); for (const x of list) if ((r -= w(x)) < 0) return x; return list[list.length - 1]; };
-    const one = (list) => list[Math.floor(roll() * list.length)];
-    const pay = (x) => { const v = x * bonus; return Math.floor(v) + (roll() < v % 1 ? 1 : 0); };
-    const draw = (band, guard) => {
-      const pool = items.filter((x) => x.w[band] > 0 && (!guard || x.guard));
-      if (!pool.length) return null;
-      const got = pick(pool, (x) => x.w[band]), mult = guard ? L.GUARD_MULT : 1;
-      switch (got.kind) {
-        case 'money': return { k: 'money', n: L.MONEY[band] * mult };
-        case 'shards': return { k: 'shards', n: L.SHARDS[band] * mult };
-        case 'item': return { k: 'item', id: one(got.of) };
-        case 'geode': return { k: 'geode', t: got.tier };
-        case 'fossil': { const f = one(got.of); return { k: 'fossil', id: f.id, lv: f.lv, reg: f.reg }; }
-        case 'plate': {
-          if (!plates.length) return null;
-          const p = pick(plates, (x) => (types.includes(x) ? L.PLATE_THEME : 1));
-          plates.splice(plates.indexOf(p), 1);
-          return { k: 'plate', type: p, t: pick(pool.filter((x) => x.kind === 'geode'), (x) => x.w[band])?.tier ?? 0 };
-        }
-      }
-      return null;
-    };
-    // The game checks the doubling chance again before every pass, so one roll takes two or three draws of it
-    const rolls = (list, band, guard, count) => {
-      for (let i = 0; i < count; i++) for (let j = 0; j < (roll() < bonus - 1 ? 2 : 1); j++) { const x = draw(band, guard); if (x) list.push(guard ? { ...x, guard: true } : x); }
-    };
-    for (let f = 1; f <= upto; f++) {
-      if (f < start) { out.push([]); continue; }
-      let i = 0;
-      roll = () => G.fixedRoll('under', `${n}:${f}`, i++);
-      const band = ugBand(f), list = [{ k: 'money', n: pay(L.FIGHT[band]) }];
-      rolls(list, band, false, L.WALL_ROLLS);
-      if (C.GUARD_EVERY && f % C.GUARD_EVERY === 0) { list.push({ k: 'shards', n: pay(L.GUARD_SHARDS[band]), guard: true }); rolls(list, band, true, L.GUARD_ROLLS); }
-      out.push(list);
-    }
-    return out;
+    return { items, plates };
   }
   // What a geode counts for: the shard price of the gem it opens into, a tier higher by chance as the game rolls it. A
-  // plate the game already gave turns into its geode, so it counts as that geode.
+  // plate the game already gave turns into its geode, so it counts as that geode. A Mega Geode's Opal has no price in the
+  // game: it counts as the dearest gem.
   function ugGeodeW() {
     const U = UGC();
-    return [0, 1, 2, 3].map((t) => {
+    return [0, 1, 2, 3, 4].map((t) => {
+      if (t > 3) return Math.max(0, ...(U.GEM_PRICE || []).map((x) => +x || 0));
       let reach = 1, gems = 0;
       for (let k = t; k <= 3; k++) { const stay = k < 3 ? 1 - (+U.GEODE_UP?.[k] || 0) : 1; gems += reach * stay * (+U.GEM_PRICE?.[k] || 0); reach *= 1 - stay; }
       return gems;
@@ -3243,36 +3480,52 @@
   }
   // An item's price in the game (sell value, else Exp. Candy or shop price), only to show the dearest loot first
   const ugItemPrice = (id) => { const C = NS.CONFIG; return +C.SELL?.VALUE?.[id] || +C.EXP_CANDIES?.[id]?.price || +(C.SHOP || []).find((x) => x.id === id && x.price > 0)?.price || 0; };
-  // One expedition number from a start floor: the geodes gathered by each floor and the floors of its legendary ones,
-  // cached a minute (what the game can give follows the save slowly)
+  // The loot each floor brings on average from a start floor, by the game's own odds, added up by floor: geodes by
+  // tier, their worth (ugGeodeW) and the legendary and Mega ones. Each roll draws once, and again by the loot multiplier's
+  // chance (the game checks it before every pass: 1 + (multiplier − 1) draws on average); a plate, while one is left to
+  // find, comes with a geode of its band, so it counts as one. Cached a minute (what the game can give follows the save
+  // slowly).
   let ugCache = { stamp: '', map: new Map() };
-  function ugForecast(n, start, themeKey = null) {
-    let arceus = false;
-    try { arceus = !!NS.Underground.arceusOut(); } catch {}
-    if (!arceus) themeKey = null;   // the tunnel only picks which plate, and plates come only while Arceus is out
-    const U = NS.Game.S.under || {}, stamp = [Math.floor(Date.now() / 60000), ADV()?.unlocked, (U.slots || []).length, Object.keys(U.plates || {}).length].join('|');
+  function ugExpect(start) {
+    const U = NS.Game.S.under || {}, stamp = [Math.floor(Date.now() / 60000), ADV()?.unlocked, (U.slots || []).length, Object.keys(U.plates || {}).length, ugMegaOpen()].join('|');
     if (ugCache.stamp !== stamp) ugCache = { stamp, map: new Map() };
-    const id = `${n}|${start}|${themeKey}`;
-    if (ugCache.map.has(id)) return ugCache.map.get(id);
-    const W = ugGeodeW(), floors = ugLoot(n, start, UG_SCAN, themeKey), geodes = [], legend = [];
-    let sum = 0;
-    floors.forEach((list, i) => {
-      for (const x of list) if (x.k === 'geode' || x.k === 'plate') { sum += W[x.t] || 0; if (x.t === 3) legend.push(i + 1); }
-      geodes.push(sum);
-    });
-    const f = { n, start, floors, geodes, legend };
-    ugCache.map.set(id, f);
-    return f;
+    if (ugCache.map.has(start)) return ugCache.map.get(start);
+    const C = UGC(), L = C.LOOT, { items, plates } = ugLootPool(), W = ugGeodeW(), passes = 1 + Math.min(1, Math.max(0, ugBonus(start) - 1));
+    const sum = [0, 0, 0, 0, 0], tiers = [], geodes = [], legend = [];
+    let worth = 0, best = 0;
+    const roll = (band, guard, count) => {
+      const pool = items.filter((x) => x.w[band] > 0 && (!guard || x.guard)), all = pool.reduce((s, x) => s + x.w[band], 0);
+      if (!all) return;
+      const geo = pool.filter((x) => x.kind === 'geode'), geoAll = geo.reduce((s, x) => s + x.w[band], 0);
+      const plate = plates.length ? pool.filter((x) => x.kind === 'plate').reduce((s, x) => s + x.w[band], 0) / all : 0;
+      for (const x of geo) {
+        const p = count * passes * (x.w[band] / all + (geoAll ? (plate * x.w[band]) / geoAll : 0));
+        sum[x.tier] += p; worth += p * (W[x.tier] || 0); if (x.tier >= 3) best += p;
+      }
+    };
+    for (let f = 1; f <= (+C.FLOORS || 1000); f++) {
+      if (f >= start) {
+        const band = ugBand(f);
+        roll(band, false, L.WALL_ROLLS);
+        if (C.GUARD_EVERY && f % C.GUARD_EVERY === 0) roll(band, true, L.GUARD_ROLLS);
+      }
+      tiers.push([...sum]); geodes.push(worth); legend.push(best);
+    }
+    const e = { start, tiers, geodes, legend };
+    ugCache.map.set(start, e);
+    return e;
   }
-  // What a run to a floor brings: its legendary geodes before anything else, then its geodes, then (in ugGain, below
-  // any geode) the floors it clears, as the rest of the loot comes with depth
+  // What a run to a floor brings, on average: its legendary and Mega geodes before anything else, then its geodes, then
+  // (below any geode) the floors it clears, as the rest of the loot comes with depth
   const UG_LEGEND = 1e12, UG_GEODE = 1e4;
-  const ugGeo = (f, floors) => (floors >= f.start ? f.geodes[Math.min(floors, f.geodes.length) - 1] || 0 : 0);
-  const ugLegends = (f, floors) => (floors >= f.start ? f.legend.filter((x) => x <= floors).length : 0);
-  const ugGain = (f, floors) => (floors >= f.start ? ugLegends(f, floors) * UG_LEGEND + ugGeo(f, floors) * UG_GEODE + floors - f.start + 1 : 0);
+  function ugWorth(start, floors) {
+    if (floors < start) return 0;
+    const e = ugExpect(start), i = Math.min(floors, e.legend.length) - 1;
+    return e.legend[i] * UG_LEGEND + e.geodes[i] * UG_GEODE + floors - start + 1;
+  }
   // The loot of floors from..to added up as the game pays it out
   function ugTally(floors, to) {
-    const sum = { money: 0, shards: 0, items: {}, geodes: [0, 0, 0, 0], fossils: [], plates: [] };
+    const sum = { money: 0, shards: 0, items: {}, geodes: [0, 0, 0, 0, 0], fossils: [], plates: [] };
     for (const list of floors.slice(0, Math.max(0, to))) {
       for (const x of list) {
         if (x.k === 'money') sum.money += x.n;
@@ -3316,20 +3569,21 @@
   // ---- Teams for each tunnel: the first team, and the second from the Pokémon left ----
   // Found by the game's own simulate, in the game's sandbox, which saves nothing. How deep three go together is no sum
   // of how deep each goes alone (alone, nearly all fall to the same guard): it turns on how their types meet the
-  // tunnel's foes and on each number's dice, so threes are played, never guessed. The candidates are the UG_CANDS
-  // strongest by stats and the UG_CANDS strongest by stats and types (ugFit) of the Pokémon left. A search starts from
-  // the threes already played that those Pokémon can make and the UG_SEEDS threes of the candidates strongest by either
-  // measure: the UG_KEEP deepest of them on the next number go on the numbers after too, UG_NUMS in all, and the deepest
-  // on average is where it starts. Then, up to UG_ROUNDS times, each place of that three takes each other candidate the
-  // game lets go with the two left (ugCanGo); the UG_KEEP deepest of those on the next number go on the others too, and
-  // the deepest on average takes over when it gets deeper. The second team is found the same way among the Pokémon
-  // left, so both can leave together, and the order (ugPlanBays) searches the same way on the one number an expedition
-  // takes. Each team then starts from the floor you have opened that brings the most on those numbers: legendary
-  // geodes, then geodes, then floors. A team's Pokémon go strongest first: the order hardly matters, as they fight one
-  // at a time.
+  // tunnel's foes and on each run's dice, so threes are played, never guessed. Each is played on the same UG_NUMS sample
+  // runs (simulate on the next numbers alone: the server's seed is not known before an expedition leaves), so how deep
+  // a team gets is an estimate. The candidates are the UG_CANDS strongest by stats and the UG_CANDS strongest by stats
+  // and types (ugFit) of the Pokémon left. A search starts from the threes already played that those Pokémon can make
+  // and the UG_SEEDS threes of the candidates strongest by either measure: the UG_KEEP deepest of them on the first
+  // sample go on the others too, and the deepest on average is where it starts. Then, up to UG_ROUNDS times, each place
+  // of that three takes each other candidate the game lets go with the two left (ugCanGo); the UG_KEEP deepest of
+  // those on the first sample go on the others too, and the deepest on average takes over when it gets deeper. The
+  // second team is found the same way among the Pokémon left, so both can leave together, and the order (ugPlanBays)
+  // searches the same way among the Pokémon its other picks leave. Each team then starts from the floor you have opened
+  // that brings the most on average on those runs: legendary and Mega geodes, then geodes, then floors (ugWorth). A
+  // team's Pokémon go strongest first: the order hardly matters, as they fight one at a time.
   const UG_CANDS = 10, UG_SEEDS = 12, UG_KEEP = 3, UG_ROUNDS = 3, UG_NUMS = 3;
-  // The simulations a search takes, about, for the progress bar: on the next UG_NUMS numbers, and on one number
-  const UG_PICK = UG_SEEDS + 3 * UG_KEEP * (UG_NUMS - 1) + 2 * 3 * UG_CANDS, UG_ONE = UG_SEEDS + 2 * 3 * UG_CANDS;
+  // The simulations a search takes, about, for the progress bar
+  const UG_PICK = UG_SEEDS + 3 * UG_KEEP * (UG_NUMS - 1) + 2 * 3 * UG_CANDS;
   let ugBest = null, ugJob = null;
   // A team's floors in a tunnel from a start floor on a number, each played once a search (the plan meets many the team
   // search played), whatever order its Pokémon go in: the game's simulate gets as deep in any
@@ -3407,9 +3661,9 @@
       if (cur && !found.includes(cur)) found.push(cur);
       return cur && { ps: [...cur.ps].sort((a, b) => b.power - a.power), at: ns.map((n) => cur.by.get(n)) };
     };
-    // A three found, from the start floor you have opened bringing the most on those numbers
+    // A three found, from the start floor you have opened bringing the most on average on those runs
     const team = async (x) => {
-      const mons = x.ps.map((p) => p.mon), worth = (s, at) => ugMean(at.map((r, k) => ugGain(ugForecast(nums[k], s, th), r)));
+      const mons = x.ps.map((p) => p.mon), worth = (s, at) => ugMean(at.map((r) => ugWorth(s, r)));
       let best = { start: 1, at: x.at, value: worth(1, x.at) };
       for (const s of starts.slice(1)) {
         const at = [];
@@ -3423,24 +3677,22 @@
     const first = await pick(new Set()), second = first && await pick(new Set(first.ps.map((p) => p.mon.uid)));
     const teams = [];
     for (const x of [first, second].filter(Boolean)) teams.push(await team(x));
-    // With the search itself, for the order's teams
-    return { teams, pick };
+    // With the search itself and the start floor's pick, for the order's teams
+    return { teams, pick, team };
   }
   async function ugFindTeams(st, job) {
     const pool = ugPool(st), themes = st.C.THEMES.map((x) => x.key), starts = ugStarts(st);
     const out = { n0: st.n, day: st.day, pool: pool.length, rows: [], plan: null };
     if (pool.length < 3) return out;
-    // The simulations the tunnels and the order take, about, for the progress bar: each bay whose next tunnel is known,
-    // and each tunnel drawn after them, plays its two teams on the numbers it may take from each start floor and
-    // searches again for a number it takes
-    const one = UG_PICK + (starts.length - 1) * UG_NUMS, per = 2 * one, K = Math.min(st.left, UG_HOLD), known = ugBays(st).filter((b) => b.next).length;
-    const drawn = known && known < K ? (ugDrawn(st) || []).length : 0;
-    job.total = themes.length * per + known * ((2 * K + 1) * starts.length + UG_ONE) + drawn * (2 * (K - known) * starts.length + UG_ONE);
+    // The simulations the tunnels and the order take, about, for the progress bar: each tunnel's two teams, then a
+    // search again for each bay whose next tunnel is known
+    const one = UG_PICK + (starts.length - 1) * UG_NUMS, per = 2 * one;
+    job.total = themes.length * per + ugBays(st).filter((b) => b.next).length * one;
     const searches = new Map();
     for (const [i, th] of themes.entries()) {
-      const { teams, pick } = await ugTunnel(th, pool, starts, st.n, job);
+      const { teams, pick, team } = await ugTunnel(th, pool, starts, st.n, job);
       out.rows.push({ th, teams });
-      searches.set(th, pick);
+      searches.set(th, { pick, team });
       job.done = Math.max(job.done, (i + 1) * per);
     }
     out.plan = await ugPlanBays(st, out.rows, searches, job);
@@ -3454,142 +3706,63 @@
     try { ugBest = await ugFindTeams(st, job); } catch { if (!job.stop) ugBest = { n0: st.n, day: st.day, rows: [], failed: true }; }
     finally { clearInterval(beat); ugJob = null; render(true); }
   }
-  // ---- Dispatch order: which of today's next numbers each bay's known tunnel takes ----
-  // A number brings what it brings whoever goes (ugLoot) and the next expedition always takes the next number, so a
-  // team is worth most on the numbers whose geodes only it reaches: a strong team waits for those while weaker ones
-  // take the numbers before. Each bay whose next tunnel is known takes one of today's next UG_HOLD numbers with that
-  // tunnel's first or second team, from the start floor bringing the most on that very number in the game's simulate
-  // (legendary geodes, then geodes, then floors, as in ugGain), or with none of them when it is free now. A number the
-  // plan leaves still goes later today, from a bay come back with a team like most, so on each number a team counts
-  // for what it brings beyond what most of these teams bring there. The plan is the choice counting the most in
-  // all (of two alike, the one bringing more) with no Pokémon going twice, the next number from a bay free now (one
-  // has to go first) and no free bay idle while a number is open. A bay kept back waits, so each number later counts a
-  // common geode less (UG_LATE floors at least). When every bay goes once in the plan and the game's draws leave no
-  // choice of the tunnels they go to next (ugDrawn), each of those tunnels may take a number after them with a team of
-  // its own reaching more legendary geodes there than most: so a team can be kept for a tunnel no bay has drawn yet. A
-  // number no bay takes goes in between from a bay come back.
-  const UG_HOLD = 6, UG_LATE = 10;
-  // The tunnels the bays go to next once each has gone once more, when the game's draws leave no choice: the same
-  // different tunnels whatever order the bays go in and whatever each draw gives, else null. Underground.send draws a
-  // bay's next tunnel as it leaves, at random among those neither where it goes nor where another bay is or goes next,
-  // leaving out fewer when none is left: with three bays and six tunnels, always the three this round does not go to.
-  function ugDrawn(st) {
-    const keys = st.C.THEMES.map((x) => x.key), all = ugBays(st), sets = new Set();
-    if (!all.length || all.length > 4 || all.some((b) => !b.next)) return null;
-    const go = (state, left) => {
-      if (!left.length) { sets.add(state.map((s) => s.next).sort().join('|')); return; }
-      for (const b of left) {
-        const T = state[b].next, others = state.filter((_, j) => j !== b);
-        const ex = [[T], others.map((s) => s.slot || s.next), others.map((s) => s.next)];
-        let cands = [];
-        for (let n = ex.length; n >= 0 && !cands.length; n--) { const out = new Set(ex.slice(0, n).flat()); cands = keys.filter((k) => !out.has(k)); }
-        for (const c of cands) go(state.map((s, j) => (j === b ? { slot: T, next: c } : s)), left.filter((x) => x !== b));
-      }
-    };
-    go(all.map((b) => ({ slot: b.slot?.theme || null, next: b.next })), all.map((b) => b.bay));
-    const [one, ...more] = [...sets], list = one ? one.split('|') : [];
-    return !more.length && list.length && new Set(list).size === list.length ? list : null;
-  }
+  // ---- Dispatch order: which team each bay's known tunnel sends, on today's next numbers ----
+  // No expedition is known before it leaves, so every number is worth the same and no bay waits: the bays free now
+  // take the next numbers, those out take the numbers after in the order they come back. Each bay whose next tunnel is
+  // known sends that tunnel's first or second team, from its start floor, or (free now, so it goes either way) the
+  // best three the others leave. A number the plan leaves still goes later today from a bay come back with a team like
+  // most, so a team counts for what it brings on average beyond what most of these teams bring (ugWorth). The plan is
+  // the choice counting the most in all (of two alike, the one bringing more) with no Pokémon going twice, every free
+  // bay going and at most UG_HOLD numbers. A number no bay takes goes in between from a bay come back. A bay's tunnel
+  // after that is drawn as it leaves, so the order is worked out again then.
+  const UG_HOLD = 6;
   async function ugPlanBays(st, rows, searches, job) {
-    const K = Math.min(st.left, UG_HOLD), starts = ugStarts(st), late = Math.max(UG_LATE, (ugGeodeW()[0] || 0) * UG_GEODE);
-    const teamsOf = (th) => rows.find((r) => r.th === th)?.teams || [];
-    const bays = ugBays(st).filter((b) => b.next).map((b) => ({ bay: b.bay, th: b.next, free: !b.slot || !!b.prog?.done, teams: teamsOf(b.next) }));
+    const K = Math.min(st.left, UG_HOLD), teamsOf = (th) => rows.find((r) => r.th === th)?.teams || [];
+    const out = (b) => (b.slot && !b.prog?.done ? +b.slot.end || 0 : 0);
+    const bays = ugBays(st).filter((b) => b.next).sort((a, b) => out(a) - out(b) || a.bay - b.bay)
+      .map((b) => ({ bay: b.bay, th: b.next, free: !out(b), teams: teamsOf(b.next) }));
     if (!K || !bays.length) return null;
-    const drawn = bays.length < K ? (ugDrawn(st) || []).map((th) => ({ bay: null, th, drawn: true, teams: teamsOf(th) })) : [];
-    const all = [...bays, ...drawn];
-    // The order's simulations left, reckoned again now its teams are known, then as its numbers are taken
-    job.total = job.done + all.reduce((s, b) => s + b.teams.length * (K - (b.drawn ? bays.length : 0)) * starts.length + UG_ONE, 0);
-    // Three Pokémon on number p from the start floor bringing the most there
-    const play = async (mons, th, p) => {
-      let top = null;
-      for (const s of starts) {
-        const floors = await ugSim(mons, th, s, st.n + p, job);
-        if (s > 1 && floors < s) break;   // it falls on the floor it starts on: deeper starts are no better
-        const value = ugGain(ugForecast(st.n + p, s, th), floors);
-        if (!top || value > top.value) top = { start: s, floors, value };
-      }
-      return top;
-    };
-    // The tunnels drawn go only after every bay has gone once. Each tunnel team's floors and start floor on each number
-    // it may take, kept by tunnel, team and number for the tunnel rows
-    const opts = [], runs = new Map();
-    for (const b of all) {
-      const list = b.free ? Array.from({ length: K }, (_, p) => ({ k: null, p, value: 0 })) : [];
-      for (const [k, team] of b.teams.entries()) for (let p = b.drawn ? bays.length : 0; p < K; p++) {
-        const top = await play(team.mons, b.th, p);
-        runs.set(`${b.th}|${k}|${st.n + p}`, { start: top.start, floors: top.floors });
-        list.push({ k, p, ...top });
-      }
-      opts.push(list);
-    }
-    // What a number brings to a team like most of these: the lower middle of what they bring there
-    const usual = Array.from({ length: K }, (_, p) => {
-      const vs = opts.flat().filter((o) => o.k != null && o.p === p).map((o) => o.value).sort((a, b) => a - b);
-      return vs.length ? vs[(vs.length - 1) >> 1] : 0;
-    });
-    const at = new Set(), taken = new Set(), picks = [];
+    // What a team like most of these brings: the lower middle of what they bring
+    const vs = bays.flatMap((b) => b.teams.map((t) => t.value)).sort((a, b) => a - b), usual = vs.length ? vs[(vs.length - 1) >> 1] : 0;
+    const taken = new Set(), picks = [];
     let best = null;
     const keep = (score, sum) => { if (!best || score > best.score + 0.5 || (score > best.score - 0.5 && sum > best.sum)) best = { score, sum, picks: [...picks] }; };
-    const add = (i, o) => {
-      const uids = o.k == null ? [] : all[i].teams[o.k].mons.map((m) => m.uid);
-      if (at.has(o.p) || uids.some((u) => taken.has(u))) return null;
-      at.add(o.p); uids.forEach((u) => taken.add(u)); picks.push({ ...o, i });
-      return uids;
-    };
-    const drop = (o, uids) => { picks.pop(); uids.forEach((u) => taken.delete(u)); at.delete(o.p); };
-    // Each tunnel drawn takes one of the numbers from the first after this round, only when its team reaches more
-    // legendary geodes there than most (what a bay picked with none would get is not known yet, so less is not worth
-    // taking Pokémon for); waiting within that round counts as it does for a bay
-    const legends = (v) => Math.floor(v / UG_LEGEND);
-    const again = (j, first, score, sum) => {
-      if (j === drawn.length) return keep(score, sum);
-      again(j + 1, first, score, sum);
-      for (const o of opts[bays.length + j]) {
-        if (o.p < first || legends(o.value) <= legends(usual[o.p])) continue;
-        const uids = add(bays.length + j, o);
-        if (!uids) continue;
-        again(j + 1, first, score + o.value - usual[o.p] - (o.p - first) * late, sum + o.value);
-        drop(o, uids);
-      }
-    };
+    // In turn: the bays free now (each goes), then the bays out (each may wait)
     const walk = (i, score, sum) => {
-      if (i === bays.length) {
-        const idle = bays.some((b, j) => b.free && !picks.some((x) => x.i === j)) && at.size < K;
-        if (idle || (bays.some((b) => b.free) && !picks.some((x) => x.p === 0 && bays[x.i].free))) return;
-        if (drawn.length && picks.length === bays.length) return again(0, Math.max(...picks.map((x) => x.p)) + 1, score, sum);
-        return keep(score, sum);
-      }
-      walk(i + 1, score, sum);
-      for (const o of opts[i]) {
-        const uids = add(i, o);
-        if (!uids) continue;
-        walk(i + 1, score + (o.k == null ? 0 : o.value - usual[o.p]) - o.p * late, sum + o.value);
-        drop(o, uids);
+      if (i === bays.length) return keep(score, sum);
+      const b = bays[i], full = picks.length >= K;
+      if (!b.free || full) walk(i + 1, score, sum);
+      if (full) return;
+      if (b.free) { picks.push({ i, k: null, value: 0 }); walk(i + 1, score, sum); picks.pop(); }
+      for (const [k, team] of b.teams.entries()) {
+        const uids = team.mons.map((m) => m.uid);
+        if (uids.some((u) => taken.has(u))) continue;
+        uids.forEach((u) => taken.add(u)); picks.push({ i, k, value: team.value, start: team.start, floors: team.floors, at: team.at });
+        walk(i + 1, score + team.value - usual, sum + team.value);
+        picks.pop(); uids.forEach((u) => taken.delete(u));
       }
     };
     walk(0, 0, 0);
-    // Then each pick, in the order of its number, sends the three going deepest on that very number in its tunnel, of
-    // the Pokémon the other picks leave (each number's dice set fights apart: the team best over the next few numbers is
-    // often not the best on one), from the start floor bringing the most there, when they bring more than the team
-    // picked (a free bay picked with none, always)
-    const chosen = (best?.picks || []).sort((a, b) => a.p - b.p);
-    const uidsOf = (x) => (x.k == null ? x.rest || [] : all[x.i].teams[x.k].mons).map((m) => m.uid);
+    // Then each pick, in turn, sends the three going deepest in its tunnel of the Pokémon the other picks leave, from
+    // the start floor bringing the most, when they bring more than the team picked (a free bay picked with none, always)
+    const chosen = best?.picks || [], one = UG_PICK + (ugStarts(st).length - 1) * UG_NUMS;
+    const uidsOf = (x) => (x.k == null ? x.rest || [] : bays[x.i].teams[x.k].mons).map((m) => m.uid);
     for (const [j, x] of chosen.entries()) {
-      job.total = job.done + (chosen.length - j) * UG_ONE;
-      const b = all[x.i], got = await searches.get(b.th)?.(new Set(chosen.filter((y) => y !== x).flatMap(uidsOf)), [st.n + x.p]);
+      job.total = job.done + (chosen.length - j) * one;
+      const b = bays[x.i], search = searches.get(b.th), got = await search?.pick(new Set(chosen.filter((y) => y !== x).flatMap(uidsOf)));
       if (!got) continue;
-      const mons = got.ps.map((p) => p.mon), top = await play(mons, b.th, x.p);
+      const top = await search.team(got);
       if (x.k != null && x.value >= top.value) continue;
       // Those three may be a team of its tunnel after all, named so
-      const key = (ms) => ms.map((m) => m.uid).sort().join('|'), k = b.teams.findIndex((t) => key(t.mons) === key(mons));
-      Object.assign(x, top, k >= 0 ? { k, rest: null } : { k: null, rest: mons });
+      const key = (ms) => ms.map((m) => m.uid).sort().join('|'), k = b.teams.findIndex((t) => key(t.mons) === key(top.mons));
+      Object.assign(x, { value: top.value, start: top.start, floors: top.floors, at: top.at }, k >= 0 ? { k, rest: null } : { k: null, rest: top.mons });
     }
     const steps = Array.from({ length: K }, (_, p) => ({ n: st.n + p, bay: null }));
-    for (const x of chosen) {
-      const b = all[x.i];
-      steps[x.p] = { n: st.n + x.p, bay: b.bay, drawn: !!b.drawn, th: b.th, k: x.k, mons: x.k == null ? x.rest || null : b.teams[x.k].mons, start: x.start || 1, floors: x.floors || 0 };
+    for (const [p, x] of chosen.entries()) {
+      const b = bays[x.i];
+      steps[p] = { n: st.n + p, bay: b.bay, th: b.th, k: x.k, mons: x.k == null ? x.rest || null : b.teams[x.k].mons, start: x.start || 1, floors: x.floors || 0, at: x.at || [] };
     }
-    return { steps, more: st.left - K, drawn: drawn.map((d) => d.th), runs };
+    return { steps, more: st.left - K };
   }
   // The plan's numbers still to come by bay, while the plan is today's and the bay has not gone since (its next tunnel
   // is still the one planned)
@@ -3685,7 +3858,7 @@
     store.set('ugLog', ugLog);
   }
 
-  // ---------- Battles: the chance to win a fight, and the best team in the box for it ----------
+  // ---------- Battles (game v0.6.0): the chance to win a fight, and the best team in the box for it ----------
   // A fight is played by the game's own battle engine on a copy of the save, as the game's Underground planner plays
   // expeditions (Game.sandbox: the game's save does nothing in there, and the real save stays as it was). Each run seeds
   // the game's dice, so on the same run two teams meet the same rolls and the better one shows in fewer runs.
@@ -3703,19 +3876,37 @@
   // as faster: each loop of a raid throws one ball, so the faster team throws more of them
   const BT_RAID_FASTER = 0.97;
   const BT_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  // The ✦ step past Elite V, as the game numbers it when it starts it: the area's legend fought as a shiny at Elite V
+  const BT_CHROMA = 6;
   let btRes = {}, btJob = null, btAll = null;
-  // The tab picked on the Battles page: a kind of fight (the game's Raids page as one: Arceus, the raids, the daily
-  // modes and the Battle Tower) and, for legend zones and Elite legends, a region. One with no fight left falls back to
-  // the first with one; one kept from an earlier version (the daily modes' or the Tower's own) to the Raids one.
-  const BT_VIEWS = ['raid', 'zone', 'elite', 'league', 'gym'];
+  // The tab picked on the Battles page: a kind of fight (the game's Event page as one: Arceus, the raids, the daily
+  // modes and the Battle Tower; the Mega Raids as one) and, for legend zones and Elite legends, a region. One with no
+  // fight left falls back to the first with one; one kept from an earlier version (the daily modes' or the Tower's own)
+  // to the Raids one.
+  const BT_VIEWS = ['raid', 'zone', 'elite', 'mega', 'league', 'gym'];
   let btView = oneOf(store.get('btView', 'raid'), BT_VIEWS, 'raid'), btReg = String(store.get('btReg', '') || '');
-  const btZone = (f) => f.kind === 'zone' || f.kind === 'elite';
-  // The fights the game's Raids page holds
+  // Fought as the game fights a legend zone: legend zones, Elite tiers, the week's Legendary Mega Raid (tier by tier, as
+  // an Elite area) and the Mega Raids of the chapters; the second and third as an Elite tier
+  const btZone = (f) => f.kind === 'zone' || f.kind === 'elite' || f.kind === 'mraid' || f.kind === 'mch';
+  const btElite = (f) => f.kind === 'elite' || f.kind === 'mraid';
+  // The Elite tier the game fights at: the ✦ step is Elite V
+  const btFightTier = (f) => (f.tier === BT_CHROMA ? 5 : f.tier);
+  // The fights the game's Event page holds
   const btHub = (f) => f.kind === 'wb' || f.kind === 'raid' || f.kind === 'bloc' || f.kind === 'candy' || f.kind === 'tower';
   const btYield = () => new Promise((resolve) => setTimeout(resolve, 0));
-  // The fights: legend zones whose legend is still to catch, the next Elite tier of each caught legend and of each
-  // league, the gyms of the chapter played and of the furthest one reached; then, as the game's Raids page lists them,
-  // Arceus, today's raids, the daily modes and the Battle Tower.
+  // The Elite tier an area fights next: the one after the best beaten, or past Elite V the ✦ step while the game holds
+  // it (its chroma stage 1, the shiny to beat, or 2, the shiny to catch: one Ball on each win); 0 with none left
+  function btTierOf(z) {
+    const LZ = NS.LegendZones, tier = (LZ.eliteBest(z.id) || 0) + 1;
+    if ((NS.CONFIG.ELITE?.TIERS || []).includes(tier)) return tier;
+    const st = LZ.chromaStage?.(z.id);
+    return st === 1 || st === 2 ? BT_CHROMA : 0;
+  }
+  const btTierKey = (tier, chroma) => (tier === BT_CHROMA ? `c${chroma}` : tier);
+  // The fights: legend zones whose legend is still to catch, the next Elite tier of each caught legend (the ✦ step past
+  // Elite V) and of each league, the week's Legendary Mega Raid and the Mega Raids open now, the gyms of the chapter
+  // played and of the furthest one reached; then, as the game's Event page lists them, Arceus, today's raids, the daily
+  // modes and the Battle Tower.
   function btFights() {
     const LZ = NS.LegendZones, adv = ADV(), list = [];
     if (!LZ?.ZONES || !adv) return list;
@@ -3724,9 +3915,29 @@
       if (z.wb) continue;
       try {
         // A legend still to catch in a region reached; an Elite tier needs the legend caught, so its region was reached
-        const st = LZ.state(z), tier = (LZ.eliteBest(z.id) || 0) + 1;
+        const st = LZ.state(z), tier = btTierOf(z), chroma = tier === BT_CHROMA ? LZ.chromaStage(z.id) : 0;
         if (!z.roam && regionOpen(z.region) && (st === 'open' || st === 'closed' || st === 'sealed')) list.push({ kind: 'zone', key: `zone:${z.id}`, id: z.id, reg: z.region, foe: LZ.foe(z) ?? z.id, state: st, team: `zone:${z.id}` });
-        if (tiers.includes(tier) && LZ.eliteShown(z)) list.push({ kind: 'elite', key: `elite:${z.id}:${tier}`, id: z.id, reg: z.region, foe: LZ.eliteFoe(z) ?? z.id, tier, shut: !LZ.eliteOpen(z), team: `zone:${z.id}` });
+        if (tier && LZ.eliteShown(z)) list.push({ kind: 'elite', key: `elite:${z.id}:${btTierKey(tier, chroma)}`, id: z.id, reg: z.region, foe: LZ.eliteFoe(z) ?? z.id, tier, chroma, shut: !LZ.eliteOpen(z), team: `zone:${z.id}` });
+      } catch {}
+    }
+    // The week's Legendary Mega Raid while the game lets it be fought (Tuesdays, once Kalos's League is won and its
+    // base Pokémon owned), at its next tier; and each Mega Raid of the chapters open now (in its weather), with its boss
+    // as the game draws it. Asked on a copy of the save's Mega records, which these modules' getters set up in the save
+    // the first time.
+    const MR = NS.MegaRaid, MC = NS.MegaChapters;
+    if (MR || MC) {
+      try {
+        const S = NS.Game.S;
+        NS.Game.sandbox({ ...S, mega: S.mega && { ...S.mega }, megaRaid: S.megaRaid && { ...S.megaRaid } }, () => {
+          for (const z of MR ? LZ.MEGA_ZONES || [] : []) {
+            const tier = btTierOf(z), chroma = tier === BT_CHROMA ? LZ.chromaStage(z.id) : 0;
+            if (tier && MR.open(z.id)) list.push({ kind: 'mraid', key: `mraid:${z.id}:${MR.weekKey()}:${btTierKey(tier, chroma)}`, id: z.id, reg: z.region, foe: LZ.eliteFoe(z) ?? z.id, tier, chroma, team: `zone:${z.id}` });
+          }
+          for (const r of MC?.RAIDS || []) {
+            const id = MC.active(r.key) ? MC.zoneId(r.key) : null, z = id != null && LZ.get(id), foe = z && MC.foe(r.key);
+            if (foe) list.push({ kind: 'mch', key: `mch:${r.key}:${foe.shiny ? 's' : ''}`, id, reg: z.region, foe: foe.id, shiny: !!foe.shiny, level: foe.level, mch: r.key, ch: MC.chapterOf(r.key), team: `zone:${id}` });
+          }
+        });
       } catch {}
     }
     for (const r of NS.STORY.REGIONS || []) {
@@ -3768,13 +3979,13 @@
   const btDaily = (f) => f.kind === 'bloc' || f.kind === 'candy';
   const btCan = (f, m) => { try { return f.kind === 'raid' || f.kind === 'wb' || (btDaily(f) ? !!(f.kind === 'bloc' ? NS.BlocBoss : NS.CandyRun).allowed(m) : NS.Game.can(m, btZone(f) ? 'zone' : 'region', btZone(f) ? f.id : f.reg) == null); } catch { return false; } };
   const btSize = (f) => (f.kind === 'bloc' ? NS.CONFIG.BLOC_BOSS?.TEAM : f.kind === 'candy' ? NS.CONFIG.CANDY_RUN?.TEAM : f.kind === 'raid' ? NS.CONFIG.RAID?.MINE : 0) || NS.CONFIG.TEAM_SIZE || 6;
-  // The game's team rules, asked of its own functions: one of each Pokémon (of each species in Elite and league
-  // fights), no pair it keeps apart (Reshiram or Zekrom with Kyurem), and in Elite one legendary or mythical at most.
-  // The daily modes' pickers ask only who may go; a raid's keeps your two to its rules for a zone.
+  // The game's team rules, asked of its own functions: one of each Pokémon (of each species in Elite fights and Elite
+  // Leagues), one Mega, no pair it keeps apart (Reshiram with White Kyurem, Zekrom with Black Kyurem), and in Elite
+  // fights and Elite Leagues one legendary or mythical at most. The daily modes' pickers ask only who may go; a raid's
+  // keeps your two to its rules for a zone.
   function btFits(f, uids) {
     if (btDaily(f)) return true;
-    const G = NS.Game, check = () => (f.kind === 'elite' ? G.eliteTeam(uids).length === uids.length
-      : f.kind === 'league' ? G.oneSpecies(uids).length === uids.length
+    const G = NS.Game, check = () => (btElite(f) || f.kind === 'league' ? G.eliteTeam(uids).length === uids.length
       : uids.every((u, i) => !G.holdsOne(uids.slice(0, i), G.getMon(u))));
     if (uids.every((u) => G.getMon(u))) return check();
     // The rules look their Pokémon up in the box: with one out on an expedition they are asked in the game's sandbox, on
@@ -3796,18 +4007,28 @@
   function btTeamNow(f) {
     const G = NS.Game, list = btHeld(f);
     if (btDaily(f) || f.kind === 'raid') return list;
-    return (f.kind === 'elite' ? G.eliteTeam(list) : f.kind === 'league' ? G.oneSpecies(list) : list).filter((u) => btCan(f, G.getMon(u)));
+    return (btElite(f) || f.kind === 'league' ? G.eliteTeam(list) : list).filter((u) => btCan(f, G.getMon(u)));
   }
   // The steps of the fight as the game lays them out when it starts it, from the first one played to the last
   function btStage(f, adv) {
     const C = NS.CONFIG, LZ = NS.LegendZones, ST = NS.STORY;
+    if (f.kind === 'mch') {
+      // As the game enters a Mega Raid: the chapter's step it stands on, its boss met there as a wild battle
+      const z = LZ.get(f.id), n = NS.MegaChapters.node(f.mch);
+      if (!n) throw new Error('no mega raid');
+      adv.zone = { id: f.id, foe: LZ.foe(z), level: z.level, back: adv.chapter, mch: f.mch };
+      adv.nodes = [{ name: n.name, bg: n.bg, fallback: n.fallback, scene: n.scene, indoor: n.indoor, climate: n.climate, habitat: n.habitat, ch: n.ch, type: 'wild', areas: n.areas, megaRaid: f.mch }];
+      return { from: 0, to: 0 };
+    }
     if (btZone(f)) {
-      // As the game enters a zone: four wild battles on the way, then the legend; an Elite tier is the legend alone
-      const z = LZ.get(f.id), elite = f.kind === 'elite' ? f.tier : null, J = C.LEGEND_ZONE;
+      // As the game enters a zone: four wild battles on the way, then the legend; an Elite tier is the legend alone. The ✦
+      // step is Elite V against the shiny legend: played as its first stage, as the second (the catch) is the same fight
+      // with one Ball thrown on each win
+      const z = LZ.get(f.id), elite = btElite(f) ? btFightTier(f) : null, chroma = f.tier === BT_CHROMA ? 1 : 0, J = C.LEGEND_ZONE;
       const at = { name: z.zone, bg: z.bg, fallback: z.fallback, scene: z.scene, sky: z.sky, habitat: z.habitat, ch: adv.chapter, ...('weather' in z ? { weather: z.weather } : {}) };
-      adv.zone = { id: z.id, foe: f.foe, level: elite ? C.MAX_LEVEL : z.level, back: adv.chapter, ...(elite ? { elite } : {}) };
+      adv.zone = { id: z.id, foe: f.foe, level: elite ? C.MAX_LEVEL : z.level, back: adv.chapter, ...(elite ? { elite } : {}), ...(chroma ? { chroma } : {}) };
       const way = !elite && z.areas?.length ? Array.from({ length: J.WILD }, () => ({ ...at, type: 'wild', way: true, dexCh: ST.firstChapterOf(z.region), dex: [1, z.dex[1]], areas: z.areas, lv: [z.level - J.WILD_LV[0], z.level - J.WILD_LV[1]] })) : [];
-      adv.nodes = [...way, { ...at, type: 'static', id: f.foe, level: elite ? C.MAX_LEVEL : z.level, zone: z.id, ...(elite ? { elite } : {}) }];
+      adv.nodes = [...way, { ...at, type: 'static', id: f.foe, level: elite ? C.MAX_LEVEL : z.level, zone: z.id, ...(elite ? { elite } : {}), ...(chroma ? { chroma, shiny: true } : {}), ...(z.mega ? { where: NS.MegaRaid?.PLACE } : {}) }];
       return { from: 0, to: adv.nodes.length - 1 };
     }
     if (f.kind === 'league') {
@@ -3836,14 +4057,16 @@
     while (from > 0 && adv.nodes[from - 1].type === 'trainer' && (adv.nodes[from - 1].gymTrainer || adv.nodes[from - 1].name === adv.nodes[to].name)) from--;
     return { from, to };
   }
-  // The Pokémon met, for the game's matchup reckoning: the legend, or every trainer's and leader's Pokémon on the way;
-  // the Pokéblock boss or the raid's; for the Candy Factory, some of the day's type, at 100 as past its first floors
+  // The Pokémon met, for the game's matchup reckoning: the legend or the Mega Raid's boss, or every trainer's and
+  // leader's Pokémon on the way; the Pokéblock boss or the raid's (in the form the game gives it today); for the Candy
+  // Factory, some of the day's type, at 100 as past its first floors
   function btFoes(f) {
     const C = NS.CONFIG, G = NS.Game;
     if (f.kind === 'bloc') return [{ id: f.day.boss, level: 100, boss: true }];
-    if (f.kind === 'raid') return [{ id: f.boss, level: C.RAID?.LEVEL || 100, boss: true }];
+    if (f.kind === 'raid') return [{ id: f.form ?? f.boss, level: C.RAID?.LEVEL || 100, boss: true }];
     if (f.kind === 'candy') return NS.CandyRun.poolOf(f.day.type).slice(0, 12).map((d) => ({ id: d.id, level: 100, boss: false }));
-    if (btZone(f)) return [{ id: f.foe, level: f.kind === 'elite' ? C.MAX_LEVEL : NS.LegendZones.get(f.id).level, boss: true, ...(f.kind === 'elite' ? { rank: f.tier, elite: f.tier } : {}) }];
+    if (f.kind === 'mch') return [{ id: f.foe, level: f.level || C.MAX_LEVEL, boss: true }];
+    if (btZone(f)) { const e = btElite(f) ? btFightTier(f) : 0; return [{ id: f.foe, level: e ? C.MAX_LEVEL : NS.LegendZones.get(f.id).level, boss: true, ...(e ? { rank: e, elite: e } : {}) }]; }
     const seen = new Map();
     G.sandbox(JSON.parse(JSON.stringify(G.S)), () => {
       const adv = NS.Adventure.ensure(), span = btStage(f, adv);
@@ -3869,7 +4092,10 @@
   // game's clock, as its own catch-up sets it). Won on the game's victory at the last step; lost on its defeat, on the
   // legend fleeing once the team is down (the game then moves on as after a win), or on leaving the steps any other way.
   // A loss also tells how far it got (steps cleared, and the share of the foes' health taken), which steers the search
-  // while the teams tried lose.
+  // while the teams tried lose. Nothing is handed out on the copy: an Elite win gives its tier's rewards (gems, a frame,
+  // the Legendary Mega Raid's catches) only for a tier not yet beaten, so the copy holds the area's tiers all beaten;
+  // and the legend's capture rate is put to 0, so the Ball the game throws at a legend zone's win never holds (a catch
+  // records a leaderboard entry and has the game's cloud save sent at once).
   function btTrial(f, state, seed, when = null) {
     const G = NS.Game, A = NS.Adventure;
     let r = { win: false, prog: 0 };
@@ -3882,11 +4108,13 @@
         // Going to the fight's region over a link swaps in the team kept on that side: the team tried goes back in
         G.enterRegion(f.reg);
         Object.assign(S, { team, road: null, eventTeams: {} });
+        if (btElite(f)) (S.elite ||= {})[f.id] = { ...S.elite[f.id], r: { t: Math.max(5, ...(NS.CONFIG.ELITE?.TIERS || [])), ats: {} } };
         const span = btStage(f, adv), nodes = adv.nodes;
         adv.node = span.from;
         G.healTeam();
         if (adv.league) adv.league.team = [...G.activeTeam()];
         for (let i = 0; i < 20000; i++) {
+          if (f.kind === 'zone' && adv.node === span.to && adv.battle) adv.battle.rate = 0;
           const b = adv.battle, at = adv.node, ev = A.step() || [], has = (t) => ev.some((e) => e?.type === t);
           if (at === span.to && has('victory')) { r = { win: true, prog: 1 }; return; }
           if (has('defeat') || (at === span.to && has('fled')) || adv.nodes !== nodes || adv.node > span.to) {
@@ -3979,7 +4207,7 @@
   // Optimiser sorts by; on average for gyms and leagues), strongest first; of each kind its rules count once, the
   // strongest kept, apart for those out
   async function btPool(f, foes, job) {
-    const G = NS.Game, A = NS.Adventure, kind = f.kind === 'elite' || f.kind === 'league' ? G.speciesOf : G.beingOf;
+    const G = NS.Game, A = NS.Adventure, kind = btElite(f) || f.kind === 'league' ? G.speciesOf : G.beingOf;
     const away = new Set(btAwayMons()), uids = new Set(), out = [];
     let slice = Date.now();
     for (const m of [...G.allMons(), ...away]) {
@@ -3996,10 +4224,24 @@
     return out.sort((a, b) => b.value - a.value).filter((p) => { const k = kind(p.mon), key = k && k + (p.out ? '|out' : ''); return !key || (!seen.has(key) && !!seen.add(key)); });
   }
   // The candidates a search swaps in: the n strongest here by the game's matchup reckoning (the pool's order) and the n
-  // strongest by their stats as the game's battles reckon them
-  function btCands(pool, n) {
-    const stat = new Map(pool.map((p) => { let v = 0; try { const s = NS.Game.statsOf(p.mon); v = s.hp + s.atk + s.def + s.spa + s.spd + s.spe; } catch {} return [p, v]; }));
-    return [...new Set([...pool.slice(0, n), ...[...pool].sort((a, b) => stat.get(b) - stat.get(a)).slice(0, n)].map((p) => p.mon.uid))];
+  // strongest by their stats as the game's battles reckon them in this fight. The game's own reckoning rates each
+  // Pokémon at its full rank and level; in a fight its stats count its rank only up to the Elite tier or league tier
+  // fought (each rank above counting a tenth), its level only up to the zone's or raid's, and the Shiny Pokédex bonus
+  // of its region: so the stats are asked on a copy of the save standing in that fight.
+  function btCands(pool, n, f) {
+    const G = NS.Game, S = G.S, C = NS.CONFIG, adv = { ...S.adv, zone: null, league: null, event: null, tower: null };
+    if (btZone(f)) {
+      const z = NS.LegendZones.get(f.id), e = btElite(f) ? btFightTier(f) : 0;
+      adv.zone = { id: f.id, foe: f.foe, level: e ? C.MAX_LEVEL : z?.level, ...(e ? { elite: e } : {}), ...(f.mch ? { mch: f.mch } : {}) };
+    } else if (f.kind === 'league') adv.league = { reg: f.reg, tier: f.tier };
+    else if (f.kind === 'raid') adv.event = { raid: true, reg: f.reg, level: C.RAID?.LEVEL };
+    const stat = new Map();
+    try {
+      G.sandbox({ ...S, adv }, () => {
+        for (const p of pool) { let v = 0; try { const s = G.statsOf(p.mon); v = s.hp + s.atk + s.def + s.spa + s.spd + s.spe; } catch {} stat.set(p, v || 0); }
+      });
+    } catch {}
+    return [...new Set([...pool.slice(0, n), ...[...pool].sort((a, b) => (stat.get(b) || 0) - (stat.get(a) || 0)).slice(0, n)].map((p) => p.mon.uid))];
   }
   // Of some teams, the BT_KEEP doing best on the first runs played on more (from run 100 on, apart from those and from
   // the runs shown): the best there, as a search reckons it (measure plays a team on some runs, before tells whether
@@ -4051,13 +4293,13 @@
       return team;
     };
     let opt = [];
-    try { opt = A.counterTeam(pool.map((p) => ({ uid: p.mon.uid, value: p.value, dot: p.dot, para: p.para, legend: p.legend })), size, f.kind === 'elite' ? NS.CONFIG.ELITE.LEGENDS : Infinity) || []; } catch {}
+    try { opt = A.counterTeam(pool.map((p) => ({ uid: p.mon.uid, value: p.value, dot: p.dot, para: p.para, legend: p.legend })), size, btElite(f) || f.kind === 'league' ? NS.CONFIG.ELITE.LEGENDS : Infinity) || []; } catch {}
     // A team in place short of a full one is searched from filled up with the strongest that fit; as it is, it is only
     // weighed at the end
     const full = fill(now), starts = [];
     for (const t of [...(full.length > now.length ? [] : [now]), full, fill(opt), fill([]), fill(now, true)]) if (t.length && !starts.some((s) => s.join() === t.join())) starts.push(t);
     const candy = f.kind === 'candy', screen = candy ? BT_CANDY_SCREEN : BT_SCREEN, confirm = candy ? BT_CANDY_CONFIRM : BT_CONFIRM;
-    const cands = btCands(pool, candy ? BT_CANDY_CANDS : BT_CANDS), before = (x, y) => x.s > y.s || (x.s === y.s && outN(x.team) < outN(y.team));
+    const cands = btCands(pool, candy ? BT_CANDY_CANDS : BT_CANDS, f), before = (x, y) => x.s > y.s || (x.s === y.s && outN(x.team) < outN(y.team));
     // The runs this takes, about, for the progress shown: the starts, two rounds of swaps (one taking over, one finding
     // none better) and the final runs, each team's once; each round reckons again from its own swaps, as if one more
     // followed, and once none follows only the final runs are left
@@ -4144,8 +4386,9 @@
     const cur = now.length ? await play(now) : null;
     return { now: cur, best: cur && !better(best, cur) ? cur : best, pool: pool.length, at: Date.now() };
   }
-  // Today's raids as the game's Raids module lists them (one for each region, or the one drawn for you), each with its
-  // boss, today's tries and the Master Ball gauge, and the allies it offers: your friends' pairs first, as the game
+  // Today's raids as the game's Raids module lists them (one for each region, Kalos once its League is won, or the one
+  // drawn for you), each with its boss in the form the game fights it in today (a Vivillon's pattern), today's tries and
+  // the Master Ball gauge, and the allies it offers: your friends' pairs first, as the game
   // shows them, from what it has loaded of your friends, then its trainers'. Asked in the game's sandbox on a copy of
   // the save, as the module's getters set their record up in the save and draw a region's trainers the first time; a
   // region whose trainers the game has not drawn in your save yet waits for you to open it there, as trainers drawn on a
@@ -4162,7 +4405,7 @@
         return RD.regions().map((r) => {
           const reg = r.key, boss = ready ? RD.bossOn(reg) ?? null : null, drawn = R?.botsV === 3 && (R.bots?.[reg]?.length || 0) >= C.BOTS;
           return {
-            kind: 'raid', key: `raid:${reg}:${date}`, reg, date, boss, team: RD.teamKey(reg), ready: boss != null, drawn,
+            kind: 'raid', key: `raid:${reg}:${date}`, reg, date, boss, form: boss != null ? RD.formOf?.(boss, reg, date) ?? boss : null, team: RD.teamKey(reg), ready: boss != null, drawn,
             done: boss != null && RD.done(reg), tries: RD.tried(reg, date) || 0, pity: RD.pity(reg, date) || 0,
             offers: boss != null && drawn ? RD.offers(reg).map((o) => ({ key: o.key, name: o.name, friend: !!o.friend, mons: o.mons.map((m) => ({ ...m })) })) : [],
           };
@@ -4266,7 +4509,7 @@
       if (t && t.mine.length === mine && t.allies.length === two && !starts.some((s) => s.mine.join() === t.mine.join() && s.allies.join() === t.allies.join())) starts.push(t);
     }
     if (!starts.length) return { none: true, at: Date.now() };
-    const cands = btCands(pool, BT_CANDS), t0 = Date.now(), round = (k) => k * BT_SCREEN + Math.min(BT_KEEP, k) * BT_CONFIRM;
+    const cands = btCands(pool, BT_CANDS, f), t0 = Date.now(), round = (k) => k * BT_SCREEN + Math.min(BT_KEEP, k) * BT_CONFIRM;
     const key = (t) => `${t.mine.join()}|${t.allies.join()}`, finals = (t) => (cur && !(t && key(t) === key(cur)) ? 2 : 1) * BT_FINAL;
     // The runs this takes, about, for the progress shown, reckoned as the best team's search does
     job.total = job.runs + round(starts.length) + 2 * round(mine * Math.max(1, cands.length - mine) + two * Math.max(1, ranked.length - two)) + finals(null);
@@ -4608,33 +4851,50 @@
     }, delay);
   }
 
-  // ---------- Pokémon names, read from the game's own language packs ----------
+  // ---------- Pokémon names, read from the game's own language packs (game v0.6.0) ----------
   const NAME_LANG = { zh: 'zh-Hans', en: 'en' };
-  const nameDict = {}, formDict = {}, loading = {};
+  const nameDict = {}, formDict = {}, loading = {}, packText = {};
+  // The game names a Mega or Primal form with these strings of its packs, not with a form label
+  const MEGA_NAMES = { M: 'Méga-{name}', XY: 'Méga-{name} {xy}', P: 'Primo-{name}' };
+  // A names list from before a region was added (kept by an older version of the game or of the Eggs script) lacks the
+  // last species of the game's Pokédex; it is read again from the pack, under the same key
+  const namesComplete = (d) => {
+    let top = 0;
+    try { for (const r of NS.STORY.REGIONS || []) if (Array.isArray(r.dex)) top = Math.max(top, +r.dex[1] || 0); } catch {}
+    return !top || d?.[top] != null;
+  };
+  // The labels this version's forms need; one the pack has no string for is kept as null, so it is not asked again
+  function formLabelKeys() {
+    const want = new Set();
+    try { for (const f of NS.FORMS.LIST) if (f.form && !f.plate) want.add(f.form); } catch {}
+    if (want.size) for (const k of Object.values(MEGA_NAMES)) want.add(k);
+    return want;
+  }
+  const labelsComplete = (fl) => [...formLabelKeys()].every((k) => k in fl);
   // A form's label (Forme Totémique) in a language whose pack the game has not loaded: the pack's own string for it, read
   // from its file; none before the game's forms are there
   function formLabelsOf(txt) {
-    const want = new Set(), out = {}, re = /"((?:[^"\\]|\\.)*)":"((?:[^"\\]|\\.)*)"/g;
-    try { for (const f of NS.FORMS.LIST) if (f.form && !f.plate) want.add(f.form); } catch {}
+    const want = formLabelKeys(), out = {}, re = /"((?:[^"\\]|\\.)*)":"((?:[^"\\]|\\.)*)"/g;
     if (!want.size) return null;
     let mm;
     while ((mm = re.exec(txt))) { try { const k = JSON.parse(`"${mm[1]}"`); if (want.has(k)) out[k] = JSON.parse(`"${mm[2]}"`); } catch {} }
+    for (const k of want) if (!(k in out)) out[k] = null;
     return out;
   }
   function loadNames(l) {
     const key = NAME_LANG[l];
     const live = window.I18N_DATA?.[key]?.pokemon;
     if (live) {
-      if (!nameDict[l]) { const d = {}; for (const k in live) d[k] = live[k][0]; nameDict[l] = d; }
+      if (!nameDict[l] || !namesComplete(nameDict[l])) { const d = {}; for (const k in live) d[k] = live[k][0]; nameDict[l] = d; }
       formDict[l] ||= window.I18N?.[key];
       return Promise.resolve();
     }
     // Names are kept as the Eggs script keeps them; form labels apart, under this script's own key
     try {
       const c = JSON.parse(localStorage.getItem('eggq-names-' + key) || 'null');
-      if (c && Object.keys(c).length > 100) nameDict[l] = c;
+      if (c && Object.keys(c).length > 100 && namesComplete(c)) nameDict[l] = c;
       const fl = JSON.parse(localStorage.getItem('cc-formNames-' + key) || 'null');
-      if (fl && typeof fl === 'object' && !Array.isArray(fl)) formDict[l] = fl;
+      if (fl && typeof fl === 'object' && !Array.isArray(fl) && labelsComplete(fl)) formDict[l] = fl;
     } catch {}
     if (nameDict[l] && formDict[l]) return Promise.resolve();
     if (loading[l]) return loading[l];
@@ -4644,33 +4904,43 @@
     try { url = typeof src === 'string' ? new URL(src, location.href) : null; } catch {}
     if (!url || url.origin !== location.origin) return Promise.resolve();   // list not on the page yet; a later render tries again
     return (loading[l] = (async () => {
-      const txt = await fetch(url.href).then((r) => r.text());
+      // Kept until the game's forms are there to read its labels: a render before then reads them later from this text
+      const txt = packText[l] ??= await fetch(url.href).then((r) => r.text());
       const fl = formLabelsOf(txt);
-      if (fl) { formDict[l] = fl; try { localStorage.setItem('cc-formNames-' + key, JSON.stringify(fl)); } catch {} }
-      if (nameDict[l]) return;
-      const out = {};
-      const st = txt.indexOf('pokemon:{');
-      if (st < 0) return;
-      const re = /(\d+):\["((?:[^"\\]|\\.)*)"/g;
-      re.lastIndex = st;
-      let mm, lastI = st;
-      while ((mm = re.exec(txt))) {
-        if (mm.index - lastI > 3000) break;
-        try { out[mm[1]] = JSON.parse(`"${mm[2]}"`); } catch {}
-        lastI = mm.index;
+      if (fl) { formDict[l] = fl; delete packText[l]; try { localStorage.setItem('cc-formNames-' + key, JSON.stringify(fl)); } catch {} }
+      const st = nameDict[l] && namesComplete(nameDict[l]) ? -1 : txt.indexOf('pokemon:{');
+      if (st >= 0) {
+        const out = {};
+        const re = /(\d+):\["((?:[^"\\]|\\.)*)"/g;
+        re.lastIndex = st;
+        let mm, lastI = st;
+        while ((mm = re.exec(txt))) {
+          if (mm.index - lastI > 3000) break;
+          try { out[mm[1]] = JSON.parse(`"${mm[2]}"`); } catch {}
+          lastI = mm.index;
+        }
+        nameDict[l] = out;
+        try { localStorage.setItem('eggq-names-' + key, JSON.stringify(out)); } catch {}
       }
-      nameDict[l] = out;
-      try { localStorage.setItem('eggq-names-' + key, JSON.stringify(out)); } catch {}
-    })().catch(() => {}));
+      return !!fl;
+    })().catch(() => true).then((labelled) => { if (!labelled) delete loading[l]; }));
   }
-  const baseId = (id) => (id >= 10000 ? Math.floor(id / 100) : id);
+  // A form's species: the game's own mapping (a Mega's id is not its species ×100 + n: 73031 is Mega Mawile, 303), else
+  // the forms' numbering
+  const baseId = (id) => { try { const b = NS?.FORMS?.baseOf?.(id); if (b != null) return b; } catch {} return id >= 10000 ? Math.floor(id / 100) : id; };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // A form as the game names it: a full one by its label alone (Black Kyurem), another as its species and label
-  // (Tornadus (Therian Forme)), an Unown by its letter; the label in this language (from its pack, the game's own when
-  // loaded), else in the game's. An entry of its own (an event Pokémon) goes by its species.
+  // A form as the game names it: a full one by its label alone (Black Kyurem), a Mega or Primal by the pack's own
+  // pattern (Mega Charizard X), another as its species and label (Tornadus (Therian Forme)), an Unown by its letter; the
+  // label in this language (from its pack, the game's own when loaded), else in the game's. An entry of its own (an
+  // event Pokémon) goes by its species.
   function formName(id, d) {
     let f = null, letter = null;
     try { f = NS.FORMS.LIST.find((x) => x.id === id) || null; } catch {}
+    if (f?.mega) {
+      // The pack's own pattern; the panel's where the pack has none (the game's Chinese pack names no Mega)
+      const tag = String(f.tag || ''), kind = tag === 'P' ? 'P' : tag.length > 1 ? 'XY' : 'M', tpl = formDict[lang]?.[MEGA_NAMES[kind]] || T().megaNames?.[kind];
+      if (tpl) return tpl.replace('{name}', d[f.base] || `#${f.base}`).replace('{xy}', tag.slice(1));
+    }
     if (f) {
       let label = f.plate ? T().typeNames[f.plate] : formDict[lang]?.[f.form];
       if (!label) { try { label = NS.FORMS.label(id); } catch {} }
@@ -4869,6 +5139,10 @@
 #cc-panel .cc-dim{color:var(--dim)}
 #cc-panel .cc-okc{color:var(--good)}
 #cc-panel .cc-warn{color:var(--acc)}
+#cc-panel .cc-risk{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:8px 8px 0;padding:10px 12px;border:1px solid rgba(246,196,69,.4);border-radius:10px;background:rgba(246,196,69,.07);font-size:12px;line-height:1.5;color:var(--soft)}
+#cc-panel .cc-risk[hidden]{display:none}
+#cc-panel .cc-risk b{color:var(--acc);font-size:12.5px}
+#cc-panel .cc-risk p{margin:0}
 #cc-panel .cc-big{font:44px/.8 "Jersey 10",system-ui;letter-spacing:.5px;color:var(--text)}
 #cc-panel .cc-kv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:12.5px}
 #cc-panel .cc-kv>span{color:var(--dim)}
@@ -5138,10 +5412,8 @@
 #cc-panel .cc-ugm{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
 #cc-panel .cc-ugredo{margin-bottom:8px}
 #cc-panel .cc-kv>span small{display:block;font-size:11px;color:var(--faint)}
-#cc-panel .cc-ugfrom{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;color:var(--dim)}
-#cc-panel .cc-ugfrom .cc-seg{flex:1}
 #cc-panel .cc-uga{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:start;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
-#cc-panel .cc-ugfrom+.cc-uga,#cc-panel .cc-label+.cc-uga,#cc-panel .cc-ugh+.cc-uga{border-top:0}
+#cc-panel .cc-label+.cc-uga,#cc-panel .cc-ugh+.cc-uga{border-top:0}
 #cc-panel .cc-ugw{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12px}
 #cc-panel .cc-ugsub{margin-top:-4px;font-size:11px;color:var(--faint)}
 #cc-panel .cc-ughd{display:flex;align-items:center;gap:6px;min-width:0;min-height:20px}
@@ -5160,10 +5432,6 @@
 #cc-panel .cc-ugno small{margin-left:1px;font:12px system-ui}
 #cc-panel .cc-ugno.cc-ugnos{font-size:16px}
 #cc-panel .cc-ugwait .cc-ugno{color:var(--dim)}
-#cc-panel .cc-ugg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;font-size:12px;font-variant-numeric:tabular-nums}
-#cc-panel .cc-ugt{display:inline-flex;align-items:flex-start;gap:4px;line-height:20px}
-#cc-panel .cc-ugt img{flex:none;width:20px;height:20px;object-fit:contain;image-rendering:pixelated}
-#cc-panel .cc-ugt.cc-ugy{font-weight:600}
 #cc-panel .cc-done{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--good);white-space:nowrap}
 #cc-panel .cc-done .cc-ico{width:13px;height:13px}
 #cc-panel .cc-bt{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:var(--card2)}
@@ -5311,6 +5579,7 @@
     panel.innerHTML = `<button class="cc-grab" type="button" aria-label="resize"><i></i></button>
 <div class="cc-head"><img class="cc-logo" src="${PX.emblem}" alt=""><b class="cc-title" data-t="title"></b><span class="cc-gap"></span><button class="cc-runchip" type="button" data-run hidden></button><button class="cc-runchip cc-updchip" type="button" data-upd hidden></button><button class="cc-iconbtn" type="button" data-set>${ico('sliders')}</button><button class="cc-iconbtn" type="button" data-x aria-label="close">${ico('x')}</button></div>
 <nav class="cc-tabs">${TABS.map(([k, label, src]) => `<button type="button" data-tab="${k}"><span class="cc-tabi">${pxi(src, 32)}</span><span data-t="${label}"></span></button>`).join('')}</nav>
+<div class="cc-risk" data-risk hidden><b data-t="riskTitle"></b><p data-t="riskText"></p><button type="button" class="cc-link" data-riskok data-t="riskOk"></button></div>
 <div class="cc-qtop" hidden><input class="cc-search" type="search" autocomplete="off"><div class="cc-sugs" hidden></div></div>
 <div class="cc-dextop" data-for="dex"><div class="cc-dexbar"><input class="cc-search" type="search" autocomplete="off" data-dex-q><label class="cc-dexforms"><input type="checkbox" data-dex-forms>${ico('check')}<span data-t="dexForms"></span></label></div><div class="cc-dexbar"><select data-dex-scope></select><select data-dex-filter></select><select data-dex-type></select></div></div>
 <div class="cc-body"></div>
@@ -5326,6 +5595,7 @@
   <div class="cc-poprow"><span data-t="setUpd"></span><span class="cc-seg"><button type="button" data-updchk="1"></button><button type="button" data-updchk="0"></button></span></div>
   <div class="cc-poprow"><span data-t="setVer"></span><span><span data-ver></span><button type="button" class="cc-link" data-updnow></button></span></div>
   <div class="cc-poprow" data-updrow hidden><span></span><span><a class="cc-link" href="${INSTALL_URL}" target="_blank" rel="noopener" data-t="updGo"></a><a class="cc-link" target="_blank" rel="noopener" data-updnotes data-t="updNotes"></a></span></div>
+  <div class="cc-poprow"><span data-t="setRisk"></span><span><button type="button" class="cc-link" data-riskshow data-t="riskShow"></button></span></div>
 </div>
 <div class="cc-tip" data-tip role="tooltip" hidden></div>
 <div class="cc-resize" aria-hidden="true"></div>`;
@@ -5409,6 +5679,9 @@
       tip.style.top = (below + h <= pr.height - 8 ? below : Math.max(8, r.top - pr.top - h - 6)) + 'px';
     };
     els.set.onclick = () => { closeTip(); pop.hidden = !pop.hidden; els.set.classList.toggle('cc-on', !pop.hidden); };
+    // The game's rules on tools like this one: shown until read, and again from the settings
+    panel.querySelector('[data-riskok]').onclick = () => { store.set('riskOk', RULES); render(true); };
+    panel.querySelector('[data-riskshow]').onclick = () => { store.set('riskOk', ''); closePop(); render(true); };
     panel.addEventListener('click', (e) => {
       const h = e.target.closest('[data-help]');
       if (h) { showTip(h, 'h:' + h.dataset.help, h.dataset.text || T().help[h.dataset.help]); return; }
@@ -5498,8 +5771,6 @@
       if (btv) { btView = oneOf(btv.dataset.btView, BT_VIEWS, 'raid'); store.set('btView', btView); render(true); return; }
       const btr = e.target.closest('[data-bt-reg]');
       if (btr) { btReg = btr.dataset.btReg; store.set('btReg', btReg); render(true); return; }
-      const ugf = e.target.closest('[data-ug-from]');
-      if (ugf) { ugFrom = Math.max(1, +ugf.dataset.ugFrom || 1); store.set('ugFrom', ugFrom); render(true); return; }
       const casino = e.target.closest('[data-casino]');
       if (casino) { casinoView = oneOf(casino.dataset.casino, ['slots', 'pachi'], 'slots'); store.set('casinoView', casinoView); render(true); return; }
       const act = e.target.closest('[data-act]');
@@ -5738,8 +6009,10 @@
     document.addEventListener('mousedown', (e) => { if (!qtop.contains(e.target)) sugEl.hidden = true; });
   }
   function addToQueue(id) { enqueue([id]); tick(true); }
-  // The game's Pokédex card adds or removes the form the queue hunts for its species
+  // The game's Pokédex card adds or removes the form the queue hunts for its species; a Mega or a pattern only trades give
+  // has nothing to hunt
   function toggleQueue(id) {
+    if (noHunt(id)) return;
     const q = queueId(id);
     if (inQueue(q)) queue = queue.filter((e) => e.id !== q); else { addToQueue(id); return; }
     saveQueue();
@@ -5771,6 +6044,7 @@
       const sum = card.querySelector('.dc-head .dc-sum');
       const id = dexIdOf(card);
       if (!sum || !id) return;
+      if (noHunt(id)) { sum.querySelector('.cc-dexadd')?.remove(); return; }
       let b = sum.querySelector('.cc-dexadd');
       if (!b) {
         b = document.createElement('button');
@@ -5841,8 +6115,8 @@
       case 'plate': return t.howPlate(tr(NS.CONFIG?.UNDERGROUND?.LOOT?.PLATES?.[h.plate] || h.plate));
       case 'boss': return t.howBoss;
       case 'unique': return t.howUnique;
-      case 'evolve': return t.dexEvolve(rawName(h.from));
-      default: return t.dexNoRoute;
+      case 'evolve': return t.dexEvolve(rawName(h.from)) + (h.detail ? ' · ' + h.detail : '');
+      default: return dexMethodText(h) || t.dexNoRoute;
     }
   }
   const monCell = (s, targets) => {
@@ -5887,7 +6161,9 @@
       [pxi(PX.money, 32), g.earned, t.dropsMoney, per(g.earned), '+'],
       g.coinIn ? [pxi(PX.slots, 32), g.coinIn, esc(itemName('coin')), 0, '+'] : null,
     ].filter(Boolean).map(([icon, n, label, r, sign = '', extra = '']) => `<div class="cc-tile"><span class="cc-tico">${icon}</span><span class="cc-tv"><b><span title="${sign}${num(n)}">${sign}${big(n)}</span>${extra}</b><small>${label}</small>${r ? `<small title="${esc(t.dropsRate(num(r)))}">${t.dropsRate(big(r))}</small>` : ''}</span></div>`).join('');
-    const items = g.items.map(([id, n]) => `<span title="${esc(`${itemName(id)} ×${num(n)}`)}"><img src="${esc(itemSrc(id))}" width="20" height="20" alt="">×${big(n)}</span>`).join('');
+    // Mega Stones first, a shiny one with the shiny mark
+    const megas = g.megas.map(([key, shiny, n]) => `<span title="${esc(`${itemName(key)}${shiny ? ` · ${t.shShiny}` : ''} ×${num(n)}`)}"><img src="${esc(itemSrc(key))}" width="20" height="20" alt="">${shiny ? spark() : ''}×${big(n)}</span>`).join('');
+    const items = megas + g.items.map(([id, n]) => `<span title="${esc(`${itemName(id)} ×${num(n)}`)}"><img src="${esc(itemSrc(id))}" width="20" height="20" alt="">×${big(n)}</span>`).join('');
     return `<div class="cc-sec cc-drops">${head}<div class="cc-tiles">${tiles}</div><div class="cc-items" title="${esc(t.dropsItems)}">${pxi(PX.bag, 16)}${items || `<span class="cc-dim">${t.dropsNone}</span>`}</div></div>`;
   }
 
@@ -6076,11 +6352,11 @@
     return howText(howOf(r.id));
   }
   // Every source of an opened row: its lower form, roaming or zone line, each spot of every opened region by rate, then
-  // each other method
+  // each other method. A Mega or a pattern of another part of the world has no spot.
   function dexMore(r) {
     const lines = [], roam = isRoamer(r.id);
     if (r.plan || r.roamerCaught || r.zone || roam) lines.push(dexSourceText(r));
-    if (!roam) {
+    if (!roam && !noHunt(r.id)) {
       const spots = [];
       for (const { key } of NS.STORY.REGIONS || []) if (key && regionOpen(key)) spots.push(...(spotIndex(key).get(r.id) || []));
       lines.push(...spots.sort((a, b) => spotRate(b) - spotRate(a) || shownRate(b) - shownRate(a)).map(spotText));
@@ -6342,7 +6618,7 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
   function ugChips(sum, max = 9) {
     const L = UGC().LOOT, chips = [];
     const add = (src, title, n) => chips.push(`<span class="cc-ugi" title="${esc(title)}"><img src="${esc(src)}" alt="">${n > 1 ? `<small>×${big(n)}</small>` : ''}</span>`);
-    for (const i of [3, 2, 1, 0]) if (sum.geodes[i]) add(ugGeodeSrc(i), ugGeodeName(i), sum.geodes[i]);
+    for (const i of [4, 3, 2, 1, 0]) if (sum.geodes[i]) add(ugGeodeSrc(i), ugGeodeName(i), sum.geodes[i]);
     for (const p of sum.plates) add(ugGeodeSrc(p.t), tr(L.PLATES?.[p.type] || ''), 1);
     const fossils = {};
     for (const id of sum.fossils) fossils[id] = (fossils[id] || 0) + 1;
@@ -6394,9 +6670,9 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
   }
   // The order first, then each tunnel's first and second team from your whole PC, only to show how deep it can go there
   // (tunnels share Pokémon; the order says what goes), the tunnels the order sends to first, marked with the bay and
-  // number: now, kept for later, once back, or the bay drawing it after this round. A tunnel down for a number shows how
-  // deep each team gets on that number. A Pokémon sent since, gone from the PC or on a Candy Factory run shows faded,
-  // and one gone on a Candy Factory run since asks to work it out again.
+  // number: now, kept for later or once back. Depths are estimates: the average of the sample runs, each on hover. A
+  // Pokémon sent since, gone from the PC or on a Candy Factory run shows faded, and one gone on a Candy Factory run
+  // since asks to work it out again.
   function ugTeamsHTML(st) {
     const t = T();
     const btn = ugJob ? `<button type="button" class="cc-radd" data-ug="stop">${t.ugStop}</button>`
@@ -6412,27 +6688,22 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     else {
       const bays = ugBays(st), plan = ugPlanOf(st), go = ugGoNow(st, bays, plan), nextTo = (th) => bays.filter((b) => b.next === th);
       const candy = ugCandy(), gone = (m) => st.used[m.uid] || candy.has(m.uid) || !NS.Game.getMon(m.uid);
-      const drawn = (ugBest.day === st.day ? ugBest.plan?.steps || [] : []).filter((x) => x.drawn && x.mons && x.n >= st.n);
       const all = [...ugBest.rows.flatMap((r) => r.teams.flatMap((tm) => tm.mons)), ...(ugBest.plan?.steps || []).flatMap((x) => x.mons || [])], twins = ugTwins(all);
-      const ahead = (th) => (nextTo(th).length || drawn.some((x) => x.th === th) ? 1 : 0);
+      const ahead = (th) => (nextTo(th).length ? 1 : 0);
       const rows = [...ugBest.rows].sort((a, b) => ahead(b.th) - ahead(a.th)).map((r) => {
-        const here = nextTo(r.th), steps = [...here.map((b) => plan.get(b.bay)).filter((x) => x?.mons), ...drawn.filter((x) => x.th === r.th)];
+        const here = nextTo(r.th), steps = here.map((b) => plan.get(b.bay)).filter((x) => x?.mons);
         const picked = new Set(steps.map((x) => x.k).filter((k) => k != null));
-        const tags = [...here.map((b) => {
+        const tags = here.map((b) => {
           const x = plan.get(b.bay), bay = t.ugBay(b.bay + 1);
           return !x?.mons ? t.ugNextOf(bay) : go.includes(x) ? t.ugSendTo(bay, x.n) : b.slot && !b.prog?.done ? t.ugBackTo(bay, x.n) : t.ugKeepTo(bay, x.n);
-        }), ...drawn.filter((x) => x.th === r.th).map((x) => t.ugDrawnTo(x.n))].join(' · ');
+        }).join(' · ');
         const types = (ugTheme(r.th)?.types || []).map((k) => t.typeNames[k] || k).join(' / ');
-        // A tunnel down for a number shows each team's floors and start floor on that number, else on the next ones on average
-        const num = steps[0]?.n, runs = ugBest.plan?.runs;
         const lines = t.ugTeam.map((label, k) => {
           const team = r.teams[k];
           if (!team) return `<div class="cc-ugtm"><span class="cc-ugk">${label}</span><small class="cc-ugnm">${t.ugNoTeam2}</small></div>`;
-          const on = num != null && runs?.get(`${r.th}|${k}|${num}`), start = on ? on.start : team.start;
-          const deep = on ? t.ugDeep(on.floors, true) : t.ugDeep(team.floors, team.at.every((f) => f === team.at[0]));
-          const tip = on ? '' : ` title="${esc(t.ugDeepTip(team.nums.map((n, i) => [n, team.at[i]])))}"`;
+          const deep = t.ugDeep(team.floors), tip = ` title="${esc(t.ugDeepTip(team.at))}"`;
           return `<div class="cc-ugtm${picked.has(k) ? ' cc-ugpick' : ''}"><span class="cc-ugk">${label}</span><span class="cc-ugsp">${team.mons.map((m) => sprRank(m, gone(m) ? 'cc-ugout' : '')).join('')}</span><b class="cc-ugd"${tip}>${deep}</b>
-<span class="cc-ugnm">${ugNames(team.mons, twins)}</span>${start > 1 ? `<small class="cc-ugst">${t.ugStart(start)}</small>` : ''}</div>`;
+<span class="cc-ugnm">${ugNames(team.mons, twins)}</span>${team.start > 1 ? `<small class="cc-ugst">${t.ugStart(team.start)}</small>` : ''}</div>`;
         }).join('');
         return `<div class="cc-ugs${steps.some((x) => go.includes(x)) ? ' cc-next' : ''}"><div class="cc-ugh"><b>${esc(ugThemeName(r.th))}</b><span>${esc(types)}</span>${tags ? `<em>${esc(tags)}</em>` : ''}</div>${lines}</div>`;
       }).join('');
@@ -6442,11 +6713,11 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     }
     return `<div class="cc-sec"><div class="cc-label"><span>${t.ugPlan}</span>${helpBtn('ugPlan')}${btn}</div>${body}</div>`;
   }
-  // The order: today's next numbers, each with the bay (or the bay drawing its tunnel after this round), team and start
-  // floor, how deep that team gets on that number in the game's simulate, its legendary geodes and what else it brings;
-  // those to send now marked so, and those a free bay is kept for marked to keep it. A number no bay takes (or whose bay
-  // went otherwise) waits for a bay gone before it, or one the order keeps for nothing; numbers in a row waiting alike
-  // are said once. A bay draws its next tunnel as it leaves, so the order is best worked out again after each one leaves.
+  // The order: today's next numbers, each with the bay, team and start floor, how deep that team gets on average in the
+  // game's simulate and the geodes that brings on average (estimates both); those to send now marked so, and those a
+  // free bay is kept for marked to keep it. A number no bay takes (or whose bay went otherwise) waits for a bay gone
+  // before it, or one the order keeps for nothing; numbers in a row waiting alike are said once. A bay draws its next
+  // tunnel as it leaves, so the order is best worked out again after each one leaves.
   function ugPlanHTML(st, bays, by, go, twins) {
     const t = T(), plan = ugBest.day === st.day ? ugBest.plan : null, steps = plan ? plan.steps.filter((x) => x.n >= st.n) : [];
     if (!steps.length) return '';
@@ -6455,7 +6726,7 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     const no = (a, z = a) => `<span class="cc-ugno${z > a ? ' cc-ugnos' : ''}">${lang === 'zh' ? `${a}${z > a ? `–${z}` : ''}<small>号</small>` : `#${a}${z > a ? `–${z}` : ''}`}</span>`;
     const rows = [];
     for (const x of steps) {
-      if (x.drawn || by.get(x.bay) === x) { rows.push(x); continue; }
+      if (by.get(x.bay) === x) { rows.push(x); continue; }
       const back = bays.filter((b) => !(kept.get(b.bay) > x.n)).map((b) => name(b.bay)), last = rows[rows.length - 1];
       const wait = back.length && back.length < bays.length ? t.ugWaitFor(back.join(t.ugOr)) : t.ugWait;
       if (last?.wait === wait && last.z === x.n - 1) last.z = x.n;
@@ -6463,20 +6734,28 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     }
     const html = rows.map((x) => {
       if (x.wait) return `<div class="cc-uga cc-ugwait">${no(x.a, x.z)}<span>${x.wait}</span></div>`;
-      const out = !x.drawn && away(x.bay), b = bays.find((y) => y.bay === x.bay), bay = name(x.bay);
-      const head = x.drawn ? t.ugDrawnBay(esc(ugThemeName(x.th))) : `${bay} · ${esc(ugThemeName(x.th))}`;
+      const out = away(x.bay), b = bays.find((y) => y.bay === x.bay), bay = name(x.bay);
+      const head = `${bay} · ${esc(ugThemeName(x.th))}`;
       const tag = go.includes(x) ? `<span class="cc-pill cc-gold" title="${esc(t.ugSendTo(bay, x.n))}">${t.ugNowTag}</span>`
-        : !x.drawn && !out ? `<span class="cc-pill" title="${esc(t.ugKeepTo(bay, x.n))}">${t.ugKeepTag}</span>` : '';
+        : !out ? `<span class="cc-pill" title="${esc(t.ugKeepTo(bay, x.n))}">${t.ugKeepTag}</span>` : '';
       const sub = [x.k != null ? t.ugTeam[x.k] : x.mons ? t.ugRest : t.ugAny, out && t.ugIn(ugHM(b.slot.end - now)), x.mons && x.start > 1 && t.ugStart(x.start)].filter(Boolean).join(' · ');
-      const f = x.mons && ugForecast(x.n, x.start, x.th), legend = f ? f.legend.filter((y) => y <= x.floors) : [];
-      const [apply, note] = f && !x.drawn ? ugApplyHTML(st, x, out) : ['', ''];
-      const team = f ? `${ugTeamHTML(x.mons, twins)}${legend.length ? ugLegendHTML(legend) : ''}<div class="cc-ugfoot">${ugChips(ugTally(f.floors, x.floors))}${apply}</div>${note}` : '';
-      return `<div class="cc-uga${go.includes(x) ? ' cc-ugnow' : ''}">${no(x.n)}<div class="cc-ugw"><div class="cc-ughd"><b>${head}</b>${tag}${x.mons ? `<b class="cc-ugd">${t.ugDeep(x.floors, true)}</b>` : ''}</div>${sub ? `<small class="cc-ugsub">${sub}</small>` : ''}${team}</div></div>`;
+      const [apply, note] = x.mons ? ugApplyHTML(st, x, out) : ['', ''];
+      const team = x.mons ? `${ugTeamHTML(x.mons, twins)}<div class="cc-ugfoot">${ugExpectHTML(x.start, x.floors)}${apply}</div>${note}` : '';
+      const deep = x.mons ? `<b class="cc-ugd" title="${esc(t.ugDeepTip(x.at || []))}">${t.ugDeep(x.floors)}</b>` : '';
+      return `<div class="cc-uga${go.includes(x) ? ' cc-ugnow' : ''}">${no(x.n)}<div class="cc-ugw"><div class="cc-ughd"><b>${head}</b>${tag}${deep}</div>${sub ? `<small class="cc-ugsub">${sub}</small>` : ''}${team}</div></div>`;
     }).join('');
     return `<div class="cc-ugs"><div class="cc-ugh"><b>${t.ugOrder}</b></div>${html}${plan.more > 0 ? `<div class="cc-ugn">${t.ugMore(plan.more)}</div>` : ''}</div>`;
   }
-  // The floors of a number's legendary geodes, by the game's icon for them
-  const ugLegendHTML = (fs) => `<div class="cc-ugleg" title="${esc(ugGeodeName(3))}"><img src="${esc(ugGeodeSrc(3))}" alt="">${esc(T().ugFloors(fs.join(lang === 'zh' ? '、' : ', '), fs.length))}</div>`;
+  // The floors of an expedition's legendary and Mega geodes ({ f, t } each), by the game's icon for each tier
+  const ugLegendHTML = (list) => [4, 3].map((i) => list.filter((x) => x.t === i).map((x) => x.f)).map((fs, j) => (fs.length
+    ? `<div class="cc-ugleg" title="${esc(ugGeodeName(4 - j))}"><img src="${esc(ugGeodeSrc(4 - j))}" alt="">${esc(T().ugFloors(fs.join(lang === 'zh' ? '、' : ', '), fs.length))}</div>` : '')).join('');
+  // The geodes a run from a start floor to a floor brings on average, as icons by tier, the dearest first (an estimate:
+  // the server draws the loot as an expedition leaves)
+  function ugExpectHTML(start, floors) {
+    const at = floors >= start ? ugExpect(start).tiers[floors - 1] || [] : [], t = T();
+    const chips = [4, 3, 2, 1, 0].filter((i) => at[i] >= 0.05).map((i) => `<span class="cc-ugi" title="${esc(t.ugAvgTip(ugGeodeName(i)))}"><img src="${esc(ugGeodeSrc(i))}" alt=""><small>≈${at[i] < 10 ? at[i].toFixed(1) : Math.round(at[i])}</small></span>`);
+    return chips.length ? `<div class="cc-ugl">${chips.join('')}</div>` : '';
+  }
   // A number's Apply and what to say under it: the button while its bay is free or back and is not set as the order says
   // (its team, and the start floor the game sends it from, with what to pick on the Underground screen when the team is
   // in but that floor is not); a bay out waits for it to be back
@@ -6499,25 +6778,7 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     }).join('');
     return `<div class="cc-sec"><div class="cc-label"><span>${t.ugLog}</span></div>${rows || `<div class="cc-empty">${t.ugLogNone}</div>`}</div>`;
   }
-  // Today's coming numbers (or tomorrow's first when none is left) from the chosen start floor: where their geodes lie
-  function ugAheadHTML(st) {
-    const t = T(), starts = ugStarts(st), from = starts.includes(ugFrom) ? ugFrom : 1, sep = lang === 'zh' ? '、' : ', ';
-    const seg = starts.length > 1 ? `<div class="cc-ugfrom"><span>${t.ugFromH}</span><div class="cc-seg cc-turns">${starts.map((s) => `<button type="button" data-ug-from="${s}"${s === from ? ' class="cc-sel"' : ''}>${s}</button>`).join('')}</div></div>` : '';
-    const rows = Array.from({ length: Math.max(1, st.left) }, (_, k) => {
-      const n = st.n + k, at = [[], [], [], []];
-      ugForecast(n, from).floors.forEach((list, i) => { for (const x of list) if (x.k === 'geode' || x.k === 'plate') at[x.t]?.push(i + 1); });
-      // Most precious first, a floor holding two of a tier written once
-      const groups = [3, 2, 1, 0].filter((i) => at[i].length).map((i) => {
-        const fs = [];
-        for (const f of at[i]) { const last = fs[fs.length - 1]; if (last?.f === f) last.n++; else fs.push({ f, n: 1 }); }
-        const list = fs.map((x) => (x.n > 1 ? `${x.f}×${x.n}` : x.f)).join(sep);
-        return `<span class="cc-ugt${i === 3 ? ' cc-ugy' : ''}" title="${esc(ugGeodeName(i))}"><img src="${esc(ugGeodeSrc(i))}" alt="">${esc(t.ugFloors(list, fs.length))}</span>`;
-      }).join('');
-      return `<div class="cc-uga"><span class="cc-ugno">${lang === 'zh' ? `${n}<small>号</small>` : `#${n}`}</span><span class="cc-ugg">${groups || `<span class="cc-dim">${esc(t.ugNoGeode(UG_SCAN))}</span>`}</span></div>`;
-    }).join('');
-    return `<div class="cc-sec"><div class="cc-label"><span>${t.ugAhead}</span>${helpBtn('ugAhead')}</div>${seg}${rows}</div>`;
-  }
-  // The expeditions out: where they are, and what is still to come (all of it once back)
+  // The expeditions out: where they are, and what is still to come (all of it once back), as the game settled it
   function ugAwayHTML(st) {
     const t = T(), now = NS.Game.time();
     const rows = st.slots.filter((s) => s.res && Array.isArray(s.mons)).map((s) => {
@@ -6525,7 +6786,7 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
       try { p = NS.Underground.progress(s); } catch {}
       const floors = Math.max(0, +s.res.floors || 0), at = p ? p.floor : 0, loot = Array.isArray(s.res.loot) ? s.res.loot : [];
       const state = p?.done ? `<b class="cc-ugd cc-okc">${t.ugBack}</b>` : `<b class="cc-ugd">${t.ugFloor(at, floors)}</b>`;
-      const legend = p?.done ? [] : loot.map((list, i) => (i >= at && i < floors && list.some((x) => (x.k === 'geode' || x.k === 'plate') && x.t === 3) ? i + 1 : 0)).filter(Boolean);
+      const legend = p?.done ? [] : loot.flatMap((list, i) => (i >= at && i < floors ? list.filter((x) => (x.k === 'geode' || x.k === 'plate') && x.t >= 3).map((x) => ({ f: i + 1, t: x.t })) : []));
       const sum = p?.done ? ugTally(loot, at) : ugTally(loot.map((list, i) => (i >= at ? list : [])), floors);
       return `<div class="cc-ugs"><div class="cc-ughd"><b>${t.ugBay((Number.isInteger(s.bay) ? s.bay : 0) + 1)} · ${esc(ugThemeName(s.theme))}</b>${state}</div>${p?.done ? '' : `<small class="cc-ugsub">${t.ugIn(ugHM(s.end - now))}</small>`}${ugTeamHTML(s.mons)}${legend.length ? ugLegendHTML(legend) : ''}
 <div class="cc-ugfoot"><span class="cc-ugn">${p?.done ? t.ugGot : t.ugStill}</span>${ugChips(sum)}</div></div>`;
@@ -6543,7 +6804,7 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     const st = ugState();
     if (!st) return `<div class="cc-sec cc-empty">${t.ugNoSave}</div>`;
     let html = '';
-    for (const part of [ugTodayHTML, ugTeamsHTML, ugAheadHTML, ugAwayHTML, ugLogHTML]) {
+    for (const part of [ugTodayHTML, ugTeamsHTML, ugAwayHTML, ugLogHTML]) {
       try { html += part(st); } catch { html += `<div class="cc-sec cc-empty">${t.unknown}</div>`; }
     }
     return html;
@@ -6555,10 +6816,11 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
   function btCutWhy(f, sent, u) {
     const G = NS.Game, t = T(), m = G.getMon(u), with_ = sent.map((k) => G.getMon(k)).filter(Boolean);
     if (m && btCan(f, m) && f.kind !== 'gym') {
+      if (G.isMegaMon(m) && with_.some((k) => G.isMegaMon(k))) return t.btCutMega;
       if (with_.some((k) => G.speciesOf(k) === G.speciesOf(m))) return t.btCutKind;
       const pair = with_.find((k) => G.teamApart(m, k));
       if (pair) return t.btCutApart(rawName(pair.id));
-      if (f.kind === 'elite' && G.isLegend(m.id)) return t.btCutLegend;
+      if ((f.kind === 'elite' || f.kind === 'mraid' || f.kind === 'league') && G.isLegend(m.id)) return t.btCutLegend;
     }
     return t.btCutHere;
   }
@@ -6604,12 +6866,15 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
   }
   function btRowHTML(f) {
     const t = T(), LZ = NS.LegendZones, ST = NS.STORY, r = btRes[f.key], job = btJob?.key === f.key ? btJob : null;
-    const tier = () => t.btTier(BT_ROMAN[f.tier - 1] || f.tier);
+    // An Elite tier; the ✦ step as the shiny to beat, or to catch with one Ball on each win at the game's rate
+    const tier = () => (f.tier === BT_CHROMA ? t.btChroma(f.chroma === 2, +(100 * (NS.CONFIG.ELITE?.CHROMA?.CATCH || 0)).toFixed(2)) : t.btTier(BT_ROMAN[f.tier - 1] || f.tier));
     let icon = null, name = '', sub = '', img = '', shiny = false;
     if (btZone(f)) {
       const when = () => { try { return esc(LZ.whenText(LZ.get(f.id)) || ''); } catch { return ''; } };
-      icon = f.foe; name = nameOf(f.foe);
-      sub = f.kind === 'elite' ? tier() + (f.shut ? ` · ${when()}` : '') : f.state === 'open' ? t.btOpenNow : f.state === 'sealed' ? t.btSealed : when();
+      icon = f.foe; name = nameOf(f.foe); shiny = f.tier === BT_CHROMA || !!f.shiny;
+      sub = f.kind === 'mch' ? [t.btMch(esc(chapterName(f.ch))), f.shiny ? t.btShinyBoss : ''].filter(Boolean).join(' · ')
+        : f.kind === 'mraid' ? `${t.btMegaWeek} · ${tier()}`
+        : f.kind === 'elite' ? tier() + (f.shut ? ` · ${when()}` : '') : f.state === 'open' ? t.btOpenNow : f.state === 'sealed' ? t.btSealed : when();
     } else if (f.kind === 'league') {
       // The champion's last Pokémon stands for the league
       const last = ST.chaptersOf(f.reg).filter((ch) => ST.CHAPTERS[ch]?.league).pop();
@@ -6627,7 +6892,7 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     } else if (f.kind === 'raid') {
       // The boss, shiny as the game shows it; today's tries and the Master Ball gauge, full as the game's ready
       const C = NS.CONFIG.RAID, here = esc(t.btRaid(regionName(f.reg)));
-      icon = f.boss; shiny = true; name = f.boss != null ? nameOf(f.boss) : here;
+      icon = f.form ?? f.boss; shiny = true; name = f.boss != null ? nameOf(f.form ?? f.boss) : here;
       sub = [f.boss != null ? here : '', f.done ? t.btRaidDone : f.tries ? t.btRaidTries(f.tries) : '', !f.done && f.pity ? (f.pity >= C.PITY - 1 ? t.btRaidPityReady : t.btRaidPity(f.pity, C.PITY)) : ''].filter(Boolean).join(' · ');
     } else if (f.kind === 'wb') {
       // Arceus: the day of its shield, the day's boost and today's attacks left; or that it can be caught
@@ -6698,11 +6963,11 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     }
     return `<div class="cc-bt"><div class="cc-bth"><span class="cc-sp">${img ? `<img src="${esc(img)}" width="28" height="28" alt="">` : icon != null ? spr(icon, 32, 28, shiny) : ''}</span><span class="cc-btname"><b>${name}</b><small>${sub}</small></span>${btn}</div>${body}</div>`;
   }
-  // The Battles page: tabs for the kinds of fight (the game's Raids page as one) and, for legend zones and Elite legends,
-  // for the regions in the game's order, then the fights of the tab picked. A tab holding the fight being worked out
-  // carries a dot, as the others wait.
+  // The Battles page: tabs for the kinds of fight (the game's Event page as one, the Mega Raids as one) and, for legend
+  // zones and Elite legends, for the regions in the game's order, then the fights of the tab picked. A tab holding the
+  // fight being worked out carries a dot, as the others wait.
   function battleHTML() {
-    const t = T(), fights = btFights(), kindOf = (f) => (btHub(f) ? 'raid' : f.kind);
+    const t = T(), fights = btFights(), kindOf = (f) => (btHub(f) ? 'raid' : f.kind === 'mraid' || f.kind === 'mch' ? 'mega' : f.kind);
     const views = BT_VIEWS.filter((v) => fights.some((f) => kindOf(f) === v));
     if (!views.length) return `<div class="cc-sec cc-empty">${t.btNone}</div>`;
     const view = views.includes(btView) ? btView : views[0], job = btJob ? fights.find((f) => f.key === btJob.key) : null;
@@ -6717,7 +6982,7 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
       list = list.filter((f) => f.reg === reg);
     }
     const tabs = views.length > 1 ? seg(' cc-views', 'data-bt-view', views.map((v) => [v, t.btTabs[v], job && kindOf(job) === v]), view) : '';
-    const title = { raid: t.btRaids, zone: t.btLegends, elite: t.btElite, league: t.btLeague, gym: t.btGyms }[view];
+    const title = { raid: t.btRaids, zone: t.btLegends, elite: t.btElite, mega: t.btMega, league: t.btLeague, gym: t.btGyms }[view];
     // Work out all: the fights of this tab that can be worked out, in the list's order; while it runs, the one at and Stop
     const keys = list.filter((f) => !btOff(f)).map((f) => f.key);
     const all = btAll ? `<span class="cc-meta">${Math.min(btAll.at + 1, btAll.keys.length)}/${btAll.keys.length}</span><button type="button" class="cc-radd" data-bt-stop>${t.btStop}</button>`
@@ -6803,6 +7068,7 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     }
     panel.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t[el.dataset.t]; });
     panel.querySelectorAll('[data-for]').forEach((el) => { el.hidden = !el.dataset.for.split(' ').includes(tab); });
+    panel.querySelector('[data-risk]').hidden = store.get('riskOk', '') === RULES;
     for (const b of els.modes) {
       const m = b.dataset.mode;
       if (m !== 'steps') b.textContent = t.modes[m];

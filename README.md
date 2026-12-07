@@ -4,7 +4,7 @@
 
 # PokeCatch Tools
 
-**A toolbox panel for [Poke'Catch](https://pokecatch-online.app/): replays that hunt for you, the next wild shiny, the Game Corner's results, the Underground's loot, and your odds in every fight.**
+**A toolbox panel for [Poke'Catch](https://pokecatch-online.app/): replays that hunt for you, the next wild shiny, the Game Corner's results, Underground teams, and your odds in every fight.**
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -19,6 +19,9 @@
 [![License](https://img.shields.io/github/license/SeaL773/pokecatch-tools?style=flat-square&color=6b7594)](LICENSE)
 
 </div>
+
+> [!WARNING]
+> **The game's rules count this tool as cheating.** Since Poke'Catch v0.6.0, a tool that plays for you or reads draws in advance counts as cheating, and this tool does both: its modes play for you and its forecasts read draws in advance. A certain cheat resets your game to zero (your account stays); the second time, or if an erased game comes back, it's a permanent ban. A rigged Pokémon can't be traded on: offering one in a trade counts as cheating too. Use it at your own risk; see also [Good to know](#good-to-know).
 
 ## What's inside
 
@@ -43,12 +46,12 @@
 <p><b>Casino</b><br>The slot results of every bet ahead, and what the pachinko's middle hole gives next.</p>
 </td>
 <td valign="top">
-<img src="docs/mining-en.png" width="100%" alt="Mining tab: today's bays, then the sending order with expedition 0 from Bay 2 into the Crystal tunnel, its team of three and the loot it brings down to floor 109">
-<p><b>Mining</b><br>What each Underground expedition brings, the best teams for each tunnel, and the order to send them in.</p>
+<img src="docs/mining-en.png" width="100%" alt="Mining tab: today's bay, then the sending order with expedition 44 from Bay 1 into the Volcanic tunnel, its team of three, about 108 floors and the average geodes">
+<p><b>Mining</b><br>The best teams for each Underground tunnel and the order to send them in. Depths and loot are estimates: the server draws them when an expedition leaves.</p>
 </td>
 <td valign="top">
 <img src="docs/battles-en.png" width="100%" alt="Battles tab: Brock already won 100% by the current team; against Lance the current team wins 0% and the best team from the PC 100%, with an Apply button">
-<p><b>Battles</b><br>Your chance in legend, Elite, league, gym and raid fights, and the best team from your PC, applied in one click.</p>
+<p><b>Battles</b><br>Your chance in legend, Elite, league, gym, raid and Mega Raid fights, and the best team from your PC, applied in one click.</p>
 </td>
 </tr>
 </table>
@@ -93,7 +96,7 @@ Every move waits a random 1.5–4 seconds and uses the game's own controls. Berr
 ## Privacy
 
 - **No save edits of its own.** Changes go through the game's own controls (chapter switches, legend zone entry, the chapter loop, tapping a berry) and the **Apply** buttons, which set a team the way the game's team pickers do.
-- **Advice only where it says so.** Casino never spins; Mining never sends, recalls or collects; fights are worked out on a copy of your save in the game's sandbox, which saves and sends nothing.
+- **Advice only where it says so.** Casino never spins; Mining never sends, recalls or collects; fights are worked out on a copy of your save in the game's sandbox, and the copy is never saved or sent.
 - **Own storage.** Settings and the queue live under `cc-*` keys, plus a few shared with Egg Stargazing.
 - **Network.** Only the game's own files, and a check for new releases on GitHub at most every 6 hours (turn it off in Settings). No analytics; `@grant none`.
 - **Checked builds only.** It runs only on the game build it has been checked against, and stays off after a game update until a compatible version is out.
