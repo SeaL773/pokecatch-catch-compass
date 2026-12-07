@@ -47,7 +47,7 @@
 </td>
 <td valign="top">
 <img src="docs/mining-en.png" width="100%" alt="Mining tab: today's bay, then the sending order with expedition 44 from Bay 1 into the Volcanic tunnel, its team of three, about 108 floors and the average geodes">
-<p><b>Mining</b><br>The best teams for each Underground tunnel and the order to send them in. Depths and loot are estimates: the server draws them when an expedition leaves.</p>
+<p><b>Mining</b><br>Before departure, team and bay recommendations show estimated depths and loot. Once a team leaves, you can see the rewards the server drew. The mining record counts the floor actually reached when the run ends.</p>
 </td>
 <td valign="top">
 <img src="docs/battles-en.png" width="100%" alt="Battles tab: Brock already won 100% by the current team; against Lance the current team wins 0% and the best team from the PC 100%, with an Apply button">
@@ -71,11 +71,11 @@ Your manager keeps the script up to date. **Settings** (the sliders button) show
 
 ## Automation
 
-Nothing runs on its own until you pick a mode in the bar at the bottom of the panel.
+Automatic actions wait until you acknowledge the current rules, even if you enabled them in an earlier version. Select **Got it** in the panel to resume the modes and Shiny switches you enabled. You can reread the note in Settings at any time.
 
 | Mode | What it does |
 | --- | --- |
-| **Off** | Nothing automatic. |
+| **Off** | No automatic chapter replays or queue hunting. The Shiny switches are independent. |
 | **Targets** | Replays the chapter once the run is past your last target's step, until a target is caught. |
 | **Items** | Replays the chapter after its last item step. |
 | **Step N** | Replays the chapter after step N. |

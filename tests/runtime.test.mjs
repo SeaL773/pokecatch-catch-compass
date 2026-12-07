@@ -11,6 +11,7 @@ const acquisitionText = source.slice(source.indexOf('  function zoneStateText(')
 
 function game({ queueMode = false, overlap = false, stored = {}, more = () => ({}) } = {}) {
   const values = new Map(Object.entries({
+    'cc-riskOk': '"0.6.0"',
     'cc-lang': '"zh"', 'cc-picks': '[529]', 'cc-auto': String(!queueMode),
     'cc-qauto': String(queueMode), 'cc-queue': JSON.stringify(queueMode || overlap ? [{ id: 529, reg: 'unova' }] : []),
     'cc-extraMin': '2', 'cc-extraMax': '2', ...stored,
@@ -77,6 +78,25 @@ function game({ queueMode = false, overlap = false, stored = {}, more = () => ({
   return { run, fire, calls, timers, frames, adv, state, ns, document, values, catchMon,
     phase: value => { phase = value; }, roamerFree: value => { state.roam.caught = value ? [] : [641]; } };
 }
+
+test('rules: saved automation waits for acknowledgement, including background handoff; confirmation resumes the saved mode', () => {
+  for (const previous of [null, '"older rules"']) {
+    const g = game({ stored: { 'cc-riskOk': previous, 'cc-open': 'false', 'cc-shinyAuto': 'true', 'cc-berryAuto': 'true' } });
+    g.run('tick(); onHide()');
+    assert.deepEqual(g.adv.loops, [2]); assert.deepEqual(g.calls, []); assert.equal(g.timers.size, 0);
+    assert.deepEqual(Array.from(g.run('[auto, shinyAuto, berryAuto]')), [true, true, true]);
+    g.run('acceptRules()');
+    g.fire(); assert.deepEqual(g.calls, [['restart', 0]]);
+    const reload = game({ stored: Object.fromEntries(g.values) });
+    reload.run('tick()'); reload.fire(); assert.deepEqual(reload.calls, [['restart', 0]]);
+  }
+});
+test('rules: a target caught before acknowledgement still ends target replay', () => {
+  const g = game({ stored: { 'cc-riskOk': null } });
+  g.catchMon(529); g.run('checkCatch()');
+  assert.equal(g.run('auto'), false); assert.equal(g.values.get('cc-auto'), 'false');
+  g.run('acceptRules()'); assert.equal(g.timers.size, 0); assert.deepEqual(g.calls, []);
+});
 
 for (const queueMode of [false, true]) {
   const mode = queueMode ? 'queue' : 'chapter';
@@ -667,6 +687,112 @@ test('Pokédex: a Mega is listed after its region, never hunted, with its stone 
   g.ns.STORY.CHAPTERS.push({ steps: [{ kind: 'static', name: 'Boss', id: 500, nocatch: true }, { kind: 'static', name: 'Lake', id: 501 }] });
   assert.deepEqual(Array.from(g.run('laterCache.stamp = ""; [laterIndex().has(500), laterIndex().has(501)]')), [false, true]);
 });
+// Shapes copied from the game's own tables (Mega.DROPS/SPOTS/RANK_GEMS/TOWER_GEM/NURSE, MegaChapters.RAIDS, the Kalos
+// story's starter-branched stone gift and a calmed boss's reward). Mega's, MegaRaid's and Tower's getters write the save.
+function megaDexGame({ starter = 1, kalos = true } = {}) {
+  const g = dexGame();
+  const megas = { 70031: 3, 70061: 6, 70091: 9, 70941: 94, 71151: 115, 71501: 150, 72481: 248, 72821: 282, 73761: 376, 74481: 448, 75311: 531 };
+  const gems = { 70031: 'venusaurite', 70061: 'charizardite-x', 70091: 'blastoisinite', 70941: 'gengarite', 71151: 'kangaskhanite', 72481: 'tyranitarite', 72821: 'gardevoirite', 73761: 'metagrossite', 74481: 'lucarionite', 75311: 'audinite' };
+  for (const id of Object.keys(megas)) g.ns.Game.DEX[id] = {};
+  Object.assign(g.ns.FORMS, { baseOf: id => megas[id] ?? id, isMega: id => id in megas });
+  const touched = [], spy = name => () => { touched.push(name); throw new Error(`${name} writes the save`); };
+  Object.assign(g.ns.Game, { regionDone: k => kalos && k === 'kalos' });
+  g.adv.gifts = { 'starter-kanto-kalos': starter };
+  g.state.mega = { g: { gengarite: [1, 0], metagrossite: [0, 1] }, s: { lucarionite: [0, 1] }, wait: { gengarite: 1 }, au: [37, 4] };
+  g.state.tower = { top: 120, best: { week: '2026-11-30', floor: 150 } };
+  const branches = { 4: { gift: { key: 'gem-kanto-kalos', items: ['charizardite-x', 'charizardite-y'] } }, 7: { gift: { key: 'gem-kanto-kalos', items: ['blastoisinite'] } } };
+  g.ns.STORY.CHAPTERS[0].steps.push({ kind: 'gift', name: 'Labo Platane', gift: { key: 'starter-kanto-kalos', choices: [1, 4, 7] } });
+  g.ns.STORY.CHAPTERS[1].steps.push(
+    { kind: 'gift', name: 'Labo Platane', get gift() { return branches[g.adv.gifts['starter-kanto-kalos']]?.gift || { key: 'gem-kanto-kalos', items: ['venusaurite'] }; }, byStarter: { starter: 'starter-kanto-kalos', ...branches } },
+    { kind: 'static', name: 'Route 18', id: 72481, once: 'mega-tyranitar', nocatch: true, reward: { key: 'gem-tyranitar', items: ['tyranitarite'] } });
+  g.run('(x) => { NS = { ...NS, ...x }; }')({
+    MEGA_GEMS: Object.entries(gems).map(([mega, key]) => ({ key, mega: +mega })),
+    Mega: {
+      open: () => true, found: spy('Mega.found'), ready: spy('Mega.ready'), used: spy('Mega.used'), state: spy('Mega.state'), check: spy('Mega.check'),
+      waitingAt: spy('Mega.waitingAt'), drop: spy('Mega.drop'), spot: spy('Mega.spot'), take: spy('Mega.take'), nurseCount: spy('Mega.nurseCount'),
+      DROPS: [{ gem: ['charizardite-x', 'charizardite-y'], tag: 'charizardite', fam: [4, 5, 6], rate: 0.01, when: 'night', at: ['kanto:Route 3', 'kanto:Route 9'] },
+        { gem: 'blastoisinite', fam: [7, 8, 9], rate: 0.01, when: 'rain', at: ['hoenn:Route 104'] }],
+      SPOTS: [{ gem: 'gengarite', at: 'kanto:Tour Pokémon', team: [94] }],
+      RANK_GEMS: { 282: 'gardevoirite' }, TOWER_GEM: { key: 'metagrossite', floor: 165, shiny: 200 }, NURSE: 531, NURSE_EGGS: 100,
+    },
+    MegaChapters: { RAIDS: [{ key: 'lucarionite', mega: 74481, reg: 'kalos', chapter: 'Badge Végétal', at: ['Tour Maîtrise'], trainer: 'Cornélia', shiny: true, gem: 1 }], chapterOf: () => 1 },
+    MegaRaid: { BOSSES: [71501], on: () => true, boss: () => 71501, unlocked: spy('MegaRaid.unlocked'), open: spy('MegaRaid.open') },
+    Tower: { top: spy('Tower.top'), best: spy('Tower.best') },
+  });
+  const of = (id, k) => JSON.parse(g.run(`JSON.stringify(howOf(${id}).filter(h => h.k === "${k}").map(h => ({ ...h, s: undefined, text: howText([h]) })))`));
+  return Object.assign(g, { touched, of });
+}
+test('Pokédex: every Mega Stone source comes from the game tables and the save as it stands, never through a getter that writes it', () => {
+  const g = megaDexGame();
+  const before = JSON.stringify(g.state);
+  const all = g.run('[70031, 70061, 70091, 70941, 71151, 71501, 72481, 72821, 73761, 74481, 75311].map(id => howText(howOf(id))).join("\\n")');
+  assert.deepEqual(g.touched, []); assert.equal(JSON.stringify(g.state), before);
+  assert.doesNotMatch(all, /undefined|NaN|null/);
+  // The starter's branch of the story gift, the default for a starter without one, a calmed boss's reward
+  assert.deepEqual(g.of(70031, 'megaStory').map(h => [h.ch, h.once, h.starter, h.blocked, h.done]), [[1, 'gem-kanto-kalos', [1], false, false]]);
+  const zard = g.of(70061, 'megaStory');
+  assert.deepEqual(zard.map(h => [h.starter, h.choices, h.blocked]), [[[4], ['charizardite-x', 'charizardite-y'], true]]);
+  assert.match(zard[0].text, /2 选 1，仅一次 · 初始选择为4时 · 不符合当前初始选择/);
+  assert.deepEqual(g.of(70091, 'megaStory').map(h => [h.starter, h.blocked]), [[[7], true]]);
+  assert.deepEqual(g.of(72481, 'megaStory').map(h => [h.once, h.done]), [['gem-tyranitar', false]]);
+  g.adv.gifts['gem-kanto-kalos'] = true; g.adv.gifts['gem-tyranitar'] = true;
+  assert.equal(g.of(70031, 'megaStory')[0].done, true); assert.equal(g.of(72481, 'megaStory')[0].done, true);
+  // Wild drops: the family, places and sky the table names; a place in a region not open waits
+  const drop = g.of(70061, 'megaDrop')[0];
+  assert.equal(drop.locked, false);
+  assert.equal(drop.text, 'charizardite-x · 打倒野生的4或5或6（Route 3 / Route 9），night时有 1% 几率掉落（卡洛斯联盟后）');
+  assert.equal(g.of(70091, 'megaDrop')[0].locked, true);
+  // An item-spot stone found and waiting is not spent; the team and place come from the table
+  const spot = g.of(70941, 'megaSpot')[0];
+  assert.deepEqual([spot.waiting, spot.done, spot.locked], [true, false, false]);
+  assert.match(spot.text, /gengarite · Tour Pokémon的物品点 · 队伍中有94有时会发现.* · 已发现，在Tour Pokémon的物品点等你拾取/);
+  assert.match(g.of(72821, 'megaRank')[0].text, /地下大洞穴：把一只282提升到 5 阶/);
+  const tower = g.of(73761, 'megaTower')[0];
+  assert.deepEqual([tower.top, tower.done], [150, false]); assert.match(tower.text, /第 165 层，第 200 层得异色石 · 目前第 150 层/);
+  assert.match(g.of(75311, 'megaNurse')[0].text, /531留在培育屋时孵化 100 个蛋.*37\/100 · 异色 4\/100/);
+  assert.match(g.of(71151, 'megaHatch')[0].text, /孵化一只115的蛋/);
+  // Each source stops once both the normal and the shiny stone are found, as the game's own checks do
+  g.state.mega = { g: { metagrossite: [1, 0] }, s: { metagrossite: [0, 1] } };
+  assert.equal(g.of(73761, 'megaTower')[0].done, true); assert.equal(g.of(73761, 'megaTower')[0].locked, false);
+  // Kalos's League not won: every after-League source waits; the weekly boss is still read, its getter never called
+  const off = megaDexGame({ kalos: false });
+  for (const [id, k] of [[70061, 'megaDrop'], [70941, 'megaSpot'], [72821, 'megaRank'], [73761, 'megaTower'], [75311, 'megaNurse'], [74481, 'megaRaid'], [71501, 'megaLegend']]) assert.equal(off.of(id, k)[0].locked, true, k);
+  assert.deepEqual(off.of(71501, 'megaLegend').map(h => h.week), [true]); assert.equal(g.of(71501, 'megaLegend')[0].locked, false);
+  assert.deepEqual([...g.touched, ...off.touched], []);
+});
+test('Pokédex: a trainer Mega challenge without weather names the trainer, the shiny boss and its sure shiny stone', () => {
+  const g = megaDexGame();
+  g.state.mega = {};
+  const [raid] = g.of(74481, 'megaRaid');
+  assert.deepEqual([raid.ch, raid.when, raid.trainer, raid.shiny, raid.sure, raid.done, raid.locked], [1, null, 'Cornélia', true, true, false, false]);
+  assert.equal(raid.text, '训练家挑战 · Tour Maîtrise · Cornélia派出异色的74481，无法捕捉 · 打倒后必得异色的lucarionite · 不限天气，部分天气时段出现（卡洛斯联盟后）');
+  g.run('lang = "en"');
+  assert.match(g.of(74481, 'megaRaid')[0].text, /^Trainer challenge · .*Cornélia sends out a shiny 74481, which cannot be caught · beating it gives the shiny lucarionite · any weather/);
+  // The game no longer raises it once the shiny stone is found
+  g.state.mega = { s: { lucarionite: [1, 0] } };
+  assert.equal(g.of(74481, 'megaRaid')[0].done, true);
+  assert.deepEqual(g.touched, []);
+});
+test('Pokédex: Furfrou trims name each taste once in the panel language; Zygarde Cells count what is held now', () => {
+  const g = dexGame();
+  g.ns.CONFIG.FURFROU_TRIMS = { spe: { atk: 67601, spd: 67601, def: 67604 } };
+  g.run('(x) => { NS = { ...NS, ...x }; }')({
+    Tastes: { LIKES: () => ({ spe: 'Aime le Sucré' }), FLAVOR: () => ({ atk: 'Épicé', spd: 'Amer' }) },
+    LegendZones: { get: id => (id === 718 ? { id: 718, cond: { kind: 'all', list: [{ kind: 'owns', ids: [716, 717] }, { kind: 'items', item: 'zygarde-cell', need: 100 }] } } : null) },
+  });
+  assert.equal(g.run('howText(howOf(67601).filter(h => h.k === "trim"))'), '多丽米亚的造型随口味变化 · 最喜欢的口味：甜 · 讨厌的口味：辣或苦');
+  g.run('lang = "en"');
+  assert.equal(g.run('howText(howOf(67601).filter(h => h.k === "trim"))'), 'Furfrou’s trim follows its tastes · favorite flavor: Sweet · disliked flavor: Spicy or Bitter');
+  g.run('lang = "zh"');
+  // The game's own checks: Game.keyHeld for Cells, Game.owns for Xerneas and Yveltal held now (not the Pokédex record)
+  g.ns.CONFIG.CELLS = { item: 'zygarde-cell', need: 100, region: 'kanto', owns: [716, 717] };
+  const owned = new Set([716, 717]);
+  Object.assign(g.ns.Game, { keyHeld: k => (k === 'zygarde-cell' ? 42 : 0), owns: id => owned.has(id) });
+  const cells = () => g.run('JSON.stringify(howOf(718).filter(h => h.k === "cells").map(h => [h.have, h.done, h.locked]))');
+  assert.equal(cells(), '[[42,false,false]]');
+  assert.match(g.run('howText(howOf(718).filter(h => h.k === "cells"))'), /42\/100/);
+  owned.delete(717); assert.equal(cells(), '[[42,false,true]]');
+});
 test('Pokédex: a Vivillon pattern of another part of the world comes only by trade; one of yours is a normal row', () => {
   const g = dexGame();
   Object.assign(g.ns.FORMS, { baseOf: id => (id > 66600 && id < 66620 ? 666 : id), vivillonPool: () => [666, 66602, 66609], vivillonTier: id => [666, 66602, 66609].indexOf(id) });
@@ -677,6 +803,23 @@ test('Pokédex: a Vivillon pattern of another part of the world comes only by tr
   assert.deepEqual(Array.from(g.run('howOf(66601).map(h => h.k)')), ['vivAway']);
   assert.deepEqual(Array.from(g.run('howOf(66604).map(h => h.k)')), ['raidForm']);
   assert.equal(g.run('dexSource(66601, false).add'), null);
+});
+test('hunt limits: the queue, its search and shiny targets refuse a form no wild battle gives, as the Pokédex does, and never swap in a lower form', () => {
+  const g = dexGame(); g.run('tick = () => {}; catchChance = () => 0.5');
+  // Here Vivillon's own Meadow pattern (666) is another part of the world's; Scatterbug's line is stood in for by 1
+  Object.assign(g.ns.FORMS, { baseOf: id => (id > 66600 && id < 66620 ? 666 : id), vivillonPool: () => [66602, 66609], vivillonTier: id => [66602, 66609].indexOf(id) });
+  g.ns.Game.PREVO = { 666: { from: 1, level: 12 }, 66601: { from: 1, level: 12 }, 66602: { from: 1, level: 12 } };
+  assert.deepEqual(Array.from(g.run('[noHunt(666), noHunt(66601), noHunt(66602)]')), [true, true, false]);
+  const before = g.values.get('cc-queue');
+  assert.equal(g.run('enqueue([666, 66601])'), 0); assert.equal(g.values.get('cc-queue'), before);
+  assert.equal(g.run('dexSource(666, false).add'), null);
+  // A local pattern still queues the lower form that evolves into it
+  assert.equal(g.run('enqueue([66602])'), 1); assert.deepEqual(Array.from(g.run('queue.map(e => e.id)')), [1]);
+  assert.equal(g.run('shinyFormId(666)'), 666);
+  g.run('toggleShinyPick(666)'); assert.equal(g.run('shinyPicks.has(666)'), false); assert.equal(g.run('shinyPicks.has(1)'), false);
+  // One saved before stays as it is, and still goes when clicked
+  g.run('shinyPicks.add(666); normShinyPicks()'); assert.deepEqual(Array.from(g.run('[...shinyPicks]')), [666]);
+  g.run('toggleShinyPick(666)'); assert.equal(g.run('shinyPicks.size'), 0);
 });
 test('Pokédex: bulk addition sorts the queue by place, includes waiting sources and skips unavailable methods', () => {
   const g = dexGame(); g.run('dexScope="open"; dexFilter="missing"; enqueue([333])');
@@ -1355,10 +1498,34 @@ test('buffs: Cheri keeps only Common species, Bluk doubles Uncommon ones, and a 
   const g = buffGame(); g.adv.nodes[0].species = [1, 2, 3];
   g.ns.Game.tierOf = id => ({ key: id === 1 ? 'common' : id === 2 ? 'rare' : 'uncommon' });
   Object.assign(g.ns.CONFIG.BUFF_BERRIES, { cheri: { family: 'rare', mult: 1, only: 'common' }, bluk: { family: 'rare', mult: 2, tier: 'uncommon' } });
-  g.eat('rare', 'cheri'); near(g.shares(), { 1: 30 });
+  g.eat('rare', 'cheri'); near(g.shares(), { 1: 30, 2: 0, 3: 0 });
+  // The ones it rules out are off only while it works, with their share without it
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(encounterPool(ADV().nodes[0], 0).map(e => [e.id, e.on, e.plain ?? null, e.held ?? null, e.until ?? null]))')),
+    [[1, true, null, null, null], [2, false, 10, 'cheri', g.now() + 600000], [3, false, 10, 'cheri', g.now() + 600000]]);
   assert.equal(g.run('berryOn("unova")'), true);
   g.eat('rare', 'bluk'); near(g.shares(), { 1: 7.5, 2: 7.5, 3: 15 });
   g.ns.Game.tierOf = () => ({ key: 'rare' }); g.eat('rare', 'cheri'); near(g.shares(), { 1: 10, 2: 10, 3: 10 });
+});
+test('buffs: a species Cheri rules out stays a source, off until the berry ends at its rate without it, and a shiny target on it keeps its form', () => {
+  const g = buffGame();
+  g.ns.STORY.CHAPTERS[0].steps = [{ kind: 'route', name: 'Grass', wild: 2, species: [1, 2, 3] }];
+  g.ns.Game.tierOf = id => ({ key: id === 1 ? 'common' : 'rare' });
+  g.ns.CONFIG.BUFF_BERRIES.cheri = { family: 'rare', mult: 1, only: 'common' };
+  g.ns.Game.PREVO[2] = { from: 1, level: 16 };
+  g.run('catchChance = () => 0.5');
+  const spot = id => JSON.parse(g.run(`JSON.stringify((({ on, exp, offExp, held }) => ({ on, exp, offExp, held: held ?? null }))(spotIndex("unova").get(${id}).find(s => s.ch === 0)))`));
+  assert.deepEqual(spot(2), { on: true, exp: 20, offExp: 0, held: null });
+  g.eat('rare', 'cheri');
+  assert.deepEqual(spot(1), { on: true, exp: 60, offExp: 0, held: null });
+  assert.deepEqual(spot(2), { on: false, exp: 0, offExp: 20, held: 'cheri' });
+  assert.equal(g.run('hasSource(2)'), true);
+  // Catchable again as the berry ends, not before
+  assert.equal(g.run('entryNext({ id: 2, reg: "unova" }, spotIndex("unova").get(2)).at'), g.now() + 600000);
+  // A shiny target the berry rules out for now is not moved to its lower form for good
+  g.run('shinyPicks = new Set([2]); normShinyPicks()');
+  assert.deepEqual(Array.from(g.run('[...shinyPicks]')), [2]);
+  assert.equal(g.values.has('cc-shinyPicks'), false);
+  g.at(g.now() + 600001); assert.deepEqual(spot(2), { on: true, exp: 20, offExp: 0, held: null });
 });
 test('forms: a Vivillon entry splits into the time zone\'s patterns by the game\'s tier odds', () => {
   const g = buffGame(); g.adv.nodes[0].species = [1, 666];
@@ -1911,6 +2078,33 @@ test('shiny draw berry: a pick only the berry gives has steering count on it and
   off.run('chooseShiny(444, 101, ["enigma"])'); off.run('tick()');
   assert.equal(off.timers.size, 0); assert.deepEqual(off.clicks, []);
 });
+test('shiny draw berry: a saved pick keeps its draw berries over a reload, read before the game is there; malformed, repeated and non-draw keys go, older picks still load', () => {
+  const saved = JSON.stringify([
+    { n: 101, id: 444, who: '1:7', draws: ['enigma', 'enigma', 'x"]', 7, null, 'mystery'] },
+    { n: 101, id: 1, who: '1:7' }, { n: -1, id: 1, who: '1:7' }, { n: 102, id: 0, who: '1:7', draws: ['enigma'] }, 'junk',
+  ]);
+  const make = () => drawGame({ stored: { 'cc-shinyChoice': saved } });
+  const g = make();
+  // The script reads its settings before the game's modules exist: every well-formed key stays until they do
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(shinyChoices)')), [{ n: 101, id: 444, who: '1:7', draws: ['enigma', 'mystery'] }, { n: 102, id: 0, who: '1:7' }]);
+  g.run('tick()');
+  assert.deepEqual(JSON.parse(g.values.get('cc-shinyChoice')), [{ n: 101, id: 444, who: '1:7', draws: ['enigma'] }, { n: 102, id: 0, who: '1:7' }]);
+  // Steering counts on the berry as when the pick was made, and eats it from its non-empty bag cell after 1.5 to 4 s
+  assert.match(g.frames.at(-1), /第 101 场在本轮第 2 步：444/);
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(drawState)')), { k: 'soon', n: 101, key: 'enigma' });
+  const [{ ms }] = [...g.timers.values()];
+  assert.ok(ms >= 1500 && ms <= 4000);
+  g.fire(); assert.deepEqual(g.clicks, [100]);
+  // An empty cell is never clicked
+  const empty = make(); empty.document.querySelector = () => null; empty.run('tick()');
+  assert.equal(empty.timers.size, 0); assert.deepEqual(JSON.parse(empty.run('JSON.stringify(drawState)')), { k: 'nobag', n: 101, key: 'enigma' });
+  // Without the game's berry table the keys are left as saved
+  const bare = make(); delete bare.ns.CONFIG.BUFF_BERRIES; bare.run('normChoice()');
+  assert.deepEqual(JSON.parse(bare.run('JSON.stringify(shinyChoices[0].draws)')), ['enigma', 'mystery']);
+  // A pick saved before draws were kept, and the single pick v3.7 saved, still load
+  const old = drawGame({ stored: { 'cc-shinyChoice': JSON.stringify({ n: 101, id: 444, who: '1:7' }) } });
+  assert.deepEqual(JSON.parse(old.run('JSON.stringify(shinyChoices)')), [{ n: 101, id: 444, who: '1:7' }]);
+});
 test('shiny pick: the next shiny lists every species it can be where steering can still put it; a pick steers for it alone until it passes', () => {
   const g = shinyGame();
   const opts = () => JSON.parse(g.run('JSON.stringify(shinyOptions(101).map((o) => [o.id, o.reach, o.ok, o.stay != null ? "run" : "ch" + o.ch, o.places]).sort())'));
@@ -2259,6 +2453,109 @@ test("names: labels asked for before the game's forms are there are read once th
   await vm.runInContext('loadNames("en")', ctx);
   assert.deepEqual([70061, 64101].map((id) => vm.runInContext(`rawName(${id})`, ctx)), ['Mega Mon 6 X', 'Tornadus (Therian Forme)']);
   assert.equal(fetched.length, 1);
+});
+// A page with the names section, a game that comes in later (NS set on the context), and the panel's own render step
+function namesPage({ stored = {}, files = true, fetchText = null } = {}) {
+  const names = source.slice(source.indexOf('  // ---------- Pokémon names,'), source.indexOf('  // ---------- Static sprites'));
+  const at = source.indexOf('    const names = loadNames(lang);'), step = source.slice(at, source.indexOf('    let html;', at));
+  const kept = new Map(Object.entries(stored)), fetched = [];
+  const ctx = vm.createContext({
+    URL, NS: null, lang: 'en', T: () => ({ typeNames: {} }), window: files ? { LANG_FILES: { en: ['https://pokecatch-online.app/bundle/lang-en.1.js'] } } : {},
+    location: { href: 'https://pokecatch-online.app/', origin: 'https://pokecatch-online.app' },
+    localStorage: { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)) },
+    fetch: async (url) => { fetched.push(url); return { text: async () => fetchText() } },
+  });
+  // Capped so a redraw loop fails the test instead of hanging it
+  vm.runInContext(`${names}
+    let namesJob = null, renders = 0;
+    function render() { if (++renders > 50) return; ${step} }`, ctx);
+  return { ctx, kept, fetched, run: (code) => vm.runInContext(code, ctx) };
+}
+const monsTo = (top, extra = {}) => ({ ...Object.fromEntries(Array.from({ length: top }, (_, i) => [i + 1, `Mon ${i + 1}`])), ...extra });
+const packOf = (mons, labels = {}) => `window.I18N_DATA["en"]={pokemon:{${Object.entries(mons).map(([id, n]) => `${id}:["${n}"]`).join(',')}}};(window.I18N=window.I18N||{})["en"]=${JSON.stringify(labels)};`;
+const kalosGame = () => ({
+  STORY: { REGIONS: [{ dex: [1, 649] }, { dex: [650, 721] }] },
+  FORMS: { LIST: [{ id: 64101, base: 641, form: 'Forme Totémique' }], label: () => '灵兽形态', baseOf: (id) => (id === 64101 ? 641 : id) },
+});
+test('names: a panel drawn before the game\'s modules does not keep a 649-species cache and old form labels for good', async () => {
+  const p = namesPage({
+    stored: { 'eggq-names-en': JSON.stringify(monsTo(649)), 'cc-formNames-en': '{}' },
+    fetchText: () => packOf(monsTo(721, { 641: 'Tornadus', 721: 'Volcanion' }), { 'Forme Totémique': 'Therian Forme' }),
+  });
+  // Before the modules nothing says the cache is old: it is shown, and nothing is downloaded
+  p.run('render()'); await settle();
+  assert.deepEqual([p.run('rawName(25)'), p.run('rawName(721)'), p.fetched.length], ['Mon 25', '#721', 0]);
+  // Once they are, the next render reads the language file once and draws what it brought
+  p.ctx.NS = kalosGame();
+  p.run('render()'); await settle();
+  assert.deepEqual([p.run('rawName(721)'), p.run('rawName(64101)'), p.fetched.length, p.run('renders')], ['Volcanion', 'Tornadus (Therian Forme)', 1, 3]);
+  assert.equal(JSON.parse(p.kept.get('eggq-names-en'))[721], 'Volcanion');
+  assert.equal(JSON.parse(p.kept.get('cc-formNames-en'))['Forme Totémique'], 'Therian Forme');
+  for (let i = 0; i < 3; i++) p.run('render()');
+  await settle();
+  assert.deepEqual([p.fetched.length, p.run('renders')], [1, 6]);
+  // The next page takes the updated cache at once, with no download
+  const next = namesPage({ stored: Object.fromEntries(p.kept) });
+  next.ctx.NS = kalosGame();
+  next.run('render()'); await settle();
+  assert.deepEqual([next.run('rawName(721)'), next.run('rawName(64101)'), next.fetched.length, next.run('renders')], ['Volcanion', 'Tornadus (Therian Forme)', 0, 1]);
+});
+test('names: a cache read again and again, a failed download or an incomplete pack draws once, not in a loop', async () => {
+  // Old labels and no language file to read them from: the cache is not parsed into a new object each render
+  const cached = namesPage({ files: false, stored: { 'eggq-names-en': JSON.stringify(monsTo(721)), 'cc-formNames-en': '{}' } });
+  cached.ctx.NS = kalosGame();
+  cached.run('render()'); await settle();
+  const dict = cached.run('nameDict.en');
+  cached.run('render()'); await settle();
+  assert.deepEqual([cached.run('renders'), cached.run('rawName(64101)'), cached.run('nameDict.en') === dict], [2, 'Mon 641 (灵兽形态)', true]);
+  // A failed download is not retried and draws nothing more
+  const failed = namesPage({ fetchText: () => { throw new Error('offline'); } });
+  failed.ctx.NS = kalosGame();
+  for (let i = 0; i < 3; i++) { failed.run('render()'); await settle(); }
+  assert.deepEqual([failed.fetched.length, failed.run('renders'), failed.run('rawName(25)')], [1, 3, '#25']);
+  // An error page is not cached as names
+  const page = namesPage({ fetchText: () => '<html>502</html>' });
+  page.ctx.NS = kalosGame();
+  for (let i = 0; i < 3; i++) { page.run('render()'); await settle(); }
+  assert.deepEqual([page.fetched.length, page.run('renders'), page.kept.size], [1, 3, 0]);
+  // A pack that lacks the last species is taken as it is, drawn once
+  const short = namesPage({ fetchText: () => packOf(monsTo(649), { 'Forme Totémique': 'Therian Forme' }) });
+  short.ctx.NS = kalosGame();
+  for (let i = 0; i < 3; i++) { short.run('render()'); await settle(); }
+  assert.deepEqual([short.fetched.length, short.run('renders'), short.run('rawName(649)'), short.run('rawName(721)')], [1, 4, 'Mon 649', '#721']);
+});
+test('names: switching to the game\'s loaded pack replaces a cache once', async () => {
+  const p = namesPage({ files: false, stored: { 'eggq-names-en': JSON.stringify(monsTo(721)), 'cc-formNames-en': JSON.stringify({ 'Forme Totémique': 'Old', 'Méga-{name}': null, 'Méga-{name} {xy}': null, 'Primo-{name}': null }) } });
+  p.ctx.NS = kalosGame();
+  p.run('render()');
+  assert.equal(p.run('rawName(64101)'), 'Mon 641 (Old)');
+  p.ctx.window.I18N_DATA = { en: { pokemon: { 641: ['Tornadus'] } } };
+  p.ctx.window.I18N = { en: { 'Forme Totémique': 'Therian Forme' } };
+  p.run('render()');
+  const dict = p.run('nameDict.en');
+  p.run('render()'); await settle();
+  assert.deepEqual([p.run('rawName(64101)'), p.run('nameDict.en') === dict, p.run('renders')], ['Tornadus (Therian Forme)', true, 3]);
+});
+test('names: with the game\'s own form mapping, an Unown letter still goes by its species; other forms are unchanged', () => {
+  const names = source.slice(source.indexOf('  // ---------- Pokémon names,'), source.indexOf('  // ---------- Static sprites'));
+  const pokemon = { 641: ['龙卷云'], 201: ['未知图腾'], 25: ['皮卡丘'], 6: ['喷火龙'], 646: ['酋雷姆'] };
+  const list = [{ id: 64601, base: 646, form: 'Kyurem Noir', full: true }, { id: 64101, base: 641, form: 'Forme Totémique' }, { id: 70061, base: 6, form: 'Méga X', tag: 'MX', mega: true }];
+  for (const dex of [{ 90025: { num: 25 } }, { 90025: { num: 25 }, 20102: { num: 201 } }]) {
+    const ctx = vm.createContext({
+      lang: 'zh', T: () => ({ typeNames: {}, megaNames: { M: '超级{name}', XY: '超级{name}{xy}', P: '原始{name}' } }),
+      window: { I18N_DATA: { 'zh-Hans': { pokemon } }, I18N: { 'zh-Hans': { 'Kyurem Noir': '暗黑酋雷姆', 'Forme Totémique': '灵兽形态' } } },
+      NS: {
+        // As the game's: a form's base, else the id itself (Unown letters are not forms)
+        FORMS: { LIST: list, label: () => null, baseOf: (id) => list.find((f) => f.id === id)?.base ?? id },
+        UNOWN: { ids: [201, 20101, 20102], letterOf: (id) => ['A', 'B', 'C'][[201, 20101, 20102].indexOf(id)] },
+        Game: { DEX: dex },
+      },
+    });
+    vm.runInContext(names, ctx);
+    vm.runInContext('loadNames("zh")', ctx);
+    assert.deepEqual([201, 20102, 64601, 64101, 70061, 90025, 99999].map((id) => vm.runInContext(`rawName(${id})`, ctx)),
+      ['未知图腾', '未知图腾 C', '暗黑酋雷姆', '龙卷云 (灵兽形态)', '超级喷火龙X', '皮卡丘', '#99999']);
+  }
 });
 
 // ---------- Game Corner ----------
@@ -2659,14 +2956,14 @@ test('eggs: Egg Stargazing check records carry over; one cap, other trainers go 
 });
 test("build check: any of the game's own bundles passes under the verified BUILD; another build, origin, path, query or hash does not", () => {
   const check = source.slice(source.indexOf('  const BUILD ='), source.indexOf('  const warn ='));
-  const window = { BUILD: 'a33a9a6f05' };
+  const window = { BUILD: 'e221ebe30d' };
   const verified = vm.runInNewContext(`(() => {\n${check}\nreturn verified; })()`, { window, location: { origin: 'https://pokecatch-online.app' }, URL });
   const ok = (href, script = true) => verified(new URL(href), script);
   const base = 'https://pokecatch-online.app/bundle/app.';
-  for (const h of ['8820ddabc4', 'be9b7301f7', '6f2c3ea644', 'b695578207', 'f203bbb4dc']) assert.equal(ok(`${base}${h}.js`), true);
-  assert.equal(ok(`${base}8820ddabc4.js?r=a33a9a6f05`), true);
-  assert.equal(ok(`${base}8820ddabc4.js?r=a33a9a6f05`, false), false);
-  assert.equal(ok(`${base}8820ddabc4.js?r=e1512b5c91`), false);
+  for (const h of ['fa3f4f3376', '8154cba652']) assert.equal(ok(`${base}${h}.js`), true);
+  assert.equal(ok(`${base}fa3f4f3376.js?r=e221ebe30d`), true);
+  assert.equal(ok(`${base}fa3f4f3376.js?r=e221ebe30d`, false), false);
+  assert.equal(ok(`${base}fa3f4f3376.js?r=eb78056cdb`), false);
   for (const href of [`${base}f203bbb4dc.js?r=x`, `${base}f203bbb4dc.js#x`, `${base}F203BBB4DC.js`, `${base}f203bbb4d.js`,
     'https://pokecatch-online.app/bundle/app.js', 'https://example.com/bundle/app.f203bbb4dc.js', 'https://pokecatch-online.app/assets/app.f203bbb4dc.js']) {
     assert.equal(ok(href), false, href);
@@ -2676,10 +2973,10 @@ test("build check: any of the game's own bundles passes under the verified BUILD
 // The Underground on a fake game, the game's simulate faked; every wall roll draws money or a geode of the given tier
 // alike. Each simulation yields a turn to the page in between.
 function ugGame({ simulate, geode = 0, mons = [], ug = {}, under = {}, dex = {}, stored = {}, holdsOne = () => false, mega = false }) {
-  const g = game({ stored, more: () => ({ Underground: { dayKey: () => 'd1', themeOf: (key) => ({ key }), arceusOut: () => false, progress: () => null, simulate }, ...(mega ? { Mega: { open: () => true } } : {}) }) });
+  const g = game({ stored, more: () => ({ Underground: { dayKey: () => 'd1', themeOf: (key) => ({ key }), arceusOut: () => false, progress: () => null, simulate, wallMs: (rank) => 45e3 * [1.8, 1.8, 1.2, 1][rank] }, ...(mega ? { Mega: { open: () => true } } : {}) }) });
   Object.assign(g.ns.Game, { statsOf: (mon) => ({ hp: mon.power }), can: () => null, holdsOne, DEX: dex, getMon: (uid) => g.state.mons.find((m) => m.uid === uid) || null });
   Object.assign(g.ns.CONFIG, { UNDERGROUND: {
-    OPEN_BADGE: 'Forêt', PER_DAY: 2, PER_BOUGHT: [1, 1, 0], SLOTS: 1, SLOT_BUY: [150, 500, 1000], STEP_MS: 2800, GUARD_EVERY: 0,
+    OPEN_BADGE: 'Forêt', PER_DAY: 2, PER_BOUGHT: [1, 1, 0], SLOTS: 1, SLOT_BUY: [150, 500, 1000], STEP_MS: 2800, GUARD_EVERY: 0, FLOORS: 1000, FLOOR_EXTRA: 0.83, WALL_SLOW: [1.8, 1.8, 1.2, 1],
     START_FLOORS: [], START_BONUS: {}, MILESTONES: [], GEODE_UP: [], GEM_PRICE: [100, 170, 340, 1000], THEMES: [{ key: 'volcanic', name: 'Volcaniques', types: [] }],
     LOOT: { BANDS: [1], FIGHT: [100], MONEY: [100], SHARDS: [1], GUARD_SHARDS: [1], GUARD_MULT: 3, WALL_ROLLS: 1, GUARD_ROLLS: 0, PLATE_THEME: 4,
       ITEMS: [{ id: 'money', kind: 'money', w: [1] }, { id: `geode${geode}`, kind: 'geode', tier: geode, w: [1] }], PLATES: {}, FOSSILS: {}, GEODES: [] },
@@ -2793,11 +3090,46 @@ test("underground apply: a number's three go in its bay's team as the game's tea
   assert.deepEqual(teams(), { 'under:0': ['x3'], 'under:1': ['f1', 'f2', 'star'] });
   assert.deepEqual(g.calls, [['save']]);
   assert.equal(g.run('ugHolds([...ugPlanOf(ugState()).values()].find((x) => x.n === 1))'), true);
-  // v1 has gone since the order was worked out: number 0's team is left as it is, to work out again
+  // v1 has gone since the order was worked out: number 0's team is left as it is, and offered no more
   g.state.under.used = { v1: true };
   assert.equal(g.run('ugApply(0)'), false);
   assert.deepEqual(teams(), { 'under:0': ['x3'], 'under:1': ['f1', 'f2', 'star'] });
-  assert.equal(g.run('ugBest.stale'), 0);
+  assert.equal(g.run('ugStepOk(ugState(), ugLive(ugState()).steps[0])'), false);
+});
+test("underground order: a bay sent out of turn leaves the other bay its number and Apply, never a gone Pokémon; reading never makes a bay's team", async () => {
+  // As below: bay 0 sends the s's to Volcanic on number 0, bay 1 the f's to Flooded on number 1
+  const deep = {};
+  for (const i of [1, 2, 3]) Object.assign(deep, { [`s${i}`]: { volcanic: 12, flooded: 2, dark: 1 }, [`v${i}`]: { volcanic: 4, flooded: 1, dark: 1 }, [`f${i}`]: { volcanic: 1, flooded: 8, dark: 1 } });
+  const g = ugGame({
+    simulate: ugDepths(deep),
+    ug: { THEMES: [...UG_TWO, { key: 'dark', name: 'Sombres', types: [] }], PER_DAY: 4 }, under: { extra: 1, next: { 0: 'volcanic', 1: 'flooded' } }, mons: Object.keys(deep).map((uid, i) => ugMon(uid, 100 - i)),
+  });
+  g.state.eventTeams = {};
+  g.ns.Game.eventTeam = (key) => (g.state.eventTeams[key] ||= []);
+  g.document.querySelector = () => null;
+  const out = await ugTeamsOf(g);
+  assert.deepEqual(ugSteps(out.plan), [[0, 0, 'volcanic', 0], [1, 1, 'flooded', 0], [2, null], [3, null], [4, null]]);
+  const live = () => JSON.parse(g.run('JSON.stringify(ugLive(ugState()).steps.map((x) => [x.n, x.bay, x.bay == null ? null : x.th]))'));
+  const goNow = () => JSON.parse(g.run('(() => { const st = ugState(); return JSON.stringify(ugGoNow(st, ugBays(st), ugLive(st)).map((x) => [x.n, x.bay])); })()'));
+  assert.equal(g.run('ugHolds(ugLive(ugState()).steps[0])'), false);
+  assert.deepEqual(Object.keys(g.state.eventTeams), []);
+  // Bay 1 goes first, on number 0, with s1 among its three: bay 0 keeps Volcanic, now number 1, but its three cannot go
+  const slot = (id, bay, theme) => ({ id, bay, theme, start: 0, end: 9e15, mons: [], res: { floors: 1 } });
+  Object.assign(g.state.under, { n: 1, sent: 1, used: { s1: 1, f1: 1, f2: 1 }, slots: [slot('e1', 1, 'flooded')], next: { 0: 'volcanic', 1: 'dark' } });
+  assert.deepEqual(live(), [[1, 0, 'volcanic'], [2, null, null], [3, null, null], [4, null, null]]);
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify([...ugPlanOf(ugState())].map(([bay, x]) => [bay, x.n]))')), [[0, 1]]);
+  assert.deepEqual(goNow(), []);
+  assert.equal(g.run('ugApply(1)'), false);
+  assert.deepEqual(Object.keys(g.state.eventTeams), []);
+  // It went with the f's alone: bay 0's three go now, and Apply puts them in bay 0 alone
+  g.state.under.used = { f1: 1, f2: 1, f3: 1 };
+  assert.deepEqual(goNow(), [[1, 0]]);
+  assert.equal(g.run('ugApply(0)'), false);
+  assert.equal(g.run('ugApply(1)'), true);
+  assert.deepEqual(Object.fromEntries(Object.entries(g.state.eventTeams).map(([key, list]) => [key, Array.from(list).sort()])), { 'under:0': ['s1', 's2', 's3'] });
+  // Bay 0 goes too: two numbers went on the bays planned, the rest wait for a bay back
+  Object.assign(g.state.under, { n: 2, sent: 2, slots: [slot('e1', 1, 'flooded'), slot('e2', 0, 'volcanic')], next: { 0: 'dark', 1: 'dark' } });
+  assert.deepEqual(live(), [[2, null, null], [3, null, null], [4, null, null]]);
 });
 test('underground order: no bay waits, as no expedition is known before it leaves: the free bays take the next numbers; a bay whose next tunnel changed is kept no more', async () => {
   // The s's get 36 floors deep in Volcanic (bay 0's next tunnel), the f's 24 in Flooded (bay 1's): each free bay sends
@@ -2874,12 +3206,28 @@ test('underground order: the free bay takes the next number, then the bays out t
   assert.deepEqual(ugSteps(plan), [[0, 1, 'flooded', null], [1, 2, 'crystal', 0], [2, 0, 'volcanic', 1], [3, null]]);
   assert.deepEqual(ugUids(plan.steps[0]), ['w1', 'w2', 'w3']);
 });
-test('mining record: each expedition counts once; a team keeps its deepest run whatever order its Pokémon went in; a malformed record starts over', () => {
+test('mining record: an expedition counts once it is over, with the floors the game credits as it is collected; a team keeps its deepest run whatever order its Pokémon went in; a malformed record starts over', () => {
   const g = ugGame({ simulate: async () => ({ floors: 0 }), stored: { 'cc-ugLog': '{"teams":5}' } });
+  const STEP = 2800;
+  let clock = 0;
+  // As Underground.progress: the floors reached by the time it was back or recalled, all of its result once back
+  g.ns.Underground.progress = (s) => {
+    const end = s.recalled ?? clock, steps = (end - s.start) / STEP, done = end >= s.end || s.recalled != null;
+    let floor = 0;
+    while (floor < s.res.at.length && s.res.at[floor] <= steps) floor++;
+    return { floor: done && s.recalled == null ? s.res.floors : floor, done };
+  };
   const ids = { a: 289, b: 445, c: 149, d: 25 };
-  const slot = (id, order, floors, more = {}) => ({ id, bay: 0, theme: 'volcanic', from: 150, start: 1000, mons: order.map((uid) => ({ uid, id: ids[uid], level: 100, shiny: uid === 'b' })), res: { floors }, ...more });
+  // Each floor 20 steps after the one before, where a wall takes 16 at least
+  const slot = (id, order, floors, more = {}) => ({ id, bay: 0, theme: 'volcanic', from: 150, start: 1000, end: 1000 + (floors * 20 + 1) * STEP,
+    mons: order.map((uid) => ({ uid, id: ids[uid], level: 100, shiny: uid === 'b' })), res: { floors, at: Array.from({ length: floors }, (_, i) => (i + 1) * 20) }, ...more });
   const log = () => JSON.parse(g.values.get('cc-ugLog'));
   g.state.under.slots = [slot('e1', ['a', 'b', 'c'], 190)];
+  // Under way: nothing yet
+  clock = 1000 + 100 * 20 * STEP;
+  g.run('ugRecord()');
+  assert.equal(g.values.get('cc-ugLog'), '{"teams":5}');
+  clock = g.state.under.slots[0].end;
   g.run('ugRecord()'); g.run('ugRecord()');
   assert.deepEqual(log().teams.map((e) => [e.k, e.best, e.runs, e.from, e.th]), [['a|b|c', 190, 1, 150, 'volcanic']]);
   assert.deepEqual(log().teams[0].mons, [{ id: 289, s: false }, { id: 445, s: true }, { id: 149, s: false }]);
@@ -2887,20 +3235,32 @@ test('mining record: each expedition counts once; a team keeps its deepest run w
   g.state.under.slots.push(slot('e2', ['c', 'a', 'b'], 150, { from: 1 }));
   g.run('ugRecord()');
   assert.deepEqual(log().teams.map((e) => [e.best, e.runs, e.from]), [[190, 2, 150]]);
-  // Deeper from floor 1, and another team
-  g.state.under.slots = [slot('e3', ['b', 'c', 'a'], 200, { from: 1 }), slot('e4', ['a', 'b', 'd'], 120)];
+  // Collected, then recalled on floor 200 of a result going to 300 from floor 1: 200 counts. Another team whose result
+  // reaches floor 61 sooner than a wall allows: 60 count, as the game credits.
+  const fast = slot('e4', ['a', 'b', 'd'], 120, { from: 1 });
+  fast.res.at[60] = fast.res.at[59] + 5;
+  g.state.under.slots = [slot('e3', ['b', 'c', 'a'], 300, { from: 1, recalled: 1000 + (200 * 20 + 5) * STEP }), fast];
+  clock = fast.end;
   g.run('ugRecord()');
-  assert.deepEqual(log().teams.map((e) => [e.k, e.best, e.runs, e.from]), [['a|b|c', 200, 3, 1], ['a|b|d', 120, 1, 150]]);
+  assert.deepEqual(log().teams.map((e) => [e.k, e.best, e.runs, e.from]), [['a|b|c', 200, 3, 1], ['a|b|d', 60, 1, 1]]);
+  // A void result (the game hands the day's expedition back) and one whose Pokémon is in the PC already (collecting
+  // gives nothing) do not count
+  g.state.mons.push({ uid: 'd', id: 25 });
+  g.state.under.slots = [slot('e5', ['a', 'c', 'd'], 10), { ...slot('e6', ['a', 'b', 'c'], 0), res: { floors: 0, steps: 3e5, at: [] } }];
+  clock = 9e15;
+  g.run('ugRecord()');
+  assert.deepEqual(log().teams.map((e) => [e.k, e.best, e.runs]), [['a|b|c', 200, 3], ['a|b|d', 60, 1]]);
   assert.deepEqual(log().seen, ['e1', 'e2', 'e3', 'e4']);
 });
 
 // Battles on a fake game: its team rules as the game has them (one of each Pokémon, Reshiram and Zekrom kept apart from
-// Kyurem, one legendary in Elite), and an engine where a run is won when the team's power reaches what that run's seed
-// asks (or, with rule, when rule(team, seed) says so). The legend's battle starts at the first step, the share of its
-// health the team's power falls short of left in it, and is settled at the next. As in the game, the legend's step is
-// left either way: with the victory, or with the legend fleeing once the team is down; and a zone shut on the game's
-// clock (shut(time)) sends the team out at the first step.
-function battleGame({ mons, need, rule = null, zoneTeam = null, elite = false, shut = () => false }) {
+// Kyurem, one legendary in Elite, one Mega to a team: Pokémon with an id from 70000 are Megas), and an engine where a run
+// is won when the team's power reaches what that run's seed asks (or, with rule, when rule(team, seed) says so). The
+// legend's battle starts at the first step, the share of its health the team's power falls short of left in it, and is
+// settled at the next. As in the game, the legend's step is left either way: with the victory, or with the legend fleeing
+// once the team is down; and a zone shut on the game's clock (shut(time)) sends the team out at the first step. mods
+// gives more of the game's modules.
+function battleGame({ mons, need, rule = null, zoneTeam = null, elite = false, shut = () => false, mods = () => ({}) }) {
   const zone = { id: 145, region: 'unova', level: 100, zone: 'Zone', dex: [1, 649] };
   let clock = null;
   const now = () => clock ?? Date.now();
@@ -2908,9 +3268,9 @@ function battleGame({ mons, need, rule = null, zoneTeam = null, elite = false, s
     ZONES: [zone], ROAM_ZONES: [], get: () => zone, state: () => (elite ? 'done' : 'open'), foe: (z) => z.id, eliteFoe: (z) => z.id,
     eliteBest: () => 0, eliteShown: () => elite, eliteOpen: () => true, whenText: () => '', leagueOpen: () => false, leagueBest: () => 0,
     shut: () => shut(now()),
-  } }) });
+  }, ...mods() }) });
   g.clock = () => clock;
-  const G = g.ns.Game, being = (m) => m && `mon:${m.id}`, species = (m) => m && `sp:${m.id}`;
+  const G = g.ns.Game, mega = (m) => m.id >= 70000, being = (m) => m && (mega(m) ? 'mega' : `mon:${m.id}`), species = (m) => m && (mega(m) ? 'mega' : `sp:${m.id}`);
   const apart = (a, b) => !!a && !!b && [[643, [646]], [644, [646]]].some(([x, ys]) => (a.id === x && ys.includes(b.id)) || (b.id === x && ys.includes(a.id)));
   const getMon = (u) => G.S.mons.find((m) => m.uid === u), isLegend = (id) => [150, 249, 250, 643, 644, 646].includes(id);
   const oneSpecies = (list) => {
@@ -3068,6 +3428,153 @@ test('battles: past Elite V the ✦ step is listed and played as the game plays 
   await battleOf(g1, 'elite');
   assert.deepEqual(seen1[0], [1, undefined, 5]);
   assert.equal(g1.state.elite, undefined);
+});
+
+// The Mega Raids on the fake game: a chapter's (Slowbro's, in the rain of Route 12-13, its boss met on that step as a
+// wild battle) and the week's Legendary Mega Raid (an Elite area of Kalos). Their modules as the game has them: their
+// getters set the save's Mega records up the first time (S.mega, S.megaRaid), a chapter raid won counts in them, and a
+// loss sends the team back to the raid's step to try again. What must never be called (the leaderboard's and the
+// cloud's) is counted, and the first step played is kept.
+function megaGame({ mons, need, shinyBoss = false, zoneTeams = {} }) {
+  const live = { raid: true, week: true, won: [], banned: [], seen: [] };
+  const chapterZone = { id: 9070801, mch: 'slowbronite', zone: 'Route 12-13', boss: 70801, region: 'kanto', weather: 'rain', level: 100 };
+  const weekZone = { id: 71501, mega: true, base: 150, region: 'kalos', zone: 'Raid Méga légendaire', bg: 'sky', level: 100, dex: [1, 721] };
+  let G = null;
+  const records = () => ((G.S.mega ||= { g: {}, s: {} }).r ||= {});
+  const g = battleGame({ need, mons, mods: () => ({
+    MegaChapters: {
+      RAIDS: [{ key: 'slowbronite', mega: 70801, reg: 'kanto', at: ['Route 12-13'], when: 'rain' }],
+      active: (key) => key === 'slowbronite' && live.raid, zoneId: () => chapterZone.id, chapterOf: () => 1,
+      node: () => ({ kind: 'route', name: 'Route 12-13', bg: 'route', ch: 1, areas: ['grass'] }),
+      foe: (key) => ({ id: 70801, level: 100, shiny: shinyBoss && !records()[key] }),
+      won: (key) => { records()[key] = (records()[key] || 0) + 1; live.won.push(G.S); return null; },
+    },
+    MegaRaid: {
+      PLACE: 'Raid Méga légendaire', weekKey: () => '2026-12-01', loadWeek: () => { live.banned.push('loadWeek'); },
+      open: (id) => { G.S.megaRaid ||= {}; return id === weekZone.id && live.week; },
+    },
+  }) });
+  G = g.ns.Game;
+  const ban = (name) => () => { live.banned.push(name); };
+  Object.assign(g.ns.LegendZones, {
+    ZONES: [], MEGA_ZONES: [weekZone], get: (id) => [chapterZone, weekZone].find((z) => z.id === id), foe: (z) => z.boss ?? z.id,
+    record: ban('record'), flush: ban('flush'), loadBoard: ban('loadBoard'), board: ban('board'),
+  });
+  const step = g.ns.Adventure.step, MC = g.ns.MegaChapters;
+  g.ns.Adventure.step = () => {
+    const adv = G.S.adv, node = adv.nodes[adv.node];
+    if (!live.seen.length) live.seen.push(JSON.parse(JSON.stringify({ zone: adv.zone, node, elite: G.S.elite || null })));
+    if (!node?.megaRaid) return step();
+    if (!MC.active(node.megaRaid)) { Object.assign(adv, { zone: null, nodes: [], node: 0, battle: null }); return [{ type: 'megaRaidGone' }]; }
+    if (!adv.battle) return step();
+    const ev = step();
+    if (ev.some((e) => e.type === 'victory')) { MC.won(node.megaRaid); return [...ev, { type: 'megaRaidWon' }]; }
+    Object.assign(adv, { nodes: [{ ...node }], node: 0, battle: null });
+    return [{ type: 'allyKo' }, { type: 'defeat' }];
+  };
+  g.state.eventTeams = { ...zoneTeams };
+  return { g, live };
+}
+test('battles: a chapter Mega Raid open now is listed with its boss as the game draws it, asked on a copy of the save; worked out on its chapter step, one Mega to a team, the raid won only on copies; Apply puts the team in the raid\'s own and waits while it is gone', async () => {
+  // Every run asks 140 power: one Mega with five others gets there, and the two Megas together would get there easier
+  const mons = [{ uid: 'megaA', id: 70031, power: 100 }, { uid: 'megaB', id: 70061, power: 95 }, ...fillers()];
+  const { g, live } = megaGame({ need: () => 140, mons });
+  const f = g.run('btFights().find((x) => x.kind === "mch")');
+  assert.deepEqual([f.key, f.id, f.reg, f.foe, f.level, f.shiny, f.ch, f.mch, f.team], ['mch:slowbronite:', 9070801, 'kanto', 70801, 100, false, 1, 'slowbronite', 'zone:9070801']);
+  assert.deepEqual([g.state.mega, g.state.megaRaid], [undefined, undefined]);
+  const res = await battleOf(g, 'mch');
+  assert.deepEqual(Array.from(res.best.uids), ['megaA', 'f1', 'f2', 'f3', 'f4', 'f5']);
+  assert.equal(res.best.wins, 60);
+  // As the game enters it: the raid's zone and boss, the chapter's step met as a wild battle
+  const { zone, node } = live.seen[0];
+  assert.deepEqual([zone.id, zone.foe, zone.level, zone.mch, node.type, node.megaRaid, node.name, node.ch], [9070801, 70801, 100, 'slowbronite', 'wild', 'slowbronite', 'Route 12-13', 1]);
+  // Each run won counts on its copy of the save, never on the save; nothing is saved, recorded or sent
+  assert.ok(live.won.length >= 60 && live.won.every((S) => S !== g.state));
+  assert.equal(g.state.mega, undefined);
+  assert.deepEqual(live.banned, []);
+  assert.ok(!g.calls.some((c) => c[0] === 'save'));
+  // Once its weather is over the raid is gone: not listed, nothing put in
+  live.raid = false;
+  assert.equal(g.run('btFights().some((x) => x.kind === "mch")'), false);
+  assert.equal(g.run('btApply("mch:slowbronite:")'), false);
+  assert.equal(g.state.eventTeams['zone:9070801'], undefined);
+  live.raid = true;
+  assert.equal(g.run('btApply("mch:slowbronite:")'), true);
+  assert.deepEqual(Array.from(g.state.eventTeams['zone:9070801']), ['megaA', 'f1', 'f2', 'f3', 'f4', 'f5']);
+  assert.ok(g.calls.some((c) => c[0] === 'save'));
+  // A shiny boss is a fight of its own
+  const shiny = megaGame({ need: () => 140, mons, shinyBoss: true }).g;
+  const s = shiny.run('btFights().find((x) => x.kind === "mch")');
+  assert.deepEqual([s.key, s.shiny], ['mch:slowbronite:s', true]);
+  assert.equal(shiny.state.mega, undefined);
+});
+test('battles: the week\'s Legendary Mega Raid is listed only while the game opens it, at its next tier, asked on a copy of the save; played as that Elite tier with the tiers held beaten on the copy, one legendary and one Mega to a team; Apply puts the team in the raid\'s own', async () => {
+  // Every run asks 230 power: Mewtwo, Mega A and four others get there; with Lugia or Mega B as well, which the Elite
+  // rules leave out, a team would get there easier
+  const mons = [{ uid: 'mewtwo', id: 150, power: 100 }, { uid: 'lugia', id: 249, power: 95 }, { uid: 'megaA', id: 70031, power: 90 }, { uid: 'megaB', id: 70061, power: 85 }, ...fillers()];
+  const held = ['mewtwo', 'lugia', 'megaA', 'megaB', 'f1', 'f2'];
+  const { g, live } = megaGame({ need: () => 230, mons, zoneTeams: { 'zone:71501': [...held] } });
+  const f = g.run('btFights().find((x) => x.kind === "mraid")');
+  assert.deepEqual([f.key, f.id, f.reg, f.foe, f.tier, f.chroma, f.team], ['mraid:71501:2026-12-01:1', 71501, 'kalos', 71501, 1, 0, 'zone:71501']);
+  assert.equal(g.state.megaRaid, undefined);
+  const res = await battleOf(g, 'mraid');
+  // The game sends the team held cut by its rules: Lugia and Mega B stay out
+  assert.deepEqual(Array.from(res.now.uids), ['mewtwo', 'megaA', 'f1', 'f2']);
+  assert.deepEqual(Array.from(res.now.held), held);
+  assert.deepEqual(Array.from(res.best.uids), ['mewtwo', 'megaA', 'f1', 'f2', 'f3', 'f4']);
+  assert.deepEqual([res.now.wins, res.best.wins], [0, 60]);
+  const { zone, node, elite } = live.seen[0];
+  assert.deepEqual([zone.id, zone.foe, zone.elite, zone.level, node.type, node.id, node.elite, node.where], [71501, 71501, 1, 100, 'static', 71501, 1, 'Raid Méga légendaire']);
+  assert.equal(elite[71501].r.t, 5);
+  assert.deepEqual([g.state.elite, g.state.megaRaid], [undefined, undefined]);
+  assert.deepEqual(live.banned, []);
+  assert.ok(!g.calls.some((c) => c[0] === 'save'));
+  assert.equal(g.run('btApply("mraid:71501:2026-12-01:1")'), true);
+  assert.deepEqual(Array.from(g.state.eventTeams['zone:71501']), ['mewtwo', 'megaA', 'f1', 'f2', 'f3', 'f4']);
+  assert.ok(g.calls.some((c) => c[0] === 'save'));
+  // Any day but the raid's it is not listed
+  live.week = false;
+  assert.equal(g.run('btFights().some((x) => x.kind === "mraid")'), false);
+  // Past its Elite V, the ✦ step (the shiny to catch)
+  const c = megaGame({ need: () => 230, mons }).g;
+  Object.assign(c.ns.LegendZones, { eliteBest: () => 5, chromaStage: () => 2 });
+  const fc = c.run('btFights().find((x) => x.kind === "mraid")');
+  assert.deepEqual([fc.key, fc.tier, fc.chroma], ['mraid:71501:2026-12-01:c2', 6, 2]);
+});
+test('battles: an Elite League is listed at its next tier and played as the game starts it, each member at full level behind their chapter\'s Pokémon Center; one legendary to a team and none the region keeps out; Apply puts the team in the league\'s own', async () => {
+  // Every run asks 150 power: Mewtwo with five others gets there; the one from across a link (999) or Lugia as well,
+  // which the rules leave out, would get there easier
+  const mons = [{ uid: 'link', id: 999, power: 200 }, { uid: 'mewtwo', id: 150, power: 100 }, { uid: 'lugia', id: 249, power: 95 }, ...fillers()];
+  const held = ['link', 'mewtwo', 'lugia', 'f1'];
+  const g = battleGame({ need: () => 150, mons });
+  const G = g.ns.Game, ST = g.ns.STORY;
+  const gym = (leader, ids) => ({ kind: 'gym', name: `${leader}'s room`, bg: 'gym', leader, team: ids.map((id) => [id, 60]) });
+  ST.CHAPTERS.push({ league: true, reg: 'unova', steps: [{ kind: 'heal', name: 'Center 1', bg: 'town' }, gym('Shauntal', [355, 356])] },
+    { league: true, reg: 'unova', steps: [{ kind: 'heal', name: 'Center 2', bg: 'town' }, gym('Iris', [610, 612])] });
+  ST.chaptersOf = (reg) => (reg === 'unova' ? [3, 4] : []);
+  Object.assign(g.ns.LegendZones, { leagueOpen: (reg) => reg === 'unova' });
+  g.ns.CONFIG.ELITE.LEAGUE = { POWER: { 1: 1.5 } };
+  G.can = (m, kind, key) => (m.id === 999 && kind === 'region' && key === 'unova' ? 'linked' : null);
+  g.state.eventTeams['league:unova'] = [...held];
+  const seen = [], step = g.ns.Adventure.step;
+  g.ns.Adventure.step = () => { const adv = G.S.adv; if (!seen.length) seen.push(JSON.parse(JSON.stringify({ league: adv.league, nodes: adv.nodes }))); return step(); };
+  const f = g.run('btFights().find((x) => x.kind === "league")');
+  assert.deepEqual([f.key, f.reg, f.tier, f.team], ['league:unova:1', 'unova', 1, 'league:unova']);
+  const res = await battleOf(g, 'league');
+  // The game sends the league's team cut by its rules: Lugia over one legendary, then the one the region keeps out
+  assert.deepEqual(Array.from(res.now.uids), ['mewtwo', 'f1']);
+  assert.deepEqual(Array.from(res.now.held), held);
+  assert.deepEqual(Array.from(res.best.uids), ['mewtwo', 'f1', 'f2', 'f3', 'f4', 'f5']);
+  assert.deepEqual([res.now.wins, res.best.wins], [0, 60]);
+  const { league, nodes } = seen[0];
+  assert.deepEqual([league.reg, league.tier], ['unova', 1]);
+  assert.deepEqual(nodes.map((n) => [n.type, n.name, n.ch]), [['heal', 'Center 1', 3], ['gym', "Shauntal's room", 3], ['heal', 'Center 2', 4], ['gym', "Iris's room", 4]]);
+  assert.deepEqual([nodes[0].bg, nodes[0].fallback], ['pokecenter', 'town']);
+  assert.deepEqual([nodes[3].leagueElite, nodes[3].gym.power, nodes[3].gym.badge, nodes[3].team], [1, 1.5, null, [[610, 100], [612, 100]]]);
+  assert.ok(!g.calls.some((c) => c[0] === 'save'));
+  assert.equal(g.run('btApply("league:unova:1")'), true);
+  assert.deepEqual(Array.from(g.state.eventTeams['league:unova']), ['mewtwo', 'f1', 'f2', 'f3', 'f4', 'f5']);
+  assert.ok(g.calls.some((c) => c[0] === 'save'));
 });
 
 // The daily modes on a fake game. The Pokéblock boss's attack comes from a stand-in for the game's plan, worked out from
