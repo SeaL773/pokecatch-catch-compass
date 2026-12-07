@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      5.15.1
+// @version      5.15.2
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results and what the pachinko's middle hole gives next, what each Underground expedition brings with each tunnel's best teams and a mining record, your odds in legend, Elite and gym fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果和弹珠台中间洞的奖品预测、地下通道每次探险的奖励、每条通道的推荐队伍和挖矿记录、传说/精英/道馆对战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -23,7 +23,7 @@
   'use strict';
   // Start only when the game's main script is inserted under the verified BUILD, before it executes.
   // BUILD and URL are deployment identifiers, not a digest of the response bytes.
-  const BUILD = 'ad27572ea1';
+  const BUILD = '8885fc8fa9';
   // Each deploy rebuilds the main script under a new name, even when only boot.js settings change: under this BUILD,
   // every bundle seen differed only in its re-obfuscated domain-lock code. So any of the game's own bundles passes.
   const MAIN = /^\/bundle\/app\.[0-9a-f]{10}\.js$/;
@@ -96,7 +96,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '5.15.1';
+  const VERSION = '5.15.2';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -613,7 +613,7 @@
   }
   const regCaught = (id, reg) => { try { return !!NS.Game.S.dex?.[id]?.regs?.[reg]; } catch { return false; } };
   const caughtHere = (id) => ownedIn(id);
-  // ---------- Berry buffs (game v0.5.22) ----------
+  // ---------- Berry buffs (game v0.5.221) ----------
   // The game keeps one buff per family in S.buffs[family] = { key, until, side }, working while `until` is ahead of its
   // clock, read here on the real clock, so draws made ahead on the game's clock (shinyLater) see those working now, and
   // drawBoosts tells which still work then. One eaten on the side an unfinished link leaves from (side "from") does
@@ -942,7 +942,7 @@
   // A run holds the targets catchable here now only by chance when all of them are such fixed encounters: the best chance
   const pickChance = (species, targets) => { const hit = species.filter((s) => s.on && targets.has(s.id)); return hit.length && hit.every((s) => s.chance < 1) ? Math.max(...hit.map((s) => s.chance)) : 1; };
 
-  // ---------- Read-only encounter forecast (game v0.5.22) ----------
+  // ---------- Read-only encounter forecast (game v0.5.221) ----------
   // zonePool sorts and merges entries for display. A roll needs the original order and level ranges.
   // Never call nextWild, random, simulate, step or a save-mutating initialization method here.
   const previewInRegion = (id, ch) => (NS.FORMS?.baseOf(id) ?? id) <= (NS.STORY.regionOf(ch)?.dex?.[1] ?? 151);
@@ -1892,7 +1892,7 @@
     });
   }
 
-  // ---------- Wild shinies (game v0.5.22) ----------
+  // ---------- Wild shinies (game v0.5.221) ----------
   // A wild battle of a chapter run takes the save's next number (S.wildN) as it starts; a free roamer, an event and a
   // legend zone take none. The number fixes the battle: fixedRoll('wild', n) under the region's shiny rate (doubled once
   // that region's Pokédex is complete) times the shiny berry makes it shiny, fixedRoll('wildsp', n, …) draws the species
@@ -2769,7 +2769,7 @@
     return shinyRecCache.list.filter((r) => !shinyHeld(r.target));
   }
 
-  // ---------- Game Corner slots (game v0.5.22) ----------
+  // ---------- Game Corner slots (game v0.5.221) ----------
   // A spin's three stops come from fixedRoll('slot', `${bet}x${tier}:${count}`, reel): one count per bet multiplier,
   // shared by every Game Corner and moved on only by a spin at that bet. The game always plays tier 3, all five lines:
   // its tier starts at 3 and the only call that sets it passes the current one. A reel shows its stop and the two
@@ -2829,7 +2829,7 @@
     return out;
   }
 
-  // ---------- Game Corner pachinko (game v0.5.22) ----------
+  // ---------- Game Corner pachinko (game v0.5.221) ----------
   // The hole in the middle sometimes keeps a ball and gives an item: fixedRoll('mys', balls it kept so far) on the game's
   // weighted table; a stone takes fixedRoll('mys', n, 1) among the shop's stones, and an EXP candy steps down to the
   // largest one the shop sells. Every kept ball counts, however it got there. Which ball the hole keeps is the physics
@@ -2883,7 +2883,7 @@
     return { ...pachiScan, shots };
   }
 
-  // ---------- Drop stats (game v0.5.22) ----------
+  // ---------- Drop stats (game v0.5.221) ----------
   // What the game's own counters gained since this chapter started here, or since a reset: battles, catches, eggs
   // hatched, prize money (Game.earn), coins, and every item into the bag, bought ones too. EXP has no counter: each
   // team member's level and progress is read every tick, with xpForNext for the levels in between, so EXP lost at the
@@ -2946,7 +2946,7 @@
   }
   const resetDrops = () => { drops = null; trackDrops(); };
 
-  // ---------- Eggs (game v0.5.22) ----------
+  // ---------- Eggs (game v0.5.221) ----------
   // Read-only daycare forecast (was Egg Stargazing). Egg #k is shiny when fixedRoll('egg', k) < rate;
   // fixedRoll('egg', k, 1) picks the laying parent. Tables are the game's PENSION config.
   const EGG_DITTO = 132;
@@ -3128,7 +3128,7 @@
     return view;
   }
 
-  // ---------- Underground (game v0.5.22) ----------
+  // ---------- Underground (game v0.5.221) ----------
   // An expedition is settled when it leaves: Underground.send plays simulate(team, tunnel, start, n) on the expedition
   // number n (S.under.n), keeps the result and moves n on by one. Every floor's loot comes from fixedRoll('under', 'n:floor')
   // whatever the team, so what each coming number brings is known at any depth (ugLoot follows the game roll for roll);
