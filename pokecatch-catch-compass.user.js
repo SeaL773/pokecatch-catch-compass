@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      5.15.2
+// @version      5.15.3
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results and what the pachinko's middle hole gives next, what each Underground expedition brings with each tunnel's best teams and a mining record, your odds in legend, Elite and gym fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果和弹珠台中间洞的奖品预测、地下通道每次探险的奖励、每条通道的推荐队伍和挖矿记录、传说/精英/道馆对战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -13,10 +13,10 @@
 // @grant        none
 // @run-at       document-start
 // @noframes
-// @homepageURL  https://github.com/SeaL773/pokecatch-catch-compass
-// @supportURL   https://github.com/SeaL773/pokecatch-catch-compass/issues
-// @downloadURL  https://raw.githubusercontent.com/SeaL773/pokecatch-catch-compass/main/pokecatch-catch-compass.user.js
-// @updateURL    https://raw.githubusercontent.com/SeaL773/pokecatch-catch-compass/main/pokecatch-catch-compass.user.js
+// @homepageURL  https://github.com/SeaL773/pokecatch-tools
+// @supportURL   https://github.com/SeaL773/pokecatch-tools/issues
+// @downloadURL  https://raw.githubusercontent.com/SeaL773/pokecatch-tools/main/pokecatch-catch-compass.user.js
+// @updateURL    https://raw.githubusercontent.com/SeaL773/pokecatch-tools/main/pokecatch-catch-compass.user.js
 // ==/UserScript==
 
 (function runOnVerifiedBuild(start) {
@@ -96,7 +96,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '5.15.2';
+  const VERSION = '5.15.3';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -135,7 +135,7 @@
       noneAhead: '后续没有目标', noneChapter: '当前时段与天气下本章没有目标', noPicks: '点击宝可梦设为目标',
       autoLabel: '自动', modes: { off: '关', chapter: '目标', items: '道具', queue: '队列' }, modeSteps: (n) => `第${n}步`, modeShiny: '异色定位',
       modeTips: { off: '不自动操作', chapter: '越过本章最后一个目标后重玩', items: '取完本轮道具点后重玩', steps: (n) => `第 ${n} 步后重玩`, queue: '按追捕页的队列跨章节捕捉' },
-      stepAutoA: '第', stepAutoB: '步后重玩', setTitle: '设置', setLang: '语言', extra: '重玩前追加', extraUnit: '步',
+      modeStepA: '第', modeStepB: '步', stepNum: '第几步后重玩', setTitle: '设置', setLang: '语言', extra: '重玩前追加', extraUnit: '步',
       setUpd: '自动检查更新', setVer: '版本', updOn: '开', updOff: '关', updLatest: '已是最新', updNotes: '更新内容', updNow: '检查更新', updAsking: '检查中…',
       updChip: (v) => `新版本 ${v}`, updGo: '更新', updTip: (v, cur) => `有新版本 ${v}（当前 ${cur}）：点击打开安装链接，脚本管理器会提示更新`,
       updToast: (v) => `PokeCatch 工具箱有新版本 ${v}：打开面板，点右上角的「新版本 ${v}」即可更新`, updUpToDate: (v) => `已是最新版本 ${v}`, updFail: '检查更新失败，请稍后再试',
@@ -329,7 +329,7 @@
       noneAhead: 'No targets ahead', noneChapter: 'No targets here at this time and weather', noPicks: 'Click a Pokémon to target it',
       autoLabel: 'Auto', modes: { off: 'Off', chapter: 'Targets', items: 'Items', queue: 'Queue' }, modeSteps: (n) => `Step ${n}`, modeShiny: 'Shiny',
       modeTips: { off: 'No automatic moves', chapter: 'Replay the chapter after its last target', items: 'Replay the chapter after this run’s item steps', steps: (n) => `Replay the chapter after step ${n}`, queue: 'Hunt the Hunt tab’s queue across chapters' },
-      stepAutoA: 'Replay after step', stepAutoB: '', setTitle: 'Settings', setLang: 'Language', extra: 'Extra steps before a replay', extraUnit: '',
+      modeStepA: 'Step', modeStepB: '', stepNum: 'Replay after this step', setTitle: 'Settings', setLang: 'Language', extra: 'Extra steps before a replay', extraUnit: '',
       setUpd: 'Auto update check', setVer: 'Version', updOn: 'On', updOff: 'Off', updLatest: 'Up to date', updNotes: "What's new", updNow: 'Check now', updAsking: 'Checking…',
       updChip: (v) => `Update ${v}`, updGo: 'Update', updTip: (v, cur) => `Version ${v} is out (you have ${cur}): click to open the install link, where your userscript manager offers the update`,
       updToast: (v) => `PokeCatch Tools ${v} is out: open the panel and click "Update ${v}" at the top to update`, updUpToDate: (v) => `Up to date: ${v}`, updFail: 'Could not check for updates; try again later',
@@ -547,7 +547,7 @@
   let stepAuto = store.get('stepAuto', false) === true && !qauto && !itemAuto;
   let auto = store.get('auto', false) === true && !qauto && !itemAuto && !stepAuto;
   // The step a step replay restarts after, before the extra steps
-  let stepAt = clampStep(store.get('stepAt', 5), 5);
+  let stepAt = clampStep(store.get('stepAt', 7), 7);
   let extraMin = clampExtra(store.get('extraMin', 0), 0);
   let extraMax = clampExtra(store.get('extraMax', 2), 2);
   store.del('previewOpen');   // the encounter preview is gone
@@ -4821,7 +4821,7 @@
 #cc-panel *{box-sizing:border-box}
 #cc-panel img{image-rendering:pixelated}
 #cc-panel button{font:inherit;color:inherit}
-#cc-panel button:focus-visible,#cc-panel select:focus-visible,#cc-panel input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#cc-panel button:focus-visible,#cc-panel select:focus-visible,#cc-panel input:focus-visible,#cc-panel .cc-stepseg:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 #cc-panel [hidden]{display:none!important}
 #cc-panel .cc-ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #cc-panel .cc-px{flex:none}
@@ -5041,9 +5041,9 @@
 #cc-panel .cc-shown .cc-spark{width:12px;height:12px;vertical-align:-2px}
 #cc-panel .cc-nw{white-space:nowrap}
 #cc-panel .cc-seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-#cc-panel .cc-seg button{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 12px;border:0;border-radius:7px;background:none;color:var(--dim);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .12s,color .12s}
-#cc-panel .cc-seg button:hover{color:var(--text)}
-#cc-panel .cc-seg button.cc-sel{background:var(--acc);color:var(--ink)}
+#cc-panel .cc-seg button,#cc-panel .cc-seg .cc-stepseg{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 12px;border:0;border-radius:7px;background:none;color:var(--dim);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .12s,color .12s}
+#cc-panel .cc-seg button:hover,#cc-panel .cc-seg .cc-stepseg:hover{color:var(--text)}
+#cc-panel .cc-seg button.cc-sel,#cc-panel .cc-seg .cc-stepseg.cc-sel{background:var(--acc);color:var(--ink)}
 #cc-panel .cc-seg.cc-wide{display:flex}
 #cc-panel .cc-seg.cc-wide button{flex:1 1 0;min-width:0}
 #cc-panel .cc-seg.cc-turns{flex-wrap:wrap}
@@ -5054,11 +5054,16 @@
 #cc-panel .cc-foot{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;border-top:1px solid var(--line);background:var(--head)}
 #cc-panel .cc-modebar{display:flex;align-items:center;gap:8px}
 #cc-panel .cc-modebar>b{flex:none;font-size:12px;font-weight:600;color:var(--dim)}
-#cc-panel .cc-mode{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-#cc-panel .cc-mode button{padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+#cc-panel .cc-mode{flex:1;display:flex;min-width:0}
+#cc-panel .cc-mode button{flex:1 1 0;min-width:0;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
 #cc-panel .cc-mode button[data-mode="off"].cc-sel{background:var(--card2);color:var(--text)}
 #cc-panel .cc-modebar .cc-help{margin:0}
-#cc-panel .cc-steprow{display:flex;align-items:center;gap:6px;padding-left:2px;font-size:12.5px;color:var(--soft)}
+#cc-panel .cc-mode .cc-stepseg{flex:none;gap:2px;padding:0 2px}
+#cc-panel .cc-stepseg span:empty{display:none}
+#cc-panel .cc-stepin{flex:none;width:20px;height:20px;padding:0;text-align:center;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:5px;color:inherit;font:16px/1 "Jersey 10",system-ui;-moz-appearance:textfield;cursor:text}
+#cc-panel .cc-stepin::-webkit-outer-spin-button,#cc-panel .cc-stepin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#cc-panel .cc-stepin:focus{outline:none;border-color:var(--acc)}
+#cc-panel .cc-stepseg.cc-sel .cc-stepin{border-color:currentColor}
 #cc-panel .cc-num{width:40px;height:28px;padding:0 4px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--text);font:18px/1 "Jersey 10",system-ui;-moz-appearance:textfield}
 #cc-panel .cc-num::-webkit-outer-spin-button,#cc-panel .cc-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #cc-panel .cc-num:focus{outline:none;border-color:var(--acc)}
@@ -5237,7 +5242,7 @@
 #cc-panel .cc-sec{padding:10px}
 #cc-panel .cc-foot{padding:6px 8px 8px;gap:4px}
 #cc-panel .cc-modebar>b{display:none}
-#cc-panel .cc-mode button{height:34px}
+#cc-panel .cc-mode button,#cc-panel .cc-mode .cc-stepseg{height:34px}
 #cc-panel .cc-pop{top:40px}
 #cc-panel .cc-search,#cc-panel .cc-dextop select{font-size:16px}
 #cc-panel .cc-bets{display:none}
@@ -5258,7 +5263,7 @@
   // whatever the switch, its answer shown until the page reloads. A newer version is told once in a toast, the first
   // time it is seen, and stays in the head's chip, which opens the install link where the userscript manager offers the
   // update.
-  const REPO = 'SeaL773/pokecatch-catch-compass', UPDATE_EVERY = 6 * 3600e3;
+  const REPO = 'SeaL773/pokecatch-tools', UPDATE_EVERY = 6 * 3600e3;
   const INSTALL_URL = `https://raw.githubusercontent.com/${REPO}/main/pokecatch-catch-compass.user.js`;
   const VER_TAG = /^v?\d{1,4}(\.\d{1,4}){0,3}$/;
   const verParts = (v) => String(v).replace(/^v/i, '').split('.').map(Number);
@@ -5310,8 +5315,9 @@
 <div class="cc-dextop" data-for="dex"><div class="cc-dexbar"><input class="cc-search" type="search" autocomplete="off" data-dex-q><label class="cc-dexforms"><input type="checkbox" data-dex-forms>${ico('check')}<span data-t="dexForms"></span></label></div><div class="cc-dexbar"><select data-dex-scope></select><select data-dex-filter></select><select data-dex-type></select></div></div>
 <div class="cc-body"></div>
 <div class="cc-foot">
-  <div class="cc-modebar"><b data-t="autoLabel"></b><div class="cc-seg cc-mode" role="group">${MODES.map((m) => `<button type="button" data-mode="${m}"></button>`).join('')}</div>${helpBtn('auto')}</div>
-  <div class="cc-steprow" data-steprow hidden><span data-t="stepAutoA"></span><input class="cc-num" type="number" min="1" max="99" data-stepat><span data-t="stepAutoB"></span></div>
+  <div class="cc-modebar"><b data-t="autoLabel"></b><div class="cc-seg cc-mode" role="group">${MODES.map((m) => (m === 'steps'
+    ? `<div class="cc-stepseg" role="button" tabindex="0" data-mode="steps"><span data-t="modeStepA"></span><input class="cc-stepin" type="number" min="1" max="99" inputmode="numeric" data-stepat><span data-t="modeStepB"></span></div>`
+    : `<button type="button" data-mode="${m}"></button>`)).join('')}</div>${helpBtn('auto')}</div>
   <div class="cc-stat"></div>
 </div>
 <div class="cc-pop" data-pop hidden><b data-t="setTitle"></b>
@@ -5339,7 +5345,7 @@
     els.updNotes = panel.querySelector('[data-updnotes]');
     els.updNow = panel.querySelector('[data-updnow]');
     els.modes = [...panel.querySelectorAll('[data-mode]')];
-    els.stepRow = panel.querySelector('[data-steprow]');
+    els.stepSeg = panel.querySelector('.cc-stepseg');
     els.stepAt = panel.querySelector('[data-stepat]');
     els.min = panel.querySelector('[data-min]');
     els.max = panel.querySelector('[data-max]');
@@ -5434,8 +5440,11 @@
     panel.querySelectorAll('[data-updchk]').forEach((b) => (b.onclick = () => {
       updateCheck = b.dataset.updchk === '1'; store.set('updateCheck', updateCheck); checkUpdate(); render(true);
     }));
-    els.modes.forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
-    els.stepAt.addEventListener('change', () => { setStepAt(els.stepAt.value); els.stepAt.value = stepAt; });
+    // The step box only sets the step; the rest of its segment picks the mode, like the other buttons
+    els.modes.forEach((b) => (b.onclick = (e) => { if (e.target !== els.stepAt) setMode(b.dataset.mode); }));
+    els.stepSeg.addEventListener('keydown', (e) => { if (e.target === els.stepSeg && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setMode('steps'); } });
+    // An emptied box keeps the step it had
+    els.stepAt.addEventListener('change', () => { if (els.stepAt.value !== '') setStepAt(els.stepAt.value); els.stepAt.value = stepAt; });
     // setExtra clamps; the inputs show what it kept
     const onExtra = () => { setExtra(els.min.value, els.max.value); els.min.value = extraMin; els.max.value = extraMax; };
     els.min.addEventListener('change', onExtra);
@@ -5613,7 +5622,6 @@
     if (!els.modes) return;
     const m = autoMode() || 'off';
     for (const b of els.modes) { const on = b.dataset.mode === m; b.classList.toggle('cc-sel', on); b.setAttribute('aria-pressed', on); }
-    els.stepRow.hidden = m !== 'steps';
     btn.classList.toggle('cc-on', m !== 'off' || shinyAuto);
   }
 
@@ -6797,9 +6805,12 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     panel.querySelectorAll('[data-for]').forEach((el) => { el.hidden = !el.dataset.for.split(' ').includes(tab); });
     for (const b of els.modes) {
       const m = b.dataset.mode;
-      b.textContent = m === 'steps' ? t.modeSteps(stepAt) : t.modes[m];
+      if (m !== 'steps') b.textContent = t.modes[m];
       b.title = m === 'steps' ? t.modeTips.steps(stepAt) : t.modeTips[m];
     }
+    // The step box follows the setting, except while it is typed in
+    if (document.activeElement !== els.stepAt) els.stepAt.value = stepAt;
+    els.stepAt.setAttribute('aria-label', t.stepNum);
     // The head's chip: what runs, with a sparkle while steering is on too
     const run = mode || shinyAuto ? esc(mode ? (mode === 'steps' ? t.modeSteps(stepAt) : t.modes[mode]) : t.modeShiny) + (mode && shinyAuto ? spark() : '') : '';
     if (run !== lastRun) { els.run.innerHTML = run; lastRun = run; }

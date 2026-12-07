@@ -10,13 +10,13 @@
 
 <br>
 
-[![Install PokeCatch Tools](https://img.shields.io/badge/Install-PokeCatch%20Tools-f4c430?style=for-the-badge&logo=tampermonkey&logoColor=f4c430&labelColor=1c2030)](https://raw.githubusercontent.com/SeaL773/pokecatch-catch-compass/main/pokecatch-catch-compass.user.js)
+[![Install PokeCatch Tools](https://img.shields.io/badge/Install-PokeCatch%20Tools-f4c430?style=for-the-badge&logo=tampermonkey&logoColor=f4c430&labelColor=1c2030)](https://raw.githubusercontent.com/SeaL773/pokecatch-tools/main/pokecatch-catch-compass.user.js)
 
 ![Tampermonkey](https://img.shields.io/badge/Tampermonkey-supported-45c4d9?style=flat-square)
 ![Violentmonkey](https://img.shields.io/badge/Violentmonkey-supported-45c4d9?style=flat-square)
 ![Automation](https://img.shields.io/badge/automation-opt--in-8b7be8?style=flat-square)
-[![Release](https://img.shields.io/github/v/release/SeaL773/pokecatch-catch-compass?style=flat-square&color=4cc96a)](https://github.com/SeaL773/pokecatch-catch-compass/releases)
-[![License](https://img.shields.io/github/license/SeaL773/pokecatch-catch-compass?style=flat-square&color=6b7594)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/SeaL773/pokecatch-tools?style=flat-square&color=4cc96a)](https://github.com/SeaL773/pokecatch-tools/releases)
+[![License](https://img.shields.io/github/license/SeaL773/pokecatch-tools?style=flat-square&color=6b7594)](LICENSE)
 
 </div>
 
@@ -53,18 +53,18 @@
 </tr>
 </table>
 
-Also in the panel: **Dex**, the whole Pokédex with every way to get each species, and **Eggs** on the Shiny tab, the next daycare eggs and which ones are shiny. Each section's **?** explains it.
+Also in the panel: **Dex**, the whole Pokédex with every way to get each species, and **Eggs** on the Shiny tab, the eggs in your incubator and the next ones the daycare lays. Each section's **?** explains it.
 
 ## Install
 
 1. Install a userscript manager: [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/). On a phone, use a browser that runs one, such as Firefox for Android.
-2. Click **[Install PokeCatch Tools](https://raw.githubusercontent.com/SeaL773/pokecatch-catch-compass/main/pokecatch-catch-compass.user.js)** and confirm.
+2. Click **[Install PokeCatch Tools](https://raw.githubusercontent.com/SeaL773/pokecatch-tools/main/pokecatch-catch-compass.user.js)** and confirm.
 3. Open or refresh [Poke'Catch](https://pokecatch-online.app/) and click the red toolbox button in the bottom-right corner. Drag the button, or the panel by its header, to move them.
 
 > [!TIP]
 > On Chrome or Edge, if nothing appears after installing, open the extension's details page and turn on **Allow User Scripts**.
 
-Your manager keeps the script up to date. **Settings** (the sliders button) shows the version you run, and **Check now** looks for a new one at once. What changed in each version is on the [Releases](https://github.com/SeaL773/pokecatch-catch-compass/releases) page.
+Your manager keeps the script up to date. **Settings** (the sliders button) shows the version you run, and **Check now** looks for a new one at once. What changed in each version is on the [Releases](https://github.com/SeaL773/pokecatch-tools/releases) page.
 
 ## Automation
 
@@ -104,7 +104,7 @@ Every move waits a random 1.5–4 seconds and uses the game's own controls. Berr
 - **Installed while the game was open:** refresh, so the script starts before the game.
 - **Coming from Catch Compass:** nothing to do; the update renames it and keeps your settings, targets and queue.
 - **Coming from Egg Stargazing:** uninstall it. Its egg records carry over to **Eggs**.
-- Something else? [Open an issue](https://github.com/SeaL773/pokecatch-catch-compass/issues).
+- Something else? [Open an issue](https://github.com/SeaL773/pokecatch-tools/issues).
 
 ## License
 

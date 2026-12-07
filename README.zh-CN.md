@@ -10,13 +10,13 @@
 
 <br>
 
-[![安装 PokeCatch 工具箱](https://img.shields.io/badge/%E5%AE%89%E8%A3%85-PokeCatch%20%E5%B7%A5%E5%85%B7%E7%AE%B1-f4c430?style=for-the-badge&logo=tampermonkey&logoColor=f4c430&labelColor=1c2030)](https://raw.githubusercontent.com/SeaL773/pokecatch-catch-compass/main/pokecatch-catch-compass.user.js)
+[![安装 PokeCatch 工具箱](https://img.shields.io/badge/%E5%AE%89%E8%A3%85-PokeCatch%20%E5%B7%A5%E5%85%B7%E7%AE%B1-f4c430?style=for-the-badge&logo=tampermonkey&logoColor=f4c430&labelColor=1c2030)](https://raw.githubusercontent.com/SeaL773/pokecatch-tools/main/pokecatch-catch-compass.user.js)
 
 ![Tampermonkey](https://img.shields.io/badge/Tampermonkey-%E6%94%AF%E6%8C%81-45c4d9?style=flat-square)
 ![Violentmonkey](https://img.shields.io/badge/Violentmonkey-%E6%94%AF%E6%8C%81-45c4d9?style=flat-square)
 ![自动操作需手动开启](https://img.shields.io/badge/%E8%87%AA%E5%8A%A8%E6%93%8D%E4%BD%9C-%E9%9C%80%E6%89%8B%E5%8A%A8%E5%BC%80%E5%90%AF-8b7be8?style=flat-square)
-[![版本](https://img.shields.io/github/v/release/SeaL773/pokecatch-catch-compass?style=flat-square&color=4cc96a&label=%E7%89%88%E6%9C%AC)](https://github.com/SeaL773/pokecatch-catch-compass/releases)
-[![License](https://img.shields.io/github/license/SeaL773/pokecatch-catch-compass?style=flat-square&color=6b7594)](LICENSE)
+[![版本](https://img.shields.io/github/v/release/SeaL773/pokecatch-tools?style=flat-square&color=4cc96a&label=%E7%89%88%E6%9C%AC)](https://github.com/SeaL773/pokecatch-tools/releases)
+[![License](https://img.shields.io/github/license/SeaL773/pokecatch-tools?style=flat-square&color=6b7594)](LICENSE)
 
 </div>
 
@@ -53,18 +53,18 @@
 </tr>
 </table>
 
-面板里还有 **图鉴**：完整图鉴和每种宝可梦的获取途径；以及异色页里的 **孵蛋**：培育屋接下来的蛋，哪颗是异色。每个区块的 **?** 都有说明。
+面板里还有 **图鉴**：完整图鉴和每种宝可梦的获取途径；以及异色页里的 **孵蛋**：孵化器里的蛋和培育屋接下来生的蛋。每个区块的 **?** 都有说明。
 
 ## 安装
 
 1. 先装一个油猴管理器：[Tampermonkey](https://www.tampermonkey.net/) 或 [Violentmonkey](https://violentmonkey.github.io/)。手机上要用能装它的浏览器，比如安卓上的 Firefox。
-2. 点击 **[安装 PokeCatch 工具箱](https://raw.githubusercontent.com/SeaL773/pokecatch-catch-compass/main/pokecatch-catch-compass.user.js)**，在管理器弹出的页面里确认。
+2. 点击 **[安装 PokeCatch 工具箱](https://raw.githubusercontent.com/SeaL773/pokecatch-tools/main/pokecatch-catch-compass.user.js)**，在管理器弹出的页面里确认。
 3. 打开或刷新 [Poke'Catch](https://pokecatch-online.app/)，点右下角的红色工具箱按钮。按钮和面板（按住标题栏）都能拖动。
 
 > [!TIP]
 > Chrome 或 Edge 装完没反应的话，打开扩展的详情页，开启 **允许用户脚本**（Allow User Scripts）。
 
-之后由管理器自动更新。**设置**（滑块按钮）里能看到当前版本，点 **检查更新** 马上检查。每个版本改了什么，见 [Releases](https://github.com/SeaL773/pokecatch-catch-compass/releases) 页面。
+之后由管理器自动更新。**设置**（滑块按钮）里能看到当前版本，点 **检查更新** 马上检查。每个版本改了什么，见 [Releases](https://github.com/SeaL773/pokecatch-tools/releases) 页面。
 
 ## 自动操作
 
@@ -104,7 +104,7 @@
 - **游戏开着时才装的：** 刷新一下，让脚本先于游戏启动。
 - **原来装的是按图索骥：** 不用做任何事，更新时会自动改名，设置、目标和队列都保留。
 - **原来装的是孵蛋观星：** 请卸载它，它的孵蛋记录会沿用到 **孵蛋**。
-- 还有别的问题？请[提 issue](https://github.com/SeaL773/pokecatch-catch-compass/issues)。
+- 还有别的问题？请[提 issue](https://github.com/SeaL773/pokecatch-tools/issues)。
 
 ## 许可证
 
