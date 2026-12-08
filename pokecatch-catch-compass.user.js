@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.2
+// @version      6.7.3
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.2';
+  const VERSION = '6.7.3';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -373,7 +373,7 @@
       btWbNoLeft: '今天的攻击已经用完，明天再来。', btWbDmg: (n) => `伤害 ${n}`, btWbTip: (lo, hi, s) => `实际在 ${lo} 到 ${hi} 之间（游戏随机 ±10%）；这支队伍撑 ${s} 秒`,
       btWbGame: '游戏自选', btWbNext: (k) => `第 ${k} 次`, btWbTotal: (k, total, game) => `今天 ${k} 次合计伤害 ${total}${game ? `（全按游戏自选是 ${game}）` : ''}`,
       help: {
-        route: '每格是一步：金框是目标，绿线是重玩点，星星是野生异色那一场，白框是当前这一步。点格子看这一步有什么。',
+        route: '每格是一步：金框是目标，绿线是重玩点，星星是野生异色那一场，白框是当前这一步。点格子看这一步有什么。在联盟里，四天王和冠军的房间连成一条显示。',
         mons: '点一下设为目标，再点取消。绿点：还没抓到；变淡：已经有了。底部模式选「目标」，走过最后一个目标就重玩本章。',
         drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；道具也算买到的，超级石也算在内。',
         auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩。\n队列：按追捕页的队列换章节去抓。\n重玩前多走几步，在右上角设置里调。',
@@ -610,7 +610,7 @@
       btWbNoLeft: 'No attack left today; come back tomorrow.', btWbDmg: (n) => `${n} damage`, btWbTip: (lo, hi, s) => `${lo} to ${hi} as the game rolls it (±10%); this team holds ${s} s`,
       btWbGame: 'Game’s pick', btWbNext: (k) => `Attack ${k}`, btWbTotal: (k, total, game) => `Today’s ${k} attacks: ${total} damage${game ? ` (the game’s own picks: ${game})` : ''}`,
       help: {
-        route: 'Each cell is a step: gold holds a target, the green line is where the run replays, the star is the wild shiny battle, and the white frame is where you are. Tap a cell to see what it holds.',
+        route: 'Each cell is a step: gold holds a target, the green line is where the run replays, the star is the wild shiny battle, and the white frame is where you are. Tap a cell to see what it holds. In a League, all of its rooms show as one route.',
         mons: 'Click to target a Pokémon, again to drop it. Green dot: not caught yet; faded: you have it. With Auto on Targets, the chapter replays after the last target.',
         drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; items include bought ones and Mega Stones.',
         auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N.\nQueue: hunt the Hunt tab’s queue across chapters.\nExtra steps before a replay: Settings, top right.',
@@ -1458,6 +1458,20 @@
     let last = -1;
     hits.forEach((h, i) => { if (h.length) last = i; });
     return { adv, ch, nodes, cur, pools, hits, last, extra: extraFor(nodes) };
+  }
+  // In a League, the steps of its other members' rooms, before and after the one you are in, as the game's own
+  // timeline shows them: each room's Pokémon Center, the trainers the game has planned there (leaguePlan) and the member,
+  // with the member's chapter (ch)
+  function leagueRooms(adv) {
+    let chs = null;
+    try { chs = NS.STORY.leagueOf(adv.chapter); } catch {}
+    if (!chs) return null;
+    const plan = adv.leaguePlan || {};
+    const room = (ch) => {
+      const steps = NS.STORY.CHAPTERS[ch]?.steps || [], heal = steps.find((s) => s.kind === 'heal'), route = steps.find((s) => s.kind === 'route'), gym = steps.find((s) => s.kind === 'gym');
+      return [...(heal ? [{ type: 'heal', name: heal.name }] : []), ...(plan[ch] || []).map((sprite) => ({ type: 'trainer', name: route?.name, sprite })), ...(gym ? [{ type: 'gym', name: gym.name, gym, ch }] : [])];
+    };
+    return { before: chs.filter((c) => c < adv.chapter).flatMap(room), after: chs.filter((c) => c > adv.chapter).flatMap(room) };
   }
   // A run with no target at all replays right away; otherwise after the last target plus the extra steps
   const replayAt = (r) => (r.last < 0 ? -1 : r.last + r.extra);
@@ -7552,7 +7566,7 @@
     try { indoor = !!NS.DAYTIME.indoorNode(r.nodes[r.cur]); } catch {}
     if (wKey) { const w = weatherInfo(wKey); conds += condIcon(w.key, w.name, w.icon); } else if (indoor) conds += condIcon('indoor', t.indoor, '');
     const end = items ? (active && items.last >= 0 ? replayAt(items) : -2) : active && targetNow ? replayAt(r) : -2;
-    const sh = shinyStep(adv);
+    const sh = shinyStep(adv), lg = leagueRooms(adv), off = lg ? lg.before.length : 0;
     const cells = r.nodes.map((n, i) => {
       const catchable = CATCH_TYPES.has(n.type) && r.pools[i].some((e) => e.on);
       const hit = items ? n.type === 'item' : r.hits[i].length > 0;
@@ -7562,9 +7576,16 @@
       // A free roamer is the node's only encounter, so its label already names any hit
       const roam = n.roamer && roamFree(n.roamer) ? ` · ${t.roamHere} · ${rawName(n.roamer)}` : '';
       const shiny = sh?.i === i ? ` · ${t.shShiny} #${sh.n}` : '';
-      const tip = `${i + 1} · ${tr(n.name || '')} · ${t.types[n.type] || n.type}${ph ? ' · ' + (t.phKinds[ph] || ph) : ''}${roam}${hit && !roam && !items ? ' · ' + r.hits[i].map(targetName).join(', ') : ''}${shiny}${i === end ? ' · ' + t.replayAt : ''}`;
+      const tip = `${off + i + 1} · ${lg && n.type === 'gym' ? chapterName(ch) : tr(n.name || '')} · ${t.types[n.type] || n.type}${ph ? ' · ' + (t.phKinds[ph] || ph) : ''}${roam}${hit && !roam && !items ? ' · ' + r.hits[i].map(targetName).join(', ') : ''}${shiny}${i === end ? ' · ' + t.replayAt : ''}`;
       return `<span class="${cls}" title="${esc(tip)}">${stepIcon(n, ph)}${shiny ? spark() : ''}</span>`;
     });
+    // In a League, the other members' rooms either side of this one, the steps counted across the League; a member's
+    // step named after the member, as each room's is the same
+    if (lg) {
+      const room = (n, at, cls) => `<span class="cc-n${cls}" title="${esc(`${at + 1} · ${n.ch != null ? chapterName(n.ch) : tr(n.name || '')} · ${t.types[n.type] || n.type}`)}">${stepIcon(n)}</span>`;
+      cells.unshift(...lg.before.map((n, i) => room(n, i, ' cc-past')));
+      cells.push(...lg.after.map((n, i) => room(n, off + r.nodes.length + i, '')));
+    }
     // Name the species the hunt is about (the queue's current pick, or the only target), so the line reads
     // "Suicune at step 6" even when other targets share the run
     const solo = targets.size === 1 ? [...targets][0] : null;
@@ -7574,24 +7595,24 @@
     if (items) {
       const left = items.last - r.cur;
       sum = !itemRoutes(ch).length ? t.itemNoRoute : items.last < 0 ? t.itemNone : left < 0 ? t.itemDone
-        : `<b>${left === 0 ? t.itemHere : t.itemLast(items.last + 1, left)}</b>${end >= r.cur ? `<span class="cc-dim"> · ${t.replayAfter(Math.min(end, r.nodes.length - 1) + 1)}</span>` : ''}`;
+        : `<b>${left === 0 ? t.itemHere : t.itemLast(off + items.last + 1, left)}</b>${end >= r.cur ? `<span class="cc-dim"> · ${t.replayAfter(off + Math.min(end, r.nodes.length - 1) + 1)}</span>` : ''}`;
     } else if (!targets.size) sum = kind === 'queue' ? t.qNoneHere : tab === 'chapter' ? t.noPicks : t.noTargets;
     else if (!targetNow) sum = solo != null && isRoamer(solo) ? esc(roamAwayText(solo)) : t.noneChapter;
     else if (r.last < 0) sum = solo != null && isRoamer(solo) ? t.roamNotRun(nameOf(solo)) : onlyPhenom(species, targets) ? t.noPhenom : t.noneAhead;
     else if (r.last < r.cur) sum = t.noneAhead;
     else {
       const named = leadAt >= r.cur, at = named ? leadAt : r.last, left = at - r.cur, name = named ? (queueGem(lead) ? esc(targetName(lead)) : nameOf(lead)) : null;
-      sum = `<b>${left === 0 ? (name ? t.hereName(name) : t.lastHere) : name ? t.atName(name, at + 1, left) : t.last(at + 1, left)}</b>`;
-      if (end >= r.cur) sum += `<span class="cc-dim"> · ${t.replayAfter(Math.min(end, r.nodes.length - 1) + 1)}</span>`;
+      sum = `<b>${left === 0 ? (name ? t.hereName(name) : t.lastHere) : name ? t.atName(name, off + at + 1, left) : t.last(off + at + 1, left)}</b>`;
+      if (end >= r.cur) sum += `<span class="cc-dim"> · ${t.replayAfter(off + Math.min(end, r.nodes.length - 1) + 1)}</span>`;
     }
     // Rows of at most 15 steps, a multiple of 5 each, so a long chapter wraps and every row starts on a labelled step
-    const len = r.nodes.length, per = len <= 15 ? Math.max(1, len) : Math.ceil(len / Math.ceil(len / 15) / 5) * 5;
+    const len = cells.length, per = len <= 15 ? Math.max(1, len) : Math.ceil(len / Math.ceil(len / 15) / 5) * 5;
     let route = '';
     for (let a = 0; a < len; a += per) {
       const ticks = cells.slice(a, a + per).map((_, j) => `<span>${j === 0 || (a + j + 1) % 5 === 0 ? a + j + 1 : ''}</span>`).join('');
       route += `<div class="cc-route">${cells.slice(a, a + per).join('')}</div><div class="cc-ticks" aria-hidden="true">${ticks}</div>`;
     }
-    return `<div class="cc-sec cc-run"><div class="cc-where"><span class="cc-ch">${esc(chapterName(ch))}</span><span class="cc-conds">${conds}</span><span class="cc-stepn">${r.cur + 1}<small>/${r.nodes.length}</small></span>${helpBtn('route')}</div>
+    return `<div class="cc-sec cc-run"><div class="cc-where"><span class="cc-ch">${esc(chapterName(ch))}</span><span class="cc-conds">${conds}</span><span class="cc-stepn">${off + r.cur + 1}<small>/${len}</small></span>${helpBtn('route')}</div>
 <div class="cc-routes" style="--n:${per}">${route}</div>${sum ? `<div class="cc-sum">${sum}</div>` : ''}</div>`;
   }
   const speciesHere = () => { const adv = ADV(); return special(adv) ? [] : chapterSpecies(adv.chapter); };
