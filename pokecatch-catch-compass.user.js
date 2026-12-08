@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.5.0
+// @version      6.6.0
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.5.0';
+  const VERSION = '6.6.0';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -190,12 +190,16 @@
       qIdle: '队列里暂时没有能抓的，推最新章节中', qIdleNext: (n, at) => `队列里暂时没有能抓的，推最新章节中；${n}预计 ${at} 起能抓`, qAllDone: '队列都抓完了，推最新章节中',
       qCaptureOff: '游戏的自动捕捉没开，抓不到', qGot: (n, k) => `抓到了${n}！队列还剩 ${k} 只`,
       qGotAll: (n) => `抓到了${n}！队列都抓完了，回去推最新章节`,
+      qFarm: (n, c) => `正在刷${n} · ${c}`, qFarmNow: (c) => `可刷 · ${c}`, qFarmActive: (c) => `刷取中 · ${c}`, qDropLeft: (n) => `还要赢 ${n} 场`,
+      qDropTip: (n, fam) => `在掉落的地点和时段再打赢 ${n} 场野生的${fam}就会掉落`, qDropLocked: '卡洛斯联盟后才会掉落',
+      qGotStone: (n, k) => `拿到了${n}！队列还剩 ${k} 项`, qGotStoneAll: (n) => `拿到了${n}！队列都完成了，回去推最新章节`,
       dexAdd: '加入', dexAddBase: '加低阶', dexIn: '已加入', cardAdd: '加入队列', cardIn: '已在队列',
       dexScope: '图鉴范围', dexNational: '全国图鉴', dexCurrent: '当前地区', dexOpen: '已开放地区', dexLocked: '未开放', dexFilter: '收录状态',
       dexAll: '全部状态', dexMissing: '缺失', dexHeld: '已拥有', dexLost: '曾有现缺', dexNever: '从未收录', dexApart: '在另一台电脑',
       dexType: '属性', dexAllTypes: '全部属性', dexForms: '形态', dexFormsTip: '包含其他形态', dexSearch: '搜索名称或编号',
       dexReg: '已收录', dexHeldN: (n) => `已拥有 ${n}`, dexListed: (n) => `共 ${n} 种`, dexMons: '宝可梦', dexStones: '超级石',
-      stoneGot: '已获得', stoneShiny: '已获得异色石', stoneShinyN: (n) => `异色 ${n}`, stoneNoWay: '暂无已知途径',
+      stoneGot: '已获得', stoneShiny: '已获得异色石', stoneShinyN: (n) => `异色 ${n}`, stoneNoWay: '暂无已知途径', stoneWay: '获得途径', stoneNone: '没有这种途径的超级石',
+      stoneWays: { all: '全部途径', drop: '野生掉落', spot: '物品点', raid: '超级团体战', story: '剧情', under: '地下大洞穴', tower: '对战塔', nurse: '培育屋', push: '推币机' },
       dexVia: (n, how, own) => `由${n}进化（${how}）${own ? ` · 已有${own}` : ''}`,
       dexNone: '没有符合条件的宝可梦', dexNoRoute: '暂无捕捉来源，特殊途径见游戏图鉴',
       dexEvolve: (n) => `由${n}进化（手动）`,
@@ -372,10 +376,10 @@
         mons: '点一下设为目标，再点取消。绿点：还没抓到；变淡：已经有了。底部模式选「目标」，走过最后一个目标就重玩本章。',
         drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；道具也算买到的，超级石也算在内。',
         auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩。\n队列：按追捕页的队列换章节去抓。\n重玩前多走几步，在右上角设置里调。',
-        queue: '从上往下抓，拖左边的把手调整顺序。只去已解锁、现在就抓得到的地方。底部模式选「队列」开始。',
+        queue: '从上往下抓，拖左边的把手调整顺序。只去已解锁、现在就抓得到的地方。图鉴「超级石」里野生掉落的石头也能加入，会去现在掉得出的地方刷。底部模式选「队列」开始。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
         dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。赠送、化石、交换等只列出来。点一行看全部获取途径。',
-        stones: '游戏里的每块超级石。拿到过的名字旁有球标记，拿到过异色石的有星标记；下面一行是怎么拿到。点一行看全部途径。',
+        stones: '游戏里的每块超级石，上面可以按获得途径筛选。拿到过的名字旁有球标记，拿到过异色石的有星标记；下面一行是怎么拿到，点一行看全部途径。野生掉落的可以加入队列。',
         shNext: '每场野生战斗都有编号，编号决定这一场是不是异色、球能不能抓住。战斗打到一半重开或换章，编号不算用掉。',
         shList: '亮星：异色。暗星：要标题旁那种果子生效才是异色。右边是这一场选定的宝可梦。',
         shTargets: '下一只异色快到时，排在前面的目标优先。下面还可以给某一场单独选一只。',
@@ -422,12 +426,16 @@
       qIdle: 'Nothing in the queue is catchable now, pushing the newest chapter', qIdleNext: (n, at) => `Nothing in the queue is catchable now, pushing the newest chapter; ${n} from about ${at}`, qAllDone: 'Queue done, pushing the newest chapter',
       qCaptureOff: "The game's auto capture is off, so nothing gets caught", qGot: (n, k) => `Caught ${n}! ${k} left in the queue`,
       qGotAll: (n) => `Caught ${n}! Queue done, heading back to the newest chapter`,
+      qFarm: (n, c) => `Farming the ${n} · ${c}`, qFarmNow: (c) => `Drops now · ${c}`, qFarmActive: (c) => `Farming · ${c}`, qDropLeft: (n) => `${n} more wins`,
+      qDropTip: (n, fam) => `${n} more wins against a wild ${fam} where and when it drops`, qDropLocked: 'Drops after the Kalos League',
+      qGotStone: (n, k) => `Got the ${n}! ${k} left in the queue`, qGotStoneAll: (n) => `Got the ${n}! Queue done, heading back to the newest chapter`,
       dexAdd: 'Queue', dexAddBase: 'Queue base', dexIn: 'Queued', cardAdd: 'Add to queue', cardIn: 'In queue',
       dexScope: 'Pokédex scope', dexNational: 'National', dexCurrent: 'Current region', dexOpen: 'Opened regions', dexLocked: 'not open', dexFilter: 'Status',
       dexAll: 'All statuses', dexMissing: 'Missing', dexHeld: 'Owned', dexLost: 'No longer owned', dexNever: 'Never registered', dexApart: 'In your other PC',
       dexType: 'Type', dexAllTypes: 'All types', dexForms: 'Forms', dexFormsTip: 'List other forms too', dexSearch: 'Search a name or number',
       dexReg: 'Registered', dexHeldN: (n) => `${n} owned`, dexListed: (n) => `${n} listed`, dexMons: 'Pokémon', dexStones: 'Mega Stones',
-      stoneGot: 'Found', stoneShiny: 'Shiny stone found', stoneShinyN: (n) => `${n} shiny`, stoneNoWay: 'No known way yet',
+      stoneGot: 'Found', stoneShiny: 'Shiny stone found', stoneShinyN: (n) => `${n} shiny`, stoneNoWay: 'No known way yet', stoneWay: 'Way to get it', stoneNone: 'No Mega Stone comes this way',
+      stoneWays: { all: 'All ways', drop: 'Wild drops', spot: 'Item spots', raid: 'Mega Raids', story: 'Story', under: 'Underground', tower: 'Battle Tower', nurse: 'Daycare', push: 'Coin Pusher' },
       dexVia: (n, how, own) => `Evolves from ${n} (${how})${own ? ` · own ${own}` : ''}`,
       dexNone: 'Nothing in this scope matches', dexNoRoute: 'No regular source in opened chapters; check the game Pokédex for special methods',
       dexEvolve: (n) => `Evolves from ${n} (by hand)`,
@@ -604,10 +612,10 @@
         mons: 'Click to target a Pokémon, again to drop it. Green dot: not caught yet; faded: you have it. With Auto on Targets, the chapter replays after the last target.',
         drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; items include bought ones and Mega Stones.',
         auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N.\nQueue: hunt the Hunt tab’s queue across chapters.\nExtra steps before a replay: Settings, top right.',
-        queue: 'Caught top to bottom; drag a row by its handle to reorder. It only goes where the Pokémon can be caught now. Set Auto to Queue to start.',
+        queue: 'Caught top to bottom; drag a row by its handle to reorder. It only goes where the Pokémon can be caught now. A Mega Stone wild Pokémon drop can be queued from the Pokédex’s Mega Stones too: it is farmed where it drops now. Set Auto to Queue to start.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
         dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. Gifts, fossils and trades are listed only. Click a row for every source.',
-        stones: 'Every Mega Stone in the game. A ball by the name once you found it, a sparkle once you found the shiny one; the line below says how to get it. Click a row for every way.',
+        stones: 'Every Mega Stone in the game, filtered by way above. A ball by the name once you found it, a sparkle once you found the shiny one; the line below says how to get it, and a click on a row shows every way. A stone wild Pokémon drop can be queued.',
         shNext: 'Every wild battle gets a number, and the number decides whether it is shiny and whether the ball holds. Leaving mid-battle doesn’t use the number up.',
         shList: 'Bright star: shiny. Dim star: shiny only with the berry named in the header working. On the right: the Pokémon picked for that battle.',
         shTargets: 'When a shiny is near, earlier targets go first. Below, you can also pick one for a single battle.',
@@ -642,8 +650,9 @@
   const clampExtra = (v, d) => { const n = Math.floor(+v); return Number.isFinite(n) ? Math.max(0, Math.min(20, n)) : d; };
   const clampStep = (v, d) => { const n = Math.floor(+v); return Number.isFinite(n) ? Math.max(1, Math.min(99, n)) : d; };
   const idList = (v) => (Array.isArray(v) ? v.map(Number).filter((n) => Number.isInteger(n) && n > 0) : []);
+  // A queued Mega Stone (gem) keeps its Mega as its id
   const queueList = (v) => (Array.isArray(v) ? v.flatMap((e) => (e && typeof e === 'object'
-    ? (Number.isInteger(+e.id) && +e.id > 0 && typeof e.reg === 'string' ? [{ id: +e.id, reg: e.reg }] : [])
+    ? (Number.isInteger(+e.id) && +e.id > 0 && typeof e.reg === 'string' ? [{ id: +e.id, reg: e.reg, ...(typeof e.gem === 'string' && /^[\w-]{1,40}$/.test(e.gem) && { gem: e.gem }) }] : [])
     : (Number.isInteger(+e) && +e > 0 ? [+e] : []))) : []);
   const gameLang = (() => { try { return localStorage.getItem('pokecatch.lang'); } catch { return null; } })();
   const defaultLang = /^zh/.test(gameLang || navigator.language) ? 'zh' : 'en';
@@ -667,8 +676,8 @@
   let dropsOpen = store.get('dropsOpen', true) !== false;
   // The Pokédex view lives only in this page: the national Pokédex, every status
   let dexScope = 'national', dexFilter = 'all', dexQuery = '', dexType = 'all', dexForms = false, dexPage = 0, dexOpen = null;
-  // Its Pokémon or its Mega Stones, and the stone row opened
-  let dexView = oneOf(store.get('dexView', 'mons'), ['mons', 'stones'], 'mons'), stoneOpen = null;
+  // Its Pokémon or its Mega Stones, the stone row opened, and the stones' way shown and page, also only in this page
+  let dexView = oneOf(store.get('dexView', 'mons'), ['mons', 'stones'], 'mons'), stoneOpen = null, stoneWay = 'all', stonePage = 0;
   // Species whose wild shiny the landing steers to, and its switch
   let shinyPicks = new Set(idList(store.get('shinyPicks', [])));
   let shinyAuto = store.get('shinyAuto', false) === true;
@@ -1432,14 +1441,16 @@
     tick(true);
   }
 
-  // The current run, measured against a set of target species
+  // The current run, measured against a set of targets: species, and a queued Mega Stone by its Mega's id, which a wild
+  // battle where it can drop now (dropHere) hits
   function runInfo(targets) {
     const adv = ADV();
     const ch = adv.chapter;
     const nodes = Array.isArray(adv.nodes) ? adv.nodes : [];
     const cur = Math.max(0, adv.node | 0);
     const pools = nodes.map((n) => poolOfNode(n, ch));
-    const hits = pools.map((p) => p.filter((e) => e.on && targets.has(e.id)).map((e) => e.id));
+    const drops = [...targets].flatMap((id) => { const d = dropOf(queueGem(id)); return d ? [[id, d]] : []; }), reg = regionOfCh(ch);
+    const hits = pools.map((p, i) => [...p.filter((e) => e.on && targets.has(e.id)).map((e) => e.id), ...drops.filter(([, d]) => dropHere(d, nodes[i], reg, p)).map(([id]) => id)]);
     let last = -1;
     hits.forEach((h, i) => { if (h.length) last = i; });
     return { adv, ch, nodes, cur, pools, hits, last, extra: extraFor(nodes) };
@@ -1459,7 +1470,8 @@
   }
 
   // ---------- Queue planning ----------
-  // Queue entries are { id, reg }: the species and its hunting destination, not an ownership boundary.
+  // Queue entries are { id, reg }: the species and its hunting destination, not an ownership boundary. A Mega Stone a
+  // wild Pokémon drops also names the stone (gem; see enqueueStone).
   function normQueue() {
     // A roaming lock saved by v2.5.0–2.5.2 becomes the first queue entry, hunted by the queue
     if (legacyRoamLock != null && ROAM()) {
@@ -1480,9 +1492,11 @@
   }
   // Ordinary species follow the live game Pokédex, not historical capture stamps, on the side of the entry's region
   // during an expedition (ownedIn). Lost forms become pending again.
-  // A roamer can only be caught once; never try to recatch one that was released.
-  const isDone = (e) => (isRoamer(e.id) ? roamInfo(e.id).caught : ownedIn(e.id, e.reg));
-  const inQueue = (id) => queue.some((e) => e.id === id);
+  // A roamer can only be caught once; never try to recatch one that was released. A Mega Stone is done once found.
+  const isDone = (e) => (e.gem ? gemFound(e.gem) : isRoamer(e.id) ? roamInfo(e.id).caught : ownedIn(e.id, e.reg));
+  const inQueue = (id) => queue.some((e) => e.id === id && !e.gem);
+  // The stone a queued Mega id stands for
+  const queueGem = (id) => queue.find((e) => e.id === id && e.gem)?.gem || null;
   // Prefer the current region when it has a source; otherwise use the best open-region source.
   // A roamer and a legend zone's Pokémon always belong to their own region.
   function queueReg(id) {
@@ -1892,6 +1906,11 @@
   }
   const pendingQueue = () => queue.filter((e) => !isDone(e));
   const qKey = (e) => e.id + ':' + e.reg;
+  // An entry's spots: where a Mega Stone drops, where a roamer is, where a species is met
+  const entrySpots = (e) => (!regionOpen(e.reg) ? [] : e.gem ? dropSpots(e.gem, e.reg) : isRoamer(e.id) ? roamSpots(e.id) : spotIndex(e.reg).get(e.id) || []);
+  // An entry's name, and a target's: a Mega Stone by its own
+  const qName = (e) => (e.gem ? tr(itemName(e.gem)) : rawName(e.id));
+  const targetName = (id) => qName({ id, gem: queueGem(id) });
   const skipUntil = new Map();   // `${id}:${ch}` -> time; set when a chapter keeps giving runs without the target
   // Battles one run costs when it replays `upto` battles in: the extra steps after the target and the restart itself
   const runCost = (upto) => upto + (extraMin + extraMax) / 2 + 1;
@@ -1926,7 +1945,7 @@
     const groups = new Map(), done = [], here = curRegion(), curCh = ADV().chapter;
     for (const e of queue) {
       if (isDone(e)) { done.push(e); continue; }
-      const spots = regionOpen(e.reg) ? isRoamer(e.id) ? roamSpots(e.id) : spotIndex(e.reg).get(e.id) || [] : [];
+      const spots = entrySpots(e);
       if (!groups.has(e.reg)) groups.set(e.reg, []);
       groups.get(e.reg).push({ e, spots, on: spots.filter((s) => s.on), ch: Infinity });
     }
@@ -1951,26 +1970,139 @@
     const entries = pendingQueue().filter((e) => regionOpen(e.reg));
     const idx = new Map();   // qKey -> spots
     if (!entries.length) return { entries, idx, pick: null };
-    for (const e of entries) idx.set(qKey(e), isRoamer(e.id) ? roamSpots(e.id) : spotIndex(e.reg).get(e.id) || []);
-    // The game's auto capture only gates regular encounters; it always throws at a roamer or in a legend zone
+    for (const e of entries) idx.set(qKey(e), entrySpots(e));
+    // The game's auto capture only gates regular encounters; it always throws at a roamer or in a legend zone, and a
+    // stone drops whether a ball is thrown or not
     const capOn = ADV().capture?.on !== false;
-    const live = (e) => (capOn || isRoamer(e.id) ? idx.get(qKey(e)).filter((r) => r.on && !((skipUntil.get(e.id + ':' + r.ch) || 0) > Date.now())) : []);
+    const live = (e) => (capOn || isRoamer(e.id) || e.gem ? idx.get(qKey(e)).filter((r) => r.on && !((skipUntil.get(e.id + ':' + r.ch) || 0) > Date.now())) : []);
     for (const e of entries) {
       const { id, reg } = e, spots = live(e);
-      if (zoneInfo(id)?.open) return { entries, idx, pick: { id, reg, ch: null, ph: null, zone: zoneFor(id).id } };
+      if (!e.gem && zoneInfo(id)?.open) return { entries, idx, pick: { id, reg, ch: null, ph: null, zone: zoneFor(id).id } };
       if (!spots.length) {
         if (isRoamer(id) && roamLanding(id)) return { entries, idx, pick: { id, reg, ch: null, ph: null, zone: null } };
         continue;
       }
       const spot = pickSpot(spots, entries.filter((o) => o !== e).map(live), ADV().chapter);
-      return { entries, idx, pick: { id, reg, ch: spot.ch, ph: spot.ph || null, zone: null, chance: spot.chance ?? 1 } };
+      return { entries, idx, pick: { id, reg, ch: spot.ch, ph: spot.ph || null, zone: null, chance: spot.chance ?? 1, ...(e.gem && { gem: e.gem }) } };
     }
     return { entries, idx, pick: null };
   }
   // Use the same capture eligibility as the planner, including when a delayed replay is rechecked.
   function queueTargetsIn(plan, ch) {
     const capOn = ADV().capture?.on !== false;
-    return new Set(plan.entries.filter((e) => (capOn || isRoamer(e.id)) && (plan.idx.get(qKey(e)) || []).some((r) => r.ch === ch && r.on)).map((e) => e.id));
+    return new Set(plan.entries.filter((e) => (capOn || isRoamer(e.id) || e.gem) && (plan.idx.get(qKey(e)) || []).some((r) => r.ch === ch && r.on)).map((e) => e.id));
+  }
+
+  // ---------- Mega Stones dropped by wild Pokémon ----------
+  // Once the Kalos League is won, a wild battle of a chapter run (no roamer, event, zone or tower) won against a Pokémon
+  // of a family in Mega.DROPS at one of its places (at: "region:Place", a place in any region, or "region:*"; none:
+  // anywhere) while its condition holds there (when: a day phase, morning counting as day, a weather or a season, as the
+  // game reads the battle's node, none indoors) rolls for its stones not yet found both ways. Each such battle takes the
+  // next number of the drop's count (S.mega.n[tag]): fixedRoll('gem:'+tag, n) under its rate makes a stone fall,
+  // fixedRoll(…, n, 1) picks it from those left, and fixedRoll(…, n, 2) under Mega.SHINY_FIRST makes it the shiny one
+  // when neither is found (else the one missing). So the battles still to win are known. The queue hunts such a stone
+  // as { id: its Mega, reg, gem }: in the chapter whose runs meet the family most per battle where and when it drops,
+  // moving on as the condition comes and goes. Read only: Mega.drop rolls and counts, and is never called.
+  const DROP_SCAN = 20000;
+  const dropOf = (gem) => { if (!gem) return null; try { return (NS.Mega?.DROPS || []).find((d) => [].concat(d.gem).includes(gem) && Array.isArray(d.fam)) || null; } catch { return null; } };
+  const gemFound = (gem, shiny = false) => { try { return gemSum((shiny ? NS.Game.S.mega?.s : NS.Game.S.mega?.g)?.[gem]) > 0; } catch { return false; } };
+  const dropsOn = () => { try { return (NS.Mega?.open ? !!NS.Mega.open() : true) && !!NS.Game.regionDone?.('kalos'); } catch { return false; } };
+  const dropAt = (d, name, reg) => !d.at || d.at.some((a) => a === name || a === `${reg}:${name}` || a === `${reg}:*`);
+  const indoorStep = (step, ch) => { try { return !!NS.DAYTIME.indoorNode({ ...step, ch }); } catch { return false; } };
+  // A battle of a built run where the drop can fall now: a wild node at one of its places, the node's conditions as the
+  // game reads them holding its own, and its family among the node's Pokémon
+  const nodeHas = (node, key) => { try { return previewConditions(node).has(key); } catch { return false; } };
+  const dropHere = (d, node, reg, pool) => node?.type === 'wild' && dropAt(d, node.name, reg) && (!d.when || nodeHas(node, d.when)) && pool.some((e) => e.on && d.fam.includes(e.id));
+  // Where a stone drops in one region, a spot for each chapter reached with route steps at the drop's places whose wild
+  // Pokémon hold its family (their names: at). On while the family is met there now under the drop's condition: the
+  // family's battles a run meets there (exp) and the battles played by the last such step (upto). Off, for the forecast,
+  // each step's needs and the condition (need: all of them) and the family's own conditions (any: one of them), and
+  // the conditions not met now (when). Worked out again when the minute, the day phase or the chapter changes.
+  let dropCache = { stamp: '', map: new Map() };
+  function dropSpots(gem, reg) {
+    const d = dropOf(gem), adv = ADV();
+    if (!d || !dropsOn()) return [];
+    let phase = '';
+    try { phase = NS.DAYTIME.phase().key; } catch {}
+    const stamp = [adv.unlocked | 0, adv.chapter, phase, Math.floor(Date.now() / 60000)].join('|'), key = gem + '|' + reg;
+    if (dropCache.stamp !== stamp) dropCache = { stamp, map: new Map() };
+    if (dropCache.map.has(key)) return dropCache.map.get(key);
+    const CH = NS.STORY.CHAPTERS, out = [];
+    for (let ch = 0; ch <= (adv.unlocked | 0) && ch < CH.length; ch++) {
+      if (!CH[ch] || CH[ch].league || regionOfCh(ch) !== reg) continue;
+      const steps = (CH[ch].steps || []).filter((s) => s.kind === 'route'), { by } = battlesBy(ch);
+      let r = null;
+      steps.forEach((step, i) => {
+        if (step.wild === 0 || !dropAt(d, step.name, reg) || (d.when && indoorStep(step, ch))) return;
+        const fam = stepPool(ch, steps, i).filter((e) => d.fam.includes(e.id));
+        const live = fam.filter((e) => e.on || Array.isArray(e.any));
+        if (!live.length) return;
+        r ||= { ch, on: false, exp: 0, upto: 0, offExp: 0, offUpto: 0, when: new Set(), occ: [], at: [] };
+        if (!r.at.includes(step.name)) r.at.push(step.name);
+        const wild = +step.wild || 0, share = fam.reduce((s, e) => s + (e.on ? +e.pct || 0 : 0), 0), wx = weatherAt(step, ch);
+        if (share > 0 && (!d.when || condAt(d.when, null, wx))) { r.on = true; r.exp += wild * share; r.upto = Math.max(r.upto, by.get(step) || 0); return; }
+        const need = [...new Set([...stepNeeds(step), ...(d.when ? [d.when] : [])])];
+        const any = live.some((e) => !e.any?.length) ? [] : [...new Set(live.flatMap((e) => e.any))];
+        for (const k of [...need.filter((k) => !condAt(k, null, wx)), ...(any.some((k) => condAt(k, null, wx)) ? [] : any)]) r.when.add(k);
+        r.occ.push({ step, need, any });
+        r.offExp += wild * fam.reduce((s, e) => s + (+(e.plain ?? e.pct) || 0), 0);
+        r.offUpto = Math.max(r.offUpto, (by.get(step) || 0) + (stepWhen(step).length ? wild + (+step.trainers || 0) : 0));
+      });
+      if (r) out.push(r);
+    }
+    dropCache.map.set(key, out);
+    return out;
+  }
+  // The battles still to win where and when it drops before the stone (its normal one) falls, as the game's rolls fall;
+  // the stones the drop can give change as it gives them. null when it cannot be told.
+  const leftCache = new Map();
+  function dropLeft(gem) {
+    const d = dropOf(gem), G = NS.Game;
+    if (!d || gemFound(gem) || typeof G.fixedRoll !== 'function') return null;
+    const tag = d.tag || d.gem, rate = +d.rate || 0, gems = [].concat(d.gem), first = NS.Mega?.SHINY_FIRST ?? 0.1;
+    const n0 = Math.max(0, Math.floor(+G.S.mega?.n?.[tag] || 0)), got = gems.map((k) => [gemFound(k), gemFound(k, true)]);
+    const key = [gem, n0, got.flat().map(Number).join('')].join('|');
+    if (leftCache.has(key)) return leftCache.get(key);
+    let out = null;
+    try {
+      for (let n = n0; n < n0 + DROP_SCAN && rate > 0; n++) {
+        const left = gems.filter((_, i) => !(got[i][0] && got[i][1]));
+        if (!left.length) break;
+        if (G.fixedRoll('gem:' + tag, n) >= rate) continue;
+        const k = left[Math.min(left.length - 1, Math.floor(G.fixedRoll('gem:' + tag, n, 1) * left.length))], f = got[gems.indexOf(k)];
+        const shiny = f[0] ? true : f[1] ? false : G.fixedRoll('gem:' + tag, n, 2) < first;
+        f[shiny ? 1 : 0] = true;
+        if (k === gem && !shiny) { out = n - n0 + 1; break; }
+      }
+    } catch {}
+    if (leftCache.size > 50) leftCache.clear();
+    leftCache.set(key, out);
+    return out;
+  }
+  // Where a stone is farmed: of the open regions whose runs meet its family where it drops, the current one, else the
+  // one that meets it most per battle; null while none does, as for a species with no source in an open region
+  function stoneReg(gem) {
+    const here = curRegion();
+    let best = null;
+    for (const { key } of NS.STORY.REGIONS || []) {
+      if (!key || !regionOpen(key)) continue;
+      const spots = dropSpots(gem, key);
+      if (!spots.length) continue;
+      const rate = key === here ? Infinity : Math.max(...spots.map(shownRate));
+      if (!best || rate > best.rate) best = { key, rate };
+    }
+    return best?.key ?? null;
+  }
+  // Queued under its Mega's id while not found
+  function enqueueStone(gem) {
+    if (off || !NS || !ADV()) return false;
+    const mega = (NS.MEGA_GEMS || []).find((g) => g.key === gem)?.mega;
+    if (!Number.isInteger(mega) || gemFound(gem) || queue.some((e) => e.gem === gem)) return false;
+    const reg = stoneReg(gem);
+    if (!reg) return false;
+    queue.push({ id: mega, reg, gem });
+    sortQueue();
+    return true;
   }
 
   // ---------- Roaming legendaries ----------
@@ -2122,16 +2254,17 @@
     }
     return nextCache.map.get(qKey(e));
   }
-  // The waiting entry that can be caught soonest, for the status line
+  // The waiting entry that can be caught soonest, for the status line; with the game's auto capture off, only a stone
   function soonest(plan) {
-    if (ADV().capture?.on === false) return null;
+    const capOff = ADV().capture?.on === false;
     let best = null;
     for (const e of plan.entries) {
+      if (capOff && !e.gem) continue;
       const spots = plan.idx.get(qKey(e)) || [], zone = zoneInfo(e.id);
       let at = null;
       if (zone) at = zone.state === 'closed' && !zone.lost ? zoneNext(zone.zone) : null;
       else if (!isRoamer(e.id) && !spots.some((r) => r.on)) at = entryNext(e, spots)?.at ?? null;
-      if (at != null && (!best || at < best.at)) best = { id: e.id, at };
+      if (at != null && (!best || at < best.at)) best = { id: e.id, gem: e.gem, at };
     }
     return best;
   }
@@ -2172,7 +2305,7 @@
     if (mode === 'back') return !special(adv) || ownZone(adv);
     // Inside an event, League, tower or legend zone nothing moves, except the queue leaving a zone it went into
     if (special(adv)) return mode === 'queue' && ownZone(adv);
-    if (mode === 'queue') return adv.capture?.on !== false || !!queuePlan().pick;
+    if (mode === 'queue') return adv.capture?.on !== false || !!queuePlan().pick || (dropsOn() && pendingQueue().some((e) => e.gem && regionOpen(e.reg)));
     if (mode === 'items') return itemRoutes(adv.chapter).length > 0 && !itemPaused(adv.chapter);
     if (mode === 'steps') return true;
     return !pausedByGuard && picks.size > 0;
@@ -2316,12 +2449,12 @@
     if (!plan.pick) queueEmpty = null;
     const frontier = frontierChapter();
     if (adv.chapter !== frontier || !plan.pick || plan.pick.ch === adv.chapter) frontWait = null;
-    // With the game's auto capture off, only roamers and legend zones can still be caught
-    if (!plan.pick && adv.capture?.on === false) { cancelQueued(); status = T().qCaptureOff; return; }
+    // With the game's auto capture off, only roamers and legend zones can still be caught, and Mega Stones still drop
+    if (!plan.pick && adv.capture?.on === false && !(dropsOn() && plan.entries.some((e) => e.gem))) { cancelQueued(); status = T().qCaptureOff; return; }
     if (!plan.pick) {
       // Nothing catchable now: push the newest chapter, in whichever region, and name the entry due next
       const left = pendingQueue().length, next = left ? soonest(plan) : null;
-      status = !left ? T().qAllDone : next ? T().qIdleNext(rawName(next.id), fmtAt(next.at)) : T().qIdle;
+      status = !left ? T().qAllDone : next ? T().qIdleNext(qName(next), fmtAt(next.at)) : T().qIdle;
       if (adv.chapter !== frontier && !NS.STORY.CHAPTERS[frontier]?.league && Date.now() - lastSwitch > 15000) schedule('go', frontier, () =>
         frontierChapter() === frontier && !queuePlan().pick);
       return;
@@ -2329,7 +2462,7 @@
     const { id, reg, ch, zone } = plan.pick;
     if (!queueEmpty || queueEmpty.id !== id || queueEmpty.ch !== ch) queueEmpty = { id, ch, count: 0 };
     const guard = queueEmpty;
-    const name = rawName(id);
+    const name = qName(plan.pick), hunting = (c) => (plan.pick.gem ? T().qFarm : T().qHunting)(name, placeName(c));
     if (ch == null && zone == null) { cancelQueued(); status = T().qRoamMoving(name); return; }
     if (zone != null || adv.chapter !== ch) {
       // Switching chapters restarts the run at step 1, and a zone builds its own. In the newest chapter the run in
@@ -2339,7 +2472,7 @@
         if (!frontWait) frontWait = adv.nodes;
         if (frontWait === adv.nodes) { status = T().qWaitFront(name); return; }
       }
-      status = zone != null ? T().qZoneGo(name, zoneName(zoneFor(id))) : T().qHunting(name, placeName(ch));
+      status = zone != null ? T().qZoneGo(name, zoneName(zoneFor(id))) : hunting(ch);
       if (Date.now() - lastSwitch < 15000) return;
       schedule(zone != null ? 'zone' : 'go', zone ?? ch, () => {
         const a = ADV(), next = queuePlan().pick;
@@ -2353,7 +2486,7 @@
     const targets = queueTargetsIn(plan, ch);
     const r = runInfo(targets);
     const after = replayAt(r);
-    status = T().qHunting(name, placeName(ch));
+    status = hunting(ch);
     if (r.hits.some((hit) => hit.includes(id))) guard.count = 0;
     if (r.cur <= after) return;
     const nodes = r.nodes;
@@ -5639,21 +5772,22 @@
     const watch = new Map();
     if (!qauto) for (const id of picks) watch.set(id + ':' + here, { id, reg: here, queued: false, pick: true });
     for (const e of queue) {
-      const key = e.id + ':' + e.reg;
+      const key = e.gem ? 'gem:' + e.gem : e.id + ':' + e.reg;
       watch.set(key, { ...e, queued: true, pick: !!watch.get(key)?.pick });
     }
     // Caught entries stay queued, so the box is counted once rather than once for each of them
     const counts = new Map();
     for (const mm of S.mons) if (mm) counts.set(mm.id, (counts.get(mm.id) || 0) + 1);
     for (const [k, w] of watch) {
-      const now = { n: counts.get(w.id) || 0, dex: regCaught(w.id, w.reg), owned: ownedIn(w.id, w.reg) };
+      // A queued Mega Stone counts once found
+      const now = w.gem ? { found: gemFound(w.gem) } : { n: counts.get(w.id) || 0, dex: regCaught(w.id, w.reg), owned: ownedIn(w.id, w.reg) };
       const prev = catchBase.get(k);
       catchBase.set(k, now);
-      if (prev && ((w.queued && now.owned && !prev.owned) || (now.dex && !prev.dex) || (w.reg === here && now.n > prev.n))) onCaught(w.id, w.queued, w.pick);
+      if (prev && (w.gem ? now.found && !prev.found : (w.queued && now.owned && !prev.owned) || (now.dex && !prev.dex) || (w.reg === here && now.n > prev.n))) onCaught(w.id, w.queued, w.pick, w.gem);
     }
     for (const k of [...catchBase.keys()]) if (!watch.has(k)) catchBase.delete(k);
   }
-  function onCaught(id, isQueued, isPick) {
+  function onCaught(id, isQueued, isPick, gem = null) {
     let msg;
     cancelQueued();
     emptyRuns = 0;
@@ -5664,8 +5798,8 @@
       msg = auto ? T().got(rawName(id)) : T().gotPick(rawName(id));
       if (auto) { auto = false; store.set('auto', false); }
     } else {
-      const left = pendingQueue().length;
-      msg = left ? T().qGot(rawName(id), left) : T().qGotAll(rawName(id));
+      const left = pendingQueue().length, name = qName({ id, gem });
+      msg = gem ? (left ? T().qGotStone(name, left) : T().qGotStoneAll(name)) : left ? T().qGot(name, left) : T().qGotAll(name);
     }
     announce(msg);
   }
@@ -6727,7 +6861,7 @@
 <nav class="cc-tabs">${TABS.map(([k, label, src]) => `<button type="button" data-tab="${k}"><span class="cc-tabi">${pxi(src, 32)}</span><span data-t="${label}"></span></button>`).join('')}</nav>
 <div class="cc-risk" data-risk hidden><b data-t="riskTitle"></b><p data-t="riskText"></p><button type="button" class="cc-link" data-riskok data-t="riskOk"></button></div>
 <div class="cc-qtop" hidden><input class="cc-search" type="search" autocomplete="off"><div class="cc-sugs" hidden></div></div>
-<div class="cc-dextop" data-for="dex"><div class="cc-seg cc-wide cc-views"><button type="button" data-dexview="mons" data-t="dexMons"></button><button type="button" data-dexview="stones" data-t="dexStones"></button></div><div class="cc-dexbar"><input class="cc-search" type="search" autocomplete="off" data-dex-q><label class="cc-dexforms"><input type="checkbox" data-dex-forms>${ico('check')}<span data-t="dexForms"></span></label></div><div class="cc-dexbar"><select data-dex-scope></select><select data-dex-filter></select><select data-dex-type></select></div></div>
+<div class="cc-dextop" data-for="dex"><div class="cc-seg cc-wide cc-views"><button type="button" data-dexview="mons" data-t="dexMons"></button><button type="button" data-dexview="stones" data-t="dexStones"></button></div><div class="cc-dexbar"><input class="cc-search" type="search" autocomplete="off" data-dex-q><label class="cc-dexforms"><input type="checkbox" data-dex-forms>${ico('check')}<span data-t="dexForms"></span></label></div><div class="cc-dexbar"><select data-dex-scope></select><select data-dex-filter></select><select data-dex-type></select></div><div class="cc-dexbar" data-stonebar><select data-stone-way></select></div></div>
 <div class="cc-body"></div>
 <div class="cc-foot">
   <div class="cc-modebar"><b data-t="autoLabel"></b><div class="cc-seg cc-mode" role="group">${MODES.map((m) => (m === 'steps'
@@ -6880,6 +7014,9 @@
     dexInput('[data-dex-type]', 'change', (el) => { dexType = el.value; });
     dexInput('[data-dex-forms]', 'change', (el) => { dexForms = el.checked; });
     dexInput('[data-dex-q]', 'input', (el) => { dexQuery = el.value; });
+    panel.querySelector('[data-stone-way]').addEventListener('change', (e) => {
+      stoneWay = oneOf(e.target.value, ['all', ...STONE_CATS.map(([k]) => k)], 'all'); stonePage = 0; stoneOpen = null; body.scrollTop = 0; render(true);
+    });
     panel.querySelectorAll('[data-dexview]').forEach((b) => b.addEventListener('click', () => {
       dexView = oneOf(b.dataset.dexview, ['mons', 'stones'], 'mons'); store.set('dexView', dexView); stoneOpen = null; body.scrollTop = 0; render(true);
     }));
@@ -6906,8 +7043,12 @@
       if (card) { if (matchMedia(PHONE).matches) setOpen(false); openDexCard(+card.dataset.dexCard); return; }
       const row = e.target.closest('.cc-dexrow[data-dex-id]');
       if (row && !e.target.closest('button, .cc-dexmore')) { const id = +row.dataset.dexId; dexOpen = dexOpen === id ? null : id; render(true); return; }
+      const stoneAdd = e.target.closest('[data-stone-add]');
+      if (stoneAdd) { enqueueStone(stoneAdd.dataset.stoneAdd); tick(true); return; }
+      const stonePg = e.target.closest('[data-stone-page]');
+      if (stonePg) { stonePage = Math.max(0, stonePage + +stonePg.dataset.stonePage); stoneOpen = null; body.scrollTop = 0; render(true); return; }
       const stone = e.target.closest('.cc-dexrow[data-stone]');
-      if (stone && !e.target.closest('.cc-dexmore')) { stoneOpen = stoneOpen === stone.dataset.stone ? null : stone.dataset.stone; render(true); return; }
+      if (stone && !e.target.closest('button, .cc-dexmore')) { stoneOpen = stoneOpen === stone.dataset.stone ? null : stone.dataset.stone; render(true); return; }
       const view = e.target.closest('[data-shview]');
       if (view) { shinyView = oneOf(view.dataset.shview, ['wild', 'eggs'], 'wild'); store.set('shinyView', shinyView); shSearchOpen = false; body.scrollTop = 0; render(true); return; }
       if (e.target.closest('[data-shadd]')) { shSearchOpen = !shSearchOpen; render(true); if (shSearchOpen) searchEl.focus(); return; }
@@ -7241,8 +7382,12 @@
   }
 
   // ---------- Rendering ----------
-  // A spot's place: a fixed encounter also names its spot on the chapter's path
-  const spotWhere = (s) => (s.st ? `${placeName(s.ch)} · ${tr(s.st.name)} · ${T().types.static}` : placeName(s.ch));
+  // A spot's place: a fixed encounter's step, or the steps a stone drops at when the chapter is not named after them
+  const spotWhere = (s) => {
+    if (s.st) return `${placeName(s.ch)} · ${tr(s.st.name)} · ${T().types.static}`;
+    const at = (s.at || []).map((n) => tr(n)).filter((n) => n !== chapterName(s.ch));
+    return placeName(s.ch) + (at.length ? ' · ' + at.join(' / ') : '');
+  };
   // What a fixed encounter still waits for: items, registrations or an earlier story event
   const reqText = (req) => req.map((q) => (q.item ? T().reqItem(itemName(q.item), q.have, q.need)
     : q.caught ? (q.caught.length === 1 ? T().reqFirst(rawName(q.caught[0])) : T().reqCaught(q.have, q.need)) : T().reqAfter)).join(' · ');
@@ -7362,7 +7507,8 @@
     const r = runInfo(targets);
     const items = kind === 'items' ? itemRun() : null;
     const roamHere = [...targets].some((id) => isRoamer(id) && roamChapter(id) === ch);
-    const targetNow = r.last >= 0 || roamHere || species.some((s) => s.on && targets.has(s.id));
+    const targetNow = r.last >= 0 || roamHere || species.some((s) => s.on && targets.has(s.id))
+      || queue.some((e) => e.gem && targets.has(e.id) && entrySpots(e).some((s) => s.ch === ch && s.on));
     let conds = '';
     try { const p = NS.DAYTIME.phase(); conds += condIcon(p.key, condName(p.key, p.name), p.icon); } catch {}
     const wKey = weatherAt(r.nodes[r.cur], ch);
@@ -7380,7 +7526,7 @@
       // A free roamer is the node's only encounter, so its label already names any hit
       const roam = n.roamer && roamFree(n.roamer) ? ` · ${t.roamHere} · ${rawName(n.roamer)}` : '';
       const shiny = sh?.i === i ? ` · ${t.shShiny} #${sh.n}` : '';
-      const tip = `${i + 1} · ${tr(n.name || '')} · ${t.types[n.type] || n.type}${ph ? ' · ' + (t.phKinds[ph] || ph) : ''}${roam}${hit && !roam && !items ? ' · ' + r.hits[i].map(rawName).join(', ') : ''}${shiny}${i === end ? ' · ' + t.replayAt : ''}`;
+      const tip = `${i + 1} · ${tr(n.name || '')} · ${t.types[n.type] || n.type}${ph ? ' · ' + (t.phKinds[ph] || ph) : ''}${roam}${hit && !roam && !items ? ' · ' + r.hits[i].map(targetName).join(', ') : ''}${shiny}${i === end ? ' · ' + t.replayAt : ''}`;
       return `<span class="${cls}" title="${esc(tip)}">${stepIcon(n, ph)}${shiny ? spark() : ''}</span>`;
     });
     // Name the species the hunt is about (the queue's current pick, or the only target), so the line reads
@@ -7398,7 +7544,7 @@
     else if (r.last < 0) sum = solo != null && isRoamer(solo) ? t.roamNotRun(nameOf(solo)) : onlyPhenom(species, targets) ? t.noPhenom : t.noneAhead;
     else if (r.last < r.cur) sum = t.noneAhead;
     else {
-      const named = leadAt >= r.cur, at = named ? leadAt : r.last, left = at - r.cur, name = named ? nameOf(lead) : null;
+      const named = leadAt >= r.cur, at = named ? leadAt : r.last, left = at - r.cur, name = named ? (queueGem(lead) ? esc(targetName(lead)) : nameOf(lead)) : null;
       sum = `<b>${left === 0 ? (name ? t.hereName(name) : t.lastHere) : name ? t.atName(name, at + 1, left) : t.last(at + 1, left)}</b>`;
       if (end >= r.cur) sum += `<span class="cc-dim"> · ${t.replayAfter(Math.min(end, r.nodes.length - 1) + 1)}</span>`;
     }
@@ -7465,10 +7611,13 @@
     const pick = qauto ? plan.pick : null;
     const rows = queue.map((e, qi) => {
       if (isDone(e)) return '';
-      const id = e.id;
+      // A Mega Stone shows its own name and image, and the wins still to go where and when it drops
+      const id = e.id, gem = e.gem || null, d = gem && dropOf(gem), n = d ? dropLeft(gem) : null;
+      const wins = n != null ? ` · ${t.qDropLeft(num(n))}` : '', winsTip = n != null ? ` · ${t.qDropTip(num(n), d.fam.map((f) => rawName(f)).join(lang === 'zh' ? '或' : ' or '))}` : '';
       let line, cls = '', tip = regionName(e.reg);
       if (!regionOpen(e.reg)) { line = `<small>${esc(regionName(e.reg))}</small>`; tip = t.qRegionLocked(regionName(e.reg)); }
-      else if (zoneFor(id)) {
+      else if (gem && !dropsOn()) { line = `<small>${esc(t.qDropLocked)}</small>`; tip = t.qDropLocked; }
+      else if (!gem && zoneFor(id)) {
         // A legend zone: where it is and what the game says it waits for
         const z = zoneInfo(id), where = zoneName(z.zone);
         if (pick && pick.id === id && pick.reg === e.reg) {
@@ -7484,13 +7633,13 @@
         const on = spots.filter((r) => r.on).sort((a, b) => spotRate(b) - spotRate(a));
         if (pick && pick.id === id && pick.reg === e.reg) {
           const sp = spots.find((r) => r.ch === pick.ch), where = pick.ch == null ? t.roamMoving : sp ? spotWhere(sp) : placeName(pick.ch);
-          line = `<small class="cc-hunt">${ico('play')}${phIcon(pick.ph)}${esc(where)}</small>`; cls = ' cc-active';
-          tip = (pick.ph ? t.qPhenom(t.phKinds[pick.ph] || pick.ph, where) : pick.ch == null ? t.qRoamMoving(rawName(id)) : t.qActive(where)) + rateText(sp);
+          line = `<small class="cc-hunt">${ico('play')}${phIcon(pick.ph)}${esc(where + wins)}</small>`; cls = ' cc-active';
+          tip = gem ? t.qFarmActive(where) + winsTip : (pick.ph ? t.qPhenom(t.phKinds[pick.ph] || pick.ph, where) : pick.ch == null ? t.qRoamMoving(rawName(id)) : t.qActive(where)) + rateText(sp);
         }
         else if (on.length) {
           const where = spotWhere(on[0]);
-          line = `<small class="cc-ok">${phIcon(on[0].ph)}${esc(where)}</small>`;
-          tip = (on[0].ph ? t.qPhenom(t.phKinds[on[0].ph] || on[0].ph, where) : t.qNow(where)) + rateText(on[0]);
+          line = `<small class="cc-ok">${phIcon(on[0].ph)}${esc(where + wins)}</small>`;
+          tip = gem ? t.qFarmNow(where) + winsTip : (on[0].ph ? t.qPhenom(t.phKinds[on[0].ph] || on[0].ph, where) : t.qNow(where)) + rateText(on[0]);
         }
         else if (spots.length) {
           // Not now: the spot where it comes first within 24 hours, and from when; else what a fixed encounter waits for
@@ -7499,13 +7648,14 @@
           else {
             const need = offNeed(sp);
             line = `<small>${phIcon(sp.ph)}${condIcons(sp.when)}${esc(where)}${at ? ` · ${esc(at)}` : ''}</small>`;
-            tip = next ? t.qNeedAt(need, where, at) : `${t.qNeed(need, where)} · ${t.qNotSoon}`;
+            tip = (next ? t.qNeedAt(need, where, at) : `${t.qNeed(need, where)} · ${t.qNotSoon}`) + winsTip;
           }
         } else if (isRoamer(id) && roamInfo(id).unlocked) { line = `<small>${t.roamMoving}</small>`; tip = t.roamMoving; }
         else { line = '<small>—</small>'; tip = t.qNowhere; }
       }
-      return `<li class="cc-qi${cls}" data-qi="${qi}" title="${esc(tip)}"><span class="cc-grip">${ico('grip')}</span><span class="cc-sp">${spr(id, 32, 30)}</span>
-<span class="cc-qn"><b>${nameOf(id)}</b>${line}</span><button class="cc-qx" type="button" data-qdel="${qi}" aria-label="remove">${ico('x')}</button></li>`;
+      const pic = gem ? `<span class="cc-sp cc-gemsp">${spr(id, 32, 30)}<img class="cc-gem" src="${esc(itemSrc(gem))}" alt=""></span>` : `<span class="cc-sp">${spr(id, 32, 30)}</span>`;
+      return `<li class="cc-qi${cls}" data-qi="${qi}" title="${esc(tip)}"><span class="cc-grip">${ico('grip')}</span>${pic}
+<span class="cc-qn"><b>${gem ? esc(qName(e)) : nameOf(id)}</b>${line}</span><button class="cc-qx" type="button" data-qdel="${qi}" aria-label="remove">${ico('x')}</button></li>`;
     }).join('');
     return `<div class="cc-sec">${head}<ol class="cc-q">${rows}</ol></div>`;
   }
@@ -7539,9 +7689,10 @@
     if (document.activeElement !== q && q.value !== dexQuery) q.value = dexQuery;
     forms.checked = dexForms;
     forms.parentElement.title = t.dexFormsTip;
-    // The Mega Stones have no search or filters
+    // The Mega Stones have no search or Pokédex filters: their own bar picks a way
+    setOptions(panel.querySelector('[data-stone-way]'), [['all', t.stoneWays.all], ...STONE_CATS.map(([k]) => [k, t.stoneWays[k]])], stoneWay, t.stoneWay);
     panel.querySelectorAll('[data-dexview]').forEach((b) => b.classList.toggle('cc-sel', b.dataset.dexview === dexView));
-    panel.querySelectorAll('.cc-dextop .cc-dexbar').forEach((el) => { el.hidden = dexView === 'stones'; });
+    panel.querySelectorAll('.cc-dextop .cc-dexbar').forEach((el) => { el.hidden = el.hasAttribute('data-stonebar') !== (dexView === 'stones'); });
   }
   function setOptions(el, list, value, label) {
     const html = list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
@@ -7595,35 +7746,47 @@
     // As the game counts them: registered, as its sidebar does, and held now, as its Pokédex does
     const S = NS.Game.S, scope = dexSpecies(), reg = scope.filter((m) => S.dex?.[m.id]).length, held = scope.filter((m) => inDex(m.id)).length;
     const pct = scope.length ? reg / scope.length * 100 : 0, meta = [t.dexHeldN(num(held)), rows.length !== scope.length && t.dexListed(num(rows.length))].filter(Boolean).join(' · ');
-    const pager = pages > 1 ? `<div class="cc-pages"><button class="cc-radd" type="button" data-dex-page="-1"${dexPage ? '' : ' disabled'} aria-label="${t.dexPrev}">${ico('left')}</button><span>${t.dexPage(dexPage + 1, pages)}</span><button class="cc-radd" type="button" data-dex-page="1"${dexPage < pages - 1 ? '' : ' disabled'} aria-label="${t.dexNext}">${ico('right')}</button></div>` : '';
+    const pager = pagerHTML(dexPage, pages, 'data-dex-page');
     return `<div class="cc-sec cc-dexsum"><div class="cc-label"><span>${t.dexReg}<b class="cc-count">${num(reg)}<small>/${num(scope.length)}</small></b></span><span class="cc-meta">${meta}</span>${helpBtn('dex')}</div><div class="cc-prog"><i style="width:${pct.toFixed(1)}%"></i></div></div>
 <div class="cc-sec"><ol class="cc-q">${page.map(dexRowHTML).join('')}</ol>${rows.length ? '' : `<div class="cc-empty">${t.dexNone}</div>`}${pager}</div>`;
   }
+  // Back and forth through a list's pages, the buttons carrying the step in attr
+  const pagerHTML = (at, pages, attr) => (pages > 1 ? `<div class="cc-pages"><button class="cc-radd" type="button" ${attr}="-1"${at ? '' : ' disabled'} aria-label="${T().dexPrev}">${ico('left')}</button><span>${T().dexPage(at + 1, pages)}</span><button class="cc-radd" type="button" ${attr}="1"${at < pages - 1 ? '' : ' disabled'} aria-label="${T().dexNext}">${ico('right')}</button></div>` : '');
   // Every Mega Stone the game has (MEGA_GEMS) in its Pokémon's order, found or not (gemSum, the shiny one apart), with
-  // the ways kalosHow reads for its Mega: the one to go for first under the name, all of them in an opened row
-  const STONE_WAYS = new Set(['megaStory', 'megaUnder', 'megaDrop', 'megaSpot', 'megaRank', 'megaTower', 'megaNurse', 'megaHatch', 'megaPush', 'megaRaid']);
+  // the ways kalosHow reads for its Mega: the one to go for first under the name, all of them in an opened row. The list
+  // takes the stones of one kind of way (STONE_CATS), a stone under each kind it has a way of with that way under its
+  // name, STONE_PAGE at a time. A stone a wild Pokémon drops, not found yet, can be queued.
+  const STONE_CATS = [['drop', ['megaDrop']], ['spot', ['megaSpot']], ['raid', ['megaRaid']], ['story', ['megaStory']],
+    ['under', ['megaUnder', 'megaRank']], ['tower', ['megaTower']], ['nurse', ['megaNurse', 'megaHatch']], ['push', ['megaPush']]];
+  const STONE_WAYS = new Set(STONE_CATS.flatMap(([, ks]) => ks)), STONE_PAGE = 15;
   function stoneList() {
-    const rec = NS.Game.S?.mega || {};
+    const rec = NS.Game.S?.mega || {}, kinds = stoneWay === 'all' ? STONE_WAYS : new Set(STONE_CATS.find(([k]) => k === stoneWay)?.[1] || []);
     const no = (id) => { let b = id; try { b = NS.FORMS?.baseOf?.(id) ?? id; } catch {} return NS.Game.DEX?.[b]?.num ?? b; };
     return (NS.MEGA_GEMS || []).filter((g) => typeof g?.key === 'string' && Number.isInteger(g.mega))
-      .map((g) => ({ key: g.key, mega: g.mega, no: no(g.mega), got: gemSum(rec.g?.[g.key]) > 0, shiny: gemSum(rec.s?.[g.key]) > 0 }))
+      .map((g) => { const all = howOf(g.mega), ways = all.filter((h) => STONE_WAYS.has(h.k)); return { key: g.key, mega: g.mega, no: no(g.mega), got: gemSum(rec.g?.[g.key]) > 0, shiny: gemSum(rec.s?.[g.key]) > 0, all, ways, first: ways.find((h) => kinds.has(h.k)) || null }; })
+      .filter((s) => stoneWay === 'all' || s.first)
       .sort((a, b) => a.no - b.no || a.mega - b.mega);
   }
   function stoneRowHTML(s) {
-    const t = T(), open = stoneOpen === s.key, name = tr(itemName(s.key)), all = howOf(s.mega);
+    const t = T(), open = stoneOpen === s.key, name = tr(itemName(s.key));
     // The row shows the stone's name, so a line does not start with it again
     const text = (h) => { const x = howText([h]); if (!x.startsWith(`${name} · `)) return x; const y = x.slice(name.length + 3); return y.charAt(0).toUpperCase() + y.slice(1); };
-    const ways = all.filter((h) => STONE_WAYS.has(h.k)).map(text), use = all.find((h) => h.k === 'mega');
+    const ways = s.ways.map(text), use = s.all.find((h) => h.k === 'mega');
     const mark = (s.got ? `<span class="cc-own" title="${esc(t.stoneGot)}">${ico('ball')}</span>` : '') + (s.shiny ? `<span class="cc-own" title="${esc(t.stoneShiny)}">${spark()}</span>` : '');
+    // A stone a wild Pokémon drops in an open region, not found yet: queued, or a button to queue it
+    const queued = !s.got && queue.some((e) => e.gem === s.key), drop = queued || (!s.got && s.ways.some((h) => h.k === 'megaDrop') && stoneReg(s.key) != null);
+    const add = drop ? `<button class="cc-radd${queued ? ' cc-in' : ''}" type="button" data-stone-add="${esc(s.key)}"${queued ? ' disabled' : ''}>${ico(queued ? 'check' : 'plus')}<span>${queued ? t.dexIn : t.dexAdd}</span></button>` : '';
     const more = open ? `<div class="cc-dexmore">${[...(ways.length ? ways : [t.stoneNoWay]), ...(use ? [howText([use])] : [])].map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '';
-    return `<li class="cc-qi cc-ri cc-dexrow${open ? ' cc-open' : ''}" data-stone="${esc(s.key)}" aria-expanded="${open}"><span class="cc-sp cc-gemsp">${spr(s.mega, 32, 30)}<img class="cc-gem" src="${esc(itemSrc(s.key))}" alt=""></span><span class="cc-qn"><b>${esc(name)}${mark}</b><small>${esc(ways[0] || t.stoneNoWay)}</small></span>${more}</li>`;
+    return `<li class="cc-qi cc-ri cc-dexrow${open ? ' cc-open' : ''}" data-stone="${esc(s.key)}" aria-expanded="${open}"><span class="cc-sp cc-gemsp">${spr(s.mega, 32, 30)}<img class="cc-gem" src="${esc(itemSrc(s.key))}" alt=""></span><span class="cc-qn"><b>${esc(name)}${mark}</b><small>${esc(s.first ? text(s.first) : ways[0] || t.stoneNoWay)}</small></span>${add}${more}</li>`;
   }
   function stoneHTML() {
     const t = T(), list = stoneList();
-    if (!list.length) return `<div class="cc-sec cc-empty">${t.unknown}</div>`;
-    const got = list.filter((s) => s.got).length, shiny = list.filter((s) => s.shiny).length;
-    return `<div class="cc-sec cc-dexsum"><div class="cc-label"><span>${t.stoneGot}<b class="cc-count">${num(got)}<small>/${num(list.length)}</small></b></span>${shiny ? `<span class="cc-meta">${t.stoneShinyN(num(shiny))}</span>` : ''}${helpBtn('stones')}</div><div class="cc-prog"><i style="width:${(got / list.length * 100).toFixed(1)}%"></i></div></div>
-<div class="cc-sec"><ol class="cc-q">${list.map(stoneRowHTML).join('')}</ol></div>`;
+    if (!(NS.MEGA_GEMS || []).length) return `<div class="cc-sec cc-empty">${t.unknown}</div>`;
+    const pages = Math.max(1, Math.ceil(list.length / STONE_PAGE));
+    stonePage = Math.min(stonePage, pages - 1);
+    const got = list.filter((s) => s.got).length, shiny = list.filter((s) => s.shiny).length, pct = list.length ? got / list.length * 100 : 0;
+    return `<div class="cc-sec cc-dexsum"><div class="cc-label"><span>${t.stoneGot}<b class="cc-count">${num(got)}<small>/${num(list.length)}</small></b></span>${shiny ? `<span class="cc-meta">${t.stoneShinyN(num(shiny))}</span>` : ''}${helpBtn('stones')}</div><div class="cc-prog"><i style="width:${pct.toFixed(1)}%"></i></div></div>
+<div class="cc-sec"><ol class="cc-q">${list.slice(stonePage * STONE_PAGE, (stonePage + 1) * STONE_PAGE).map(stoneRowHTML).join('')}</ol>${list.length ? '' : `<div class="cc-empty">${t.stoneNone}</div>`}${pagerHTML(stonePage, pages, 'data-stone-page')}</div>`;
   }
 
   // The shiny tab: wild shinies, or eggs

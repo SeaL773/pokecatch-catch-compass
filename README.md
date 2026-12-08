@@ -45,8 +45,8 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/stones-en.png" width="100%" alt="Mega Stones view: Found 5/42, 1 shiny; Venusaurite found and opened, with its wild drop, the story gift and how its Mega is made">
-<p><b>Mega Stones</b><br>All 42 stones, the ones you found and the shiny ones marked, with every way to get each: wild drops, item spots, story gifts, the Underground, the Battle Tower, the daycare, raids and the Coin Pusher.</p>
+<img src="docs/stones-en.png" width="100%" alt="Mega Stones view filtered to wild drops: Found 2/16; Venusaurite found, Charizardite X queued, the others with a Queue button">
+<p><b>Mega Stones</b><br>All 42 stones, the ones you found and the shiny ones marked, with every way to get each: wild drops, item spots, story gifts, the Underground, the Battle Tower, the daycare, raids and the Coin Pusher. Filter them by way. A stone wild Pokémon drop can be queued: the queue farms it where it drops now and shows how many more wins it takes.</p>
 </td>
 <td valign="top">
 <img src="docs/shiny-en.png" width="100%" alt="Shiny tab: what shiny battle 2603 can catch, with the next shiny battles to choose from and a Pick button on Oddish, Geodude, Magikarp and Poliwag">
@@ -67,7 +67,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 <p><b>Mining</b><br>Before departure, a team for each bay's next tunnel, with estimated depths and loot. Once a team leaves, you can see the rewards the server drew. The mining record lists each game day's runs with the floor actually reached and the geodes each brought back.</p>
 </td>
 <td valign="top">
-<img src="docs/battles-en.png" width="100%" alt="Battles tab, Next gyms: against Team Flare, level cap 62, the current team wins 0% now and 52% once trained to 62; the best team trained to 62 wins 98%, each sprite marked with the levels it needs, with an Apply button. The Iceberg Badge comes next.">
+<img src="docs/battles-en.png" width="100%" alt="Battles tab, Next gyms: against Team Flare, level cap 62. At the levels now the current team wins 0%; trained to 62 the current team wins 25% and the best team 37%, each sprite marked with the levels it needs, with an Apply button.">
 <p><b>Battles</b><br>Your chance in legendary zone, Elite, league, event and Mega Raid fights, and the best team from your PC, applied in one click. <b>Next gyms</b> plans the next three story fights (gyms, League members and the bosses of chapters with no gym), each over its whole chapter, every wild battle and trainer on the way included. It shows your team's chance now and once trained to the level cap, the best team trained there, and the catches and gift choices that help most.</p>
 </td>
 </tr>
@@ -96,7 +96,7 @@ Automatic actions wait until you acknowledge the current rules, even if you enab
 | **Targets** | Replays the chapter once the run is past your last target's step, until a target is caught. |
 | **Items** | Replays the chapter after its last item step. |
 | **Step N** | Replays the chapter after step N. |
-| **Queue** | Goes to the best chapter for the first Pokémon in your queue it can catch, replays until it is caught, then takes the next. |
+| **Queue** | Goes to the best chapter for the first Pokémon in your queue it can catch, replays until it is caught, then takes the next. A Mega Stone is farmed where it drops now, moving on when the time or weather changes. |
 
 On the **Shiny** tab, **Steer to shinies** moves you so the next wild shiny lands on a target or the Pokémon you picked for it, **Pick for me** picks one when you have not, and **Eat a Starf Berry when it's time** eats a shiny berry in time for the battles only it makes shiny.
 

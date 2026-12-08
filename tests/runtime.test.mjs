@@ -810,12 +810,107 @@ test('Mega Stones: every stone in its Pokémon\'s order, found ones ticked and t
   // Under each name the way to go for first, without the stone's name again; a raid names the stone in its own words
   assert.match(html, /data-stone="gengarite"[^>]*><span class="cc-sp cc-gemsp"><i data-sp="70941"><\/i><img class="cc-gem" src="gengarite" alt=""><\/span><span class="cc-qn"><b>gengarite<span class="cc-own" title="已获得"><i data-ico="ball"><\/i><\/span><\/b><small>Tour Pokémon的物品点 · 队伍中有94有时会发现/);
   assert.match(html, /data-stone="lucarionite".*?<img class="cc-gem" src="lucarionite" alt=""><\/span><span class="cc-qn"><b>lucarionite<span class="cc-own" title="已获得异色石"><i data-spark><\/i><\/span><\/b><small>训练家挑战 · /);
-  // Charizardite X: its wild drop first, then the story gift that went to another starter, then how its Mega is made
+  // Charizardite X: its wild drop first, then the story gift that went to another starter, then how its Mega is made.
+  // No route here meets its family where it drops, so it cannot be queued.
   assert.match(html, /data-stone="charizardite-x"[^>]*>.*?<small>打倒野生的4或5或6（Route 3 \/ Route 9），night时有 1% 几率掉落（卡洛斯联盟后）<\/small><\/span><\/li>/);
+  assert.doesNotMatch(html, /data-stone-add/);
   assert.doesNotMatch(html, /cc-dexmore/);
   g.run('stoneOpen = "charizardite-x"');
   assert.match(g.run('stoneHTML()'), /<div class="cc-dexmore"><span>打倒野生的4或5或6[^<]*<\/span><span>剧情 · [^<]*2 选 1，仅一次 · 初始选择为4时 · 不符合当前初始选择<\/span><span>用charizardite-x让6超级进化（仅限 0 阶的6）<\/span><\/div>/);
   assert.deepEqual(g.touched, []); assert.equal(JSON.stringify(g.state), before);
+});
+test('Mega Stones: a way lists the stones it gives, that way under each name, the count with it, fifteen to a page', () => {
+  const g = dexTab(megaDexGame());
+  const keys = () => JSON.parse(g.run('JSON.stringify(stoneList().map(s => s.key))'));
+  g.run('stoneWay = "drop"'); assert.deepEqual(keys(), ['charizardite-x', 'blastoisinite']);
+  // Underground: a rank stone and a Mega made there; the Daycare: the eggs to hatch and an egg that hatches
+  g.run('stoneWay = "under"'); assert.deepEqual(keys(), ['gardevoirite']);
+  g.run('stoneWay = "nurse"'); assert.deepEqual(keys(), ['kangaskhanite', 'audinite']);
+  // Charizardite X is under the story too, and there the story's way is the line under its name
+  g.run('stoneWay = "story"');
+  const story = g.run('stoneHTML()');
+  assert.deepEqual(keys(), ['venusaurite', 'charizardite-x', 'blastoisinite', 'tyranitarite']);
+  assert.match(story, /data-stone="charizardite-x".*?<small>剧情 · [^<]*<\/small>/);
+  assert.match(story, /<span>已获得<b class="cc-count">0<small>\/4<\/small><\/b><\/span>/);
+  assert.doesNotMatch(story, /data-stone-page/);
+  // Twenty stones: fifteen, then five; a page past the end comes back to the last one
+  g.run('NS.MEGA_GEMS.push(...Array.from({ length: 9 }, (_, i) => ({ key: "stone-" + i, mega: 80001 + i }))); stoneWay = "all"');
+  const rows = (html) => (html.match(/<li /g) || []).length;
+  const first = g.run('stoneHTML()');
+  assert.equal(rows(first), 15);
+  assert.match(first, /data-stone-page="-1" disabled.*第 1\/2 页.*data-stone-page="1" aria-label/);
+  g.run('stonePage = 5');
+  const last = g.run('stoneHTML()');
+  assert.equal(rows(last), 5); assert.equal(g.run('stonePage'), 1);
+  assert.match(last, /data-stone-page="-1" aria-label.*第 2\/2 页.*data-stone-page="1" disabled/);
+  assert.deepEqual(g.touched, []);
+});
+test('Mega Stones: a stone a wild Pokémon drops in an open region and not yet found is queued, once, under its Mega', () => {
+  const g = dexTab(stoneGame({ queued: false }));
+  assert.match(g.run('stoneHTML()'), /<\/small><\/span><button class="cc-radd" type="button" data-stone-add="charizardite-x"><i data-ico="plus"><\/i><span>加入<\/span><\/button><\/li>/);
+  // Found ones, an unknown key, and Blastoisinite, which drops only in Hoenn, not open
+  assert.deepEqual(Array.from(g.run('["gengarite", "metagrossite", "nope", "blastoisinite", "charizardite-x", "charizardite-x"].map(enqueueStone)')), [false, false, false, false, true, false]);
+  assert.deepEqual(JSON.parse(g.values.get('cc-queue')), [{ id: 70061, reg: 'kanto', gem: 'charizardite-x' }]);
+  const html = g.run('stoneHTML()');
+  assert.match(html, /<button class="cc-radd cc-in" type="button" data-stone-add="charizardite-x" disabled><i data-ico="check"><\/i><span>已加入<\/span><\/button>/);
+  assert.doesNotMatch(html, /data-stone-add="(?!charizardite-x)/);
+  // The queue keeps it through a reload; a malformed stone key is dropped from the entry
+  const reload = game({ stored: { 'cc-queue': JSON.stringify([{ id: 70061, reg: 'kanto', gem: 'charizardite-x' }, { id: 1, reg: 'kanto', gem: '<b>' }]) } });
+  assert.deepEqual(JSON.parse(reload.run('JSON.stringify(queue)')), [{ id: 70061, reg: 'kanto', gem: 'charizardite-x' }, { id: 1, reg: 'kanto' }]);
+});
+// Charizardite drops by night on Kanto's Routes 3 and 9: Route 3 opens chapter 1 with Charmander half its wild
+// Pokémon, Route 9 opens chapter 0 with it a fifth
+function stoneGame({ queued = true, ...opts } = {}) {
+  const g = megaDexGame(opts);
+  g.ns.DAYTIME.indoorNode = () => false;
+  g.ns.STORY.CHAPTERS[1].steps.unshift({ kind: 'route', name: 'Route 3', bg: 'grass', wild: 2 });
+  g.ns.STORY.CHAPTERS[0].steps.unshift({ kind: 'route', name: 'Route 9', bg: 'grass', wild: 2 });
+  const pool = g.ns.Adventure.zonePool;
+  g.ns.Adventure.zonePool = (node, ...rest) => (/^Route [39]$/.test(node.name) ? [{ id: 4, on: true, pct: node.name === 'Route 3' ? 0.5 : 0.2 }, { id: 16, on: true, pct: 0.5 }] : pool(node, ...rest));
+  if (queued) g.run('enqueueStone("charizardite-x"); checkCatch()');
+  return g;
+}
+test('queue Mega Stone: farmed by night where its family is met most, even with auto capture off; the day sends the queue on', () => {
+  const g = stoneGame();
+  assert.equal(g.run('queuePlan().pick'), null);
+  assert.equal(g.run('[...dropSpots("charizardite-x", "kanto")].map(s => s.ch + ":" + s.on + ":" + [...s.when].join()).join(" ")'), '0:false:night 1:false:night');
+  g.phase('night'); g.adv.capture.on = false;
+  assert.equal(g.run('JSON.stringify(queuePlan().pick)'), JSON.stringify({ id: 70061, reg: 'kanto', ch: 1, ph: null, zone: null, chance: 1, gem: 'charizardite-x' }));
+  g.run('tick()'); assert.match(g.frames.at(-1), /正在刷charizardite-x · /);
+  g.fire(); assert.deepEqual(g.calls, [['go', 1]]);
+  // A run there: the route by night holds a battle where the stone can fall, the cave does not
+  g.adv.nodes = [{ type: 'wild', name: 'Route 3', bg: 'grass' }, { type: 'wild', name: 'Cave', bg: 'cave' }, { type: 'trainer' }, { type: 'trainer' }, { type: 'trainer' }];
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(runInfo(new Set([70061])).hits)')), [[70061], [], [], [], []]);
+  g.adv.node = 2; g.run('lastSwitch = 0; tick()'); assert.equal(g.timers.size, 0);
+  g.adv.node = 3; g.run('tick()'); g.fire(); assert.deepEqual(g.calls.at(-1), ['restart', 1]);
+  // Day: no battle there drops it, and the queue goes back to the newest chapter
+  g.phase('day');
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(runInfo(new Set([70061])).hits)')), [[], [], [], [], []]);
+  g.adv.capture.on = true; g.run('lastSwitch = 0; tick()'); g.fire(); assert.deepEqual(g.calls.at(-1), ['go', 2]);
+  assert.deepEqual(g.touched, []);
+});
+test('queue Mega Stone: the wins left follow the game rolls from its count, and finding it ends the entry', () => {
+  const g = stoneGame();
+  // Count 3, so the next battle rolls number 3: the 3rd battle gives Charizardite Y, the 7th the shiny X, the 10th the X
+  const rolls = { 5: [0.7, 0.5], 9: [0.2, 0.05], 12: [0.3, 0.9] };
+  g.ns.Game.fixedRoll = (key, n, k = 0) => { assert.equal(key, 'gem:charizardite'); return k === 0 ? (rolls[n] ? 0.005 : 0.5) : rolls[n][k - 1]; };
+  g.state.mega.n = { charizardite: 3 };
+  assert.equal(g.run('dropLeft("charizardite-x")'), 10);
+  // The shiny X found already: the 7th battle gives the X itself
+  g.state.mega.s = { ...g.state.mega.s, 'charizardite-x': [1, 0] };
+  assert.equal(g.run('dropLeft("charizardite-x")'), 7);
+  g.state.mega.g = { ...g.state.mega.g, 'charizardite-x': [1, 0] };
+  g.run('checkCatch()');
+  assert.equal(g.run('notice'), '拿到了charizardite-x！队列都完成了，回去推最新章节');
+  assert.equal(g.run('dropLeft("charizardite-x")'), null); assert.equal(g.run('pendingQueue().length'), 0);
+  assert.deepEqual(g.touched, []);
+});
+test('queue Mega Stone: none drops before the Kalos League, so none is queued, and one queued already waits', () => {
+  const g = stoneGame({ kalos: false });
+  g.phase('night');
+  assert.equal(g.run('enqueueStone("charizardite-x")'), false); assert.equal(g.run('dropSpots("charizardite-x", "kanto").length'), 0);
+  g.run('queue = [{ id: 70061, reg: "kanto", gem: "charizardite-x" }]');
+  assert.equal(g.run('queuePlan().pick'), null);
 });
 test('Pokédex: Furfrou trims name each taste once in the panel language; Zygarde Cells count what is held now', () => {
   const g = dexGame();
