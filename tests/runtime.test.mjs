@@ -3956,11 +3956,15 @@ test('battles: while a game update waits, a fight played in the game\'s steps is
 });
 
 // The gym planner on the fake game: four Unova chapters, each with a route and a gym (chapter 0's beaten), then a
-// fifth in Johto, not open yet; the level cap of a chapter's gym 20 + 10 × the chapter. A Pokémon's strength is its
-// species' (POW) times its level; a team wins a run when its strength reaches what the run asks. Species 10 evolves
-// into 11 at level 25 (the game's own check, Game.levelEvolutions); 30 only by items, to 31 or 32. 50 is wild from
-// chapter 1; chapter 2 also has a gift of 60 or 61, a fixed encounter (81), a fossil revived (140), a town's trade
-// (70 for 82), an item found and an egg (172 or 173).
+// fifth in Johto, not open yet; the level cap of a chapter's gym 20 + 10 × the chapter. A chapter is laid out as the
+// game lays it out, step by step, a route's two wild battles then its trainers; a step wanting a choice (a gift) holds
+// the run, as the game's does until it is made. A Pokémon's strength is its species' (POW) times its level; a team
+// wins a battle when its strength reaches what the battle asks: a gym what the run asks (need), a route's trainer or a
+// fixed encounter its own ask, a wild Pokémon nothing. A battle lost on the way is the game's defeat; at a gym the
+// team falls and the leader stays. Kept: each wild or fixed encounter's capture rate as it ends (rates) and each
+// roaming legend met (roamers). Species 10 evolves into 11 at level 25 (the game's own check, Game.levelEvolutions);
+// 30 only by items, to 31 or 32. 50 is wild from chapter 1; chapter 2 also has a gift of 60 or 61, a fixed encounter
+// (81), a fossil revived (140), a town's trade (70 for 82), an item found and an egg (172 or 173).
 const POW = { 11: 3, 31: 5, 32: 5, 50: 4, 60: 4 };
 function gymGame({ mons, need, chapter = 1, unlocked = 1, johto = false, pow = POW }) {
   const strength = (m) => (pow[m?.id] ?? 1) * (+m?.level || 1);
@@ -3990,14 +3994,39 @@ function gymGame({ mons, need, chapter = 1, unlocked = 1, johto = false, pow = P
   });
   Object.assign(A, {
     counterParts: (m) => ({ value: strength(m), dot: 0, para: 0 }),
-    buildChapter: (ch) => { G.S.adv.nodes = ST.CHAPTERS[ch].steps.filter((s) => s.kind === 'gym').map((s) => ({ type: 'gym', name: s.name, gym: s, team: s.team })); G.S.adv.node = 0; },
+    // A route's roaming legend (roam) met on its first wild battle
+    buildChapter: (ch) => {
+      const nodes = [];
+      for (const s of ST.CHAPTERS[ch].steps) {
+        const at = { name: s.name, bg: s.bg };
+        if (s.kind === 'route') {
+          for (let i = 0; i < s.wild; i++) nodes.push({ ...at, type: 'wild', areas: [s.name], ...(i === 0 && s.roam ? { roamer: s.roam } : {}) });
+          for (let i = 0; i < s.trainers; i++) nodes.push({ ...at, type: 'trainer', classes: ['youngster'], ask: s.ask });
+        } else if (s.kind === 'gym') nodes.push({ ...at, type: 'gym', gym: s, team: s.team });
+        else if (s.kind === 'static') nodes.push({ ...at, type: 'static', id: s.id, level: s.level, ask: s.ask, rate: 45 });
+        else if (s.kind === 'heal') nodes.push({ ...at, type: 'heal' });
+        else nodes.push({ ...at, type: s.kind === 'gift' ? 'gift' : 'item' });
+      }
+      Object.assign(G.S.adv, { chapter: ch, nodes, node: 0, battle: null, pending: null });
+    },
     step: () => {
-      const S = G.S, power = S.team.reduce((sum, u) => sum + strength(S.mons.find((m) => m.uid === u)), 0);
-      if (!S.adv.battle) { S.adv.battle = { enemies: [{ hp: 50 }] }; return [{ type: 'battleStart' }]; }
-      S.adv.node++;
-      return power >= need(seed) ? [{ type: 'victory' }] : [{ type: 'allyKo' }, { type: 'fled' }];
+      const S = G.S, adv = S.adv, n = adv.nodes[adv.node], power = S.team.reduce((sum, u) => sum + strength(S.mons.find((m) => m.uid === u)), 0);
+      if (n?.type === 'heal') { adv.node++; return [{ type: 'heal' }]; }
+      if (!['wild', 'trainer', 'static', 'gym'].includes(n?.type)) return [{ type: 'waiting' }];
+      if (!adv.battle) {
+        adv.battle = { kind: n.type, enemies: [{ hp: 50 }], rate: n.rate ?? null };
+        if (n.roamer) g.roamers.push(n.roamer);
+        return [{ type: 'battleStart' }];
+      }
+      const b = adv.battle;
+      adv.battle = null;
+      adv.node++;
+      if (b.kind === 'wild' || b.kind === 'static') g.rates.push(b.rate);
+      if (power >= (n.type === 'gym' ? need(seed) : n.ask || 0)) return [{ type: 'victory' }];
+      return n.type === 'gym' ? [{ type: 'allyKo' }, { type: 'fled' }] : [{ type: 'allyKo' }, { type: 'defeat' }];
     },
   });
+  Object.assign(g, { rates: [], roamers: [] });
   Object.assign(g.adv, { chapter, unlocked, badges: ['A'], gifts: {} });
   g.state.team = mons.map((m) => m.uid);
   return g;
@@ -4087,6 +4116,36 @@ test('gym planner: a catch you can get now comes before one further on, even add
   assert.deepEqual(Array.from(r.catches, (c) => [c.id, c.how.ch, c.now, c.wins]), [[50, 1, true, 40], [80, 2, false, 60]]);
   assert.equal(r.catches[0].chance, 0.2);
   assert.match(gymRowOf(g, 'gym:2'), /data-mon="50:40"[^]*?约 \d+ 场一遇 · 捕获率 20%/);
+});
+test('gym planner: a run plays the gym\'s chapter from its start, so a trainer on the way the team loses to fails it; no Ball holds in a wild or fixed encounter and no roaming legend is met', async () => {
+  // Each run asks 150 at Dee's gym and Route 3's trainer asks 200: 31 at level 35 (175) beats Dee but not the
+  // trainer, so it wins no run; 32 at level 42 (210) wins them all
+  const g = gymGame({ mons: [{ uid: 'a', id: 31, level: 35 }, { uid: 'b', id: 32, level: 42 }], need: () => 150 });
+  Object.assign(g.ns.STORY.CHAPTERS[3].steps[0], { trainers: 1, ask: 200, roam: 243 });
+  g.ns.CONFIG.TEAM_SIZE = 1; g.state.team = ['a'];
+  const r = await computeOf(g, 'gym:3');
+  assert.deepEqual([r.now.wins, Array.from(r.best.uids), r.best.wins], [0, ['b'], 60]);
+  assert.ok(g.rates.length && g.rates.every((x) => x === 0), 'every wild battle ends with its capture rate at 0');
+  assert.deepEqual(g.roamers, [], 'the roaming legend is never met');
+});
+test('gym planner: a gym\'s way runs on from the gym listed before it, through a chapter with no gym and its boss, and a League member\'s from the League\'s first, where a defeat sends the team back', async () => {
+  // After Cid's chapter, one with no gym whose fixed encounter asks 300; Dee's gym asks 150. 32 at level 50 (250)
+  // beats Dee alone, 60 at level 80 (320) the way there too
+  const mons = [{ uid: 'a', id: 32, level: 50 }, { uid: 'b', id: 60, level: 80 }];
+  const g = gymGame({ mons, need: () => 150 });
+  g.ns.STORY.CHAPTERS.splice(3, 0, { steps: [{ kind: 'route', name: 'Route 2b', bg: 'prairie', wild: 2, trainers: 0, species: [71] }, { kind: 'static', name: 'Lair', bg: 'cave', id: 150, level: 70, ask: 300 }] });
+  const ways = (x) => Array.from(x.run('btFights().filter((f) => f.kind === "gym").map((f) => [f.key, f.from])'), (w) => Array.from(w));
+  assert.deepEqual(ways(g), [['gym:1', 1], ['gym:2', 2], ['gym:4', 3]]);
+  g.ns.CONFIG.TEAM_SIZE = 1; g.state.team = ['a'];
+  const r = await computeOf(g, 'gym:4');
+  assert.deepEqual([r.now.wins, Array.from(r.best.uids), r.best.wins], [0, ['b'], 60]);
+  assert.ok(gymRowOf(g, 'gym:4').includes(`从${g.run('placeName(3)')}打起`), 'the chapter its way starts from');
+  // Cid's and Dee's chapters a League's: at Dee's, the way starts at Cid's
+  const lg = gymGame({ mons, need: () => 150, chapter: 3, unlocked: 3 });
+  const ST = lg.ns.STORY;
+  for (const ch of [2, 3]) ST.CHAPTERS[ch].league = true;
+  ST.leagueOf = (ch) => (ST.CHAPTERS[ch]?.league ? [2, 3] : null);
+  assert.deepEqual(ways(lg), [['gym:3', 2]]);
 });
 // The chapters ahead on the Chapter tab, as drawn (sprites stubbed to their species)
 const previewSource = source.slice(source.indexOf('  function previewHTML('), source.indexOf('  // The hunt tab: the run'));

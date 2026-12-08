@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.2.1
+// @version      6.3.0
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.2.1';
+  const VERSION = '6.3.0';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -343,7 +343,7 @@
       btOpenNow: '开放中', btSealed: '封印未解', btTier: (r) => `精英 ${r}`, btLeagueName: (r) => `${r}联盟`,
       btChroma: (catching, p) => (catching ? `精英 ✦ · 每赢一次投一个球，${p}% 抓到` : '精英 ✦（异色）'),
       btMegaWeek: '本周传说超级团体战', btMch: (c) => `超级团体战 · ${c}`, btMchTrainer: (who, c) => `训练家挑战 · ${who} · ${c}`, btShinyBoss: '异色',
-      btHere: '本章', btFighting: '这场对战正在进行，打完再应用', btStale: '队伍里有宝可梦已不能上场，请重新计算。',
+      btHere: '本章', btWayFrom: (c) => `从${c}打起`, btFighting: '这场对战正在进行，打完再应用', btStale: '队伍里有宝可梦已不能上场，请重新计算。',
       btCapLv: (lv) => `等级上限 Lv.${lv}`, btFoeTeam: '对手', btTrained: (lv) => `练到 Lv.${lv}`, btEvolved: (a, b) => `${a}（练成${b}）`,
       btCatchHead: '推荐捕捉（加入练满的队伍）', btCatchNone: '路上能抓到的宝可梦都提不高胜率。', btFullWin: '练满后已能全胜，不用再补。', btGain: (p) => `+${p}%`,
       btTrainNeed: (xs) => `需练级：${xs.join('、')}`, btTrainNone: '队伍都已到等级上限，不用练级。', btCatchRate: (p) => `捕获率 ${p}%`,
@@ -383,7 +383,7 @@
         push: '在推币机的副本上模拟，不碰真正的台面。投下的硬币要先弹 8 次才落到推板上，所以这里给的是期望值：在每个位置投一枚，接下来约 10 秒推进得分格的代币，和推出奖品的概率。排名次时一件奖品按 100 代币算；差不多时偏向中间，因为靠边的硬币容易掉进两侧的洞。\n「按建议投一枚」和「自动投币」会先等 1.5–4 秒，再在投币口移到最佳位置的那一刻点一下台面，投一枚。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。每个栏位只知道下一条通道（再下一条要等出发时随机抽）。',
         ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均：层数和晶洞数都是估计（同一天固定几次模拟的平均）。\n出发层：在你开放的出发层里，选平均拿到传说和 Mega 晶洞最多的；相差不到 0.05 个时，选晶洞总价值（按开出的宝石算）高的。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
-        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「开荒」列出接下来的道馆：除了当前和最佳队伍，还算出练到等级上限（能进化就进化）后的最佳队伍，胜率一样时优先用已经练高的、要练的级最少，并写出要练几级；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔；「超级」标签里是本周传说超级团体战和现在开放的超级团体战。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
+        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「开荒」列出接下来的道馆：除了当前和最佳队伍，还算出练到等级上限（能进化就进化）后的最佳队伍，胜率一样时优先用已经练高的、要练的级最少，并写出要练几级；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。道馆胜率按整段路算：从章节开头打到馆主（前面没有道馆的章节也算上，联盟从第一位打起），路上的野生宝可梦、训练家和首领都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔；「超级」标签里是本周传说超级团体战和现在开放的超级团体战。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
       },
     },
     en: {
@@ -572,7 +572,7 @@
       btOpenNow: 'Open now', btSealed: 'Still sealed', btTier: (r) => `Elite ${r}`, btLeagueName: (r) => `${r} League`,
       btChroma: (catching, p) => (catching ? `Elite ✦ · each win throws a Ball, ${p}% to catch` : 'Elite ✦ (shiny)'),
       btMegaWeek: 'Legendary Mega Raid of the week', btMch: (c) => `Mega Raid · ${c}`, btMchTrainer: (who, c) => `Trainer challenge · ${who} · ${c}`, btShinyBoss: 'shiny',
-      btHere: 'This chapter', btFighting: 'This fight is under way; apply once it is over', btStale: 'A Pokémon of this team can no longer fight here; work it out again.',
+      btHere: 'This chapter', btWayFrom: (c) => `from ${c}`, btFighting: 'This fight is under way; apply once it is over', btStale: 'A Pokémon of this team can no longer fight here; work it out again.',
       btCapLv: (lv) => `Level cap ${lv}`, btFoeTeam: 'Opponent', btTrained: (lv) => `Trained to ${lv}`, btEvolved: (a, b) => `${a} (as ${b})`,
       btCatchHead: 'Worth catching (added to the trained team)', btCatchNone: 'Nothing you can catch on the way raises the chance.', btFullWin: 'Trained to the cap, it wins every time: nothing to add.', btGain: (p) => `+${p}%`,
       btTrainNeed: (xs) => `To train: ${xs.join(', ')}`, btTrainNone: 'All at the level cap already: no training needed.', btCatchRate: (p) => `catch rate ${p}%`,
@@ -612,7 +612,7 @@
         push: 'Worked out on a copy of the pusher; the real one is never touched. A dropped medal bounces 8 times before it lands on the pusher plate, so these are expected values: for a medal dropped at each spot, the coins pushed into the scoring bins over the next 10 seconds or so, and the chance to push out a prize. For the ranking a prize counts as 100 coins, and close calls lean to the middle: medals near the edges tend to end in the side holes.\n"Drop one as advised" and "Auto drop" wait 1.5–4 s, then tap the table once at the moment the launcher passes the best spot.',
         ugToday: 'Expeditions refill at midnight Paris time, and each Pokémon can go once a day. Each bay only knows its next tunnel (the one after is drawn when it leaves).',
         ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known: floors and geode counts are averages (estimates over the same few simulated runs all day).\nStart floor: of those you have opened, the one bringing the most legendary and Mega geodes on average; within 0.05 of as many, the one whose geodes are worth more (by the gems they open into).\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nRuns simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
-        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC.\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nNext gyms lists the gyms ahead: besides the current and best teams, it works out the best team trained to the level cap (evolved where the game would), taking, of teams that do as well, the one your raised Pokémon carry with the least training, and lists the levels to gain. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower; the Mega tab, the week’s Legendary Mega Raid and the Mega Raids open now. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
+        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC.\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nNext gyms lists the gyms ahead: besides the current and best teams, it works out the best team trained to the level cap (evolved where the game would), taking, of teams that do as well, the one your raised Pokémon carry with the least training, and lists the levels to gain. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A gym’s chance covers the whole way: from the chapter’s start to the leader (chapters before it with no gym included, a League from its first member), winning every wild battle, trainer and boss on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower; the Mega tab, the week’s Legendary Mega Raid and the Mega Raids open now. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
       },
     },
   };
@@ -4621,7 +4621,9 @@
   // The gyms ahead: the gym of the chapter played when you replay it (beaten already), then the next BT_GYMS gyms not
   // beaten yet from the furthest chapter reached, in story order and on into the next regions while they are open (a
   // League's members as well). Each with the level cap the game holds while it is the next gym to beat: its ace's level
-  // and the chapter's margin (STORY.capOf), at most the top level.
+  // and the chapter's margin (STORY.capOf), at most the top level; and the first chapter of its way (from): the furthest
+  // reached for the first gym ahead, else the one after the gym listed before it, so the chapters with no gym in between
+  // are gone through too; for a League's member its first member's, as a defeat in a League sends the team back there.
   const BT_GYMS = 3;
   function btGymCap(ch) {
     const ST = NS.STORY, top = NS.CONFIG.MAX_LEVEL || 100;
@@ -4629,14 +4631,16 @@
   }
   function btGymList(adv) {
     const CH = NS.STORY.CHAPTERS || [], here = adv.chapter | 0, out = [], gymOf = (ch) => CH[ch]?.steps?.find((s) => s.kind === 'gym');
-    const add = (ch, next) => out.push({ kind: 'gym', key: `gym:${ch}`, ch, reg: regionOfCh(ch), gym: gymOf(ch), here: ch === here, next, cap: btGymCap(ch) });
-    if (here < (adv.unlocked | 0) && gymOf(here) && regionOpen(regionOfCh(here))) add(here, false);
-    for (let ch = adv.unlocked | 0, n = 0; ch < CH.length && n < BT_GYMS; ch++) {
+    const back = (ch) => { try { return NS.STORY.leagueOf(ch)?.[0] ?? ch; } catch { return ch; } };
+    const add = (ch, next, from) => out.push({ kind: 'gym', key: `gym:${ch}`, ch, from: Math.min(from, back(ch)), reg: regionOfCh(ch), gym: gymOf(ch), here: ch === here, next, cap: btGymCap(ch) });
+    if (here < (adv.unlocked | 0) && gymOf(here) && regionOpen(regionOfCh(here))) add(here, false, here);
+    for (let ch = adv.unlocked | 0, n = 0, from = ch; ch < CH.length && n < BT_GYMS; ch++) {
       const gym = gymOf(ch), reg = regionOfCh(ch);
       if (!gym) continue;
       if (!reg || !regionOpen(reg)) break;
       if (gym.badge && adv.badges?.includes(gym.badge)) continue;
-      add(ch, true);
+      add(ch, true, from);
+      from = ch + 1;
       n++;
     }
     return out;
@@ -4680,8 +4684,9 @@
     if (btDaily(f) || f.kind === 'raid') return list;
     return (btElite(f) || f.kind === 'league' ? G.eliteTeam(list) : list).filter((u) => btCan(f, G.getMon(u)));
   }
-  // The steps of the fight as the game lays them out when it starts it, from the first one played to the last
-  function btStage(f, adv) {
+  // The steps of the fight as the game lays them out when it starts it, from the first one played to the last; for a
+  // gym, those of one chapter of its way (ch)
+  function btStage(f, adv, ch = null) {
     const C = NS.CONFIG, LZ = NS.LegendZones, ST = NS.STORY;
     if (f.kind === 'mch') {
       // As the game enters a Mega Raid: the chapter's step it stands on, its boss met there as a wild battle
@@ -4719,18 +4724,27 @@
       adv.nodes = nodes;
       return { from: 0, to: nodes.length - 1 };
     }
-    // A gym: its chapter built afresh, played from the gym's first trainer to the leader, the team healed at the door
-    adv.chapter = f.ch;
-    NS.Adventure.buildChapter(f.ch);
-    const to = adv.nodes.findIndex((n) => n.type === 'gym');
-    if (to < 0) throw new Error('no gym');
-    let from = to;
-    while (from > 0 && adv.nodes[from - 1].type === 'trainer' && (adv.nodes[from - 1].gymTrainer || adv.nodes[from - 1].name === adv.nodes[to].name)) from--;
-    return { from, to };
+    // A gym: a chapter of its way built afresh, as the game builds it when the team enters it, and played from its start:
+    // its battles and Pokémon Centers, to the leader in the gym's chapter and through the last step in the others. Left
+    // out: steps that want a choice or hand something out (gifts, trades, items, eggs), a roaming legend met there (the
+    // game's Roaming module records its catch) and what a fixed encounter hands out once beaten.
+    adv.chapter = ch;
+    NS.Adventure.buildChapter(ch);
+    let nodes = adv.nodes.filter((n) => BT_WAY.has(n.type)).map((n) => { const x = { ...n }; delete x.roamer; delete x.reward; return x; });
+    if (ch === f.ch) {
+      const to = nodes.findIndex((n) => n.type === 'gym');
+      if (to < 0) throw new Error('no gym');
+      nodes = nodes.slice(0, to + 1);
+    }
+    adv.nodes = nodes;
+    return { from: 0, to: nodes.length - 1 };
   }
-  // The Pokémon met, for the game's matchup reckoning: the legend or the Mega Raid's boss, or every trainer's and
-  // leader's Pokémon on the way; the Pokéblock boss or the raid's (in the form the game gives it today); for the Candy
-  // Factory, some of the day's type, at 100 as past its first floors
+  const BT_WAY = new Set(['wild', 'trainer', 'static', 'heal', 'gym']);
+  // The chapters a run to a gym plays in turn: from the first of its way to the gym's
+  const btWay = (f) => Array.from({ length: f.ch - f.from + 1 }, (_, i) => f.from + i);
+  // The Pokémon met, for the game's matchup reckoning: the legend or the Mega Raid's boss, or every trainer's, fixed
+  // encounter's and leader's Pokémon on the way; the Pokéblock boss or the raid's (in the form the game gives it today);
+  // for the Candy Factory, some of the day's type, at 100 as past its first floors
   function btFoes(f) {
     const C = NS.CONFIG, G = NS.Game;
     if (f.kind === 'bloc') return [{ id: f.day.boss, level: 100, boss: true }];
@@ -4740,9 +4754,12 @@
     if (btZone(f)) { const e = btElite(f) ? btFightTier(f) : 0; return [{ id: f.foe, level: e ? C.MAX_LEVEL : NS.LegendZones.get(f.id).level, boss: true, ...(e ? { rank: e, elite: e } : {}) }]; }
     const seen = new Map();
     G.sandbox(JSON.parse(JSON.stringify(G.S)), () => {
-      const adv = NS.Adventure.ensure(), span = btStage(f, adv);
-      for (const n of adv.nodes.slice(span.from, span.to + 1)) {
-        for (const [id, level] of n.team || n.gym?.team || (n.pool || []).map((p) => [p.id, p.max])) if (id && !seen.has(id)) seen.set(id, { id, level: level || C.MAX_LEVEL, boss: false });
+      const adv = NS.Adventure.ensure();
+      for (const ch of f.kind === 'gym' ? btWay(f) : [null]) {
+        const span = btStage(f, adv, ch);
+        for (const n of adv.nodes.slice(span.from, span.to + 1)) {
+          for (const [id, level] of n.team || n.gym?.team || (n.type === 'static' ? [[n.id, n.level]] : (n.pool || []).map((p) => [p.id, p.max]))) if (id && !seen.has(id)) seen.set(id, { id, level: level || C.MAX_LEVEL, boss: false });
+        }
       }
     });
     return [...seen.values()];
@@ -4762,11 +4779,13 @@
   // One run of the fight in the game's engine, on a copy of the save holding only the team, at the time given (on the
   // game's clock, as its own catch-up sets it). Won on the game's victory at the last step; lost on its defeat, on the
   // legend fleeing once the team is down (the game then moves on as after a win), or on leaving the steps any other way.
-  // A loss also tells how far it got (steps cleared, and the share of the foes' health taken), which steers the search
-  // while the teams tried lose. Nothing is handed out on the copy: an Elite win gives its tier's rewards (gems, a frame,
-  // the Legendary Mega Raid's catches) only for a tier not yet beaten, so the copy holds the area's tiers all beaten;
-  // and at the last step of every zone fight the capture rate is put to 0, so no Ball the game throws at a win holds (a
-  // catch records a leaderboard entry and has the game's cloud save sent at once).
+  // A gym's way is played a chapter at a time, the team healed on entering each as the game heals it there, and won with
+  // the leader beaten at its end. A loss also tells how far it got (steps cleared, and the share of the foes' health
+  // taken; on a gym's way, chapters too), which steers the search while the teams tried lose. Nothing is handed out on
+  // the copy: an Elite win gives its tier's rewards (gems, a frame, the Legendary Mega Raid's catches) only for a tier
+  // not yet beaten, so the copy holds the area's tiers all beaten; and the capture rate is put to 0 at the last step of
+  // every zone fight and in every wild or fixed encounter on a gym's way, so no Ball the game throws holds (a catch of a
+  // legend or a shiny records it and has the game's cloud save sent at once).
   function btTrial(f, state, seed, when = null) {
     const G = NS.Game, A = NS.Adventure;
     let r = { win: false, prog: 0 };
@@ -4780,18 +4799,24 @@
         G.enterRegion(f.reg);
         Object.assign(S, { team, road: null, eventTeams: {} });
         if (btElite(f)) (S.elite ||= {})[f.id] = { ...S.elite[f.id], r: { t: Math.max(5, ...(NS.CONFIG.ELITE?.TIERS || [])), ats: {} } };
-        const span = btStage(f, adv), nodes = adv.nodes;
-        adv.node = span.from;
-        G.healTeam();
-        if (adv.league) adv.league.team = [...G.activeTeam()];
-        for (let i = 0; i < 20000; i++) {
-          if (btZone(f) && adv.node === span.to && adv.battle) adv.battle.rate = 0;
-          const b = adv.battle, at = adv.node, ev = A.step() || [], has = (t) => ev.some((e) => e?.type === t);
-          if (at === span.to && has('victory')) { r = { win: true, prog: 1 }; return; }
-          if (has('defeat') || (at === span.to && has('fled')) || adv.nodes !== nodes || adv.node > span.to) {
-            const foes = b?.enemies || [], all = foes.reduce((s, e) => s + (+G.maxHp(e) || 0), 0), left = foes.reduce((s, e) => s + Math.max(0, +e.hp || 0), 0);
-            r = { win: false, prog: Math.min(1, Math.max(0, (at - span.from + (all ? 1 - left / all : 0)) / (span.to - span.from + 1))) };
-            return;
+        const legs = f.kind === 'gym' ? btWay(f) : [null];
+        for (const [k, ch] of legs.entries()) {
+          const span = btStage(f, adv, ch), nodes = adv.nodes, last = k === legs.length - 1;
+          adv.node = span.from;
+          G.healTeam();
+          if (adv.league) adv.league.team = [...G.activeTeam()];
+          // A chapter on the way is left once its last step is behind: the next is built as the game builds it
+          for (let i = 0; last || adv.node <= span.to; i++) {
+            if (i >= 20000) return;
+            const b = adv.battle;
+            if (b && (btZone(f) ? adv.node === span.to : f.kind === 'gym' && (b.kind === 'wild' || b.kind === 'static'))) b.rate = 0;
+            const at = adv.node, ev = A.step() || [], has = (t) => ev.some((e) => e?.type === t);
+            if (last && at === span.to && has('victory')) { r = { win: true, prog: 1 }; return; }
+            if (has('defeat') || (last && at === span.to && has('fled')) || adv.nodes !== nodes || adv.node > span.to + (last ? 0 : 1)) {
+              const foes = b?.enemies || [], all = foes.reduce((s, e) => s + (+G.maxHp(e) || 0), 0), left = foes.reduce((s, e) => s + Math.max(0, +e.hp || 0), 0);
+              r = { win: false, prog: Math.min(1, Math.max(0, (k + (at - span.from + (all ? 1 - left / all : 0)) / (span.to - span.from + 1)) / legs.length)) };
+              return;
+            }
           }
         }
       } finally { G.setDice(null); if (when != null) G.setClock(null); }
@@ -7999,10 +8024,10 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
       icon = 493; name = nameOf(493);
       sub = (st.phase === 'shield' ? [t.btWbDay(st.day + 1, C.SHIELD_DAYS), st.boost > 1 ? t.btWbBoost(st.boost) : '', t.btWbLeft(f.left)] : [t.btWbCatch]).filter(Boolean).join(' · ');
     } else {
-      // A gym: its leader, its chapter (named after its badge; with its region when another), and whether you are
-      // replaying it
+      // A gym: its leader, its chapter (named after its badge; with its region when another), the chapter its way starts
+      // from when it is another, and whether you are replaying it
       icon = f.gym.team?.at(-1)?.[0]; name = esc(tr(f.gym.leader || f.gym.name));
-      sub = [esc(placeName(f.ch)), f.here ? t.btHere : ''].filter(Boolean).join(' · ');
+      sub = [esc(placeName(f.ch)), f.from < f.ch ? esc(t.btWayFrom(placeName(f.from))) : '', f.here ? t.btHere : ''].filter(Boolean).join(' · ');
     }
     // A fight waiting its turn in Work out all says so
     const busy = btBusy(f), off = btOff(f), queued = !job && !!btAll && btAll.keys.indexOf(f.key) > btAll.at;
