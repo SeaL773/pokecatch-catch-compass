@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.6
+// @version      6.7.7
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.6';
+  const VERSION = '6.7.7';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -163,7 +163,7 @@
       indoor: '室内', other: '其他时段或天气', uncaught: '未收录', unknown: '无法推算',
       last: (s, n) => `最后目标在第 ${s} 步，还剩 ${n} 步`, lastHere: '本步即最后目标',
       noneAhead: '后续没有目标', noneChapter: '当前时段与天气下本章没有目标', noPicks: '点击宝可梦设为目标',
-      autoLabel: '自动', modes: { off: '关', chapter: '目标', items: '道具', queue: '队列' }, modeSteps: (n) => `第${n}步`, modeShiny: '异色定位',
+      autoLabel: '自动', modes: { off: '关', chapter: '目标', items: '道具', queue: '队列' }, modeSteps: (n) => `第${n}步`, modeShiny: '异色定位', modeStones: '超级石',
       modeTips: { off: '不自动操作', chapter: '越过本章最后一个目标后重玩', items: '取完本轮道具点后重玩', steps: (n) => `第 ${n} 步后重玩`, queue: '按追捕页的队列跨章节捕捉' },
       modeStepA: '第', modeStepB: '步', stepNum: '第几步后重玩', setTitle: '设置', setLang: '语言', extra: '重玩前追加', extraUnit: '步',
       setUpd: '自动检查更新', setVer: '版本', setAuthor: '原作者', setStar: '去 GitHub 点个 Star', updOn: '开', updOff: '关', updLatest: '已是最新', updNotes: '更新内容', updNow: '检查更新', updAsking: '检查中…',
@@ -193,14 +193,28 @@
       qGotAll: (n) => `抓到了${n}！队列都抓完了，回去推最新章节`,
       qFarm: (n, c) => `正在刷${n} · ${c}`, qFarmNow: (c) => `可刷 · ${c}`, qFarmActive: (c) => `刷取中 · ${c}`, qDropLeft: (n) => `还要赢 ${n} 场`,
       qDropTip: (n, fam) => `在掉落的地点和时段再打赢 ${n} 场野生的${fam}就会掉落`, qDropLocked: '卡洛斯联盟后才会掉落',
-      qGotStone: (n, k) => `拿到了${n}！队列还剩 ${k} 项`, qGotStoneAll: (n) => `拿到了${n}！队列都完成了，回去推最新章节`,
+      qGotStone: (n, k) => `拿到了${n}！超级石还剩 ${k} 块`, qGotStoneAll: (n) => `拿到了${n}！列表里的超级石都拿到了`,
+      stoneShinyName: (n) => `异色${n}`, stEmpty: '还没有要拿的超级石', stDone: '列表里的都拿到了', stToDex: '去图鉴的超级石添加',
+      stAuto: '追捕超级石', stAutoTip: '列表里的超级石能拿时（团体战出现，或掉落的地方正在掉），暂时接管底部的模式去拿；拿到了或拿不到了，就回到原来的事情。',
+      raidMin: '团体战最低胜率', raidMinTip: '团体战出现时先模拟，最佳队伍的胜率低于这个值就不去打',
+      raidWait: (n) => `${n}：超级团体战还没出现在对战页，稍候`,
+      raidSim: (n) => `${n}：正在模拟超级团体战的最佳队伍…`, raidSimWait: (n) => `${n}：等对战页正在进行的模拟结束`,
+      raidGo: (n, p) => `${n}：最佳队伍胜率 ${p}%，已换上，前往超级团体战`,
+      raidWhy: (why, p, min) => ({ low: `最佳队伍胜率 ${Math.round(p * 100)}%，低于 ${min}%`, sim: '模拟没有结果', team: '最佳队伍无法上场', lost: '连输太多' })[why] || '',
+      raidAside: (n, why) => `${n}：${why}，这一小时不打`,
+      raidIn: (w, list) => `超级团体战 · ${w} · 游戏会一直重打 · ${list}`, raidWins: (n, k) => `${n}还要赢 ${k} 场`,
+      raidOut: (n, k) => `${n}的超级团体战连输 ${k} 场，退出，这一小时不打`, raidLeave: (n) => `${n}的超级团体战没有要拿的了，退出`,
+      secRaids: '章节超级团体战', raidShort: '团体战', raidOff: '超级进化开放并打败卡洛斯联盟后出现',
+      raidNow: (at) => `进行中 · 到 ${at}`, raidNext: (at) => `下次 ${at}`, raidNone: '24 小时内不出现', raidLocked: (c) => `到达${c}后出现`, raidGone: '已结束（异色石已获得）',
+      raidFighting: '正在打', raidSkipped: (why) => `这一小时不打：${why}`, raidLeftK: (k, n) => `${k}还要赢 ${n} 场`, raidGotK: (k) => `${k}已获得`, raidNoK: (k) => `不掉${k}`,
+      stoneKind: { normal: '普通石', shiny: '异色石' },
       dexAdd: '加入', dexAddBase: '加低阶', dexIn: '已加入', cardAdd: '加入队列', cardIn: '已在队列',
       dexScope: '图鉴范围', dexNational: '全国图鉴', dexCurrent: '当前地区', dexOpen: '已开放地区', dexLocked: '未开放', dexFilter: '收录状态',
       dexAll: '全部状态', dexMissing: '缺失', dexHeld: '已拥有', dexLost: '曾有现缺', dexNever: '从未收录', dexApart: '在另一台电脑',
       dexType: '属性', dexAllTypes: '全部属性', dexForms: '形态', dexFormsTip: '包含其他形态', dexSearch: '搜索名称或编号',
       dexReg: '已收录', dexHeldN: (n) => `已拥有 ${n}`, dexListed: (n) => `共 ${n} 种`, dexMons: '宝可梦', dexStones: '超级石',
-      stoneGot: '已获得', stoneShiny: '已获得异色石', stoneShinyN: (n) => `异色 ${n}`, stoneNoWay: '暂无已知途径', stoneWay: '获得途径', stoneNone: '没有符合条件的超级石',
-      stoneMissing: '未获得', stoneNoShiny: '未获得异色石', stoneListed: (n) => `共 ${n} 块`,
+      stoneGot: '已获得', stoneShiny: '已获得异色石', stoneNoWay: '暂无已知途径', stoneWay: '获得途径', stoneNone: '没有符合条件的超级石',
+      stoneMissing: '未获得', stoneListed: (n) => `共 ${n} 块`,
       stoneWays: { all: '全部途径', drop: '野生掉落', spot: '物品点', raid: '超级团体战', story: '剧情', under: '地下大洞穴', tower: '对战塔', nurse: '培育屋', push: '推币机' },
       dexVia: (n, how, own) => `由${n}进化（${how}）${own ? ` · 已有${own}` : ''}`,
       dexNone: '没有符合条件的宝可梦', dexNoRoute: '暂无捕捉来源，特殊途径见游戏图鉴',
@@ -270,7 +284,7 @@
       shSeqLabel: '后续野生异色', shGap: (k) => `间隔 ${k} 场`, shAbout: (s) => `约 ${s}后`,
       shCatchBerry: (b) => `需先使用${b}`, shCatchLack: (b) => `需先使用${b}，背包里没有`, shCatchEat: (b) => `届时自动使用${b}`, shDrawEat: (b) => `选定后届时自动使用${b}`,
       shStepHere: (n, s, k) => (k > 0 ? `第 ${n} 场异色在第 ${s} 步，还剩 ${k} 步` : `第 ${n} 场异色在本步`), shNotRun: (n) => `第 ${n} 场异色不在本轮`, shShiny: '异色',
-      shTargets: '异色目标', shSearch: '搜索宝可梦，设为异色目标', shOwned: '已有异色', shAdd: '添加',
+      shTargets: '异色目标', shSearch: '搜索宝可梦，设为异色目标', shOwned: '已有异色', shHave: '已有', shOwnedFam: (n) => `已有异色${n}（同一进化链，进化或孵蛋就有）`, shAdd: '添加',
       shAuto: '异色定位', shAutoTip: (a) => `异色定位：下一只异色还有 ${a} 场以内时，换到能让它落在目标上的章节，在合适的时候重开（需打开游戏的自动捕捉）。要吃果子才抓得住或才出现时，到时替你吃一颗。`,
       shAutoPick: '自动选定', shAutoPickTip: (a) => `自动选定：下一只异色还有 ${a} 场以内、你没选、目标也落不到时，从「推荐」里选攻略名次最高、抓得住的那只（不选要吃樱子果、墨莓果、蕉香果或谜芝果的）。可以改选或取消。`,
       shCanBe: (n) => `第 ${n} 场可捕获`, shCanBeNone: (n) => `第 ${n} 场在可安排的范围内无可捕获的宝可梦`, shWhenBerry: (b) => `（需${b}）`,
@@ -377,11 +391,13 @@
         route: '每格是一步：金框是目标，绿线是重玩点，星星是野生异色那一场，白框是当前这一步。点格子看这一步有什么。在联盟里，四天王和冠军的房间连成一条显示。',
         mons: '点一下设为目标，再点取消。绿点：还没抓到；变淡：已经有了。底部模式选「目标」，走过最后一个目标就重玩本章。',
         drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；道具也算买到的，超级石也算在内。',
-        auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的队列换章节去抓。\n重玩前多走几步，在右上角设置里调。',
-        queue: '从上往下抓，拖左边的把手调整顺序。只去已解锁、现在就抓得到的地方。图鉴「超级石」里野生掉落的石头也能加入，会去现在掉得出的地方刷。底部模式选「队列」开始。',
+        auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的宝可梦队列换章节去抓。\n「追捕超级石」打开时，有超级石能拿就先去拿，拿到了或暂时拿不到，再回来接着做原来的事。\n重玩前多走几步，在右上角设置里调。',
+        queue: '从上往下抓，拖左边的把手调整顺序。只去已解锁、现在就抓得到的地方。底部模式选「队列」开始。超级石在「超级石」页另外追。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
         dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。赠送、化石、交换等只列出来。点一行看全部获取途径。',
-        stones: '游戏里的每块超级石，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的名字旁有球标记，拿到过异色石的有星标记；下面一行是怎么拿到，点一行看全部途径。\n野生掉落的可以加入队列；卡洛斯联盟前加入的，等打完联盟才开始刷。',
+        stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的有球（普通）或星（异色）标记；下面一行是怎么拿到，超级团体战那行带着还要赢几场，点一行看全部途径。\n野生掉落或章节超级团体战给的，可以加入追捕页的超级石列表；卡洛斯联盟前加入的，等打完联盟才开始。',
+        stoneHunt: '打开「追捕超级石」后，列表里的超级石能拿时会暂停底部模式先去拿，拿到了或暂时拿不到，再回来接着做原来的事。从上往下拿，拖把手调整顺序。\n列表里有哪块的超级团体战正在进行，就先去打：用游戏自己的战斗引擎模拟（和对战页的「计算」一样），换上胜率最高的队伍；最高胜率低于设定值，或连输太多场，这一小时就不打了。没有团体战时，去现在掉得出的地方刷野生掉落。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头。',
+        raids: '每章一场，不定时出现，每次一小时，有的还要特定天气。Boss 有时是异色，打赢异色 Boss 才掉异色石。出现时间和还要赢几场都是从存档推算的。加入列表后，由「追捕超级石」去打。',
         shNext: '每场野生战斗都有编号，编号决定这一场是不是异色、球能不能抓住。战斗打到一半重开或换章，编号不算用掉。',
         shList: '亮星：异色。暗星：要标题旁那种果子生效才是异色。右边是这一场选定的宝可梦。',
         shTargets: '下一只异色快到时，排在前面的目标优先。下面还可以给某一场单独选一只。',
@@ -400,7 +416,7 @@
       indoor: 'Indoors', other: 'Needs another time or weather', uncaught: 'Not caught', unknown: 'Unavailable',
       last: (s, n) => `Last target at step ${s}, ${n} to go`, lastHere: 'This is the last target step',
       noneAhead: 'No targets ahead', noneChapter: 'No targets here at this time and weather', noPicks: 'Click a Pokémon to target it',
-      autoLabel: 'Auto', modes: { off: 'Off', chapter: 'Targets', items: 'Items', queue: 'Queue' }, modeSteps: (n) => `Step ${n}`, modeShiny: 'Shiny',
+      autoLabel: 'Auto', modes: { off: 'Off', chapter: 'Targets', items: 'Items', queue: 'Queue' }, modeSteps: (n) => `Step ${n}`, modeShiny: 'Shiny', modeStones: 'Stones',
       modeTips: { off: 'No automatic moves', chapter: 'Replay the chapter after its last target', items: 'Replay the chapter after this run’s item steps', steps: (n) => `Replay the chapter after step ${n}`, queue: 'Hunt the Hunt tab’s queue across chapters' },
       modeStepA: 'Step', modeStepB: '', stepNum: 'Replay after this step', setTitle: 'Settings', setLang: 'Language', extra: 'Extra steps before a replay', extraUnit: '',
       setUpd: 'Auto update check', setVer: 'Version', setAuthor: 'Original author', setStar: 'Star it on GitHub', updOn: 'On', updOff: 'Off', updLatest: 'Up to date', updNotes: "What's new", updNow: 'Check now', updAsking: 'Checking…',
@@ -430,14 +446,28 @@
       qGotAll: (n) => `Caught ${n}! Queue done, heading back to the newest chapter`,
       qFarm: (n, c) => `Farming the ${n} · ${c}`, qFarmNow: (c) => `Drops now · ${c}`, qFarmActive: (c) => `Farming · ${c}`, qDropLeft: (n) => `${n} more wins`,
       qDropTip: (n, fam) => `${n} more wins against a wild ${fam} where and when it drops`, qDropLocked: 'Drops after the Kalos League',
-      qGotStone: (n, k) => `Got the ${n}! ${k} left in the queue`, qGotStoneAll: (n) => `Got the ${n}! Queue done, heading back to the newest chapter`,
+      qGotStone: (n, k) => `Got the ${n}! ${k} stones left`, qGotStoneAll: (n) => `Got the ${n}! Every stone in the list is found`,
+      stoneShinyName: (n) => `shiny ${n}`, stEmpty: 'No Mega Stone to get yet', stDone: 'Every stone in the list is found', stToDex: 'Add from the Pokédex’s Mega Stones',
+      stAuto: 'Hunt Mega Stones', stAutoTip: 'When a stone in the list can be had (its Mega Raid is up, or it drops somewhere now), takes over from the mode below to get it; once it is had or cannot be for now, goes back to what it was doing.',
+      raidMin: 'Mega Raid min. win rate', raidMinTip: 'Each Mega Raid is simulated as it comes up, and skipped when its best team wins less often than this',
+      raidWait: (n) => `${n}: the Mega Raid is not in Battles yet; waiting`,
+      raidSim: (n) => `${n}: working out the best team for its Mega Raid…`, raidSimWait: (n) => `${n}: waiting for the search under way in Battles`,
+      raidGo: (n, p) => `${n}: the best team wins ${p}%; put in, heading to the Mega Raid`,
+      raidWhy: (why, p, min) => ({ low: `the best team wins ${Math.round(p * 100)}%, under ${min}%`, sim: 'the search found nothing', team: 'the best team cannot go in', lost: 'too many losses' })[why] || '',
+      raidAside: (n, why) => `${n}: ${why}; skipping this hour`,
+      raidIn: (w, list) => `Mega Raid · ${w} · the game repeats it · ${list}`, raidWins: (n, k) => `${n}: ${k} more wins`,
+      raidOut: (n, k) => `Lost ${k} Mega Raid fights in a row for the ${n}; leaving for this hour`, raidLeave: (n) => `Nothing left to get from the ${n} Mega Raid; leaving`,
+      secRaids: 'Chapter Mega Raids', raidShort: 'Mega Raid', raidOff: 'They come up once Mega Evolution is open and the Kalos League won',
+      raidNow: (at) => `Up now · until ${at}`, raidNext: (at) => `Next ${at}`, raidNone: 'Not in the next 24 hours', raidLocked: (c) => `Comes up once you reach ${c}`, raidGone: 'Over (shiny stone found)',
+      raidFighting: 'Fighting', raidSkipped: (why) => `Skipped this hour: ${why}`, raidLeftK: (k, n) => `${k}: ${n} more wins`, raidGotK: (k) => `${k}: found`, raidNoK: (k) => `${k}: never`,
+      stoneKind: { normal: 'Normal', shiny: 'Shiny' },
       dexAdd: 'Queue', dexAddBase: 'Queue base', dexIn: 'Queued', cardAdd: 'Add to queue', cardIn: 'In queue',
       dexScope: 'Pokédex scope', dexNational: 'National', dexCurrent: 'Current region', dexOpen: 'Opened regions', dexLocked: 'not open', dexFilter: 'Status',
       dexAll: 'All statuses', dexMissing: 'Missing', dexHeld: 'Owned', dexLost: 'No longer owned', dexNever: 'Never registered', dexApart: 'In your other PC',
       dexType: 'Type', dexAllTypes: 'All types', dexForms: 'Forms', dexFormsTip: 'List other forms too', dexSearch: 'Search a name or number',
       dexReg: 'Registered', dexHeldN: (n) => `${n} owned`, dexListed: (n) => `${n} listed`, dexMons: 'Pokémon', dexStones: 'Mega Stones',
-      stoneGot: 'Found', stoneShiny: 'Shiny stone found', stoneShinyN: (n) => `${n} shiny`, stoneNoWay: 'No known way yet', stoneWay: 'Way to get it', stoneNone: 'No Mega Stone matches',
-      stoneMissing: 'Not found', stoneNoShiny: 'Shiny stone not found', stoneListed: (n) => `${n} listed`,
+      stoneGot: 'Found', stoneShiny: 'Shiny stone found', stoneNoWay: 'No known way yet', stoneWay: 'Way to get it', stoneNone: 'No Mega Stone matches',
+      stoneMissing: 'Not found', stoneListed: (n) => `${n} listed`,
       stoneWays: { all: 'All ways', drop: 'Wild drops', spot: 'Item spots', raid: 'Mega Raids', story: 'Story', under: 'Underground', tower: 'Battle Tower', nurse: 'Daycare', push: 'Coin Pusher' },
       dexVia: (n, how, own) => `Evolves from ${n} (${how})${own ? ` · own ${own}` : ''}`,
       dexNone: 'Nothing in this scope matches', dexNoRoute: 'No regular source in opened chapters; check the game Pokédex for special methods',
@@ -507,7 +537,7 @@
       shSeqLabel: 'Wild shinies ahead', shGap: (k) => `${k} ordinary`, shAbout: (s) => `in about ${s}`,
       shCatchBerry: (b) => `needs a ${b} first`, shCatchLack: (b) => `needs a ${b} first; none in the bag`, shCatchEat: (b) => `eats a ${b} in time`, shDrawEat: (b) => `eats a ${b} in time once picked`,
       shStepHere: (n, s, k) => (k > 0 ? `Shiny battle ${n} at step ${s}, ${k} to go` : `Shiny battle ${n} is at this step`), shNotRun: (n) => `Shiny battle ${n} is not on this run`, shShiny: 'Shiny',
-      shTargets: 'Shiny targets', shSearch: 'Search a Pokémon to target its shiny', shOwned: 'shiny owned', shAdd: 'Add',
+      shTargets: 'Shiny targets', shSearch: 'Search a Pokémon to target its shiny', shOwned: 'shiny owned', shHave: 'owned', shOwnedFam: (n) => `Shiny ${n} owned (same family: it evolves or breeds into this one)`, shAdd: 'Add',
       shAuto: 'Steer to shinies', shAutoTip: (a) => `Steer to shinies: when the next shiny is within ${a} wild battles, moves to a chapter where it lands on a target and restarts at the right moment (the game's auto capture must be on). When a berry is needed to catch it or make it appear, eats one in time.`,
       shAutoPick: 'Pick for me', shAutoPickTip: (a) => `Pick for me: when the next shiny is within ${a} wild battles, has no pick and lands on no target, picks the top-ranked one in Worth it that can be caught (never one needing a Cheri, Bluk, Nanab or Enigma Berry). Change or cancel it anytime.`,
       shCanBe: (n) => `What battle ${n} can catch`, shCanBeNone: (n) => `Battle ${n} catches nothing anywhere still in reach`, shWhenBerry: (b) => ` (with a ${b})`,
@@ -614,11 +644,13 @@
         route: 'Each cell is a step: gold holds a target, the green line is where the run replays, the star is the wild shiny battle, and the white frame is where you are. Tap a cell to see what it holds. In a League, all of its rooms show as one route.',
         mons: 'Click to target a Pokémon, again to drop it. Green dot: not caught yet; faded: you have it. With Auto on Targets, the chapter replays after the last target.',
         drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; items include bought ones and Mega Stones.',
-        auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s queue across chapters.\nExtra steps before a replay: Settings, top right.',
-        queue: 'Caught top to bottom; drag a row by its handle to reorder. It only goes where the Pokémon can be caught now. A Mega Stone wild Pokémon drop can be queued from the Pokédex’s Mega Stones too: it is farmed where it drops now. Set Auto to Queue to start.',
+        auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s Pokémon queue across chapters.\nWith Hunt Mega Stones on, a stone that can be had comes first; once it is found or out of reach for now, what was running goes on.\nExtra steps before a replay: Settings, top right.',
+        queue: 'Caught top to bottom; drag a row by its handle to reorder. It only goes where the Pokémon can be caught now. Set Auto to Queue to start. Mega Stones have their own hunt under Mega Stones.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
         dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. Gifts, fossils and trades are listed only. Click a row for every source.',
-        stones: 'Every Mega Stone in the game, with a search and filters for region, status and way; the region is its Pokémon’s. A ball by the name once you found it, a sparkle once you found the shiny one; the line below says how to get it, and a click on a row shows every way.\nA stone wild Pokémon drop can be queued; queued before the Kalos League, it is farmed once the League is won.',
+        stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A ball (normal) or a sparkle (shiny) marks the ones found; the line below says how to get it, a Mega Raid’s with the wins still to go, and a click on a row shows every way.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s Mega Stones; added before the Kalos League, it starts once the League is won.',
+        stoneHunt: 'With Hunt Mega Stones on, a stone in the list that can be had pauses Auto and is gone after; once it is found or out of reach for now, what was running goes on. Top to bottom; drag a row by its handle to reorder.\nA Mega Raid up now for any of them comes first: it is played out in the game’s own battle engine (as Work it out in Battles) and the best team put in; below the least win rate set here, or after too many losses in a row, it is left for the hour. With no raid up, the stone is farmed where it drops now.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops.',
+        raids: 'One per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. The times and wins to go are worked out from your save. Once added to the list, Hunt Mega Stones fights them.',
         shNext: 'Every wild battle gets a number, and the number decides whether it is shiny and whether the ball holds. Leaving mid-battle doesn’t use the number up.',
         shList: 'Bright star: shiny. Dim star: shiny only with the berry named in the header working. On the right: the Pokémon picked for that battle.',
         shTargets: 'When a shiny is near, earlier targets go first. Below, you can also pick one for a single battle.',
@@ -653,9 +685,9 @@
   const clampExtra = (v, d) => { const n = Math.floor(+v); return Number.isFinite(n) ? Math.max(0, Math.min(20, n)) : d; };
   const clampStep = (v, d) => { const n = Math.floor(+v); return Number.isFinite(n) ? Math.max(1, Math.min(99, n)) : d; };
   const idList = (v) => (Array.isArray(v) ? v.map(Number).filter((n) => Number.isInteger(n) && n > 0) : []);
-  // A queued Mega Stone (gem) keeps its Mega as its id
+  // A queued Mega Stone (gem) keeps its Mega as its id; shiny marks the shiny stone
   const queueList = (v) => (Array.isArray(v) ? v.flatMap((e) => (e && typeof e === 'object'
-    ? (Number.isInteger(+e.id) && +e.id > 0 && typeof e.reg === 'string' ? [{ id: +e.id, reg: e.reg, ...(typeof e.gem === 'string' && /^[\w-]{1,40}$/.test(e.gem) && { gem: e.gem }) }] : [])
+    ? (Number.isInteger(+e.id) && +e.id > 0 && typeof e.reg === 'string' ? [{ id: +e.id, reg: e.reg, ...(typeof e.gem === 'string' && /^[\w-]{1,40}$/.test(e.gem) && { gem: e.gem, ...(e.shiny === true && { shiny: true }) }) }] : [])
     : (Number.isInteger(+e) && +e > 0 ? [+e] : []))) : []);
   const gameLang = (() => { try { return localStorage.getItem('pokecatch.lang'); } catch { return null; } })();
   const defaultLang = /^zh/.test(gameLang || navigator.language) ? 'zh' : 'en';
@@ -683,6 +715,15 @@
   // in this page
   let dexView = oneOf(store.get('dexView', 'mons'), ['mons', 'stones'], 'mons');
   let stoneScope = 'national', stoneFilter = 'all', stoneWay = 'all', stoneQuery = '', stonePage = 0, stoneOpen = null;
+  // The stones listed: the normal ones or the shiny ones, each with its own count, status and button
+  let stoneKind = oneOf(store.get('stoneKind', 'normal'), ['normal', 'shiny'], 'normal');
+  // The hunt tab shows the Pokémon to hunt or the Mega Stones. The stone hunt (its switch) takes over from the mode in
+  // place while a queued stone can be had, and hands back once it is had or cannot be for now; a chapter's Mega Raid is
+  // fought only by a team its search gives at least raidMin percent of wins
+  let huntView = oneOf(store.get('huntView', 'mons'), ['mons', 'stones'], 'mons');
+  let stoneAuto = store.get('stoneAuto', false) === true;
+  const clampPct = (v, d) => { const n = Math.round(+v); return Number.isFinite(n) ? Math.max(5, Math.min(95, n)) : d; };
+  let raidMin = clampPct(store.get('raidMin', 30), 30);
   // Species whose wild shiny the landing steers to, and its switch
   let shinyPicks = new Set(idList(store.get('shinyPicks', [])));
   let shinyAuto = store.get('shinyAuto', false) === true;
@@ -1511,9 +1552,11 @@
   }
   // Ordinary species follow the live game Pokédex, not historical capture stamps, on the side of the entry's region
   // during an expedition (ownedIn). Lost forms become pending again.
-  // A roamer can only be caught once; never try to recatch one that was released. A Mega Stone is done once found.
-  const isDone = (e) => (e.gem ? gemFound(e.gem) : isRoamer(e.id) ? roamInfo(e.id).caught : ownedIn(e.id, e.reg));
+  // A roamer can only be caught once; never try to recatch one that was released. A Mega Stone is done once found, the
+  // shiny one as the shiny.
+  const isDone = (e) => (e.gem ? gemFound(e.gem, !!e.shiny) : isRoamer(e.id) ? roamInfo(e.id).caught : ownedIn(e.id, e.reg));
   const inQueue = (id) => queue.some((e) => e.id === id && !e.gem);
+  const stoneQueued = (gem, shiny) => queue.some((e) => e.gem === gem && !!e.shiny === shiny);
   // The stone a queued Mega id stands for
   const queueGem = (id) => queue.find((e) => e.id === id && e.gem)?.gem || null;
   // Prefer the current region when it has a source; otherwise use the best open-region source.
@@ -1925,11 +1968,11 @@
     }
   }
   const pendingQueue = () => queue.filter((e) => !isDone(e));
-  const qKey = (e) => e.id + ':' + e.reg;
+  const qKey = (e) => (e.gem ? `${e.gem}${e.shiny ? '*' : ''}:${e.reg}` : e.id + ':' + e.reg);
   // An entry's spots: where a Mega Stone drops, where a roamer is, where a species is met
   const entrySpots = (e) => (!regionOpen(e.reg) ? [] : e.gem ? dropSpots(e.gem, e.reg) : isRoamer(e.id) ? roamSpots(e.id) : spotIndex(e.reg).get(e.id) || []);
-  // An entry's name, and a target's: a Mega Stone by its own
-  const qName = (e) => (e.gem ? tr(itemName(e.gem)) : rawName(e.id));
+  // An entry's name, and a target's: a Mega Stone by its own, the shiny one marked
+  const qName = (e) => (e.gem ? (e.shiny ? T().stoneShinyName(tr(itemName(e.gem))) : tr(itemName(e.gem))) : rawName(e.id));
   const targetName = (id) => qName({ id, gem: queueGem(id) });
   const skipUntil = new Map();   // `${id}:${ch}` -> time; set when a chapter keeps giving runs without the target
   // Battles one run costs when it replays `upto` battles in: the extra steps after the target and the restart itself
@@ -1984,13 +2027,16 @@
     saveQueue(); // Cancel a delayed move chosen for the old priority order.
   }
 
-  // The first entry, in queue order, that can be caught somewhere right now, in any region you can enter.
+  // The first entry, in queue order, that can be caught somewhere right now, in any region you can enter: of the
+  // Pokémon, or (stones) of the Mega Stones, where a chapter's Mega Raid up now for a stone it can give comes first, as it
+  // is up for that hour only.
   // The game swaps wallets and teams only across the two sides of an unfinished new-region expedition (S.link).
-  function queuePlan() {
-    const entries = pendingQueue().filter((e) => regionOpen(e.reg));
+  function queuePlan(stones = false) {
+    const entries = pendingQueue().filter((e) => !!e.gem === stones && regionOpen(e.reg));
     const idx = new Map();   // qKey -> spots
     if (!entries.length) return { entries, idx, pick: null };
     for (const e of entries) idx.set(qKey(e), entrySpots(e));
+    if (stones) for (const e of entries) { const pick = raidPick(e); if (pick) return { entries, idx, pick }; }
     // The game's auto capture only gates regular encounters; it always throws at a roamer or in a legend zone, and a
     // stone drops whether a ball is thrown or not
     const capOn = ADV().capture?.on !== false;
@@ -2003,7 +2049,7 @@
         continue;
       }
       const spot = pickSpot(spots, entries.filter((o) => o !== e).map(live), ADV().chapter);
-      return { entries, idx, pick: { id, reg, ch: spot.ch, ph: spot.ph || null, zone: null, chance: spot.chance ?? 1, ...(e.gem && { gem: e.gem }) } };
+      return { entries, idx, pick: { id, reg, ch: spot.ch, ph: spot.ph || null, zone: null, chance: spot.chance ?? 1, ...(e.gem && { gem: e.gem, ...(e.shiny && { shiny: true }) }) } };
     }
     return { entries, idx, pick: null };
   }
@@ -2075,15 +2121,15 @@
     dropCache.map.set(key, out);
     return out;
   }
-  // The battles still to win where and when it drops before the stone (its normal one) falls, as the game's rolls fall;
-  // the stones the drop can give change as it gives them. null when it cannot be told.
+  // The battles still to win where and when it drops before the stone (of the kind asked) falls, as the game's rolls
+  // fall; the stones the drop can give change as it gives them. null when it cannot be told.
   const leftCache = new Map();
-  function dropLeft(gem) {
+  function dropLeft(gem, want = false) {
     const d = dropOf(gem), G = NS.Game;
-    if (!d || gemFound(gem) || typeof G.fixedRoll !== 'function') return null;
+    if (!d || gemFound(gem, want) || typeof G.fixedRoll !== 'function') return null;
     const tag = d.tag || d.gem, rate = +d.rate || 0, gems = [].concat(d.gem), first = NS.Mega?.SHINY_FIRST ?? 0.1;
     const n0 = Math.max(0, Math.floor(+G.S.mega?.n?.[tag] || 0)), got = gems.map((k) => [gemFound(k), gemFound(k, true)]);
-    const key = [gem, n0, got.flat().map(Number).join('')].join('|');
+    const key = [gem, want, n0, got.flat().map(Number).join('')].join('|');
     if (leftCache.has(key)) return leftCache.get(key);
     let out = null;
     try {
@@ -2094,7 +2140,7 @@
         const k = left[Math.min(left.length - 1, Math.floor(G.fixedRoll('gem:' + tag, n, 1) * left.length))], f = got[gems.indexOf(k)];
         const shiny = f[0] ? true : f[1] ? false : G.fixedRoll('gem:' + tag, n, 2) < first;
         f[shiny ? 1 : 0] = true;
-        if (k === gem && !shiny) { out = n - n0 + 1; break; }
+        if (k === gem && shiny === want) { out = n - n0 + 1; break; }
       }
     } catch {}
     if (leftCache.size > 50) leftCache.clear();
@@ -2116,16 +2162,100 @@
     }
     return best?.key ?? null;
   }
-  // Queued under its Mega's id while not found
-  function enqueueStone(gem) {
+  // Whether the stone hunt can go for that kind of a stone: not found, and dropped in an open region or given by its
+  // chapter's Mega Raid
+  const stoneCan = (gem, shiny) => !gemFound(gem, shiny) && (stoneReg(gem) != null || raidGives(gem, shiny));
+  // Queued under its Mega's id while not found, the shiny one apart: in the region where it drops, else in its Mega
+  // Raid's
+  function enqueueStone(gem, shiny = false) {
     if (!NS || !ADV()) return false;
     const mega = (NS.MEGA_GEMS || []).find((g) => g.key === gem)?.mega;
-    if (!Number.isInteger(mega) || gemFound(gem) || queue.some((e) => e.gem === gem)) return false;
-    const reg = stoneReg(gem);
+    if (!Number.isInteger(mega) || gemFound(gem, shiny) || stoneQueued(gem, shiny)) return false;
+    const reg = stoneReg(gem) ?? (raidGives(gem, shiny) ? raidOf(gem).reg : null);
     if (!reg) return false;
-    queue.push({ id: mega, reg, gem });
+    queue.push({ id: mega, reg, gem, ...(shiny && { shiny: true }) });
     sortQueue();
     return true;
+  }
+
+  // ---------- Mega Raids of the chapters (game v0.6.1) ----------
+  // Once Mega Evolution is open and the Kalos League won (dropsOn), each raid of MegaChapters.RAIDS comes up on its
+  // chapter's step for one weather slot (an hour) now and then, once that chapter is reached: the game counts the slots
+  // back from one, up to 16, where WEATHER.chance('mraid:'+key, slot) falls under MEGA_CHAPTER.EVENT, and the raid is up
+  // when that count is odd. One bound to a weather (when) is up only in it: the slot puts that weather on the step,
+  // unless the chapter's own weather or a roamer's holds the step then, as the game's forecast (WEATHER.hours) shows.
+  // The raid that only gives its shiny stone (shiny) is gone once that stone is found. Each win moves the raid's count
+  // (S.mega.r[key]) on, and the count fixes the fight: fixedRoll('mraid:'+key, count, 0) under MEGA_CHAPTER.SHINY makes
+  // the boss shiny (that raid's always is), and fixedRoll(…, count, 1) under its stone rate (MEGA_CHAPTER.GEM unless its
+  // own) drops the stone of the boss's kind, unless that one is found already. So the wins still to go for either stone
+  // are known. Read only: the module's getters set up the save's Mega records, so they are not called on the save
+  // (btFights asks them on a copy).
+  const RAID_SCAN = 20000;
+  const MC = () => { try { return NS.MegaChapters || null; } catch { return null; } };
+  const raidOf = (gem) => { try { return (MC()?.RAIDS || []).find((r) => r.key === gem) || null; } catch { return null; } };
+  const raidCount = (gem) => { try { return Math.max(0, Math.floor(+NS.Game.S.mega?.r?.[gem] || 0)); } catch { return 0; } };
+  // Whether the raid gives that kind of its stone: the shiny raid only the shiny one
+  const raidGives = (gem, shiny) => { const r = raidOf(gem); return !!r && (shiny || !r.shiny); };
+  // The wins still to go before the raid drops that kind of its stone; null when it gives none of that kind, that one
+  // is found, or it cannot be told
+  const raidLeftCache = new Map();
+  function raidLeft(gem, shiny) {
+    const r = raidOf(gem), G = NS.Game, C = NS.CONFIG?.MEGA_CHAPTER || {};
+    if (!raidGives(gem, shiny) || gemFound(gem, shiny) || typeof G.fixedRoll !== 'function') return null;
+    const rate = +(r.gem ?? C.GEM) || 0, sr = +C.SHINY || 0, n0 = raidCount(gem), key = `${gem}|${shiny}|${n0}`;
+    if (raidLeftCache.has(key)) return raidLeftCache.get(key);
+    let out = null;
+    try {
+      for (let n = n0; n < n0 + RAID_SCAN && rate > 0; n++) {
+        if ((!!r.shiny || G.fixedRoll('mraid:' + gem, n, 0) < sr) === shiny && G.fixedRoll('mraid:' + gem, n, 1) < rate) { out = n - n0 + 1; break; }
+      }
+    } catch {}
+    if (raidLeftCache.size > 50) raidLeftCache.clear();
+    raidLeftCache.set(key, out);
+    return out;
+  }
+  // Whether the raid's slot is on, as the game counts it
+  function raidOnAt(gem, slot) {
+    const W = NS.WEATHER, ev = +NS.CONFIG?.MEGA_CHAPTER?.EVENT || 0;
+    let k = 0;
+    while (k < 16 && W.chance('mraid:' + gem, slot - k) < ev) k++;
+    return k % 2 === 1;
+  }
+  // The raid's hours within the next 24, the one up now first ({ at, until, now }, on the game's clock); none while it
+  // cannot come up. Kept for the slot.
+  let raidTimeCache = { stamp: '', map: new Map() };
+  function raidTimes(gem) {
+    const r = raidOf(gem), M = MC(), adv = ADV();
+    if (!r || !M || typeof NS.WEATHER?.chance !== 'function' || !dropsOn() || (r.shiny && gemFound(gem, true))) return [];
+    const ms = Math.max(60000, +NS.CONFIG?.WEATHER?.SLOT_MS || HOUR), now = gameNow(), s0 = Math.floor(now / ms), stamp = `${s0}|${adv.unlocked | 0}`;
+    if (raidTimeCache.stamp !== stamp) raidTimeCache = { stamp, map: new Map() };
+    if (raidTimeCache.map.has(gem)) return raidTimeCache.map.get(gem);
+    const out = [];
+    try {
+      const ch = M.chapterOf(gem), node = M.node(gem);
+      if (Number.isInteger(ch) && ch >= 0 && ch <= (adv.unlocked ?? -1) && node) {
+        const wx = r.when ? stepForecast(ch, node) : null;
+        for (let i = 0; i < 24; i++) {
+          const at = (s0 + i) * ms;
+          if (raidOnAt(gem, s0 + i) && (!r.when || weatherIn(wx, Math.max(now, at)) === r.when)) out.push({ at: Math.max(now, at), until: at + ms, now: i === 0 });
+        }
+      }
+    } catch {}
+    raidTimeCache.map.set(gem, out);
+    return out;
+  }
+  const raidUp = (gem) => (raidTimes(gem)[0]?.now ? raidTimes(gem)[0] : null);
+  // A raid the stone hunt set aside for the rest of its hour, and why: its best team wins too few (low, with p the
+  // share), its search did not work out (sim), its team could not go in (team) or it kept losing (lost)
+  const raidSkip = new Map();   // gem -> { until, why, p }
+  const raidSkipped = (gem) => { const s = raidSkip.get(gem); return s && s.until > gameNow() ? s : null; };
+  // A queued stone's raid as the stone hunt's pick: up now, giving that kind, not set aside
+  function raidPick(e) {
+    const up = e.gem && raidLeft(e.gem, !!e.shiny) != null ? raidUp(e.gem) : null;
+    if (!up || raidSkipped(e.gem)) return null;
+    let zone = null;
+    try { zone = MC().zoneId(e.gem); } catch {}
+    return Number.isInteger(zone) ? { id: e.id, reg: e.reg, ch: null, ph: null, zone, gem: e.gem, ...(e.shiny && { shiny: true }), raid: e.gem, until: up.until } : null;
   }
 
   // ---------- Roaming legendaries ----------
@@ -2311,9 +2441,17 @@
   const itemPaused = (ch) => itemEmpty?.ch === ch && itemEmpty.count >= ITEM_EMPTY_RUNS;
   // The queue takes over from chapter replays, which follow targets, item steps or a set step
   const autoMode = () => (qauto ? 'queue' : itemAuto ? 'items' : stepAuto ? 'steps' : auto ? 'chapter' : null);
-  // While shiny landing holds a run or moves for a shiny, every other mode waits; after it, and after the queue, going
-  // back to the chapter they left comes first
-  const moveMode = () => (landing ? 'shiny' : homeDue() ? 'back' : autoMode());
+  // While shiny landing holds a run or moves for a shiny, every other mode waits; then the stone hunt, while a queued
+  // stone can be had now; after them, and after the queue, going back to the chapter they left comes first
+  const moveMode = () => (landing ? 'shiny' : stoneDue() ? 'stones' : homeDue() ? 'back' : autoMode());
+  // The stone hunt holds a Mega Raid it went into; outside events, zones, Leagues and towers it takes over while its
+  // switch is on and a queued stone can be had now
+  function stoneDue() {
+    const adv = ADV();
+    if (!adv) return false;
+    if (zoneRun?.raid && ownZone(adv)) return true;
+    return stoneAuto && !special(adv) && !!queuePlan(true).pick;
+  }
   function canAutomate() {
     if (!rulesAccepted) return false;
     const adv = ADV(), catchUp = NS?.CatchUp, mode = moveMode();
@@ -2324,10 +2462,10 @@
     const b = adv.battle;
     if (b?.horde && !(mode === 'shiny' && landing?.live && b.enemies?.some((e) => e?.shiny && e.hp > 0))) return false;
     if (mode === 'shiny') return shinyAuto && !special(adv);
-    if (mode === 'back') return !special(adv) || ownZone(adv);
+    if (mode === 'back' || mode === 'stones') return !special(adv) || ownZone(adv);
     // Inside an event, League, tower or legend zone nothing moves, except the queue leaving a zone it went into
     if (special(adv)) return mode === 'queue' && ownZone(adv);
-    if (mode === 'queue') return adv.capture?.on !== false || !!queuePlan().pick || (dropsOn() && pendingQueue().some((e) => e.gem && regionOpen(e.reg)));
+    if (mode === 'queue') return adv.capture?.on !== false || !!queuePlan().pick;
     if (mode === 'items') return itemRoutes(adv.chapter).length > 0 && !itemPaused(adv.chapter);
     if (mode === 'steps') return true;
     return !pausedByGuard && picks.size > 0;
@@ -2341,8 +2479,8 @@
     else NS.Screens.adventure.restartChapter(ch);
     return true;
   }
-  // The map's fight call for a legend zone, only while the game calls the zone open: the same call would also open a
-  // wall inscription, which is yours to read
+  // The map's fight call for a legend zone or a chapter's Mega Raid, only while the game calls the zone open: the same
+  // call would also open a wall inscription, which is yours to read
   function enterZone(id) {
     const L = LZ(), z = L?.get(id);
     if (!z || L.state(z) !== 'open') return false;
@@ -2350,6 +2488,8 @@
     const adv = ADV(), zone = adv.zone;
     if (zone?.id !== id || zone.riddle || zone.elite) return false;
     zoneRun = { ref: zone, zone: id, foe: zone.foe, back: Number.isInteger(zone.back) ? zone.back : adv.chapter, where: zoneName(z), nodes: adv.nodes, lost: 0, tries: legTries(zone.foe) };
+    const mch = zone.mch || z.mch;
+    if (mch) Object.assign(zoneRun, { raid: mch, wins: raidCount(mch), most: raidMost(raidGo?.gem === mch ? raidGo.p : null) });
     return true;
   }
   function schedule(kind, ch, stillValid) {
@@ -2363,7 +2503,7 @@
         const adv = ADV();
         if (!canAutomate() || moveMode() !== mode || adv.nodes !== nodes || adv.chapter !== chapter || !stillValid()) return;
         if (!moveTo(kind, ch)) return;
-        if (mode === 'shiny' || mode === 'queue') noteHome(chapter, mode);
+        if (mode === 'shiny' || mode === 'queue' || mode === 'stones') noteHome(chapter, mode);
         replays++;
         lastSwitch = Date.now();
       } catch {}
@@ -2372,29 +2512,30 @@
   const cancelQueued = () => { clearTimeout(queued); queued = null; };
 
   // ---------- Back to the chapter you were on ----------
-  // A chapter mode replays the chapter in front of it, and steering moves elsewhere for its own ends. Left there, the
-  // mode would replay that chapter from then on, its run never ending for the game's ↻ loop to take you back. So the
-  // chapter steering left is kept: { ch, to, runs, sw, who }, to being where you are while away. It follows steering's
-  // moves and the game moving on at the end of a run (adv.runs counts those, a move by hand does not). Once steering
-  // lets go, the move back comes first; steering on its own also goes back. The queue picks its chapters and keeps
-  // none. A move by hand, or another mode, drops it: the modes work where you are.
+  // A chapter mode replays the chapter in front of it, and steering and the stone hunt move elsewhere for their own
+  // ends. Left there, the mode would replay that chapter from then on, its run never ending for the game's ↻ loop to
+  // take you back. So the chapter they left is kept: { ch, to, runs, sw, who, by }, to being where you are while away,
+  // by marking a stone hunt's. It follows their moves and the game moving on at the end of a run (adv.runs counts
+  // those, a move by hand does not). Once they let go, the move back comes first; either on its own also goes back. The
+  // queue picks its chapters and keeps none, nor does the stone hunt under it. A move by hand, or another mode, drops
+  // it: the modes work where you are.
   let landHome = store.get('landHome', null);
   const chapterSwitch = () => (itemAuto ? 'items' : stepAuto ? 'steps' : auto ? 'chapter' : null);
   const homeWho = () => !!landHome && Number.isInteger(landHome.ch) && landHome.who === trainerKey();
-  const homeOwned = () => (landHome.sw ?? null) === chapterSwitch() && !!(landHome.sw || shinyAuto);
+  const homeOwned = () => (landHome.sw ?? null) === chapterSwitch() && !!(landHome.sw || (landHome.by === 'stones' ? stoneAuto : shinyAuto));
   const homeDue = () => homeWho() && homeOwned() && !qauto && ADV()?.chapter === landHome.to;
   function setHome(h) {
     landHome = h;
     if (h) store.set('landHome', h); else store.del('landHome');
   }
-  // After a move steering made from chapter `from`: to another chapter, or into a legend zone, which keeps its chapter.
-  // A chain of moves keeps the first chapter left; a queue move drops it.
+  // After a move steering or the stone hunt made from chapter `from`: to another chapter, or into a zone, which keeps
+  // its chapter. A chain of moves keeps the first chapter left; a queue move drops it.
   function noteHome(from, mode) {
     const adv = ADV(), zone = !!adv.zone;
     if (adv.chapter === from && !zone) return;
-    if (mode === 'queue') { setHome(null); return; }
+    if (mode === 'queue' || (mode === 'stones' && qauto)) { setHome(null); return; }
     const ch = homeWho() && landHome.to === from ? landHome.ch : from;
-    setHome(ch === adv.chapter && !zone ? null : { ch, to: adv.chapter, runs: adv.runs | 0, sw: chapterSwitch(), who: trainerKey() });
+    setHome(ch === adv.chapter && !zone ? null : { ch, to: adv.chapter, runs: adv.runs | 0, sw: chapterSwitch(), who: trainerKey(), ...(mode === 'stones' && { by: 'stones' }) });
   }
   function normHome() {
     const h = landHome, adv = ADV();
@@ -2462,22 +2603,26 @@
     schedule('restart', lg ? lg.first : ch, () => { const a = ADV(); return a.nodes === nodes && a.chapter === ch && off + Math.max(0, a.node | 0) > stepReplayAt(nodes); });
   }
 
-  function queueTick() {
+  // The queue's Pokémon, or (stones) the stone hunt's Mega Stones: a chapter where one is met or drops, a legend zone,
+  // or a chapter's Mega Raid (raidTick)
+  function queueTick(stones = false) {
     const adv = ADV();
-    if (!qauto) return;
+    if (!stones && !qauto) return;
     if (adv.paused) { cancelQueued(); status = T().gamePaused; return; }
     if (zoneRun && !ownZone(adv)) zoneRun = null;   // its zone ended: a catch, a shut window or a move away
     if (zoneRun) { zoneTick(adv); return; }
     if (special(adv)) { cancelQueued(); status = T().special; return; }
-    const plan = queuePlan();
+    const plan = queuePlan(stones);
+    if (plan.pick?.raid) { raidTick(plan.pick); return; }
     if (!plan.pick) queueEmpty = null;
     const frontier = frontierChapter();
     if (adv.chapter !== frontier || !plan.pick || plan.pick.ch === adv.chapter) frontWait = null;
-    // With the game's auto capture off, only roamers and legend zones can still be caught, and Mega Stones still drop
-    if (!plan.pick && adv.capture?.on === false && !(dropsOn() && plan.entries.some((e) => e.gem))) { cancelQueued(); status = T().qCaptureOff; return; }
+    // With the game's auto capture off, only roamers and legend zones can still be caught
+    if (!plan.pick && !stones && adv.capture?.on === false) { cancelQueued(); status = T().qCaptureOff; return; }
+    if (!plan.pick && stones) { cancelQueued(); return; }   // the stone hunt has let go (stoneDue)
     if (!plan.pick) {
       // Nothing catchable now: push the newest chapter, in whichever region, and name the entry due next
-      const left = pendingQueue().length, next = left ? soonest(plan) : null;
+      const left = pendingQueue().filter((e) => !e.gem).length, next = left ? soonest(plan) : null;
       status = !left ? T().qAllDone : next ? T().qIdleNext(qName(next), fmtAt(next.at)) : T().qIdle;
       if (adv.chapter !== frontier && !NS.STORY.CHAPTERS[frontier]?.league && Date.now() - lastSwitch > 15000) schedule('go', frontier, () =>
         frontierChapter() === frontier && !queuePlan().pick);
@@ -2499,7 +2644,7 @@
       status = zone != null ? T().qZoneGo(name, zoneName(zoneFor(id))) : hunting(ch);
       if (Date.now() - lastSwitch < 15000) return;
       schedule(zone != null ? 'zone' : 'go', zone ?? ch, () => {
-        const a = ADV(), next = queuePlan().pick;
+        const a = ADV(), next = queuePlan(stones).pick;
         const latest = frontierChapter();
         const midRun = a.chapter === latest && (a.node | 0) > 0 && (!frontWait || frontWait === a.nodes);
         return next?.id === id && next.reg === reg && next.ch === ch && next.zone === zone && !midRun;
@@ -2515,7 +2660,7 @@
     if (r.cur <= after) return;
     const nodes = r.nodes;
     schedule('restart', ch, () => {
-      const a = ADV(), fresh = queuePlan();
+      const a = ADV(), fresh = queuePlan(stones);
       if (a.nodes !== nodes || a.chapter !== ch || fresh.pick?.id !== id || fresh.pick.ch !== ch || queueEmpty !== guard) return false;
       const rr = runInfo(queueTargetsIn(fresh, ch));
       if (rr.cur <= replayAt(rr)) return false;
@@ -2528,7 +2673,9 @@
   // legendary was lost. After ZONE_LOSSES lost runs in a row, go back to the chapter the zone came from and leave that
   // Pokémon until queue hunting is switched off and on again.
   function zoneTick(adv) {
-    const run = zoneRun, name = rawName(run.foe);
+    const run = zoneRun;
+    if (run.raid) { raidRunTick(adv, run); return; }
+    const name = rawName(run.foe);
     if (!inQueue(run.foe)) {
       status = T().qZoneRemoved(name);
       schedule('go', run.back, () => zoneRun === run && ownZone(ADV()) && !inQueue(run.foe));
@@ -2546,6 +2693,94 @@
       zoneLost.add(run.foe);
       return true;
     });
+  }
+
+  // ---------- The stone hunt in a chapter's Mega Raid ----------
+  // A queued stone's raid up now: the Battles search works out its best team on a copy of the save, as its button does
+  // (btCompute, one search at a time, so one under way is waited for). When that team wins at least raidMin percent of
+  // the search's fights it goes in as the raid's own team (btApply), and the hunt goes into the raid. Else the raid is
+  // set aside for the rest of its hour, as when its search does not work out or twice finds a team that cannot go in.
+  let raidGo = null;   // { gem, until, key, before, tries, p }: the raid being made ready, for its hour
+  function raidTick(pick) {
+    const t = T(), gem = pick.raid, name = qName(pick);
+    const aside = (why, p = null) => {
+      raidSkip.set(gem, { until: pick.until, why, p });
+      raidGo = null; cancelQueued();
+      status = t.raidAside(name, t.raidWhy(why, p, raidMin));
+    };
+    const f = btFights().find((x) => x.kind === 'mch' && x.mch === gem);
+    if (!f) { cancelQueued(); status = t.raidWait(name); return; }
+    if (raidGo?.gem !== gem || raidGo.until !== pick.until) raidGo = { gem, until: pick.until, key: null, before: null, tries: 0, p: null };
+    const r = btRes[f.key];
+    if (raidGo.key !== f.key || r === raidGo.before) {
+      cancelQueued();
+      if (btJob) { status = btJob.key === f.key ? t.raidSim(name) : t.raidSimWait(name); return; }
+      if (raidGo.tries >= 2) { aside('sim'); return; }
+      Object.assign(raidGo, { key: f.key, before: r, tries: raidGo.tries + 1 });
+      status = t.raidSim(name);
+      btCompute(f.key);
+      return;
+    }
+    if (!r?.best || r.update || r.failed || r.none || r.shut) { aside('sim'); return; }
+    const p = r.best.n ? r.best.wins / r.best.n : 0;
+    raidGo.p = p;
+    if (p * 100 < raidMin) { aside('low', p); return; }
+    const held = btHeld(f), uids = r.best.uids;
+    if ((held.length !== uids.length || held.some((u, i) => u !== uids[i])) && !btApply(f.key, 'best')) {
+      // A member gone or changed since the search: search again, once
+      raidGo.key = null;
+      if (raidGo.tries >= 2) aside('team');
+      return;
+    }
+    status = t.raidGo(name, Math.round(p * 100));
+    schedule('zone', pick.zone, () => stoneAuto && queuePlan(true).pick?.raid === gem);
+  }
+  // Fights in a row a raid's team may lose before the hunt leaves: as many as a team winning p of them loses only once
+  // in a hundred times, at least ZONE_LOSSES
+  const raidMost = (p) => (p > 0 && p < 1 ? Math.max(ZONE_LOSSES, Math.ceil(Math.log(0.01) / Math.log(1 - p))) : ZONE_LOSSES);
+  // In a raid the stone hunt went into. The game fights it again, win or lose, while it is up, then goes back to the
+  // chapter it came from by itself. The hunt leaves earlier once no stone it is after is left there (found, out of the
+  // queue, or the hunt switched off), or once the team has lost run.most fights in a row, setting the raid aside for the
+  // rest of its hour.
+  function raidRunTick(adv, run) {
+    const t = T(), gem = run.raid, want = () => (stoneAuto ? pendingQueue().filter((e) => e.gem === gem && raidLeft(gem, !!e.shiny) != null) : []);
+    const left = want();
+    if (!left.length) {
+      status = t.raidLeave(tr(itemName(gem)));
+      schedule('go', run.back, () => zoneRun === run && ownZone(ADV()) && !want().length);
+      return;
+    }
+    if (adv.nodes !== run.nodes) {
+      const w = raidCount(gem);
+      run.lost = w > run.wins ? 0 : run.lost + 1;
+      run.wins = w; run.nodes = adv.nodes;
+    }
+    if (run.lost < run.most) {
+      cancelQueued();
+      status = t.raidIn(run.where, left.map((e) => t.raidWins(qName(e), raidLeft(gem, !!e.shiny))).join(' · '));
+      return;
+    }
+    status = t.raidOut(tr(itemName(gem)), run.lost);
+    schedule('go', run.back, () => {
+      if (zoneRun !== run || !ownZone(ADV())) return false;
+      raidSkip.set(gem, { until: raidUp(gem)?.until ?? gameNow() + HOUR, why: 'lost' });
+      return true;
+    });
+  }
+  // The stone hunt's switch: either way the raids set aside are tried again
+  function setStoneAuto(on) {
+    if (stoneAuto === on) return;
+    stoneAuto = on;
+    store.set('stoneAuto', on);
+    cancelQueued(); raidSkip.clear(); raidGo = null; notice = '';
+    syncControls();
+    tick(true);
+  }
+  // A lower share tries again the raids set aside for winning too few
+  function setRaidMin(v) {
+    raidMin = clampPct(v, raidMin);
+    store.set('raidMin', raidMin);
+    for (const [k, s] of raidSkip) if (s.why === 'low' && s.p * 100 >= raidMin) raidSkip.delete(k);
   }
 
   // ---------- Wild shinies (game v0.6.1) ----------
@@ -3386,9 +3621,11 @@
       if (later && !draws.length) take(shinyLines(ahead = shinyLater(n, mult).filter((x) => x.ok || x.berry)));
     }
     const worth = lines.filter((x) => x.target != null || x.rec || x.rare || x.base === pick);
+    // A shiny held, its own or its family's, sorts after one not held
+    const heldMemo = new Map(), held = (x) => { if (!heldMemo.has(x)) heldMemo.set(x, shinyHeld(x) ? 1 : 0); return heldMemo.get(x); };
     const rows = (all ? lines : worth).sort((a, b) => (b.base === pick) - (a.base === pick)
       || (a.target ?? 1e9) - (b.target ?? 1e9) || (a.rec?.rank ?? 1e9) - (b.rec?.rank ?? 1e9) || b.rare - a.rare
-      || shinyOwned(a.id) - shinyOwned(b.id) || (a.draws?.length || 0) - (b.draws?.length || 0) || (a.at ?? 0) - (b.at ?? 0)
+      || held(a.id) - held(b.id) || (a.draws?.length || 0) - (b.draws?.length || 0) || (a.at ?? 0) - (b.at ?? 0)
       || b.ok - a.ok || b.p - a.p || a.id - b.id);
     return { rows, opts, ahead, worth: worth.length, all: lines.length, pick };
   }
@@ -3457,14 +3694,33 @@
     }
     if (moved) store.set('shinyPicks', [...shinyPicks]);
   }
-  // A shiny of the species, or of a lower form that evolves into it, held now (the game's Pokédex: caught, not lost)
-  function shinyHeld(id) {
-    if (shinyOwned(id)) return true;
-    for (let link = evoLink(id), n = 0; link && n < 4; link = evoLink(link.from), n++) if (shinyOwned(link.from)) return true;
-    return false;
+  // The shiny held now (the game's Pokédex: caught, not lost) that stands for a species': its own, else one of its
+  // evolution family's, all that share its first form by the game's pre-evolutions (Game.PREVO) or its lower forms: a
+  // lower one evolves into it, a higher one breeds the eggs it hatches from. null without.
+  let famIndex = null;
+  function familyOf(id) {
+    const G = NS.Game;
+    if (!famIndex?.size) {
+      famIndex = new Map();
+      for (const k of new Set([...Object.keys(G.DEX || {}), ...Object.keys(G.PREVO || {})])) {
+        const i = +k;
+        if (!Number.isInteger(i) || i <= 0) continue;
+        const r = eggRoot(i);
+        if (!famIndex.has(r)) famIndex.set(r, []);
+        famIndex.get(r).push(i);
+      }
+    }
+    return famIndex.get(eggRoot(id)) || [];
   }
+  function shinyFamilyHeld(id) {
+    if (shinyOwned(id)) return id;
+    for (let link = evoLink(id), n = 0; link && n < 4; link = evoLink(link.from), n++) if (shinyOwned(link.from)) return link.from;
+    return familyOf(id).find((m) => m !== id && shinyOwned(m)) ?? null;
+  }
+  const shinyHeld = (id) => shinyFamilyHeld(id) != null;
   // The guide's first SHINY_GUIDE_TOP that a route gives, directly or as a lower form, in its order, without those whose
-  // shiny the save holds, directly or as a lower form. The route part is kept a minute; a shiny caught drops out at once.
+  // shiny the save holds, its own or its family's (shinyHeld). The route part is kept a minute; a shiny caught drops
+  // out at once.
   let shinyRecCache = { key: '', list: [] };
   function shinyRecs() {
     const wild = routeWild();
@@ -5828,22 +6084,22 @@
     const watch = new Map();
     if (!qauto) for (const id of picks) watch.set(id + ':' + here, { id, reg: here, queued: false, pick: true });
     for (const e of queue) {
-      const key = e.gem ? 'gem:' + e.gem : e.id + ':' + e.reg;
+      const key = e.gem ? `gem:${e.gem}${e.shiny ? '*' : ''}` : e.id + ':' + e.reg;
       watch.set(key, { ...e, queued: true, pick: !!watch.get(key)?.pick });
     }
     // Caught entries stay queued, so the box is counted once rather than once for each of them
     const counts = new Map();
     for (const mm of S.mons) if (mm) counts.set(mm.id, (counts.get(mm.id) || 0) + 1);
     for (const [k, w] of watch) {
-      // A queued Mega Stone counts once found
-      const now = w.gem ? { found: gemFound(w.gem) } : { n: counts.get(w.id) || 0, dex: regCaught(w.id, w.reg), owned: ownedIn(w.id, w.reg) };
+      // A queued Mega Stone counts once found, the shiny one as the shiny
+      const now = w.gem ? { found: gemFound(w.gem, !!w.shiny) } : { n: counts.get(w.id) || 0, dex: regCaught(w.id, w.reg), owned: ownedIn(w.id, w.reg) };
       const prev = catchBase.get(k);
       catchBase.set(k, now);
-      if (prev && (w.gem ? now.found && !prev.found : (w.queued && now.owned && !prev.owned) || (now.dex && !prev.dex) || (w.reg === here && now.n > prev.n))) onCaught(w.id, w.queued, w.pick, w.gem);
+      if (prev && (w.gem ? now.found && !prev.found : (w.queued && now.owned && !prev.owned) || (now.dex && !prev.dex) || (w.reg === here && now.n > prev.n))) onCaught(w.id, w.queued, w.pick, w.gem, !!w.shiny);
     }
     for (const k of [...catchBase.keys()]) if (!watch.has(k)) catchBase.delete(k);
   }
-  function onCaught(id, isQueued, isPick, gem = null) {
+  function onCaught(id, isQueued, isPick, gem = null, shiny = false) {
     let msg;
     cancelQueued();
     emptyRuns = 0;
@@ -5854,7 +6110,8 @@
       msg = auto ? T().got(rawName(id)) : T().gotPick(rawName(id));
       if (auto) { auto = false; store.set('auto', false); }
     } else {
-      const left = pendingQueue().length, name = qName({ id, gem });
+      // The queue's Pokémon and its stones are counted apart, as the hunt tab lists them
+      const left = pendingQueue().filter((e) => !e.gem === !gem).length, name = qName({ id, gem, shiny });
       msg = gem ? (left ? T().qGotStone(name, left) : T().qGotStoneAll(name)) : left ? T().qGot(name, left) : T().qGotAll(name);
     }
     announce(msg);
@@ -5897,7 +6154,9 @@
     // A switch steering took elsewhere hands over the chapter it goes back to
     const at = homeDue() ? landHome.ch : adv.chapter;
     let ch = null;
-    if (qauto) {
+    if (stoneDue()) {
+      const plan = queuePlan(true); if (plan.pick && plan.pick.ch === adv.chapter) ch = adv.chapter;
+    } else if (qauto) {
       const plan = queuePlan(); if (plan.pick && plan.pick.ch === adv.chapter) ch = adv.chapter;
     } else if (itemAuto) {
       if (itemRoutes(at).length && !itemPaused(at)) ch = at;
@@ -6555,7 +6814,7 @@
 #cc-panel .cc-qn small .cc-rk .cc-ico{width:11px;height:11px;margin:0;vertical-align:0}
 #cc-panel .cc-bi{width:16px;height:16px;margin-right:5px;vertical-align:-4px}
 #cc-panel .cc-bi.cc-need{opacity:.45;filter:grayscale(1)}
-#cc-panel .cc-shown{margin-right:5px}
+#cc-panel .cc-shown{display:inline-flex;align-items:center;gap:2px;margin-right:5px;color:var(--good);font-weight:600}
 #cc-panel .cc-shown .cc-spark{width:12px;height:12px;vertical-align:-2px}
 #cc-panel .cc-nw{white-space:nowrap}
 #cc-panel .cc-seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
@@ -6569,6 +6828,13 @@
 #cc-panel .cc-seg.cc-turns .cc-ico{width:13px;height:13px;stroke-width:3}
 #cc-panel .cc-seg+.cc-seg{margin-top:6px}
 #cc-panel .cc-views button{height:32px}
+#cc-panel .cc-dexbar .cc-seg{flex:none;padding:2px}
+#cc-panel .cc-dexbar .cc-seg button{height:28px;padding:0 10px}
+#cc-panel .cc-seg button .cc-spark{width:12px;height:12px}
+#cc-panel .cc-radds{display:flex;flex-direction:column;gap:4px}
+#cc-panel .cc-radds .cc-radd{height:26px;padding:0 8px}
+#cc-panel .cc-tog+.cc-poprow{margin-top:8px}
+#cc-panel .cc-num.cc-pct{width:52px}
 #cc-panel .cc-foot{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;border-top:1px solid var(--line);background:var(--head)}
 #cc-panel .cc-modebar{display:flex;align-items:center;gap:8px}
 #cc-panel .cc-modebar>b{flex:none;font-size:12px;font-weight:600;color:var(--dim)}
@@ -6856,7 +7122,7 @@
 <nav class="cc-tabs">${TABS.map(([k, label, src]) => `<button type="button" data-tab="${k}"><span class="cc-tabi">${pxi(src, 32)}</span><span data-t="${label}"></span></button>`).join('')}</nav>
 <div class="cc-risk" data-risk hidden><b data-t="riskTitle"></b><p data-t="riskText"></p><button type="button" class="cc-link" data-riskok data-t="riskOk"></button></div>
 <div class="cc-qtop" hidden><input class="cc-search" type="search" autocomplete="off"><div class="cc-sugs" hidden></div></div>
-<div class="cc-dextop" data-for="dex"><div class="cc-seg cc-wide cc-views"><button type="button" data-dexview="mons" data-t="dexMons"></button><button type="button" data-dexview="stones" data-t="dexStones"></button></div><div class="cc-dexbar"><input class="cc-search" type="search" autocomplete="off" data-dex-q><label class="cc-dexforms"><input type="checkbox" data-dex-forms>${ico('check')}<span data-t="dexForms"></span></label></div><div class="cc-dexbar"><select data-dex-scope></select><select data-dex-filter></select><select data-dex-type></select></div><div class="cc-dexbar" data-stonebar><input class="cc-search" type="search" autocomplete="off" data-stone-q></div><div class="cc-dexbar" data-stonebar><select data-stone-scope></select><select data-stone-filter></select><select data-stone-way></select></div></div>
+<div class="cc-dextop" data-for="dex"><div class="cc-seg cc-wide cc-views"><button type="button" data-dexview="mons" data-t="dexMons"></button><button type="button" data-dexview="stones" data-t="dexStones"></button></div><div class="cc-dexbar"><input class="cc-search" type="search" autocomplete="off" data-dex-q><label class="cc-dexforms"><input type="checkbox" data-dex-forms>${ico('check')}<span data-t="dexForms"></span></label></div><div class="cc-dexbar"><select data-dex-scope></select><select data-dex-filter></select><select data-dex-type></select></div><div class="cc-dexbar" data-stonebar><input class="cc-search" type="search" autocomplete="off" data-stone-q><span class="cc-seg" role="group"><button type="button" data-stonekind="normal"><span></span></button><button type="button" data-stonekind="shiny">${spark()}<span></span></button></span></div><div class="cc-dexbar" data-stonebar><select data-stone-scope></select><select data-stone-filter></select><select data-stone-way></select></div></div>
 <div class="cc-body"></div>
 <div class="cc-foot">
   <div class="cc-modebar"><b data-t="autoLabel"></b><div class="cc-seg cc-mode" role="group">${MODES.map((m) => (m === 'steps'
@@ -6976,11 +7242,12 @@
     document.addEventListener('click', onCollect, true);
     const goTab = (k) => { tab = k; store.set('tab', tab); shSearchOpen = false; closeTip(); body.scrollTop = 0; render(true); };
     panel.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => goTab(b.dataset.tab)));
-    // The status chip opens what is running: the chapter, the queue, or steering on the shiny tab
+    // The status chip opens what is running: the chapter, the queue, the stone hunt's list, or steering on the shiny tab
     els.run.onclick = () => {
-      const m = autoMode();
+      const m = autoMode(), stones = stoneDue() || (!m && stoneAuto);
+      if (stones || m === 'queue') { huntView = stones ? 'stones' : 'mons'; store.set('huntView', huntView); goTab('queue'); return; }
       if (!m) { shinyView = 'wild'; store.set('shinyView', shinyView); }
-      goTab(m === 'queue' ? 'queue' : m ? 'chapter' : 'shiny');
+      goTab(m ? 'chapter' : 'shiny');
     };
     panel.querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => {
       lang = b.dataset.l; store.set('lang', lang); render(true);
@@ -7013,6 +7280,16 @@
     panel.querySelectorAll('[data-dexview]').forEach((b) => b.addEventListener('click', () => {
       dexView = oneOf(b.dataset.dexview, ['mons', 'stones'], 'mons'); store.set('dexView', dexView); stoneOpen = null; body.scrollTop = 0; render(true);
     }));
+    panel.querySelectorAll('[data-stonekind]').forEach((b) => b.addEventListener('click', () => {
+      stoneKind = oneOf(b.dataset.stonekind, ['normal', 'shiny'], 'normal'); store.set('stoneKind', stoneKind); stonePage = 0; stoneOpen = null; body.scrollTop = 0; render(true);
+    }));
+    // The Mega Raids' least share of wins; an emptied box keeps what it had
+    body.addEventListener('change', (e) => {
+      const min = e.target.closest?.('[data-raid-min]');
+      if (!min) return;
+      if (min.value !== '') setRaidMin(min.value);
+      min.value = raidMin; tick(true);
+    });
 
     // The coins the pusher's drops keep; an emptied box keeps what it had
     body.addEventListener('change', (e) => {
@@ -7025,7 +7302,7 @@
     document.addEventListener('click', pushQtyClick, true);
     body.addEventListener('click', (e) => {
       const go = e.target.closest('[data-goto]');
-      if (go) { goTab(go.dataset.goto); return; }
+      if (go) { if (go.dataset.goview) { dexView = oneOf(go.dataset.goview, ['mons', 'stones'], 'mons'); store.set('dexView', dexView); } goTab(go.dataset.goto); return; }
       const add = e.target.closest('[data-dex-add]');
       if (add) { const id = +add.dataset.dexAdd; if (dexEntries().some((r) => r.add === id)) addToQueue(id); return; }
       const page = e.target.closest('[data-dex-page]');
@@ -7036,7 +7313,9 @@
       const row = e.target.closest('.cc-dexrow[data-dex-id]');
       if (row && !e.target.closest('button, .cc-dexmore')) { const id = +row.dataset.dexId; dexOpen = dexOpen === id ? null : id; render(true); return; }
       const stoneAdd = e.target.closest('[data-stone-add]');
-      if (stoneAdd) { enqueueStone(stoneAdd.dataset.stoneAdd); tick(true); return; }
+      if (stoneAdd) { enqueueStone(stoneAdd.dataset.stoneAdd, stoneAdd.dataset.stoneShiny === '1'); tick(true); return; }
+      const hv = e.target.closest('[data-huntview]');
+      if (hv) { huntView = oneOf(hv.dataset.huntview, ['mons', 'stones'], 'mons'); store.set('huntView', huntView); body.scrollTop = 0; render(true); return; }
       const stonePg = e.target.closest('[data-stone-page]');
       if (stonePg) { stonePage = Math.max(0, stonePage + +stonePg.dataset.stonePage); stoneOpen = null; body.scrollTop = 0; render(true); return; }
       const stone = e.target.closest('.cc-dexrow[data-stone]');
@@ -7083,6 +7362,7 @@
       const act = e.target.closest('[data-act]');
       if (act) {
         if (act.dataset.act === 'shauto') setShinyAuto(!shinyAuto);
+        else if (act.dataset.act === 'stoneauto') setStoneAuto(!stoneAuto);
         else if (act.dataset.act === 'shberry') setBerryAuto(!berryAuto);
         else if (act.dataset.act === 'shautopick') setShinyAutoPick(!shinyAutoPick);
         else if (act.dataset.act === 'pushauto') { setPushAuto(!pushAuto); render(true); }
@@ -7200,7 +7480,7 @@
     if (!els.modes) return;
     const m = autoMode() || 'off';
     for (const b of els.modes) { const on = b.dataset.mode === m; b.classList.toggle('cc-sel', on); b.setAttribute('aria-pressed', on); }
-    btn.classList.toggle('cc-on', rulesAccepted && (m !== 'off' || shinyAuto));
+    btn.classList.toggle('cc-on', rulesAccepted && (m !== 'off' || shinyAuto || stoneAuto));
   }
 
   // ---------- Queue: drag to reorder ----------
@@ -7294,7 +7574,7 @@
       const label = (id) => {
         if (tab !== 'shiny') return inQueue(id) ? `${ico('check')}${T().dexIn}` : noHunt(id) ? T().qNoHunt : ownedIn(id, queueReg) ? T().dexHeld : inDex(id) ? T().dexApart : NS.Game.S.dex?.[id] ? T().dexLost : '';
         const form = shinyFormId(id);
-        return (form !== id ? `→ ${esc(rawName(form))} ` : '') + (shinyPicks.has(form) ? ico('check') : noHunt(id) ? T().qNoHunt : shinyOwned(id) ? T().shOwned : '');
+        return (form !== id ? `→ ${esc(rawName(form))} ` : '') + (shinyPicks.has(form) ? ico('check') : noHunt(id) ? T().qNoHunt : shinyHeld(id) ? T().shOwned : '');
       };
       const can = (id) => !noHunt(id) || (tab === 'shiny' && shinyPicks.has(id));
       sugEl.innerHTML = hits.map((id) => `<button class="cc-sug" type="button"${can(id) ? ` data-add="${id}"` : ' disabled'}><span class="cc-sp">${spr(id, 26, 22)}</span>${nameOf(id)}<small>${label(id)}</small></button>`).join('');
@@ -7599,66 +7879,162 @@
     return `<div class="cc-sec"><div class="cc-label"><span>${t.pvTitle}</span></div>${blocks}</div>`;
   }
 
-  // The hunt tab: the run, the queue to hunt across chapters, and the roaming legendaries to add to it
+  // The hunt tab: the Pokémon to hunt (the run, the queue across chapters, the roaming legendaries to add to it), or the
+  // Mega Stones (the stone hunt and its list, and the chapters' Mega Raids)
   function huntHTML() {
     normQueue();
-    return runCard(speciesHere(), huntFocus()) + queueCard() + roamCard();
+    const t = T(), seg = `<div class="cc-seg cc-wide cc-views">${[['mons', t.dexMons], ['stones', t.dexStones]].map(([k, l]) => `<button type="button" data-huntview="${k}"${k === huntView ? ' class="cc-sel"' : ''}>${l}</button>`).join('')}</div>`;
+    return seg + (huntView === 'stones' ? stoneHuntCard() + raidCard() : runCard(speciesHere(), huntFocus()) + queueCard() + roamCard());
   }
   function queueCard() {
-    const t = T(), left = queue.filter((e) => !isDone(e)).length;
+    const t = T(), mons = queue.filter((e) => !e.gem), left = mons.filter((e) => !isDone(e)).length;
     const head = `<div class="cc-label"><span>${t.secQueue}</span>${left ? `<span class="cc-meta">${left}</span>` : ''}${helpBtn('queue')}</div>`;
     // A caught entry stays in the queue unseen, and shows again as pending when that Pokémon is lost
-    if (!left) return `<div class="cc-sec">${head}<div class="cc-empty"><span>${queue.length ? t.qCaught : t.qEmpty}</span><button class="cc-link" type="button" data-goto="dex">${ico('plus')}${t.qToDex}</button></div></div>`;
-    const plan = queuePlan();
-    const pick = qauto ? plan.pick : null;
-    const rows = queue.map((e, qi) => {
-      if (isDone(e)) return '';
-      // A Mega Stone shows its own name and image, and the wins still to go where and when it drops
-      const id = e.id, gem = e.gem || null, d = gem && dropOf(gem), n = d ? dropLeft(gem) : null;
-      const wins = n != null ? ` · ${t.qDropLeft(num(n))}` : '', winsTip = n != null ? ` · ${t.qDropTip(num(n), d.fam.map((f) => rawName(f)).join(lang === 'zh' ? '或' : ' or '))}` : '';
-      let line, cls = '', tip = regionName(e.reg);
-      if (!regionOpen(e.reg)) { line = `<small>${esc(regionName(e.reg))}</small>`; tip = t.qRegionLocked(regionName(e.reg)); }
-      else if (gem && !dropsOn()) { line = `<small>${esc(t.qDropLocked)}</small>`; tip = t.qDropLocked + winsTip; }
-      else if (!gem && zoneFor(id)) {
-        // A legend zone: where it is and what the game says it waits for
-        const z = zoneInfo(id), where = zoneName(z.zone);
-        if (pick && pick.id === id && pick.reg === e.reg) {
-          line = `<small class="cc-hunt">${ico('play')}${esc(where)}</small>`; cls = ' cc-active';
-          tip = ownZone(ADV()) ? t.qZoneIn(rawName(id), where) : t.qZoneGo(rawName(id), where);
-        } else {
-          const state = zoneStateText(z, id);
-          line = `<small${z.open ? ' class="cc-ok"' : ''}>${esc(where)} · ${esc(state)}</small>`; tip = `${t.dexZone(where)} · ${state}`;
-        }
+    if (!left) return `<div class="cc-sec">${head}<div class="cc-empty"><span>${mons.length ? t.qCaught : t.qEmpty}</span><button class="cc-link" type="button" data-goto="dex" data-goview="mons">${ico('plus')}${t.qToDex}</button></div></div>`;
+    const plan = queuePlan(), pick = qauto && !stoneDue() ? plan.pick : null;
+    const rows = queue.map((e, qi) => (e.gem || isDone(e) ? '' : queueRow(e, qi, plan, pick))).join('');
+    return `<div class="cc-sec">${head}<ol class="cc-q">${rows}</ol></div>`;
+  }
+  function queueRow(e, qi, plan, pick) {
+    const t = T(), id = e.id, mine = !!pick && pick.id === id && pick.reg === e.reg;
+    let line, cls = '', tip = regionName(e.reg);
+    if (!regionOpen(e.reg)) { line = `<small>${esc(regionName(e.reg))}</small>`; tip = t.qRegionLocked(regionName(e.reg)); }
+    else if (zoneFor(id)) {
+      // A legend zone: where it is and what the game says it waits for
+      const z = zoneInfo(id), where = zoneName(z.zone);
+      if (mine) {
+        line = `<small class="cc-hunt">${ico('play')}${esc(where)}</small>`; cls = ' cc-active';
+        tip = ownZone(ADV()) ? t.qZoneIn(rawName(id), where) : t.qZoneGo(rawName(id), where);
+      } else {
+        const state = zoneStateText(z, id);
+        line = `<small${z.open ? ' class="cc-ok"' : ''}>${esc(where)} · ${esc(state)}</small>`; tip = `${t.dexZone(where)} · ${state}`;
       }
-      else {
-        const spots = plan.idx.get(qKey(e)) || [];
+    } else {
+      const spots = plan.idx.get(qKey(e)) || [];
+      const on = spots.filter((r) => r.on).sort((a, b) => spotRate(b) - spotRate(a));
+      if (mine) {
+        const sp = spots.find((r) => r.ch === pick.ch), where = pick.ch == null ? t.roamMoving : sp ? spotWhere(sp) : placeName(pick.ch);
+        line = `<small class="cc-hunt">${ico('play')}${phIcon(pick.ph)}${esc(where)}</small>`; cls = ' cc-active';
+        tip = (pick.ph ? t.qPhenom(t.phKinds[pick.ph] || pick.ph, where) : pick.ch == null ? t.qRoamMoving(rawName(id)) : t.qActive(where)) + rateText(sp);
+      } else if (on.length) {
+        const where = spotWhere(on[0]);
+        line = `<small class="cc-ok">${phIcon(on[0].ph)}${esc(where)}</small>`;
+        tip = (on[0].ph ? t.qPhenom(t.phKinds[on[0].ph] || on[0].ph, where) : t.qNow(where)) + rateText(on[0]);
+      } else if (spots.length) {
+        // Not now: the spot where it comes first within 24 hours, and from when; else what a fixed encounter waits for
+        const next = entryNext(e, spots), sp = next?.spot || spots.find((s) => !s.req) || spots[0], where = spotWhere(sp), at = next ? fmtAt(next.at) : '';
+        if (!next && sp.req) { const need = reqText(sp.req); line = `<small>${esc(need)} · ${esc(where)}</small>`; tip = `${need} · ${where}`; }
+        else {
+          const need = offNeed(sp);
+          line = `<small>${phIcon(sp.ph)}${condIcons(sp.when)}${esc(where)}${at ? ` · ${esc(at)}` : ''}</small>`;
+          tip = next ? t.qNeedAt(need, where, at) : `${t.qNeed(need, where)} · ${t.qNotSoon}`;
+        }
+      } else if (isRoamer(id) && roamInfo(id).unlocked) { line = `<small>${t.roamMoving}</small>`; tip = t.roamMoving; }
+      else { line = '<small>—</small>'; tip = t.qNowhere; }
+    }
+    return `<li class="cc-qi${cls}" data-qi="${qi}" title="${esc(tip)}"><span class="cc-grip">${ico('grip')}</span><span class="cc-sp">${spr(id, 32, 30)}</span>
+<span class="cc-qn"><b>${nameOf(id)}</b>${line}</span><button class="cc-qx" type="button" data-qdel="${qi}" aria-label="remove">${ico('x')}</button></li>`;
+  }
+  // The stone hunt: its switch and the Mega Raids' least share of wins, then its stones, top first, reordered by the
+  // queue's own drag
+  function stoneHuntCard() {
+    const t = T(), stones = queue.filter((e) => e.gem), left = stones.filter((e) => !isDone(e)).length;
+    const sw = `<button class="cc-tog${stoneAuto ? ' cc-on' : ''}" type="button" data-act="stoneauto" aria-pressed="${stoneAuto}" title="${esc(t.stAutoTip)}"><span>${t.stAuto}</span><span class="cc-switch"><i></i></span></button>`;
+    const min = `<div class="cc-poprow"><span title="${esc(t.raidMinTip)}">${t.raidMin}</span><span><input class="cc-num cc-pct" type="number" min="5" max="95" step="5" inputmode="numeric" data-raid-min value="${raidMin}" title="${esc(t.raidMinTip)}"><span class="cc-dim">%</span></span></div>`;
+    const head = `<div class="cc-label"><span>${t.dexStones}</span>${left ? `<span class="cc-meta">${left}</span>` : ''}${helpBtn('stoneHunt')}</div>`;
+    let list;
+    if (!left) list = `<div class="cc-empty"><span>${stones.length ? t.stDone : t.stEmpty}</span><button class="cc-link" type="button" data-goto="dex" data-goview="stones">${ico('plus')}${t.stToDex}</button></div>`;
+    else {
+      const plan = queuePlan(true), pick = stoneDue() ? plan.pick : null;
+      list = `<ol class="cc-q">${queue.map((e, qi) => (!e.gem || isDone(e) ? '' : stoneRow(e, qi, plan, pick))).join('')}</ol>`;
+    }
+    return `<div class="cc-sec">${sw}${min}</div><div class="cc-sec">${head}${list}</div>`;
+  }
+  // A stone on the list: where and when it drops, and when its chapter's Mega Raid comes up, each with the wins still to
+  // go for it; the one being had marked
+  function stoneRow(e, qi, plan, pick) {
+    const t = T(), { id, gem } = e, shiny = !!e.shiny, mine = !!pick && pick.gem === gem && !!pick.shiny === shiny;
+    const lines = [], tips = [];
+    let active = false;
+    if (!regionOpen(e.reg)) { lines.push(`<small>${esc(regionName(e.reg))}</small>`); tips.push(t.qRegionLocked(regionName(e.reg))); }
+    else if (!dropsOn()) { lines.push(`<small>${esc(t.qDropLocked)}</small>`); tips.push(t.qDropLocked); }
+    else {
+      const d = dropOf(gem), spots = plan.idx.get(qKey(e)) || [];
+      if (d && spots.length) {
+        const n = dropLeft(gem, shiny), wins = n != null ? ` · ${t.qDropLeft(num(n))}` : '';
+        const winsTip = n != null ? ` · ${t.qDropTip(num(n), d.fam.map((f) => rawName(f)).join(lang === 'zh' ? '或' : ' or '))}` : '';
         const on = spots.filter((r) => r.on).sort((a, b) => spotRate(b) - spotRate(a));
-        if (pick && pick.id === id && pick.reg === e.reg) {
-          const sp = spots.find((r) => r.ch === pick.ch), where = pick.ch == null ? t.roamMoving : sp ? spotWhere(sp) : placeName(pick.ch);
-          line = `<small class="cc-hunt">${ico('play')}${phIcon(pick.ph)}${esc(where + wins)}</small>`; cls = ' cc-active';
-          tip = gem ? t.qFarmActive(where) + winsTip : (pick.ph ? t.qPhenom(t.phKinds[pick.ph] || pick.ph, where) : pick.ch == null ? t.qRoamMoving(rawName(id)) : t.qActive(where)) + rateText(sp);
-        }
-        else if (on.length) {
+        if (mine && !pick.raid) {
+          const sp = spots.find((r) => r.ch === pick.ch), where = sp ? spotWhere(sp) : placeName(pick.ch);
+          lines.push(`<small class="cc-wrap cc-hunt">${ico('play')}${esc(where + wins)}</small>`); tips.push(t.qFarmActive(where) + winsTip); active = true;
+        } else if (on.length) {
           const where = spotWhere(on[0]);
-          line = `<small class="cc-ok">${phIcon(on[0].ph)}${esc(where + wins)}</small>`;
-          tip = gem ? t.qFarmNow(where) + winsTip : (on[0].ph ? t.qPhenom(t.phKinds[on[0].ph] || on[0].ph, where) : t.qNow(where)) + rateText(on[0]);
+          lines.push(`<small class="cc-wrap cc-ok">${esc(where + wins)}</small>`); tips.push(t.qFarmNow(where) + winsTip);
+        } else {
+          const next = entryNext(e, spots), sp = next?.spot || spots[0], where = spotWhere(sp), at = next ? fmtAt(next.at) : '', need = offNeed(sp);
+          lines.push(`<small class="cc-wrap">${condIcons(sp.when)}${esc(where)}${at ? ` · ${esc(at)}` : ''}${esc(wins)}</small>`);
+          tips.push((next ? t.qNeedAt(need, where, at) : `${t.qNeed(need, where)} · ${t.qNotSoon}`) + winsTip);
         }
-        else if (spots.length) {
-          // Not now: the spot where it comes first within 24 hours, and from when; else what a fixed encounter waits for
-          const next = entryNext(e, spots), sp = next?.spot || spots.find((s) => !s.req) || spots[0], where = spotWhere(sp), at = next ? fmtAt(next.at) : '';
-          if (!next && sp.req) { const need = reqText(sp.req); line = `<small>${esc(need)} · ${esc(where)}</small>`; tip = `${need} · ${where}`; }
-          else {
-            const need = offNeed(sp);
-            line = `<small>${phIcon(sp.ph)}${condIcons(sp.when)}${esc(where)}${at ? ` · ${esc(at)}` : ''}</small>`;
-            tip = (next ? t.qNeedAt(need, where, at) : `${t.qNeed(need, where)} · ${t.qNotSoon}`) + winsTip;
-          }
-        } else if (isRoamer(id) && roamInfo(id).unlocked) { line = `<small>${t.roamMoving}</small>`; tip = t.roamMoving; }
-        else { line = '<small>—</small>'; tip = t.qNowhere; }
       }
-      const pic = gem ? `<span class="cc-sp cc-gemsp">${spr(id, 32, 30)}<img class="cc-gem" src="${esc(itemSrc(gem))}" alt=""></span>` : `<span class="cc-sp">${spr(id, 32, 30)}</span>`;
-      return `<li class="cc-qi${cls}" data-qi="${qi}" title="${esc(tip)}"><span class="cc-grip">${ico('grip')}</span>${pic}
-<span class="cc-qn"><b>${gem ? esc(qName(e)) : nameOf(id)}</b>${line}</span><button class="cc-qx" type="button" data-qdel="${qi}" aria-label="remove">${ico('x')}</button></li>`;
-    }).join('');
+      const r = raidOf(gem), st = r && raidGives(gem, shiny) ? raidState(gem) : null;
+      if (st) {
+        const n = raidLeft(gem, shiny), wins = n != null ? ` · ${t.qDropLeft(num(n))}` : '', skip = raidSkipped(gem);
+        const here = (mine && !!pick.raid) || (zoneRun?.raid === gem && ownZone(ADV()));
+        const text = `${t.raidShort} · ${raidWhen(st, here, skip)}${wins}`;
+        lines.push(`<small class="cc-wrap${here ? ' cc-hunt' : st.k === 'now' && !skip ? ' cc-ok' : ''}">${here ? ico('play') : ''}${r.when ? condIcons([r.when]) : ''}${esc(text)}</small>`);
+        tips.push(`${raidWhere(r, st)} · ${text}`);
+        active ||= here;
+      }
+      if (!lines.length) { lines.push('<small>—</small>'); tips.push(t.qNowhere); }
+    }
+    return `<li class="cc-qi${active ? ' cc-active' : ''}" data-qi="${qi}" title="${esc(tips.join('\n'))}"><span class="cc-grip">${ico('grip')}</span><span class="cc-sp cc-gemsp">${spr(id, 32, 30, shiny)}<img class="cc-gem" src="${esc(itemSrc(gem))}" alt=""></span>
+<span class="cc-qn"><b>${esc(qName(e))}</b>${lines.join('')}</span><button class="cc-qx" type="button" data-qdel="${qi}" aria-label="remove">${ico('x')}</button></li>`;
+  }
+  // A chapter's Mega Raid for the panel: k is off (stones do not drop yet), gone (its shiny stone, all it gives, found),
+  // locked (its chapter not reached), now (until), next (at) or none within 24 hours
+  function raidState(gem) {
+    let ch = null;
+    try { ch = MC().chapterOf(gem); } catch {}
+    const r = raidOf(gem), first = raidTimes(gem)[0];
+    if (!dropsOn()) return { k: 'off', ch };
+    if (r?.shiny && gemFound(gem, true)) return { k: 'gone', ch };
+    if (Number.isInteger(ch) && ch > (ADV()?.unlocked ?? -1)) return { k: 'locked', ch };
+    if (!first) return { k: 'none', ch };
+    return first.now ? { k: 'now', ch, until: first.until } : { k: 'next', ch, at: first.at };
+  }
+  const raidWhere = (r, st) => [Number.isInteger(st.ch) && st.ch >= 0 ? placeName(st.ch) : '', tr(r.at?.[0] || r.chapter || ''), r.when ? cond(r.when).name : ''].filter(Boolean).join(' · ');
+  // When it is up, or why the hunt is not in it this hour; here when the hunt is in it or on its way
+  function raidWhen(st, here, skip) {
+    const t = T();
+    if (st.k === 'now') return [here && t.raidFighting, t.raidNow(fmtAt(st.until)), !here && skip && t.raidSkipped(t.raidWhy(skip.why, skip.p, raidMin))].filter(Boolean).join(' · ');
+    return st.k === 'next' ? t.raidNext(fmtAt(st.at)) : st.k === 'locked' ? t.raidLocked(placeName(st.ch)) : st.k === 'gone' ? t.raidGone : st.k === 'off' ? t.raidOff : t.raidNone;
+  }
+  // The chapters' Mega Raids, the ones up first, then by when they come: where, when, the wins still to go for the normal
+  // and the shiny stone, and a button that puts either on the stone hunt's list
+  function raidCard() {
+    const t = T(), raids = MC()?.RAIDS || [];
+    if (!raids.length) return '';
+    const head = `<div class="cc-label"><span>${t.secRaids}</span>${helpBtn('raids')}</div>`;
+    if (!dropsOn()) return `<div class="cc-sec">${head}<div class="cc-empty">${t.raidOff}</div></div>`;
+    const order = { now: 0, next: 1, none: 2, locked: 3, gone: 4, off: 5 };
+    const rows = raids.map((r, i) => ({ r, i, st: raidState(r.key) }))
+      .sort((a, b) => order[a.st.k] - order[b.st.k] || (a.st.at ?? 0) - (b.st.at ?? 0) || a.i - b.i)
+      .map(({ r, st }) => {
+        const gem = r.key, skip = raidSkipped(gem), here = zoneRun?.raid === gem && ownZone(ADV());
+        const wins = ['normal', 'shiny'].filter((k) => raidGives(gem, k === 'shiny')).map((k) => {
+          const shiny = k === 'shiny', n = raidLeft(gem, shiny);
+          return gemFound(gem, shiny) ? t.raidGotK(t.stoneKind[k]) : n != null ? t.raidLeftK(t.stoneKind[k], num(n)) : '';
+        }).filter(Boolean);
+        if (r.shiny) wins.unshift(t.raidNoK(t.stoneKind.normal));
+        const adds = ['normal', 'shiny'].filter((k) => raidGives(gem, k === 'shiny') && !gemFound(gem, k === 'shiny')).map((k) => {
+          const queued = stoneQueued(gem, k === 'shiny');
+          return `<button class="cc-radd${queued ? ' cc-in' : ''}" type="button" data-stone-add="${esc(gem)}" data-stone-shiny="${k === 'shiny' ? 1 : 0}"${queued ? ' disabled' : ''}>${ico(queued ? 'check' : 'plus')}<span>${t.stoneKind[k]}</span></button>`;
+        }).join('');
+        const boss = r.trainer ? `${tr(r.trainer)} · ${rawName(r.mega)}` : rawName(r.mega), when = raidWhen(st, here, skip);
+        return `<li class="cc-qi cc-ri${here ? ' cc-active' : ''}" title="${esc(`${boss} · ${raidWhere(r, st)}`)}"><span class="cc-sp cc-gemsp">${spr(r.mega, 32, 30, !!r.shiny)}<img class="cc-gem" src="${esc(itemSrc(gem))}" alt=""></span>`
+          + `<span class="cc-qn"><b>${esc(tr(itemName(gem)))}</b><small class="cc-wrap${here ? ' cc-hunt' : st.k === 'now' && !skip ? ' cc-ok' : ''}">${here ? ico('play') : ''}${r.when ? condIcons([r.when]) : ''}${esc([Number.isInteger(st.ch) && st.ch >= 0 ? placeName(st.ch) : '', when].filter(Boolean).join(' · '))}</small><small class="cc-wrap">${esc(wins.join(' · '))}</small></span>`
+          + `${adds ? `<span class="cc-radds">${adds}</span>` : ''}</li>`;
+      }).join('');
     return `<div class="cc-sec">${head}<ol class="cc-q">${rows}</ol></div>`;
   }
   // The roaming legendaries still free: where each is, and a button that adds it to the queue, which hunts it
@@ -7667,7 +8043,7 @@
     const head = `<div class="cc-label"><span>${t.secRoam}</span>${helpBtn('roam')}</div>`;
     if (!list.length) return `<div class="cc-sec">${head}<div class="cc-empty">${all.length ? t.roamAllCaught : t.roamNone}</div></div>`;
     const now = gameNow();
-    const hunting = qauto ? queuePlan().pick?.id : null;
+    const hunting = qauto && !stoneDue() ? queuePlan().pick?.id : null;
     const rows = list.map((r) => {
       const queued = inQueue(r.id), active = hunting === r.id;
       const line = !r.at || r.at.until <= now || !Number.isInteger(r.at.ch) ? t.roamMoving
@@ -7693,13 +8069,20 @@
     if (document.activeElement !== q && q.value !== dexQuery) q.value = dexQuery;
     forms.checked = dexForms;
     forms.parentElement.title = t.dexFormsTip;
-    // The Mega Stones' bars, laid out as the Pokémon's: a search, then region, status and way
+    // The Mega Stones' bars, laid out as the Pokémon's: a search and the kind of stone, then region, status (of that
+    // kind) and way
     setOptions(panel.querySelector('[data-stone-scope]'), scopeList, stoneScope, t.dexScope);
-    setOptions(panel.querySelector('[data-stone-filter]'), [['all', t.dexAll], ['missing', t.stoneMissing], ['got', t.stoneGot], ['noshiny', t.stoneNoShiny], ['shiny', t.stoneShiny]], stoneFilter, t.dexFilter);
+    stoneFilter = oneOf(stoneFilter, ['all', 'missing', 'got'], 'all');
+    setOptions(panel.querySelector('[data-stone-filter]'), [['all', t.dexAll], ['missing', t.stoneMissing], ['got', t.stoneGot]], stoneFilter, t.dexFilter);
     setOptions(panel.querySelector('[data-stone-way]'), [['all', t.stoneWays.all], ...STONE_CATS.map(([k]) => [k, t.stoneWays[k]])], stoneWay, t.stoneWay);
     const sq = panel.querySelector('[data-stone-q]');
     sq.placeholder = t.dexSearch;
     if (document.activeElement !== sq && sq.value !== stoneQuery) sq.value = stoneQuery;
+    panel.querySelectorAll('[data-stonekind]').forEach((b) => {
+      const on = b.dataset.stonekind === stoneKind;
+      b.classList.toggle('cc-sel', on); b.setAttribute('aria-pressed', on);
+      b.lastElementChild.textContent = t.stoneKind[b.dataset.stonekind];
+    });
     panel.querySelectorAll('[data-dexview]').forEach((b) => b.classList.toggle('cc-sel', b.dataset.dexview === dexView));
     panel.querySelectorAll('.cc-dextop .cc-dexbar').forEach((el) => { el.hidden = el.hasAttribute('data-stonebar') !== (dexView === 'stones'); });
   }
@@ -7763,9 +8146,10 @@
   const pagerHTML = (at, pages, attr) => (pages > 1 ? `<div class="cc-pages"><button class="cc-radd" type="button" ${attr}="-1"${at ? '' : ' disabled'} aria-label="${T().dexPrev}">${ico('left')}</button><span>${T().dexPage(at + 1, pages)}</span><button class="cc-radd" type="button" ${attr}="1"${at < pages - 1 ? '' : ' disabled'} aria-label="${T().dexNext}">${ico('right')}</button></div>` : '');
   // Every Mega Stone the game has (MEGA_GEMS) of the scope's regions (its Pokémon's, by Pokédex number), in its Pokémon's
   // order, found or not (gemSum, the shiny one apart), with the ways kalosHow reads for its Mega: the one to go for first
-  // under the name, all of them in an opened row. As in the Pokédex, the count is the scope's and the status, the kind of
-  // way (STONE_CATS) and the search narrow the list; a stone is under each kind it has a way of, with that way under its
-  // name. STONE_PAGE at a time. A stone a wild Pokémon drops, not found yet, can be queued.
+  // under the name, all of them in an opened row. The normal stones or the shiny ones (stoneKind) are listed, each kind
+  // with its own count, status, mark and button. As in the Pokédex, the count is the scope's and the status, the kind
+  // of way (STONE_CATS) and the search narrow the list; a stone is under each kind it has a way of, with that way under
+  // its name. STONE_PAGE at a time. A stone not found yet that the stone hunt can go for (stoneCan) can be added to it.
   const STONE_CATS = [['drop', ['megaDrop']], ['spot', ['megaSpot']], ['raid', ['megaRaid']], ['story', ['megaStory']],
     ['under', ['megaUnder', 'megaRank']], ['tower', ['megaTower']], ['nurse', ['megaNurse', 'megaHatch']], ['push', ['megaPush']]];
   const STONE_WAYS = new Set(STONE_CATS.flatMap(([, ks]) => ks)), STONE_PAGE = 15;
@@ -7789,29 +8173,36 @@
     try { names.push(rawName(s.mega), rawName(NS.FORMS?.baseOf?.(s.mega) ?? s.mega)); } catch {}
     return names.some((x) => x && fold(x).includes(f));
   }
+  const stoneHave = (s) => (stoneKind === 'shiny' ? s.shiny : s.got);
   const stoneKeep = (s) => (stoneWay === 'all' || !!s.first) && stoneMatch(s)
-    && (stoneFilter === 'missing' ? !s.got : stoneFilter === 'got' ? s.got : stoneFilter === 'noshiny' ? !s.shiny : stoneFilter === 'shiny' ? s.shiny : true);
+    && (stoneFilter === 'missing' ? !stoneHave(s) : stoneFilter === 'got' ? stoneHave(s) : true);
   const stoneList = () => stoneScopeList().filter(stoneKeep);
   function stoneRowHTML(s) {
-    const t = T(), open = stoneOpen === s.key, name = tr(itemName(s.key));
-    // The row shows the stone's name, so a line does not start with it again
-    const text = (h) => { const x = howText([h]); if (!x.startsWith(`${name} · `)) return x; const y = x.slice(name.length + 3); return y.charAt(0).toUpperCase() + y.slice(1); };
+    const t = T(), open = stoneOpen === s.key, name = tr(itemName(s.key)), shiny = stoneKind === 'shiny', have = stoneHave(s);
+    // The row shows the stone's name, so a line does not start with it again; a Mega Raid's line ends with the wins
+    // still to go for the kind shown
+    const text = (h) => {
+      const x = howText([h]), n = h.k === 'megaRaid' ? raidLeft(s.key, shiny) : null, left = n != null ? ` · ${t.qDropLeft(num(n))}` : '';
+      if (!x.startsWith(`${name} · `)) return x + left;
+      const y = x.slice(name.length + 3);
+      return y.charAt(0).toUpperCase() + y.slice(1) + left;
+    };
     const ways = s.ways.map(text), use = s.all.find((h) => h.k === 'mega');
-    const mark = (s.got ? `<span class="cc-own" title="${esc(t.stoneGot)}">${ico('ball')}</span>` : '') + (s.shiny ? `<span class="cc-own" title="${esc(t.stoneShiny)}">${spark()}</span>` : '');
-    // A stone a wild Pokémon drops in an open region, not found yet: queued, or a button to queue it
-    const queued = !s.got && queue.some((e) => e.gem === s.key), drop = queued || (!s.got && s.ways.some((h) => h.k === 'megaDrop') && stoneReg(s.key) != null);
-    const add = drop ? `<button class="cc-radd${queued ? ' cc-in' : ''}" type="button" data-stone-add="${esc(s.key)}"${queued ? ' disabled' : ''}>${ico(queued ? 'check' : 'plus')}<span>${queued ? t.dexIn : t.dexAdd}</span></button>` : '';
+    const mark = have ? `<span class="cc-own" title="${esc(shiny ? t.stoneShiny : t.stoneGot)}">${shiny ? spark() : ico('ball')}</span>` : '';
+    // Not found yet and one the stone hunt can go for: on its list, or a button that adds it
+    const queued = !have && stoneQueued(s.key, shiny), can = queued || (!have && stoneCan(s.key, shiny));
+    const add = can ? `<button class="cc-radd${queued ? ' cc-in' : ''}" type="button" data-stone-add="${esc(s.key)}" data-stone-shiny="${shiny ? 1 : 0}"${queued ? ' disabled' : ''}>${ico(queued ? 'check' : 'plus')}<span>${queued ? t.dexIn : t.dexAdd}</span></button>` : '';
     const more = open ? `<div class="cc-dexmore">${[...(ways.length ? ways : [t.stoneNoWay]), ...(use ? [howText([use])] : [])].map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '';
-    return `<li class="cc-qi cc-ri cc-dexrow${open ? ' cc-open' : ''}" data-stone="${esc(s.key)}" aria-expanded="${open}"><span class="cc-sp cc-gemsp">${spr(s.mega, 32, 30)}<img class="cc-gem" src="${esc(itemSrc(s.key))}" alt=""></span><span class="cc-qn"><b>${esc(name)}${mark}</b><small>${esc(s.first ? text(s.first) : ways[0] || t.stoneNoWay)}</small></span>${add}${more}</li>`;
+    return `<li class="cc-qi cc-ri cc-dexrow${open ? ' cc-open' : ''}" data-stone="${esc(s.key)}" aria-expanded="${open}"><span class="cc-sp cc-gemsp">${spr(s.mega, 32, 30, shiny)}<img class="cc-gem" src="${esc(itemSrc(s.key))}" alt=""></span><span class="cc-qn"><b>${esc(name)}${mark}</b><small>${esc(s.first ? text(s.first) : ways[0] || t.stoneNoWay)}</small></span>${add}${more}</li>`;
   }
   function stoneHTML() {
     const t = T();
     if (!(NS.MEGA_GEMS || []).length) return `<div class="cc-sec cc-empty">${t.unknown}</div>`;
     const scope = stoneScopeList(), list = scope.filter(stoneKeep), pages = Math.max(1, Math.ceil(list.length / STONE_PAGE));
     stonePage = Math.min(stonePage, pages - 1);
-    const got = scope.filter((s) => s.got).length, shiny = scope.filter((s) => s.shiny).length, pct = scope.length ? got / scope.length * 100 : 0;
-    const meta = [shiny && t.stoneShinyN(num(shiny)), list.length !== scope.length && t.stoneListed(num(list.length))].filter(Boolean).join(' · ');
-    return `<div class="cc-sec cc-dexsum"><div class="cc-label"><span>${t.stoneGot}<b class="cc-count">${num(got)}<small>/${num(scope.length)}</small></b></span>${meta ? `<span class="cc-meta">${meta}</span>` : ''}${helpBtn('stones')}</div><div class="cc-prog"><i style="width:${pct.toFixed(1)}%"></i></div></div>
+    const got = scope.filter(stoneHave).length, pct = scope.length ? got / scope.length * 100 : 0;
+    const meta = list.length !== scope.length ? t.stoneListed(num(list.length)) : '';
+    return `<div class="cc-sec cc-dexsum"><div class="cc-label"><span>${stoneKind === 'shiny' ? t.stoneShiny : t.stoneGot}<b class="cc-count">${num(got)}<small>/${num(scope.length)}</small></b></span>${meta ? `<span class="cc-meta">${meta}</span>` : ''}${helpBtn('stones')}</div><div class="cc-prog"><i style="width:${pct.toFixed(1)}%"></i></div></div>
 <div class="cc-sec"><ol class="cc-q">${list.slice(stonePage * STONE_PAGE, (stonePage + 1) * STONE_PAGE).map(stoneRowHTML).join('')}</ol>${list.length ? '' : `<div class="cc-empty">${t.stoneNone}</div>`}${pagerHTML(stonePage, pages, 'data-stone-page')}</div>`;
   }
 
@@ -7887,7 +8278,8 @@
       seq = `<div class="cc-sec"><div class="cc-label"><span>${t.shSeqLabel}</span>${state ? `<span class="cc-meta">${state}</span>` : ''}${helpBtn('shList')}</div><ol class="cc-q">${rows}</ol></div>`;
     }
     const switches = `<div class="cc-sec"><div class="cc-label"><span>${t.autoLabel}</span>${helpBtn('shSteer', steerTip)}</div>${steer}</div>`;
-    const chips = [...shinyPicks].map((id, i) => `<button class="cc-chip" type="button" data-shpick="${id}" title="${esc(rawName(id) + (shinyOwned(id) ? ' · ' + t.shOwned : ''))}">${shinyPicks.size > 1 ? `<b class="cc-chip-n">${i + 1}</b>` : ''}<span class="cc-sp">${spr(id, 22, 20, true)}</span>${nameOf(id)}${ico('x')}</button>`).join('');
+    const ownedTip = (id) => { const held = shinyFamilyHeld(id); return held == null ? '' : held === id ? t.shOwned : t.shOwnedFam(rawName(held)); };
+    const chips = [...shinyPicks].map((id, i) => `<button class="cc-chip" type="button" data-shpick="${id}" title="${esc([rawName(id), ownedTip(id)].filter(Boolean).join(' · '))}">${shinyPicks.size > 1 ? `<b class="cc-chip-n">${i + 1}</b>` : ''}<span class="cc-sp">${spr(id, 22, 20, true)}</span>${nameOf(id)}${ico('x')}</button>`).join('');
     const addChip = `<button class="cc-chip cc-add${shSearchOpen ? ' cc-on' : ''}" type="button" data-shadd aria-expanded="${shSearchOpen}">${ico('plus')}${t.shAdd}</button>`;
     const targets = `<div class="cc-sec"><div class="cc-label"><span>${t.shTargets}</span>${helpBtn('shTargets')}</div><div class="cc-chips">${chips}${addChip}</div></div>`;
     // What a shiny can be wherever steering can still put it, one row per evolution line, to pick from: steering goes
@@ -7924,14 +8316,15 @@
         const full = (o.at ? `${[...o.keys.map(cueName), span].join(' · ')} · ` : '') + (o.stay != null ? when : `${placeName(o.ch)} · ${tr(o.step.name || '')} · ${when}`);
         const to = o.rec && lineDepth(o.rec.target) > lineDepth(o.id) ? rawName(o.rec.target) : '';
         const rank = o.rec ? `<span class="cc-rk" title="${esc(t.shOptRec(o.rec.rank, to))}">${ico('medal')}${o.rec.rank}</span>`
-          : o.rare ? `<span class="cc-rk cc-rare" title="${esc(t.shOptRareTip(!shinyOwned(o.id)))}">${t.shOptRare}</span>` : '';
+          : o.rare ? `<span class="cc-rk cc-rare" title="${esc(t.shOptRareTip(!shinyHeld(o.id)))}">${t.shOptRare}</span>` : '';
         const draws = (o.draws || []).map((k) => {
           const auto = shinyAuto && heldCount(k) > 0, b = itemName(k);
           return `<img class="cc-bi${auto ? '' : ' cc-need'}" src="${esc(itemSrc(k))}" width="16" height="16" alt="" title="${esc(auto ? (on ? t.shCatchEat(b) : t.shDrawEat(b)) : `${t.shCatchBerry(b)} · ${eatWhen}`)}">`;
         }).join('');
         const bn = o.berry ? itemName(o.berry) : '', btip = o.eat ? (on ? t.shCatchEat(bn) : t.shDrawEat(bn)) : o.lack ? t.shCatchLack(bn) : t.shCatchBerry(bn);
         const berry = o.ok ? '' : `<img class="cc-bi${o.eat ? '' : ' cc-need'}" src="${esc(itemSrc(o.berry))}" width="16" height="16" alt="" title="${esc(btip)}">`;
-        const owned = shinyOwned(o.id) ? `<span class="cc-shown" title="${esc(t.shOwned)}">${spark(true)}</span>` : '';
+        // A shiny held of it, or of its family (which evolves or breeds into it), marked plainly
+        const ot = ownedTip(o.id), owned = ot ? `<span class="cc-shown" title="${esc(ot)}">${spark()}${t.shHave}</span>` : '';
         return `<li class="cc-qi cc-ri${on ? ' cc-chosen' : ''}"><span class="cc-sp">${spr(o.id, 32, 28, true)}</span><span class="cc-qn"><b>${nameOf(o.id)}${o.target != null ? `<span class="cc-chip-n">${o.target + 1}</span>` : ''} <span class="cc-dim" title="${esc(t.shOptShareTip(rawName(o.id)))}">${t.shOptShare(pctText(o.p))}</span></b><small class="cc-wrap" title="${esc(full)}">${rank}${draws}${berry}${owned}${cue}${place}${o.places > 1 ? ` · ${nw(t.shMorePlaces(o.places - 1))}` : ''}</small></span><button class="cc-radd cc-pick${on ? ' cc-in' : ''}" type="button" data-shchoose="${on ? chosen : o.id}" data-shn="${wn}"${!on && o.draws ? ` data-shdraw="${esc(o.draws.join(','))}"` : ''} title="${label}">${ico(on ? 'x' : 'check')}<span>${label}</span></button></li>`;
       }).join('');
       const pager = pages > 1 ? `<div class="cc-pages"><button class="cc-radd" type="button" data-shopt-page="-1"${shinyOptPage ? '' : ' disabled'} aria-label="${t.dexPrev}">${ico('left')}</button><span>${t.dexPage(shinyOptPage + 1, pages)}</span><button class="cc-radd" type="button" data-shopt-page="1"${shinyOptPage < pages - 1 ? '' : ' disabled'} aria-label="${t.dexNext}">${ico('right')}</button></div>` : '';
@@ -8332,8 +8725,11 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     if (btZone(f)) {
       const when = () => { try { return esc(LZ.whenText(LZ.get(f.id)) || ''); } catch { return ''; } };
       icon = f.foe; name = nameOf(f.foe); shiny = f.tier === BT_CHROMA || !!f.shiny;
-      // A trainer's challenge (Lucario at the Tower of Mastery) names the trainer, as the game's own message does
-      sub = f.kind === 'mch' ? [f.trainer ? t.btMchTrainer(esc(tr(f.trainer)), esc(chapterName(f.ch))) : t.btMch(esc(chapterName(f.ch))), f.shiny ? t.btShinyBoss : ''].filter(Boolean).join(' · ')
+      // A trainer's challenge (Lucario at the Tower of Mastery) names the trainer, as the game's own message does; a
+      // chapter's Mega Raid ends with the wins still to go for each stone it gives
+      const left = () => ['normal', 'shiny'].filter((k) => raidGives(f.mch, k === 'shiny') && !gemFound(f.mch, k === 'shiny'))
+        .map((k) => { const n = raidLeft(f.mch, k === 'shiny'); return n != null ? esc(t.raidLeftK(t.stoneKind[k], num(n))) : ''; }).filter(Boolean);
+      sub = f.kind === 'mch' ? [f.trainer ? t.btMchTrainer(esc(tr(f.trainer)), esc(chapterName(f.ch))) : t.btMch(esc(chapterName(f.ch))), f.shiny ? t.btShinyBoss : '', ...left()].filter(Boolean).join(' · ')
         : f.kind === 'mraid' ? `${t.btMegaWeek} · ${tier()}`
         : f.kind === 'elite' ? tier() + (f.shut ? ` · ${when()}` : '') : f.state === 'open' ? t.btOpenNow : f.state === 'sealed' ? t.btSealed : when();
     } else if (f.kind === 'league') {
@@ -8590,10 +8986,11 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     if (document.activeElement !== els.stepAt) els.stepAt.value = stepAt;
     els.stepAt.setAttribute('aria-label', t.stepNum);
     // The head's chip: what runs, with a sparkle while steering is on too
-    const run = rulesAccepted && (mode || shinyAuto) ? esc(mode ? (mode === 'steps' ? t.modeSteps(stepAt) : t.modes[mode]) : t.modeShiny) + (mode && shinyAuto ? spark() : '') : '';
+    const label = [mode && (mode === 'steps' ? t.modeSteps(stepAt) : t.modes[mode]), stoneAuto && t.modeStones].filter(Boolean).join(' · ');
+    const run = rulesAccepted && (label || shinyAuto) ? esc(label || t.modeShiny) + (label && shinyAuto ? spark() : '') : '';
     if (run !== lastRun) { els.run.innerHTML = run; lastRun = run; }
     els.run.hidden = !run;
-    els.run.title = [mode && (mode === 'steps' ? t.modeTips.steps(stepAt) : t.modeTips[mode]), shinyAuto && t.shAuto].filter(Boolean).join(' · ');
+    els.run.title = [mode && (mode === 'steps' ? t.modeTips.steps(stepAt) : t.modeTips[mode]), stoneAuto && t.stAuto, shinyAuto && t.shAuto].filter(Boolean).join(' · ');
     els.set.title = t.setTitle;
     els.set.setAttribute('aria-label', t.setTitle);
     // A newer version: the head's chip, and in the settings the version with links to update and to what's new; Check
@@ -8608,7 +9005,7 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     els.updNow.disabled = updateAsking;
     els.updRow.hidden = !nv;
     if (nv) els.updNotes.href = `https://github.com/${REPO}/releases/tag/${encodeURIComponent(update.tag)}`;
-    qtop.hidden = !(tab === 'queue' || (tab === 'shiny' && shinyView === 'wild' && shSearchOpen));
+    qtop.hidden = !((tab === 'queue' && huntView === 'mons') || (tab === 'shiny' && shinyView === 'wild' && shSearchOpen));
     if (qtop.hidden) sugEl.hidden = true;
     if (tab === 'dex') dexControls();
     searchEl.placeholder = tab === 'shiny' ? t.shSearch : t.qSearch;
@@ -8650,8 +9047,9 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
       try { berryTick(); } catch { berryState = null; }
       try {
         normHome();
-        const mode = landing ? null : homeDue() ? 'back' : autoMode();
-        if (mode === 'back') homeTick();
+        const mode = landing ? null : stoneDue() ? 'stones' : homeDue() ? 'back' : autoMode();
+        if (mode === 'stones') queueTick(true);
+        else if (mode === 'back') homeTick();
         else if (mode === 'queue') queueTick();
         else if (mode === 'items') itemTick();
         else if (mode === 'steps') stepTick();

@@ -807,23 +807,24 @@ test('Pokédex: a trainer Mega challenge without weather names the trainer, the 
 const dexTabSource = source.slice(source.indexOf('  const esc = '), source.indexOf('\n', source.indexOf('  const esc = ')))
   + '\n' + source.slice(source.indexOf('  function dexHTML('), source.indexOf('  // The shiny tab: wild shinies, or eggs'));
 function dexTab(g) {
-  g.run(`const num = (n) => String(n), ico = (k) => \`<i data-ico="\${k}"></i>\`, spark = () => '<i data-spark></i>', spr = (id) => \`<i data-sp="\${id}"></i>\`,
+  g.run(`const num = (n) => String(n), ico = (k) => \`<i data-ico="\${k}"></i>\`, spark = () => '<i data-spark></i>', spr = (id, w, h, shiny) => \`<i data-sp="\${id}"\${shiny ? ' data-shiny' : ''}></i>\`,
     itemSrc = (k) => k, helpBtn = () => '', DEX_PAGE = 30, dexRowHTML = (r) => \`<li data-row="\${r.id}"></li>\`;\n${dexTabSource}`);
   return g;
 }
-test('Mega Stones: every stone in its Pokémon\'s order, found ones ticked and the shiny one apart, with its ways read as the Pokédex reads them', () => {
+test('Mega Stones: every stone in its Pokémon\'s order, the normal or the shiny ones counted and marked, with its ways read as the Pokédex reads them', () => {
   const g = dexTab(megaDexGame()), before = JSON.stringify(g.state);
   // Found once held or used (Gengarite held, Metagrossite used); Lucarionite only as the shiny stone
   assert.deepEqual(JSON.parse(g.run('JSON.stringify(stoneList().map(s => [s.key, s.got, s.shiny]))')), [['venusaurite', false, false], ['charizardite-x', false, false],
     ['blastoisinite', false, false], ['alakazite', false, false], ['gengarite', true, false], ['kangaskhanite', false, false], ['tyranitarite', false, false],
     ['gardevoirite', false, false], ['metagrossite', true, false], ['lucarionite', false, true], ['audinite', false, false]]);
   const html = g.run('stoneHTML()');
-  assert.match(html, /<span>已获得<b class="cc-count">2<small>\/11<\/small><\/b><\/span><span class="cc-meta">异色 1<\/span>/);
+  assert.match(html, /<span>已获得<b class="cc-count">2<small>\/11<\/small><\/b><\/span><\/div>/);
   // The Coin Pusher's stone has no table of its own, yet its way is listed
   assert.match(html, /data-stone="alakazite".*?<small>游戏城推币机：每投 2000 枚/);
-  // Under each name the way to go for first, without the stone's name again; a raid names the stone in its own words
+  // Under each name the way to go for first, without the stone's name again; a raid names the stone in its own words.
+  // Lucarionite, found only as the shiny stone, is not marked among the normal ones.
   assert.match(html, /data-stone="gengarite"[^>]*><span class="cc-sp cc-gemsp"><i data-sp="70941"><\/i><img class="cc-gem" src="gengarite" alt=""><\/span><span class="cc-qn"><b>gengarite<span class="cc-own" title="已获得"><i data-ico="ball"><\/i><\/span><\/b><small>Tour Pokémon的物品点 · 队伍中有94有时会发现/);
-  assert.match(html, /data-stone="lucarionite".*?<img class="cc-gem" src="lucarionite" alt=""><\/span><span class="cc-qn"><b>lucarionite<span class="cc-own" title="已获得异色石"><i data-spark><\/i><\/span><\/b><small>训练家挑战 · /);
+  assert.match(html, /data-stone="lucarionite".*?<img class="cc-gem" src="lucarionite" alt=""><\/span><span class="cc-qn"><b>lucarionite<\/b><small>训练家挑战 · /);
   // Charizardite X: its wild drop first, then the story gift that went to another starter, then how its Mega is made.
   // No route here meets its family where it drops, so it cannot be queued.
   assert.match(html, /data-stone="charizardite-x"[^>]*>.*?<small>打倒野生的4或5或6（Route 3 \/ Route 9），night时有 1% 几率掉落（卡洛斯联盟后）<\/small><\/span><\/li>/);
@@ -831,6 +832,12 @@ test('Mega Stones: every stone in its Pokémon\'s order, found ones ticked and t
   assert.doesNotMatch(html, /cc-dexmore/);
   g.run('stoneOpen = "charizardite-x"');
   assert.match(g.run('stoneHTML()'), /<div class="cc-dexmore"><span>打倒野生的4或5或6[^<]*<\/span><span>剧情 · [^<]*2 选 1，仅一次 · 初始选择为4时 · 不符合当前初始选择<\/span><span>用charizardite-x让6超级进化（仅限 0 阶的6）<\/span><\/div>/);
+  // The shiny stones: their own count, the shiny sprites, the sparkle on the one found and none on the normal ones
+  g.run('stoneOpen = null; stoneKind = "shiny"');
+  const shiny = g.run('stoneHTML()');
+  assert.match(shiny, /<span>已获得异色石<b class="cc-count">1<small>\/11<\/small><\/b><\/span><\/div>/);
+  assert.match(shiny, /data-stone="lucarionite"[^>]*><span class="cc-sp cc-gemsp"><i data-sp="74481" data-shiny><\/i>.*?<b>lucarionite<span class="cc-own" title="已获得异色石"><i data-spark><\/i><\/span><\/b>/);
+  assert.match(shiny, /<b>gengarite<\/b>/);
   assert.deepEqual(g.touched, []); assert.equal(JSON.stringify(g.state), before);
 });
 test('Mega Stones: a way lists the stones it gives, that way under each name, fifteen to a page, the count staying the region\'s', () => {
@@ -845,7 +852,7 @@ test('Mega Stones: a way lists the stones it gives, that way under each name, fi
   const story = g.run('stoneHTML()');
   assert.deepEqual(keys(), ['venusaurite', 'charizardite-x', 'blastoisinite', 'tyranitarite']);
   assert.match(story, /data-stone="charizardite-x".*?<small>剧情 · [^<]*<\/small>/);
-  assert.match(story, /<span>已获得<b class="cc-count">2<small>\/11<\/small><\/b><\/span><span class="cc-meta">异色 1 · 共 4 块<\/span>/);
+  assert.match(story, /<span>已获得<b class="cc-count">2<small>\/11<\/small><\/b><\/span><span class="cc-meta">共 4 块<\/span>/);
   assert.doesNotMatch(story, /data-stone-page/);
   // Twenty stones: fifteen, then five; a page past the end comes back to the last one
   g.run('NS.MEGA_GEMS.push(...Array.from({ length: 9 }, (_, i) => ({ key: "stone-" + i, mega: 80001 + i }))); stoneWay = "all"');
@@ -868,12 +875,12 @@ test('Mega Stones: laid out as the Pokédex, a region takes its Pokémon\'s ston
   assert.match(g.run('stoneHTML()'), /<span>已获得<b class="cc-count">1<small>\/6<\/small><\/b><\/span>(?!<span class="cc-meta">)/);
   g.run('stoneScope = "open"'); assert.equal(keys().length, 9);
   g.run('stoneScope = "hoenn"'); assert.deepEqual(keys(), ['lucarionite', 'audinite']);
-  // Found, not found, and the shiny stone apart
+  // Found and not found, of the kind shown: the normal stones, then the shiny ones
   g.run('stoneScope = "national"; stoneFilter = "got"'); assert.deepEqual(keys(), ['gengarite', 'metagrossite']);
-  g.run('stoneFilter = "shiny"'); assert.deepEqual(keys(), ['lucarionite']);
-  g.run('stoneFilter = "noshiny"'); assert.equal(keys().length, 10);
-  g.run('stoneFilter = "missing"'); assert.equal(keys().length, 9);
-  assert.match(g.run('stoneHTML()'), /<span>已获得<b class="cc-count">2<small>\/11<\/small><\/b><\/span><span class="cc-meta">异色 1 · 共 9 块<\/span>/);
+  g.run('stoneKind = "shiny"'); assert.deepEqual(keys(), ['lucarionite']);
+  g.run('stoneFilter = "missing"'); assert.equal(keys().length, 10);
+  g.run('stoneKind = "normal"'); assert.equal(keys().length, 9);
+  assert.match(g.run('stoneHTML()'), /<span>已获得<b class="cc-count">2<small>\/11<\/small><\/b><\/span><span class="cc-meta">共 9 块<\/span>/);
   // A number finds its Pokémon's stones; text the key or the game's name of the stone, case and accents aside
   g.run('stoneFilter = "all"; NS = { ...NS, ITEM_NAMES: { gengarite: "Ectoplasmite", alakazite: "Alakazamite" } }');
   const find = (q) => { g.run(`stoneQuery = ${JSON.stringify(q)}`); return keys(); };
@@ -882,19 +889,25 @@ test('Mega Stones: laid out as the Pokédex, a region takes its Pokémon\'s ston
   assert.deepEqual(find('ECTOPLÀS'), ['gengarite']);
   assert.deepEqual(find('kazam'), ['alakazite']);
   assert.deepEqual(find('ite-x'), ['charizardite-x']);
-  assert.match(g.run('stoneHTML()'), /<span class="cc-meta">异色 1 · 共 1 块<\/span>/);
+  assert.match(g.run('stoneHTML()'), /<span class="cc-meta">共 1 块<\/span>/);
   find('zzz'); assert.match(g.run('stoneHTML()'), /<div class="cc-empty">没有符合条件的超级石<\/div>/);
   assert.deepEqual(g.touched, []);
 });
-test('Mega Stones: a stone a wild Pokémon drops in an open region and not yet found is queued, once, under its Mega', () => {
+test('Mega Stones: a stone a wild Pokémon drops in an open region and not yet found is queued, once for each kind, under its Mega', () => {
   const g = dexTab(stoneGame({ queued: false }));
-  assert.match(g.run('stoneHTML()'), /<\/small><\/span><button class="cc-radd" type="button" data-stone-add="charizardite-x"><i data-ico="plus"><\/i><span>加入<\/span><\/button><\/li>/);
+  assert.match(g.run('stoneHTML()'), /<\/small><\/span><button class="cc-radd" type="button" data-stone-add="charizardite-x" data-stone-shiny="0"><i data-ico="plus"><\/i><span>加入<\/span><\/button><\/li>/);
   // Found ones, an unknown key, and Blastoisinite, which drops only in Hoenn, not open
-  assert.deepEqual(Array.from(g.run('["gengarite", "metagrossite", "nope", "blastoisinite", "charizardite-x", "charizardite-x"].map(enqueueStone)')), [false, false, false, false, true, false]);
+  assert.deepEqual(Array.from(g.run('["gengarite", "metagrossite", "nope", "blastoisinite", "charizardite-x", "charizardite-x"].map((k) => enqueueStone(k))')), [false, false, false, false, true, false]);
   assert.deepEqual(JSON.parse(g.values.get('cc-queue')), [{ id: 70061, reg: 'kanto', gem: 'charizardite-x' }]);
   const html = g.run('stoneHTML()');
-  assert.match(html, /<button class="cc-radd cc-in" type="button" data-stone-add="charizardite-x" disabled><i data-ico="check"><\/i><span>已加入<\/span><\/button>/);
+  assert.match(html, /<button class="cc-radd cc-in" type="button" data-stone-add="charizardite-x" data-stone-shiny="0" disabled><i data-ico="check"><\/i><span>已加入<\/span><\/button>/);
   assert.doesNotMatch(html, /data-stone-add="(?!charizardite-x)/);
+  // The shiny one is its own entry, and its own button among the shiny stones
+  g.run('stoneKind = "shiny"');
+  assert.match(g.run('stoneHTML()'), /data-stone-add="charizardite-x" data-stone-shiny="1"><i data-ico="plus">/);
+  assert.equal(g.run('enqueueStone("charizardite-x", true)'), true); assert.equal(g.run('enqueueStone("charizardite-x", true)'), false);
+  assert.deepEqual(JSON.parse(g.values.get('cc-queue')), [{ id: 70061, reg: 'kanto', gem: 'charizardite-x' }, { id: 70061, reg: 'kanto', gem: 'charizardite-x', shiny: true }]);
+  assert.match(g.run('stoneHTML()'), /data-stone-add="charizardite-x" data-stone-shiny="1" disabled>/);
   // The queue keeps it through a reload; a malformed stone key is dropped from the entry
   const reload = game({ stored: { 'cc-queue': JSON.stringify([{ id: 70061, reg: 'kanto', gem: 'charizardite-x' }, { id: 1, reg: 'kanto', gem: '<b>' }]) } });
   assert.deepEqual(JSON.parse(reload.run('JSON.stringify(queue)')), [{ id: 70061, reg: 'kanto', gem: 'charizardite-x' }, { id: 1, reg: 'kanto' }]);
@@ -913,10 +926,13 @@ function stoneGame({ queued = true, ...opts } = {}) {
 }
 test('queue Mega Stone: farmed by night where its family is met most, even with auto capture off; the day sends the queue on', () => {
   const g = stoneGame();
-  assert.equal(g.run('queuePlan().pick'), null);
+  g.run('stoneAuto = true');
+  assert.equal(g.run('queuePlan(true).pick'), null);
   assert.equal(g.run('[...dropSpots("charizardite-x", "kanto")].map(s => s.ch + ":" + s.on + ":" + [...s.when].join()).join(" ")'), '0:false:night 1:false:night');
   g.phase('night'); g.adv.capture.on = false;
-  assert.equal(g.run('JSON.stringify(queuePlan().pick)'), JSON.stringify({ id: 70061, reg: 'kanto', ch: 1, ph: null, zone: null, chance: 1, gem: 'charizardite-x' }));
+  assert.equal(g.run('JSON.stringify(queuePlan(true).pick)'), JSON.stringify({ id: 70061, reg: 'kanto', ch: 1, ph: null, zone: null, chance: 1, gem: 'charizardite-x' }));
+  // A stone is not the Pokémon queue's
+  assert.equal(g.run('queuePlan().pick'), null);
   g.run('tick()'); assert.match(g.frames.at(-1), /正在刷charizardite-x · /);
   g.fire(); assert.deepEqual(g.calls, [['go', 1]]);
   // A run there: the route by night holds a battle where the stone can fall, the cave does not
@@ -942,18 +958,18 @@ test('queue Mega Stone: the wins left follow the game rolls from its count, and 
   assert.equal(g.run('dropLeft("charizardite-x")'), 7);
   g.state.mega.g = { ...g.state.mega.g, 'charizardite-x': [1, 0] };
   g.run('checkCatch()');
-  assert.equal(g.run('notice'), '拿到了charizardite-x！队列都完成了，回去推最新章节');
+  assert.equal(g.run('notice'), '拿到了charizardite-x！列表里的超级石都拿到了');
   assert.equal(g.run('dropLeft("charizardite-x")'), null); assert.equal(g.run('pendingQueue().length'), 0);
   assert.deepEqual(g.touched, []);
 });
 test('queue Mega Stone: queued before the Kalos League, it waits, and is farmed once the League is won', () => {
   const g = dexTab(stoneGame({ kalos: false, queued: false }));
   g.phase('night');
-  assert.match(g.run('stoneHTML()'), /data-stone-add="charizardite-x"><i data-ico="plus">/);
+  assert.match(g.run('stoneHTML()'), /data-stone-add="charizardite-x" data-stone-shiny="0"><i data-ico="plus">/);
   assert.equal(g.run('enqueueStone("charizardite-x")'), true);
-  assert.equal(g.run('dropSpots("charizardite-x", "kanto").length'), 0); assert.equal(g.run('queuePlan().pick'), null);
+  assert.equal(g.run('dropSpots("charizardite-x", "kanto").length'), 0); assert.equal(g.run('queuePlan(true).pick'), null);
   g.ns.Game.regionDone = (k) => k === 'kalos';
-  assert.equal(g.run('queuePlan().pick?.ch'), 1);
+  assert.equal(g.run('queuePlan(true).pick?.ch'), 1);
   assert.deepEqual(g.touched, []);
 });
 test('Pokédex: Furfrou trims name each taste once in the panel language; Zygarde Cells count what is held now', () => {
@@ -1959,6 +1975,19 @@ test('shiny recommendations: the guide order, the wild form whose one ball lands
   assert.deepEqual(Array.from(g.run('shinyRecs()'), (r) => r.target), [445]);
   g.ns.Game.dexState = (id, shiny) => (shiny && id === 444 ? 'caught' : shiny && id === 288 ? 'lost' : 'seen');
   assert.deepEqual(Array.from(g.run('shinyRecs()'), (r) => r.target), [289]);
+});
+test('shiny owned: a species counts as owned with its own shiny held, a lower form\'s (which evolves into it) or a higher one\'s (which breeds the eggs it hatches from)', () => {
+  const g = shinyGame();
+  Object.assign(g.ns.Game.PREVO, { 289: { from: 288, level: 36 }, 288: { from: 287, level: 18 }, 445: { from: 444, level: 48 }, 444: { from: 443, level: 24 } });
+  Object.assign(g.ns.Game.DEX, { 287: {}, 443: {} });
+  const held = () => [287, 288, 289, 443, 444, 445].map((id) => g.run(`shinyFamilyHeld(${id})`));
+  g.ns.Game.dexState = () => 'seen';
+  assert.deepEqual(held(), [null, null, null, null, null, null]);
+  g.ns.Game.dexState = (id, shiny) => (shiny && id === 287 ? 'caught' : 'seen');
+  assert.deepEqual(held(), [287, 287, 287, null, null, null]);
+  // One no longer held (lost) does not count
+  g.ns.Game.dexState = (id, shiny) => (shiny && id === 289 ? 'caught' : shiny && id === 444 ? 'lost' : 'seen');
+  assert.deepEqual(held(), [289, 289, 289, null, null, null]);
 });
 test('shiny targets: a species stands for its best wild form; a stored target no route gives moves to it', () => {
   const g = shinyGame({ stored: { 'cc-shinyPicks': '[289, 288, 445]' } });
@@ -4450,7 +4479,7 @@ test('gym planner: reached and not beaten, a League lists its fights all and not
   assert.deepEqual(list(), [['gym:4', 4, true]]);
 });
 // The chapters ahead on the Chapter tab, as drawn (sprites stubbed to their species)
-const previewSource = source.slice(source.indexOf('  function previewHTML('), source.indexOf('  // The hunt tab: the run'));
+const previewSource = source.slice(source.indexOf('  function previewHTML('), source.indexOf('  // The hunt tab:'));
 test('chapter preview: the next chapters list the species met there first, gifts and their choices, fixed encounters, trades, items, eggs and the gym\'s level cap', () => {
   const g = gymGame({ mons: [{ uid: 'a', id: 10, level: 12 }], johto: true });
   assert.deepEqual(Array.from(g.run('previewChapters()')), [2, 3, 4]);
@@ -4477,7 +4506,7 @@ test('chapter preview: the next chapters list the species met there first, gifts
 // loss sends the team back to the raid's step to try again. What must never be called (the leaderboard's and the
 // cloud's) is counted, and the first step played is kept. With trainer, the game's trainer challenge as well: Korrina's
 // shiny Mega Lucario at the Tower of Mastery, in any weather (a raid with a trainer and no `when`).
-function megaGame({ mons, need, shinyBoss = false, zoneTeams = {}, trainer = false }) {
+function megaGame({ mons, need, shinyBoss = false, zoneTeams = {}, trainer = false, globals = {} }) {
   const live = { raid: true, week: true, won: [], banned: [], seen: [] };
   const chapterZone = { id: 9070801, mch: 'slowbronite', zone: 'Route 12-13', boss: 70801, region: 'kanto', weather: 'rain', level: 100 };
   const towerZone = { id: 9074481, mch: 'lucarionite', zone: 'Tour Maîtrise', boss: 74481, region: 'kalos', level: 100 };
@@ -4485,7 +4514,7 @@ function megaGame({ mons, need, shinyBoss = false, zoneTeams = {}, trainer = fal
   const lucario = { key: 'lucarionite', mega: 74481, reg: 'kalos', chapter: 'Badge Végétal', at: ['Tour Maîtrise'], trainer: 'Cornélia', shiny: true, gem: 1 };
   let G = null;
   const records = () => ((G.S.mega ||= { g: {}, s: {} }).r ||= {});
-  const g = battleGame({ need, mons, mods: () => ({
+  const g = battleGame({ need, mons, globals, mods: () => ({
     MegaChapters: {
       RAIDS: [{ key: 'slowbronite', mega: 70801, reg: 'kanto', at: ['Route 12-13'], when: 'rain' }, ...(trainer ? [lucario] : [])],
       active: (key) => (key === 'slowbronite' || (trainer && key === 'lucarionite')) && live.raid,
@@ -4565,6 +4594,103 @@ test('battles: a trainer\'s Mega challenge is listed with the trainer from the g
   const plain = rowOf(g, '(x) => x.mch === "slowbronite"');
   assert.equal(g.run('btFights().find((x) => x.mch === "slowbronite").trainer'), null);
   assert.ok(plain.includes(g.run('T().btMch("Route 12")')) && !plain.includes('Cornélia'), plain);
+});
+// The stone hunt and the chapters' Mega Raids on the fake game: Mega Evolution open, the Kalos League won, Kanto open,
+// the clock half an hour into a slot. Slowbro's raid is on in the slots given (on: hours from now, its chance under
+// EVENT, counted back from one as the game does), its step rains this hour, and its battles roll from the table given
+// (rolls: battle n -> [boss, drop]; any other neither shiny nor dropping). The map's fight call goes into the raid's zone.
+const HOUR = 3600000;
+function chapterRaidGame({ mons, need = () => 140, on = [0], rolls = {}, trainer = false } = {}) {
+  const { g, live } = megaGame({ need, mons, trainer, globals: { setInterval: () => 0, clearInterval: () => {} } });
+  const G = g.ns.Game, t0 = Math.floor(Date.UTC(2026, 11, 8, 10) / HOUR) * HOUR + HOUR / 2, s0 = t0 / HOUR - 0.5;
+  Object.assign(G, { time: () => t0, regionDone: () => true, fixedRoll: (key, n, k = 0) => rolls[key]?.[n]?.[k] ?? 0.5 });
+  g.ns.STORY.regionUnlocked = () => true;
+  Object.assign(g.ns.CONFIG, { MEGA_CHAPTER: { GEM: 0.05, SHINY: 0.1, EVENT: 0.075 }, WEATHER: { SLOT_MS: HOUR } });
+  g.ns.WEATHER.chance = (key, slot) => (key === 'mraid:slowbronite' && on.includes(slot - s0) ? 0.01 : 0.5);
+  g.ns.WEATHER.hours = () => [{ at: t0 - HOUR, key: 'rain' }, { at: (s0 + 1) * HOUR, key: 'sun' }];
+  g.run('(x) => { NS = { ...NS, ...x }; }')({ MEGA_GEMS: [{ key: 'slowbronite', mega: 70801 }, { key: 'lucarionite', mega: 74481 }] });
+  g.ns.Screens.adventure.goZone = (id) => {
+    g.calls.push(['zone', id]);
+    const z = g.ns.LegendZones.get(id);
+    Object.assign(g.adv, { zone: { id, foe: z.boss, mch: z.mch, level: z.level, back: g.adv.chapter }, nodes: [{ type: 'wild', megaRaid: z.mch, name: z.zone }], node: 0 });
+  };
+  return { g, live, t0, s0 };
+}
+// Lets a search under way (btCompute) finish, yielding to the page in between
+async function searched(g) {
+  for (let i = 0; i < 2000 && g.run('!!btJob'); i++) {
+    await new Promise((resolve) => setImmediate(resolve));
+    for (const [id, t] of [...g.timers]) { g.timers.delete(id); t.fn(); }
+  }
+  assert.equal(g.run('!!btJob'), false, 'the search finished');
+}
+test('Mega Raids: the wins still to go for each stone follow the game\'s rolls from the raid\'s count; its hours follow its slots, its weather and its chapter', () => {
+  // Count 2: battle 2 a normal boss dropping nothing, 3 a shiny boss dropping (the shiny stone), 4 a normal one dropping
+  const { g, live, t0, s0 } = chapterRaidGame({ mons: fillers(), trainer: true, on: [0, 3, 4, 5], rolls: { 'mraid:slowbronite': { 3: [0.05, 0.01], 4: [0.5, 0.02] } } });
+  // Read without the getters, which would set the save's Mega records up
+  assert.equal(g.run('raidTimes("slowbronite").length'), 1);
+  assert.equal(g.state.mega, undefined);
+  g.state.mega = { g: {}, s: {}, r: { slowbronite: 2 } };
+  assert.deepEqual([g.run('raidLeft("slowbronite", false)'), g.run('raidLeft("slowbronite", true)')], [3, 2]);
+  // Lucario's: its boss always shiny and every win dropping; no normal stone
+  assert.deepEqual([g.run('raidLeft("lucarionite", false)'), g.run('raidLeft("lucarionite", true)')], [null, 1]);
+  g.state.mega.g = { slowbronite: [1, 0] };
+  assert.equal(g.run('raidLeft("slowbronite", false)'), null);
+  // Up now till the slot ends; 3 hours on too, but dry then; 4 the second of a run, so off; 5 on, raining again
+  g.ns.WEATHER.hours = () => [{ at: t0 - HOUR, key: 'rain' }, { at: (s0 + 1) * HOUR, key: 'sun' }, { at: (s0 + 5) * HOUR, key: 'rain' }];
+  g.run('wxCache = { hour: -1, map: new Map() }; raidTimeCache = { stamp: "", map: new Map() }');
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(raidTimes("slowbronite"))')), [{ at: t0, until: (s0 + 1) * HOUR, now: true }, { at: (s0 + 5) * HOUR, until: (s0 + 6) * HOUR, now: false }]);
+  // Its chapter not reached, it does not come up
+  g.adv.unlocked = 0;
+  assert.equal(g.run('raidTimes("slowbronite").length'), 0);
+  assert.deepEqual(live.banned, []);
+});
+test('stone hunt: a queued stone\'s Mega Raid up now is worked out, its best team put in and the raid gone into; once the stone is found the hunt leaves for the chapter it came from', async () => {
+  // Count 0: battle 1 drops the normal stone
+  const mons = [{ uid: 'megaA', id: 70031, power: 100 }, ...fillers()];
+  const { g, live } = chapterRaidGame({ mons, rolls: { 'mraid:slowbronite': { 1: [0.5, 0.01] } } });
+  assert.equal(g.run('enqueueStone("slowbronite")'), true);
+  assert.deepEqual(JSON.parse(g.values.get('cc-queue')), [{ id: 70801, reg: 'kanto', gem: 'slowbronite' }]);
+  // Off, the stone waits
+  assert.equal(g.run('stoneDue()'), false);
+  g.run('setStoneAuto(true)');
+  assert.equal(g.values.get('cc-stoneAuto'), 'true');
+  assert.match(g.frames.at(-1), /slowbronite：正在模拟超级团体战的最佳队伍/);
+  await searched(g);
+  g.run('tick()');
+  assert.match(g.frames.at(-1), /slowbronite：最佳队伍胜率 100%，已换上，前往超级团体战/);
+  assert.deepEqual(Array.from(g.state.eventTeams['zone:9070801']), ['megaA', 'f1', 'f2', 'f3', 'f4', 'f5']);
+  g.fire(); assert.deepEqual(g.calls.filter((c) => c[0] !== 'save'), [['zone', 9070801]]);
+  g.run('tick()'); assert.match(g.frames.at(-1), /超级团体战 · kanto · Route 12-13 · 游戏会一直重打 · slowbronite还要赢 2 场/);
+  assert.equal(g.timers.size, 0);
+  // A win counts; the stone found ends the hunt there
+  g.state.mega = { g: {}, s: {}, r: { slowbronite: 1 } }; g.adv.nodes = [{ ...g.adv.nodes[0] }];
+  g.run('tick()'); assert.match(g.frames.at(-1), /slowbronite还要赢 1 场/);
+  // As the page's watcher sees it
+  g.state.mega.g = { slowbronite: [1, 0] };
+  g.run('checkCatch(); tick()');
+  assert.equal(g.run('notice'), '拿到了slowbronite！列表里的超级石都拿到了');
+  assert.match(g.frames.at(-1), /slowbronite的超级团体战没有要拿的了，退出/);
+  g.fire(); assert.deepEqual(g.calls.at(-1), ['go', 0]);
+  assert.equal(g.run('stoneDue()'), false);
+  assert.deepEqual(live.banned, []);
+});
+test('stone hunt: a Mega Raid whose best team wins less often than the least share set is left for its hour; a lower share tries it again', async () => {
+  // The team wins one fight in four or so
+  const { g } = chapterRaidGame({ mons: fillers(), need: (seed) => (seed % 4 === 0 ? 50 : 1000), rolls: { 'mraid:slowbronite': { 1: [0.5, 0.01] } } });
+  g.run('enqueueStone("slowbronite"); setStoneAuto(true)');
+  await searched(g);
+  const p = g.run('btRes["mch:slowbronite:"].best.wins / btRes["mch:slowbronite:"].best.n');
+  assert.ok(p > 0.05 && p < 0.3, String(p));
+  g.run('tick()');
+  assert.match(g.frames.at(-1), new RegExp(`slowbronite：最佳队伍胜率 ${Math.round(p * 100)}%，低于 30%，这一小时不打`));
+  assert.equal(g.run('stoneDue()'), false);
+  assert.equal(g.state.eventTeams['zone:9070801'], undefined);
+  assert.ok(!g.calls.some((c) => c[0] === 'zone'));
+  // A share at or under its rate takes it back, kept for the next load
+  g.run(`setRaidMin(${Math.floor(p * 100)})`);
+  assert.equal(g.values.get('cc-raidMin'), String(Math.floor(p * 100)));
+  assert.equal(g.run('stoneDue()'), true);
 });
 test('battles: the week\'s Legendary Mega Raid is listed only while the game opens it, at its next tier, asked on a copy of the save; played as that Elite tier with the tiers held beaten on the copy, one legendary and one Mega to a team; Apply puts the team in the raid\'s own', async () => {
   // Every run asks 230 power: Mewtwo, Mega A and four others get there; with Lugia or Mega B as well, which the Elite
