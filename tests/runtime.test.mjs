@@ -761,8 +761,15 @@ test('Pokédex: every Mega Stone source comes from the game tables and the save 
   assert.match(zard[0].text, /2 选 1，仅一次 · 初始选择为4时 · 不符合当前初始选择/);
   assert.deepEqual(g.of(70091, 'megaStory').map(h => [h.starter, h.blocked]), [[[7], true]]);
   assert.deepEqual(g.of(72481, 'megaStory').map(h => [h.once, h.done]), [['gem-tyranitar', false]]);
+  assert.match(g.of(72481, 'megaStory')[0].text, /^tyranitarite · 剧情 · .* · Route 18 · 打倒72481后获得 · 仅一次$/);
+  // The boss marked beaten, its reward not marked claimed: it never comes back, so neither does its stone
+  g.adv.gifts['mega-tyranitar'] = true;
+  assert.deepEqual(g.of(72481, 'megaStory').map(h => [h.done, h.gone]), [[true, true]]);
+  assert.match(g.of(72481, 'megaStory')[0].text, / · 仅一次 · 存档已记为打过这只 Boss，它不会再出现$/);
   g.adv.gifts['gem-kanto-kalos'] = true; g.adv.gifts['gem-tyranitar'] = true;
-  assert.equal(g.of(70031, 'megaStory')[0].done, true); assert.equal(g.of(72481, 'megaStory')[0].done, true);
+  assert.equal(g.of(70031, 'megaStory')[0].done, true);
+  assert.deepEqual(g.of(72481, 'megaStory').map(h => [h.done, h.gone]), [[true, false]]);
+  assert.match(g.of(72481, 'megaStory')[0].text, / · 已领取或使用，无法再次获得$/);
   // Wild drops: the family, places and sky the table names; a place in a region not open waits
   const drop = g.of(70061, 'megaDrop')[0];
   assert.equal(drop.locked, false);
@@ -838,6 +845,9 @@ test('Mega Stones: every stone in its Pokémon\'s order, the normal or the shiny
   assert.match(shiny, /<span>已获得异色石<b class="cc-count">1<small>\/11<\/small><\/b><\/span><\/div>/);
   assert.match(shiny, /data-stone="lucarionite"[^>]*><span class="cc-sp cc-gemsp"><i data-sp="74481" data-shiny><\/i>.*?<b>lucarionite<span class="cc-own" title="已获得异色石"><i data-spark><\/i><\/span><\/b>/);
   assert.match(shiny, /<b>gengarite<\/b>/);
+  // A story stone is only ever the normal one: said under the shiny ones, not under the normal ones
+  assert.match(shiny, /data-stone="tyranitarite".*?<small>剧情 · [^<]*打倒72481后获得 · 仅一次 · 只给普通石<\/small>/);
+  assert.match(html, /data-stone="tyranitarite".*?<small>剧情 · [^<]*打倒72481后获得 · 仅一次<\/small>/);
   assert.deepEqual(g.touched, []); assert.equal(JSON.stringify(g.state), before);
 });
 test('Mega Stones: a way lists the stones it gives, that way under each name, fifteen to a page, the count staying the region\'s', () => {

@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.11
+// @version      6.7.12
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.11';
+  const VERSION = '6.7.12';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -249,8 +249,9 @@
       howHoney: '甜甜蜜树 · 每日更换地点', howDaily: '每日在不同地点出现', howPlate: (p) => `在阿尔宙斯详情页交予${p}`,
       howBoss: '世界 Boss · 每周五', howUnique: '特殊个体，仅限活动或赠送', howLater: (p) => `${p} · 章节未解锁`,
       howOnce: '仅一次', howChoice: (n) => `${n} 选 1，仅一次`, howRandom: (n) => `随机 ${n} 种之一，仅一次`, howDone: '已领取或使用，无法再次获得',
+      howGone: '存档已记为打过这只 Boss，它不会再出现', howNormalOnly: '只给普通石',
       howStarter: (n) => `初始选择为${n}时`, howBlocked: '不符合当前初始选择', howLocked: '尚未解锁',
-      howMega: (n, s) => `用${s}让${n}超级进化（仅限 0 阶的${n}）`, howMegaStory: (s, p) => `${s} · 剧情 · ${p}`, howMegaUnder: (s) => `${s} · 地下大洞穴的超级晶洞（卡洛斯联盟后）`,
+      howMega: (n, s) => `用${s}让${n}超级进化（仅限 0 阶的${n}）`, howMegaStory: (s, p) => `${s} · 剧情 · ${p}`, howMegaBoss: (s, p, n) => `${s} · 剧情 · ${p} · 打倒${n}后获得`, howMegaUnder: (s) => `${s} · 地下大洞穴的超级晶洞（卡洛斯联盟后）`,
       howMegaRaid: (p, w, s) => `超级团体战 · ${p} · ${w ? `${w}时` : '不限天气'} · 首领无法捕捉，可能掉落${s}（卡洛斯联盟后）`,
       howMegaTrainer: (p, w, who, mon, s, shiny, sure) => `训练家挑战 · ${p} · ${who}派出${shiny ? '异色的' : ''}${mon}，无法捕捉 · 打倒后${sure ? '必得' : '可能得到'}${shiny ? '异色的' : ''}${s} · ${w ? `${w}时出现` : '不限天气，部分天气时段出现'}（卡洛斯联盟后）`,
       howMegaDrop: (s, fam, at, w, p) => `${s} · 打倒野生的${fam}${at ? `（${at}）` : ''}${w ? `，${w}时` : ''}有 ${p}% 几率掉落（卡洛斯联盟后）`,
@@ -507,8 +508,9 @@
       howHoney: 'Honey trees · a different place each day', howDaily: 'Appears in a different place each day', howPlate: (p) => `Give an Arceus the ${p} from its page`,
       howBoss: 'World boss · every Friday', howUnique: 'Unique Pokémon from events or gifts only', howLater: (p) => `${p} · chapter not unlocked yet`,
       howOnce: 'Once only', howChoice: (n) => `Choose one of ${n}, once only`, howRandom: (n) => `One of ${n} at random, once only`, howDone: 'Already claimed or used; no repeat from this source',
+      howGone: 'Your save marks this boss beaten, so it won\'t appear again', howNormalOnly: 'Normal stone only',
       howStarter: (n) => `With ${n} as your starter`, howBlocked: 'Not for your current starter', howLocked: 'Not unlocked yet',
-      howMega: (n, s) => `Mega Evolve ${n} with the ${s} (a rank 0 ${n} only)`, howMegaStory: (s, p) => `${s} · story · ${p}`, howMegaUnder: (s) => `${s} · Mega Geode in the Underground (after the Kalos League)`,
+      howMega: (n, s) => `Mega Evolve ${n} with the ${s} (a rank 0 ${n} only)`, howMegaStory: (s, p) => `${s} · story · ${p}`, howMegaBoss: (s, p, n) => `${s} · story · ${p} · for beating ${n}`, howMegaUnder: (s) => `${s} · Mega Geode in the Underground (after the Kalos League)`,
       howMegaRaid: (p, w, s) => `Mega Raid · ${p} · ${w ? `in ${w}` : 'any weather'} · the boss cannot be caught; it may leave the ${s} (after the Kalos League)`,
       howMegaTrainer: (p, w, who, mon, s, shiny, sure) => `Trainer challenge · ${p} · ${who} sends out ${shiny ? 'a shiny ' : ''}${mon}, which cannot be caught · beating it ${sure ? 'gives' : 'may give'} the ${shiny ? 'shiny ' : ''}${s} · ${w ? `in ${w}` : 'any weather, during some weather periods'} (after the Kalos League)`,
       howMegaDrop: (s, fam, at, w, p) => `${s} · ${p} % chance from a wild ${fam} beaten${at ? ` (${at})` : ''}${w ? `, ${w} only` : ''} (after the Kalos League)`,
@@ -1775,15 +1777,17 @@
     return (howCache = map);
   }
   // Availability is live, not part of the static index: claiming one gift must not hide another source. A source built
-  // with its own state (done, locked) keeps it.
+  // with its own state (done, locked) keeps it. A boss the save marks beaten (its once) never comes back, so its reward
+  // not marked claimed is gone too.
   function howState(h) {
     const adv = ADV(), done = !!(h.done || h.once && adv.gifts?.[h.once] || h.trade && NS.Game.S.npcTrades?.includes(h.trade));
+    const gone = !done && !!h.boss && !!adv.gifts?.[h.boss];
     let chosen = adv.gifts?.[h.starterKey];
     if (h.starterKey && NS.STORY.starterOf) chosen = NS.STORY.starterOf(h.starterKey, h.starterChoices);
     const blocked = !!h.starter && Number.isInteger(chosen) && !h.starter.includes(chosen);
     const locked = h.locked || h.k === 'later' || h.ch != null && (h.ch > (adv.unlocked | 0) || !regionOpen(regionOfCh(h.ch))) ||
       !!h.regions?.length && !h.regions.some(regionOpen) || !!h.badge && !adv.badges?.includes(h.badge) || !!h.starter && !Number.isInteger(chosen);
-    return { ...h, done, blocked, locked: !!locked };
+    return { ...h, done: done || gone, gone, blocked, locked: !!locked };
   }
   // The first chapter you have not reached where a species is wild or a fixed encounter, rebuilt once an hour like the
   // game's own Pokédex list. A fixed encounter that cannot be caught (a chapter's Mega boss, nocatch) is not one.
@@ -1857,7 +1861,8 @@
           const found = (shiny) => gemSum((shiny ? rec.s : rec.g)?.[gem]) > 0, both = found(false) && found(true);
           const atOf = (at) => { const s = String(at), i = s.indexOf(':'); return i < 0 ? { reg: null, name: s } : { reg: s.slice(0, i), name: s.slice(i + 1) }; };
           out.push({ k: 'mega', base, gem });
-          // Story gifts (a starter's branch of one too, and a calmed boss's reward), each once by its own key
+          // Story gifts (a starter's branch of one too, and a calmed boss's reward), each once by its own key; a boss's,
+          // only for beating it (Mega.give: the normal stone), and only while its own once is not marked
           const CH = NS.STORY.CHAPTERS || [];
           CH.forEach((c, ch) => (c?.steps || []).forEach((s) => {
             const give = (g, extra = {}) => { if (g?.items?.includes(gem)) out.push({ k: 'megaStory', gem, ch, s, once: g.key, ...(g.items.length > 1 ? { choices: g.items } : {}), ...extra }); };
@@ -1871,7 +1876,7 @@
                 give(gift, { starterKey, starterChoices, starter: starterChoices.filter((x) => !s.byStarter[x]?.gift) });
               }
             } else if (s.kind === 'gift') give(s.gift);
-            if (s.reward) give(s.reward);
+            if (s.reward) give(s.reward, s.kind === 'static' && s.once ? { boss: s.once, bossId: s.id } : {});
           }));
           // A wild Pokémon of the family beaten where and when the table says (Mega.drop's conditions, not its roll)
           for (const d of M.DROPS || []) {
@@ -1951,7 +1956,7 @@
     const at = (a) => (a.reg && a.name === '*' ? regionName(a.reg) : a.reg && a.reg !== curRegion() ? `${regionName(a.reg)} · ${tr(a.name)}` : tr(a.name));
     switch (h?.k) {
       case 'mega': return t.howMega(name(h.base), stone());
-      case 'megaStory': return t.howMegaStory(stone(), `${placeName(h.ch)} · ${tr(h.s.name)}`);
+      case 'megaStory': return h.bossId ? t.howMegaBoss(stone(), `${placeName(h.ch)} · ${tr(h.s.name)}`, name(h.bossId)) : t.howMegaStory(stone(), `${placeName(h.ch)} · ${tr(h.s.name)}`);
       case 'megaUnder': return t.howMegaUnder(stone());
       case 'megaDrop': return t.howMegaDrop(stone(), h.fam.map(name).join(or), h.at.map(at).join(' / '), sky(h.when), Math.round(h.rate * 1000) / 10);
       case 'megaSpot': return t.howMegaSpot(stone(), at(h.at), h.team.map(name).join(and), sky(h.when)) + (h.waiting ? ` · ${t.howMegaWaiting(at(h.at))}` : '');
@@ -8311,9 +8316,11 @@
       const notes = [];
       if (h.choices?.length > 1) notes.push(h.k === 'egg' ? t.howRandom(h.choices.length) : t.howChoice(h.choices.length));
       else if (h.once || h.trade) notes.push(t.howOnce);
+      if (h.normalOnly) notes.push(t.howNormalOnly);
       if (h.starter?.length) notes.push(t.howStarter(h.starter.map(rawName).join(' / ')));
       if (h.badge && h.k !== 'drop') notes.push(t.howAfter(tr(h.badge)));
-      if (h.done) notes.push(t.howDone);
+      if (h.gone) notes.push(t.howGone);
+      else if (h.done) notes.push(t.howDone);
       else if (h.blocked) notes.push(t.howBlocked);
       else if (h.locked && h.k !== 'later') notes.push(t.howLocked);
       return [howMethodText(h), ...notes].join(' · ');
@@ -8773,9 +8780,9 @@
   const stoneList = () => stoneScopeList().filter(stoneKeep);
   function stoneRowHTML(s) {
     const t = T(), open = stoneOpen === s.key, name = tr(itemName(s.key)), shiny = stoneKind === 'shiny', have = stoneHave(s);
-    // The row shows the stone's name, so a line does not start with it again
+    // The row shows the stone's name, so a line does not start with it again. Story stones are only ever the normal ones.
     const text = (h) => {
-      const x = howText([h]);
+      const x = howText([shiny && h.k === 'megaStory' ? { ...h, normalOnly: true } : h]);
       if (!x.startsWith(`${name} · `)) return x;
       const y = x.slice(name.length + 3);
       return y.charAt(0).toUpperCase() + y.slice(1);
