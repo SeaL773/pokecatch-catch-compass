@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.10
+// @version      6.7.11
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.10';
+  const VERSION = '6.7.11';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -182,7 +182,7 @@
       itemNone: '本轮没有道具点', itemDone: '本轮道具点已取完', itemNoRoute: '本章路线没有道具点，不会自动重玩',
       itemPaused: (n) => `连续 ${n} 轮都没有道具点，已暂停自动重玩`,
       types: { wild: '野生', static: '定点', trainer: '训练家', item: '道具', heal: '回复', gym: '道馆', berry: '树果', gift: '礼物', riddle: '碑文' },
-      qSearch: '搜索宝可梦加入队列', secQueue: '队列', qEmpty: '队列为空', qCaught: '已全部捕获', qToDex: '去图鉴添加',
+      qSearch: '搜索宝可梦加入队列', secQueue: '队列', qEmpty: '队列为空', qCaught: '队列里的都拿到了', qToDex: '去图鉴添加',
       qNow: (c) => `可捕获 · ${c}`, qActive: (c) => `捕捉中 · ${c}`,
       qNeed: (w, c) => `需 ${w} · ${c}`, qNeedAt: (w, c, at) => `需 ${w} · ${c} · 约 ${at} 起`, qNotSoon: '24 小时内条件不满足',
       qNowhere: '已解锁地图中无法捕获', qRegionLocked: (r) => `尚未到达${r}`, tomorrow: '明天',
@@ -193,10 +193,9 @@
       qGotAll: (n) => `抓到了${n}！队列都抓完了，回去推最新章节`,
       qFarm: (n, c) => `正在刷${n} · ${c}`, qFarmNow: (c) => `可刷 · ${c}`, qFarmActive: (c) => `刷取中 · ${c}`, qDropLeft: (n) => `还要赢 ${n} 场`,
       qDropTip: (n, fam) => `在掉落的地点和时段再打赢 ${n} 场野生的${fam}就会掉落`, qDropLocked: '卡洛斯联盟后才会掉落',
-      qGotStone: (n, k) => `拿到了${n}！超级石还剩 ${k} 块`, qGotStoneAll: (n) => `拿到了${n}！列表里的超级石都拿到了`,
-      stoneShinyName: (n) => `异色${n}`, stEmpty: '还没有要拿的超级石', stDone: '列表里的都拿到了', stToDex: '去图鉴的超级石添加',
-      stAuto: '追捕超级石', stAutoTip: '列表里的超级石能拿时（团体战出现，或掉落的地方正在掉），暂时接管底部的模式去拿；拿到了或拿不到了，就回到原来的事情。',
-      raidMin: '团体战最低胜率', raidMinTip: '团体战出现时先模拟，最佳队伍的胜率低于这个值就不去打',
+      qGotStone: (n, k) => `拿到了${n}！超级石还剩 ${k} 块`, qGotStoneAll: (n) => `拿到了${n}！队列里的超级石都拿到了`,
+      stoneShinyName: (n) => `异色${n}`,
+      raidMin: '团体战最低胜率', raidMinTip: '队列去打章节超级团体战前先模拟，最佳队伍的胜率低于这个值就不去打',
       raidWait: (n) => `${n}：超级团体战还没出现在对战页，稍候`,
       raidSim: (n) => `${n}：正在模拟超级团体战的最佳队伍…`, raidSimWait: (n) => `${n}：等对战页正在进行的模拟结束`,
       raidGo: (n, p) => `${n}：最佳队伍胜率 ${p}%，已换上，前往超级团体战`,
@@ -204,9 +203,9 @@
       raidAside: (n, why) => `${n}：${why}，这一小时不打`,
       raidIn: (w, list) => `超级团体战 · ${w} · 游戏会一直重打 · ${list}`, raidWins: (n, k) => `${n}还要赢 ${k} 场`,
       raidOut: (n, k) => `${n}的超级团体战连输 ${k} 场，退出，这一小时不打`, raidLeave: (n) => `${n}的超级团体战没有要拿的了，退出`,
-      secRaids: '章节超级团体战', raidShort: '团体战', raidOff: '超级进化开放并打败卡洛斯联盟后出现',
+      raidShort: '团体战', raidOff: '超级进化开放并打败卡洛斯联盟后出现', raidHere: (n, w) => `本章超级团体战（${n}）：${w}`, listSep: '、',
       raidNow: (at) => `进行中 · 到 ${at}`, raidNext: (at) => `下次 ${at}`, raidNone: '24 小时内不出现', raidLocked: (c) => `到达${c}后出现`, raidGone: '已结束（异色石已获得）',
-      raidFighting: '正在打', raidSkipped: (why) => `这一小时不打：${why}`, winsLeftK: (k, n) => `${k}还要赢 ${n} 场`, raidGotK: (k) => `${k}已获得`, raidNoK: (k) => `不掉${k}`,
+      raidFighting: '正在打', raidSkipped: (why) => `这一小时不打：${why}`, winsLeftK: (k, n) => `${k}还要赢 ${n} 场`, raidAt: (w, when) => `${w}（${when}）`,
       stoneKind: { normal: '普通石', shiny: '异色石' },
       dexAdd: '加入', dexAddBase: '加低阶', dexIn: '已加入', cardAdd: '加入队列', cardIn: '已在队列',
       dexScope: '图鉴范围', dexNational: '全国图鉴', dexCurrent: '当前地区', dexOpen: '已开放地区', dexLocked: '未开放', dexFilter: '收录状态',
@@ -397,13 +396,11 @@
         route: '每格是一步：金框是目标，绿线是重玩点，星星是野生异色那一场，白框是当前这一步。点格子看这一步有什么。在联盟里，四天王和冠军的房间连成一条显示。',
         mons: '点一下设为目标，再点取消。绿点：还没抓到；变淡：已经有了。底部模式选「目标」，走过最后一个目标就重玩本章。',
         drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；道具也算买到的，超级石也算在内。',
-        auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的宝可梦队列换章节去抓。\n「追捕超级石」打开时，有超级石能拿就先去拿，拿到了或暂时拿不到，再回来接着做原来的事。\n重玩前多走几步，在右上角设置里调。',
-        queue: '从上往下抓，拖左边的把手调整顺序。只去已解锁、现在就抓得到的地方。底部模式选「队列」开始。超级石在「超级石」页另外追。',
+        auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的队列换章节，抓里面的宝可梦、拿里面的超级石。\n重玩前多走几步，在右上角设置里调。',
+        queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。底部模式选「队列」开始。\n宝可梦去现在就抓得到的地方。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的最低胜率，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
         dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。赠送、化石、交换等只列出来。点一行看全部获取途径。',
-        stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的有球（普通）或星（异色）标记；下面一行是怎么拿到，点一行看全部途径。\n还没拿到的，再下一行是这一种（普通或异色）在超级团体战和野生掉落各还要赢几场。胜场记在存档里，团体战这一小时打不完，下次出现接着算。\n野生掉落或章节超级团体战给的，可以加入追捕页的超级石列表；卡洛斯联盟前加入的，等打完联盟才开始。',
-        stoneHunt: '打开「追捕超级石」后，列表里的超级石能拿时会暂停底部模式先去拿，拿到了或暂时拿不到，再回来接着做原来的事。从上往下拿，拖把手调整顺序。\n列表里有哪块的超级团体战正在进行，就先去打：用游戏自己的战斗引擎模拟（和对战页的「计算」一样），换上胜率最高的队伍；最高胜率低于设定值，或连输太多场，这一小时就不打了。没有团体战时，去现在掉得出的地方刷野生掉落。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头。',
-        raids: '每章一场，不定时出现，每次一小时，有的还要特定天气。Boss 有时是异色，打赢异色 Boss 才掉异色石。出现时间和还要赢几场都是从存档推算的；胜场一直记在存档里，这一小时打不完，下次出现接着算。加入列表后，由「追捕超级石」去打。',
+        stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的有球（普通）或星（异色）标记；下面一行是怎么拿到，点一行看全部途径。\n还没拿到的，再下一行是这一种（普通或异色）在超级团体战和野生掉落各还要赢几场，括号里是团体战什么时候出现。团体战每章一场，不定时出现，每次一小时，有的还要特定天气；Boss 有时是异色，打赢异色 Boss 才掉异色石。胜场记在存档里，这一小时打不完，下次出现接着算。\n野生掉落或章节超级团体战给的，可以加入追捕页的队列；卡洛斯联盟前加入的，等打完联盟才开始。',
         shNext: '每场野生战斗都有编号，编号决定这一场是不是异色、球能不能抓住。战斗打到一半重开或换章，编号不算用掉。',
         shList: '亮星：异色。暗星：要标题旁那种果子生效才是异色。右边是这一场选定的宝可梦。',
         shTargets: '下一只异色快到时，排在前面的目标优先。下面还可以给某一场单独选一只。',
@@ -414,7 +411,7 @@
         push: '每投 100 枚，把计量条投满的那一枚会让天上掉下一件奖品。第几件是什么、从哪里掉，都由游戏自己的固定随机数定好，所以「接下来的奖品」能列出之后每一件和还要投多少枚，金色的是大奖：稀有和传说宝石、进化道具。胡地进化石另算：除了投满计量条的那一枚，每投一枚计一次，满 2000 次就从正中间掉下；没拿到会回到展示柜，重新计数。\n奖品先落在推板上，被推下来后一路往前，从前沿掉进奖励口才算拿到。越过隔板起点后就换不了道：在奖励口那一路的「肯定能拿到」，在中间或两边的「拿不到了」，在那之前都「还没定」。\n用游戏自己的推币模型模拟：硬币一直落在正中间，会把推板上的奖品挤到墙边、掉进侧洞，982 件一件没拿到。所以打开「推奖品」时，硬币落在还没定的奖品后面：奖品在奖励口那一路，就落在它正后方；不在，就落在它远离奖励口的那一侧（只推它时偏 18 px，轮流推时偏 10 px），把它往奖励口挤。台面上只有一件时，模拟里 30 件拿到 28 件；有好几件时轮流推，约 7 成能拿到。这期间每枚只返还约两成代币。设了目标就只推目标，否则先推大奖。这一枚怎么弹都落不到那里时，落在能落到的最近处；那样会把奖品往反方向推时，就落在正中间。没有可推的奖品时也落在正中间：落点在正中间左右 7% 以内，每枚约返还 3.5 代币（三分之一），越往两边越少，贴边不到 1 代币。\n「设为目标」：台面上还没定的奖品和接下来的大奖都能设，之后只推这种奖品；游戏记下拿到一件后，自动投币停止，目标取消。\n硬币下落时弹 8 次，往哪边弹由这张台自己的随机数决定。推币机一打开就开始跟着这些随机数，之后每一枚落在哪里都能提前算准；第一枚落下后，投币口的位置也校准到分毫不差。「按建议投一枚」和「自动投币」会先等 1.5–4 秒，再在硬币正好会落在该落位置的那一刻点一下台面。没跟上时（比如脚本加载前已经投过币），改在投币口经过那里时投，落点会偏一些。\n「累计」和「本次」是游戏自己记的投币数和返还的代币。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。每个栏位只知道下一条通道（再下一条要等出发时随机抽）。',
         ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。只试能力值前 10 和「能力×属性」前 10 的宝可梦：同种里等级和各项能力都不比另一只强的不试，按属性挑的不到最强者六成能力的也不试。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均：层数和晶洞数都是估计（同一天固定几次模拟的平均）。\n出发层：在你开放的出发层里，选平均拿到传说和 Mega 晶洞最多的；相差不到 0.05 个时，选晶洞总价值（按开出的宝石算）高的。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
-        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍（都打不过就不列）。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「开荒」列出剧情里接下来的三关：道馆、联盟成员，以及没有道馆的章节的首领；打到联盟后，固定列出联盟的全部关卡，直到打通联盟。卡片分两段：「现在的等级」是当前和最佳队伍现在的胜率；「练到 Lv.N」是练到等级上限（能进化就进化）后的胜率，「当前」是当前队伍练上去，「最佳」是练上去最好的队伍：胜率一样时先选练到上限后能力值高的（刚抓的高等级宝可梦不会因为少练几级就顶掉练好的主力），再选要练的少的；当前队伍练上去赢得更多时就是它。头像上的「+数字」是还要练几级，这支队伍也能「应用」换上去练；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。胜率按整章算：从章节开头打到馆主或首领（联盟从第一位打起），路上的野生宝可梦和训练家都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。等级上限是游戏在这一章时的上限。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔；「超级」标签里是本周传说超级团体战和现在开放的超级团体战。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
+        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍（都打不过就不列）。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「开荒」列出剧情里接下来的三关：道馆、联盟成员，以及没有道馆的章节的首领；打到联盟后，固定列出联盟的全部关卡，直到打通联盟。卡片分两段：「现在的等级」是当前和最佳队伍现在的胜率；「练到 Lv.N」是练到等级上限（能进化就进化）后的胜率，「当前」是当前队伍练上去，「最佳」是练上去最好的队伍：胜率一样时先选练到上限后能力值高的（刚抓的高等级宝可梦不会因为少练几级就顶掉练好的主力），再选要练的少的；当前队伍练上去赢得更多时就是它。头像上的「+数字」是还要练几级，这支队伍也能「应用」换上去练；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。胜率按整章算：从章节开头打到馆主或首领（联盟从第一位打起），路上的野生宝可梦和训练家都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。等级上限是游戏在这一章时的上限。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔。「超级」标签里是本周传说超级团体战，和已到达章节的超级团体战（附出现时间；没在进行的，按它下次出现的时间模拟）；队列去打章节团体战前也会这样模拟，最佳队伍的胜率低于这里设的「团体战最低胜率」就不去。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
       },
     },
     en: {
@@ -441,7 +438,7 @@
       itemNone: 'No item step on this run', itemDone: 'This run’s item steps are done', itemNoRoute: 'No route here has item steps, so it does not replay',
       itemPaused: (n) => `${n} runs in a row had no item step, so auto replay is paused`,
       types: { wild: 'Wild', static: 'Static', trainer: 'Trainer', item: 'Item', heal: 'Heal', gym: 'Gym', berry: 'Berry tree', gift: 'Gift', riddle: 'Inscription' },
-      qSearch: 'Search a Pokémon to queue', secQueue: 'Queue', qEmpty: 'The queue is empty', qCaught: 'All caught', qToDex: 'Add from the Pokédex',
+      qSearch: 'Search a Pokémon to queue', secQueue: 'Queue', qEmpty: 'The queue is empty', qCaught: 'Everything in the queue is caught or found', qToDex: 'Add from the Pokédex',
       qNow: (c) => `Catchable now · ${c}`, qActive: (c) => `Hunting · ${c}`,
       qNeed: (w, c) => `Needs ${w} · ${c}`, qNeedAt: (w, c, at) => `Needs ${w} · ${c} · from about ${at}`, qNotSoon: 'Not within the next 24 hours',
       qNowhere: 'Not in any unlocked chapter', qRegionLocked: (r) => `${r} is not open yet; hunted once you get there`, tomorrow: 'tomorrow',
@@ -452,10 +449,9 @@
       qGotAll: (n) => `Caught ${n}! Queue done, heading back to the newest chapter`,
       qFarm: (n, c) => `Farming the ${n} · ${c}`, qFarmNow: (c) => `Drops now · ${c}`, qFarmActive: (c) => `Farming · ${c}`, qDropLeft: (n) => `${n} more wins`,
       qDropTip: (n, fam) => `${n} more wins against a wild ${fam} where and when it drops`, qDropLocked: 'Drops after the Kalos League',
-      qGotStone: (n, k) => `Got the ${n}! ${k} stones left`, qGotStoneAll: (n) => `Got the ${n}! Every stone in the list is found`,
-      stoneShinyName: (n) => `shiny ${n}`, stEmpty: 'No Mega Stone to get yet', stDone: 'Every stone in the list is found', stToDex: 'Add from the Pokédex’s Mega Stones',
-      stAuto: 'Hunt Mega Stones', stAutoTip: 'When a stone in the list can be had (its Mega Raid is up, or it drops somewhere now), takes over from the mode below to get it; once it is had or cannot be for now, goes back to what it was doing.',
-      raidMin: 'Mega Raid min. win rate', raidMinTip: 'Each Mega Raid is simulated as it comes up, and skipped when its best team wins less often than this',
+      qGotStone: (n, k) => `Got the ${n}! ${k} stones left`, qGotStoneAll: (n) => `Got the ${n}! Every stone in the queue is found`,
+      stoneShinyName: (n) => `shiny ${n}`,
+      raidMin: 'Mega Raid min. win rate', raidMinTip: 'Before the queue goes into a chapter’s Mega Raid, it is simulated; skipped when its best team wins less often than this',
       raidWait: (n) => `${n}: the Mega Raid is not in Battles yet; waiting`,
       raidSim: (n) => `${n}: working out the best team for its Mega Raid…`, raidSimWait: (n) => `${n}: waiting for the search under way in Battles`,
       raidGo: (n, p) => `${n}: the best team wins ${p}%; put in, heading to the Mega Raid`,
@@ -463,9 +459,9 @@
       raidAside: (n, why) => `${n}: ${why}; skipping this hour`,
       raidIn: (w, list) => `Mega Raid · ${w} · the game repeats it · ${list}`, raidWins: (n, k) => `${n}: ${k} more wins`,
       raidOut: (n, k) => `Lost ${k} Mega Raid fights in a row for the ${n}; leaving for this hour`, raidLeave: (n) => `Nothing left to get from the ${n} Mega Raid; leaving`,
-      secRaids: 'Chapter Mega Raids', raidShort: 'Mega Raid', raidOff: 'They come up once Mega Evolution is open and the Kalos League won',
+      raidShort: 'Mega Raid', raidOff: 'They come up once Mega Evolution is open and the Kalos League won', raidHere: (n, w) => `This chapter’s Mega Raid (${n}): ${w}`, listSep: ', ',
       raidNow: (at) => `Up now · until ${at}`, raidNext: (at) => `Next ${at}`, raidNone: 'Not in the next 24 hours', raidLocked: (c) => `Comes up once you reach ${c}`, raidGone: 'Over (shiny stone found)',
-      raidFighting: 'Fighting', raidSkipped: (why) => `Skipped this hour: ${why}`, winsLeftK: (k, n) => `${k}: ${n} more wins`, raidGotK: (k) => `${k}: found`, raidNoK: (k) => `${k}: never`,
+      raidFighting: 'Fighting', raidSkipped: (why) => `Skipped this hour: ${why}`, winsLeftK: (k, n) => `${k}: ${n} more wins`, raidAt: (w, when) => `${w} (${when})`,
       stoneKind: { normal: 'Normal', shiny: 'Shiny' },
       dexAdd: 'Queue', dexAddBase: 'Queue base', dexIn: 'Queued', cardAdd: 'Add to queue', cardIn: 'In queue',
       dexScope: 'Pokédex scope', dexNational: 'National', dexCurrent: 'Current region', dexOpen: 'Opened regions', dexLocked: 'not open', dexFilter: 'Status',
@@ -656,13 +652,11 @@
         route: 'Each cell is a step: gold holds a target, the green line is where the run replays, the star is the wild shiny battle, and the white frame is where you are. Tap a cell to see what it holds. In a League, all of its rooms show as one route.',
         mons: 'Click to target a Pokémon, again to drop it. Green dot: not caught yet; faded: you have it. With Auto on Targets, the chapter replays after the last target.',
         drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; items include bought ones and Mega Stones.',
-        auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s Pokémon queue across chapters.\nWith Hunt Mega Stones on, a stone that can be had comes first; once it is found or out of reach for now, what was running goes on.\nExtra steps before a replay: Settings, top right.',
-        queue: 'Caught top to bottom; drag a row by its handle to reorder. It only goes where the Pokémon can be caught now. Set Auto to Queue to start. Mega Stones have their own hunt under Mega Stones.',
+        auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s queue across chapters, its Pokémon and Mega Stones alike.\nExtra steps before a replay: Settings, top right.',
+        queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. Set Auto to Queue to start.\nA Pokémon is hunted where it can be caught now. Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
         dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. Gifts, fossils and trades are listed only. Click a row for every source.',
-        stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A ball (normal) or a sparkle (shiny) marks the ones found; the line below says how to get it, and a click on a row shows every way.\nFor one not found yet, the next line has the wins still to go for that kind in its Mega Raid and where wild Pokémon drop it. Wins are kept in your save: a raid not finished within its hour goes on from there the next time it comes up.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s Mega Stones; added before the Kalos League, it starts once the League is won.',
-        stoneHunt: 'With Hunt Mega Stones on, a stone in the list that can be had pauses Auto and is gone after; once it is found or out of reach for now, what was running goes on. Top to bottom; drag a row by its handle to reorder.\nA Mega Raid up now for any of them comes first: it is played out in the game’s own battle engine (as Work it out in Battles) and the best team put in; below the least win rate set here, or after too many losses in a row, it is left for the hour. With no raid up, the stone is farmed where it drops now.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops.',
-        raids: 'One per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. The times and wins to go are worked out from your save; wins stay in your save, so what is not done within the hour goes on the next time it comes up. Once added to the list, Hunt Mega Stones fights them.',
+        stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A ball (normal) or a sparkle (shiny) marks the ones found; the line below says how to get it, and a click on a row shows every way.\nFor one not found yet, the next line has the wins still to go for that kind in its Mega Raid and where wild Pokémon drop it, with when the raid comes up in brackets. There is one raid per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. Wins are kept in your save: a raid not finished within its hour goes on from there the next time it comes up.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s queue; added before the Kalos League, it starts once the League is won.',
         shNext: 'Every wild battle gets a number, and the number decides whether it is shiny and whether the ball holds. Leaving mid-battle doesn’t use the number up.',
         shList: 'Bright star: shiny. Dim star: shiny only with the berry named in the header working. On the right: the Pokémon picked for that battle.',
         shTargets: 'When a shiny is near, earlier targets go first. Below, you can also pick one for a single battle.',
@@ -673,7 +667,7 @@
         push: 'Every 100 medals, the one that fills the gauge brings a prize down from the sky. Which prize comes and where it falls is set ahead by the game\'s own fixed random numbers, so Prizes to come lists each next one and the medals until it; the gold ones are jackpots: rare and legendary gems and evolution items. Alakazite counts apart: every medal counts once, except one that fills the gauge, and at 2,000 it falls from the middle; lost, it goes back to its case and the count starts over.\nA prize lands on the plate, is pushed off it, then moves forward until it drops off the front: into a paying bin, it is won. Past the start of the fences it cannot change lanes, so one in a paying lane is Sure to be won, one in the middle or at a side is Lost, and before that it is Not settled yet.\nIn runs of the game\'s own pusher model, medals that always land in the middle crowd the prizes on the plate to a wall and into a side hole: none of 982 was won. So with Push prizes on, medals land behind a prize not settled yet: straight behind it in a paying lane, else to its side away from the lane (18 px when it is pushed alone, 10 px in turn), crowding it toward the lane. With one prize on the table, 28 of 30 were won; with several, pushed in turn, about 7 in 10. Meanwhile medals bring back only about a fifth of their cost. With a goal, only the goal is pushed; else jackpots first. When no bounces can bring a medal there, it lands as close as one can, or in the middle if that would push the prize the wrong way. With no prize to push, medals land in the middle too: hundreds landing within 7% of it brought back about 3.5 coins each, a third of their cost; further out it falls, to under 1 coin by the walls.\nSet as goal, on a prize on the table not settled yet or a jackpot to come: only that prize is pushed from then on, and once the game counts one won, Auto drop stops and the goal is cleared.\nA dropped medal bounces 8 times, each way set by the table\'s own random numbers. Followed from when the pusher opens, they tell exactly where each medal will land; once the first medal lands, the launcher\'s position is exact too. "Drop one as advised" and "Auto drop" wait 1.5–4 s, then tap the table on the frame whose medal lands on its spot. Without them (medals dropped before the script loaded, say) the tap goes as the launcher passes that spot, and the landing strays a little.\n"All time" and "This session" are the game\'s own count of medals dropped and coins won.',
         ugToday: 'Expeditions refill at midnight Paris time, and each Pokémon can go once a day. Each bay only knows its next tunnel (the one after is drawn when it leaves).',
         ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. It tries only the 10 strongest by stats and the 10 strongest by stats and types, leaving out any that another of its kind matches or beats in level and every stat, and, of those picked for their types, any under 60% of the strongest’s stats. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known: floors and geode counts are averages (estimates over the same few simulated runs all day).\nStart floor: of those you have opened, the one bringing the most legendary and Mega geodes on average; within 0.05 of as many, the one whose geodes are worth more (by the gems they open into).\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nRuns simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
-        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC (none when no team wins).\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nNext gyms lists the next three fights of the story: gyms, League members and the bosses of chapters with no gym. Once you reach a League, it lists all of the League’s fights until you beat it. Its card has two parts: Levels now, the current and best teams as they are; and Trained to Lv.N, the chances at the level cap (evolved where the game would). There Current is your current team once trained, and Best the best team trained, taking, of teams that do as well, the one with the higher stats at the cap (so a fresh catch of a higher level never pushes out a stronger Pokémon you have raised just by needing fewer levels), then the one needing the least training; your current team is the best when it wins more. Each sprite is marked with the levels it still needs (+N); Apply puts that team in too, to train it. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A chance covers the whole chapter: from its start to the leader or boss (a League from its first member), winning every wild battle and trainer on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start. The level cap is the game’s while you are in that chapter.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower; the Mega tab, the week’s Legendary Mega Raid and the Mega Raids open now. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
+        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC (none when no team wins).\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nNext gyms lists the next three fights of the story: gyms, League members and the bosses of chapters with no gym. Once you reach a League, it lists all of the League’s fights until you beat it. Its card has two parts: Levels now, the current and best teams as they are; and Trained to Lv.N, the chances at the level cap (evolved where the game would). There Current is your current team once trained, and Best the best team trained, taking, of teams that do as well, the one with the higher stats at the cap (so a fresh catch of a higher level never pushes out a stronger Pokémon you have raised just by needing fewer levels), then the one needing the least training; your current team is the best when it wins more. Each sprite is marked with the levels it still needs (+N); Apply puts that team in too, to train it. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A chance covers the whole chapter: from its start to the leader or boss (a League from its first member), winning every wild battle and trainer on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start. The level cap is the game’s while you are in that chapter.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower. The Mega tab holds the week’s Legendary Mega Raid and the Mega Raids of the chapters reached, with when each is up; one not up now is simulated as at its next hour. The queue simulates a chapter’s raid the same way before it goes in, and skips it when its best team wins less often than the Mega Raid min. win rate set there. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
       },
     },
   };
@@ -729,11 +723,8 @@
   let stoneScope = 'national', stoneFilter = 'all', stoneWay = 'all', stoneQuery = '', stonePage = 0, stoneOpen = null;
   // The stones listed: the normal ones or the shiny ones, each with its own count, status and button
   let stoneKind = oneOf(store.get('stoneKind', 'normal'), ['normal', 'shiny'], 'normal');
-  // The hunt tab shows the Pokémon to hunt or the Mega Stones. The stone hunt (its switch) takes over from the mode in
-  // place while a queued stone can be had, and hands back once it is had or cannot be for now; a chapter's Mega Raid is
-  // fought only by a team its search gives at least raidMin percent of wins
-  let huntView = oneOf(store.get('huntView', 'mons'), ['mons', 'stones'], 'mons');
-  let stoneAuto = store.get('stoneAuto', false) === true;
+  // Queued Mega Stones are hunted by the queue in its order, as its Pokémon are; a chapter's Mega Raid is fought only by
+  // a team its search gives at least raidMin percent of wins
   const clampPct = (v, d) => { const n = Math.round(+v); return Number.isFinite(n) ? Math.max(5, Math.min(95, n)) : d; };
   let raidMin = clampPct(store.get('raidMin', 30), 30);
   // Species whose wild shiny the landing steers to, and its switch
@@ -2044,20 +2035,20 @@
   }
 
   // The first entry, in queue order, that can be caught somewhere right now, in any region you can enter: of the
-  // Pokémon, or (stones) of the Mega Stones, where a chapter's Mega Raid up now for a stone it can give comes first, as it
-  // is up for that hour only.
+  // Pokémon, or (stones) of the Mega Stones, in its chapter's Mega Raid while that is up for it, else where it drops.
   // The game swaps wallets and teams only across the two sides of an unfinished new-region expedition (S.link).
   function queuePlan(stones = false) {
     const entries = pendingQueue().filter((e) => !!e.gem === stones && regionOpen(e.reg));
     const idx = new Map();   // qKey -> spots
     if (!entries.length) return { entries, idx, pick: null };
     for (const e of entries) idx.set(qKey(e), entrySpots(e));
-    if (stones) for (const e of entries) { const pick = raidPick(e); if (pick) return { entries, idx, pick }; }
     // The game's auto capture only gates regular encounters; it always throws at a roamer or in a legend zone, and a
     // stone drops whether a ball is thrown or not
     const capOn = ADV().capture?.on !== false;
     const live = (e) => (capOn || isRoamer(e.id) || e.gem ? idx.get(qKey(e)).filter((r) => r.on && !((skipUntil.get(e.id + ':' + r.ch) || 0) > Date.now())) : []);
     for (const e of entries) {
+      const raid = raidPick(e);
+      if (raid) return { entries, idx, pick: raid };
       const { id, reg } = e, spots = live(e);
       if (!e.gem && zoneInfo(id)?.open) return { entries, idx, pick: { id, reg, ch: null, ph: null, zone: zoneFor(id).id } };
       if (!spots.length) {
@@ -2074,6 +2065,10 @@
     const capOn = ADV().capture?.on !== false;
     return new Set(plan.entries.filter((e) => (capOn || isRoamer(e.id) || e.gem) && (plan.idx.get(qKey(e)) || []).some((r) => r.ch === ch && r.on)).map((e) => e.id));
   }
+  // The queue's targets in a chapter, its Pokémon and its stones alike: what a run there is played out for
+  const queueTargetsHere = (ch) => new Set([...queueTargetsIn(queuePlan(), ch), ...queueTargetsIn(queuePlan(true), ch)]);
+  // Where a plan's pick stands in the queue
+  const queueAt = (p) => queue.findIndex((e) => (p.gem ? e.gem === p.gem && !!e.shiny === !!p.shiny : !e.gem && e.id === p.id && e.reg === p.reg));
 
   // ---------- Mega Stones dropped by wild Pokémon ----------
   // Once the Kalos League is won, a wild battle of a chapter run (no roamer, event, zone or tower) won against a Pokémon
@@ -2178,7 +2173,7 @@
     }
     return best?.key ?? null;
   }
-  // Whether the stone hunt can go for that kind of a stone: not found, and dropped in an open region or given by its
+  // Whether the queue can go for that kind of a stone: not found, and dropped in an open region or given by its
   // chapter's Mega Raid
   const stoneCan = (gem, shiny) => !gemFound(gem, shiny) && (stoneReg(gem) != null || raidGives(gem, shiny));
   // Queued under its Mega's id while not found, the shiny one apart: in the region where it drops, else in its Mega
@@ -2261,11 +2256,29 @@
     return out;
   }
   const raidUp = (gem) => (raidTimes(gem)[0]?.now ? raidTimes(gem)[0] : null);
-  // A raid the stone hunt set aside for the rest of its hour, and why: its best team wins too few (low, with p the
+  // A raid the queue set aside for the rest of its hour, and why: its best team wins too few (low, with p the
   // share), its search did not work out (sim), its team could not go in (team) or it kept losing (lost)
   const raidSkip = new Map();   // gem -> { until, why, p }
   const raidSkipped = (gem) => { const s = raidSkip.get(gem); return s && s.until > gameNow() ? s : null; };
-  // A queued stone's raid as the stone hunt's pick: up now, giving that kind, not set aside
+  // A chapter's Mega Raid for the panel: k is off (stones do not drop yet), gone (its shiny stone, all it gives, found),
+  // locked (its chapter not reached), now (until), next (at) or none within 24 hours
+  function raidState(gem) {
+    let ch = null;
+    try { ch = MC().chapterOf(gem); } catch {}
+    const r = raidOf(gem), first = raidTimes(gem)[0];
+    if (!dropsOn()) return { k: 'off', ch };
+    if (r?.shiny && gemFound(gem, true)) return { k: 'gone', ch };
+    if (Number.isInteger(ch) && ch > (ADV()?.unlocked ?? -1)) return { k: 'locked', ch };
+    if (!first) return { k: 'none', ch };
+    return first.now ? { k: 'now', ch, until: first.until } : { k: 'next', ch, at: first.at };
+  }
+  // When it is up, or why the queue is not in it this hour; here when the queue is in it or on its way
+  function raidWhen(st, here, skip) {
+    const t = T();
+    if (st.k === 'now') return [here && t.raidFighting, t.raidNow(fmtAt(st.until)), !here && skip && t.raidSkipped(t.raidWhy(skip.why, skip.p, raidMin))].filter(Boolean).join(' · ');
+    return st.k === 'next' ? t.raidNext(fmtAt(st.at)) : st.k === 'locked' ? t.raidLocked(placeName(st.ch)) : st.k === 'gone' ? t.raidGone : st.k === 'off' ? t.raidOff : t.raidNone;
+  }
+  // A queued stone's raid as the queue's pick: up now, giving that kind, not set aside
   function raidPick(e) {
     const up = e.gem && raidLeft(e.gem, !!e.shiny) != null ? raidUp(e.gem) : null;
     if (!up || raidSkipped(e.gem)) return null;
@@ -2457,16 +2470,20 @@
   const itemPaused = (ch) => itemEmpty?.ch === ch && itemEmpty.count >= ITEM_EMPTY_RUNS;
   // The queue takes over from chapter replays, which follow targets, item steps or a set step
   const autoMode = () => (qauto ? 'queue' : itemAuto ? 'items' : stepAuto ? 'steps' : auto ? 'chapter' : null);
-  // While shiny landing holds a run or moves for a shiny, every other mode waits; then the stone hunt, while a queued
-  // stone can be had now; after them, and after the queue, going back to the chapter they left comes first
+  // While shiny landing holds a run or moves for a shiny, every other mode waits; then the queue's stones, while one
+  // comes first in it; after them, and after the queue, going back to the chapter they left comes first
   const moveMode = () => (landing ? 'shiny' : stoneDue() ? 'stones' : homeDue() ? 'back' : autoMode());
-  // The stone hunt holds a Mega Raid it went into; outside events, zones, Leagues and towers it takes over while its
-  // switch is on and a queued stone can be had now
+  // The queue's stones hold a Mega Raid they went into. Otherwise they come first, outside events, zones, Leagues and
+  // towers, while the first entry of the queue that can be had now is a stone
   function stoneDue() {
     const adv = ADV();
     if (!adv) return false;
     if (zoneRun?.raid && ownZone(adv)) return true;
-    return stoneAuto && !special(adv) && !!queuePlan(true).pick;
+    if (!qauto || special(adv)) return false;
+    const s = queuePlan(true).pick;
+    if (!s) return false;
+    const m = queuePlan().pick;
+    return !m || queueAt(s) < queueAt(m);
   }
   function canAutomate() {
     if (!rulesAccepted) return false;
@@ -2528,30 +2545,29 @@
   const cancelQueued = () => { clearTimeout(queued); queued = null; };
 
   // ---------- Back to the chapter you were on ----------
-  // A chapter mode replays the chapter in front of it, and steering and the stone hunt move elsewhere for their own
-  // ends. Left there, the mode would replay that chapter from then on, its run never ending for the game's ↻ loop to
-  // take you back. So the chapter they left is kept: { ch, to, runs, sw, who, by }, to being where you are while away,
-  // by marking a stone hunt's. It follows their moves and the game moving on at the end of a run (adv.runs counts
-  // those, a move by hand does not). Once they let go, the move back comes first; either on its own also goes back. The
-  // queue picks its chapters and keeps none, nor does the stone hunt under it. A move by hand, or another mode, drops
-  // it: the modes work where you are.
+  // A chapter mode replays the chapter in front of it, and steering moves elsewhere for its own ends. Left there, the
+  // mode would replay that chapter from then on, its run never ending for the game's ↻ loop to take you back. So the
+  // chapter it left is kept: { ch, to, runs, sw, who }, to being where you are while away. It follows steering's moves
+  // and the game moving on at the end of a run (adv.runs counts those, a move by hand does not). Once steering lets go,
+  // the move back comes first; either on its own also goes back. The queue picks its chapters and keeps none, for its
+  // Pokémon and its stones alike. A move by hand, or another mode, drops it: the modes work where you are.
   let landHome = store.get('landHome', null);
   const chapterSwitch = () => (itemAuto ? 'items' : stepAuto ? 'steps' : auto ? 'chapter' : null);
   const homeWho = () => !!landHome && Number.isInteger(landHome.ch) && landHome.who === trainerKey();
-  const homeOwned = () => (landHome.sw ?? null) === chapterSwitch() && !!(landHome.sw || (landHome.by === 'stones' ? stoneAuto : shinyAuto));
+  const homeOwned = () => (landHome.sw ?? null) === chapterSwitch() && !!(landHome.sw || shinyAuto);
   const homeDue = () => homeWho() && homeOwned() && !qauto && ADV()?.chapter === landHome.to;
   function setHome(h) {
     landHome = h;
     if (h) store.set('landHome', h); else store.del('landHome');
   }
-  // After a move steering or the stone hunt made from chapter `from`: to another chapter, or into a zone, which keeps
-  // its chapter. A chain of moves keeps the first chapter left; a queue move drops it.
+  // After a move steering made from chapter `from`: to another chapter, or into a zone, which keeps its chapter. A
+  // chain of moves keeps the first chapter left; a queue move drops it.
   function noteHome(from, mode) {
     const adv = ADV(), zone = !!adv.zone;
     if (adv.chapter === from && !zone) return;
-    if (mode === 'queue' || (mode === 'stones' && qauto)) { setHome(null); return; }
+    if (mode === 'queue' || mode === 'stones') { setHome(null); return; }
     const ch = homeWho() && landHome.to === from ? landHome.ch : from;
-    setHome(ch === adv.chapter && !zone ? null : { ch, to: adv.chapter, runs: adv.runs | 0, sw: chapterSwitch(), who: trainerKey(), ...(mode === 'stones' && { by: 'stones' }) });
+    setHome(ch === adv.chapter && !zone ? null : { ch, to: adv.chapter, runs: adv.runs | 0, sw: chapterSwitch(), who: trainerKey() });
   }
   function normHome() {
     const h = landHome, adv = ADV();
@@ -2619,8 +2635,8 @@
     schedule('restart', lg ? lg.first : ch, () => { const a = ADV(); return a.nodes === nodes && a.chapter === ch && off + Math.max(0, a.node | 0) > stepReplayAt(nodes); });
   }
 
-  // The queue's Pokémon, or (stones) the stone hunt's Mega Stones: a chapter where one is met or drops, a legend zone,
-  // or a chapter's Mega Raid (raidTick)
+  // The queue's Pokémon, or (stones) its Mega Stones while one comes first: a chapter where one is met or drops, a
+  // legend zone, or a chapter's Mega Raid (raidTick). A run is played out for the queue's targets there of both kinds.
   function queueTick(stones = false) {
     const adv = ADV();
     if (!stones && !qauto) return;
@@ -2635,13 +2651,13 @@
     if (adv.chapter !== frontier || !plan.pick || plan.pick.ch === adv.chapter) frontWait = null;
     // With the game's auto capture off, only roamers and legend zones can still be caught
     if (!plan.pick && !stones && adv.capture?.on === false) { cancelQueued(); status = T().qCaptureOff; return; }
-    if (!plan.pick && stones) { cancelQueued(); return; }   // the stone hunt has let go (stoneDue)
+    if (!plan.pick && stones) { cancelQueued(); return; }   // the stones have let go (stoneDue)
     if (!plan.pick) {
-      // Nothing catchable now: push the newest chapter, in whichever region, and name the entry due next
-      const left = pendingQueue().filter((e) => !e.gem).length, next = left ? soonest(plan) : null;
+      // Nothing to be had now: push the newest chapter, in whichever region, and name the entry due next
+      const left = pendingQueue().length, next = left ? [soonest(plan), soonest(queuePlan(true))].filter(Boolean).sort((a, b) => a.at - b.at)[0] : null;
       status = !left ? T().qAllDone : next ? T().qIdleNext(qName(next), fmtAt(next.at)) : T().qIdle;
       if (adv.chapter !== frontier && !NS.STORY.CHAPTERS[frontier]?.league && Date.now() - lastSwitch > 15000) schedule('go', frontier, () =>
-        frontierChapter() === frontier && !queuePlan().pick);
+        frontierChapter() === frontier && !queuePlan().pick && !queuePlan(true).pick);
       return;
     }
     const { id, reg, ch, zone } = plan.pick;
@@ -2667,8 +2683,8 @@
       });
       return;
     }
-    // In the right chapter: replay after the last step that still has something from the queue
-    const targets = queueTargetsIn(plan, ch);
+    // In the right chapter: replay after the last step that still has something from the queue, of either kind
+    const targets = queueTargetsHere(ch);
     const r = runInfo(targets);
     const after = replayAt(r);
     status = hunting(ch);
@@ -2678,7 +2694,7 @@
     schedule('restart', ch, () => {
       const a = ADV(), fresh = queuePlan(stones);
       if (a.nodes !== nodes || a.chapter !== ch || fresh.pick?.id !== id || fresh.pick.ch !== ch || queueEmpty !== guard) return false;
-      const rr = runInfo(queueTargetsIn(fresh, ch));
+      const rr = runInfo(queueTargetsHere(ch));
       if (rr.cur <= replayAt(rr)) return false;
       if (rr.hits.some((hit) => hit.includes(id))) guard.count = 0;
       else if (++guard.count > emptyLimit(!!fresh.pick.ph, fresh.pick.chance)) { skipUntil.set(id + ':' + ch, Date.now() + skipFor(id)); queueEmpty = null; return false; }
@@ -2711,10 +2727,10 @@
     });
   }
 
-  // ---------- The stone hunt in a chapter's Mega Raid ----------
+  // ---------- The queue in a chapter's Mega Raid ----------
   // A queued stone's raid up now: the Battles search works out its best team on a copy of the save, as its button does
   // (btCompute, one search at a time, so one under way is waited for). When that team wins at least raidMin percent of
-  // the search's fights it goes in as the raid's own team (btApply), and the hunt goes into the raid. Else the raid is
+  // the search's fights it goes in as the raid's own team (btApply), and the queue goes into the raid. Else the raid is
   // set aside for the rest of its hour, as when its search does not work out or twice finds a team that cannot go in.
   let raidGo = null;   // { gem, until, key, before, tries, p }: the raid being made ready, for its hour
   function raidTick(pick) {
@@ -2749,17 +2765,17 @@
       return;
     }
     status = t.raidGo(name, Math.round(p * 100));
-    schedule('zone', pick.zone, () => stoneAuto && queuePlan(true).pick?.raid === gem);
+    schedule('zone', pick.zone, () => stoneDue() && queuePlan(true).pick?.raid === gem);
   }
-  // Fights in a row a raid's team may lose before the hunt leaves: as many as a team winning p of them loses only once
+  // Fights in a row a raid's team may lose before the queue leaves: as many as a team winning p of them loses only once
   // in a hundred times, at least ZONE_LOSSES
   const raidMost = (p) => (p > 0 && p < 1 ? Math.max(ZONE_LOSSES, Math.ceil(Math.log(0.01) / Math.log(1 - p))) : ZONE_LOSSES);
-  // In a raid the stone hunt went into. The game fights it again, win or lose, while it is up, then goes back to the
-  // chapter it came from by itself. The hunt leaves earlier once no stone it is after is left there (found, out of the
-  // queue, or the hunt switched off), or once the team has lost run.most fights in a row, setting the raid aside for the
-  // rest of its hour.
+  // In a raid the queue went into. The game fights it again, win or lose, while it is up, then goes back to the chapter
+  // it came from by itself. The queue leaves earlier once no stone it is after is left there (found, out of the queue,
+  // or the queue switched off), or once the team has lost run.most fights in a row, setting the raid aside for the rest
+  // of its hour.
   function raidRunTick(adv, run) {
-    const t = T(), gem = run.raid, want = () => (stoneAuto ? pendingQueue().filter((e) => e.gem === gem && raidLeft(gem, !!e.shiny) != null) : []);
+    const t = T(), gem = run.raid, want = () => (qauto ? pendingQueue().filter((e) => e.gem === gem && raidLeft(gem, !!e.shiny) != null) : []);
     const left = want();
     if (!left.length) {
       status = t.raidLeave(tr(itemName(gem)));
@@ -2782,15 +2798,6 @@
       raidSkip.set(gem, { until: raidUp(gem)?.until ?? gameNow() + HOUR, why: 'lost' });
       return true;
     });
-  }
-  // The stone hunt's switch: either way the raids set aside are tried again
-  function setStoneAuto(on) {
-    if (stoneAuto === on) return;
-    stoneAuto = on;
-    store.set('stoneAuto', on);
-    cancelQueued(); raidSkip.clear(); raidGo = null; notice = '';
-    syncControls();
-    tick(true);
   }
   // A lower share tries again the raids set aside for winning too few
   function setRaidMin(v) {
@@ -5242,23 +5249,27 @@
       } catch {}
     }
     // The week's Legendary Mega Raid while the game lets it be fought (Tuesdays, once Kalos's League is won and its
-    // base Pokémon owned), at its next tier; and each Mega Raid of the chapters open now (in its weather), with its boss
-    // as the game draws it. Asked on a deep copy of the save's Mega records, which these modules' getters set up in the
-    // save the first time and fill in below the top level.
+    // base Pokémon owned), at its next tier; and each chapter's Mega Raid up now or within 24 hours in a chapter reached,
+    // with its boss as the game draws it: the ones up now first, then by when they next come. Asked on a deep copy of
+    // the save's Mega records, which these modules' getters set up in the save the first time and fill in below the top
+    // level.
     const MR = NS.MegaRaid, MC = NS.MegaChapters;
     if (MR || MC) {
       try {
-        const S = NS.Game.S, copy = (v) => (v == null ? v : JSON.parse(JSON.stringify(v)));
+        const S = NS.Game.S, copy = (v) => (v == null ? v : JSON.parse(JSON.stringify(v))), raids = [];
         NS.Game.sandbox({ ...S, mega: copy(S.mega), megaRaid: copy(S.megaRaid) }, () => {
           for (const z of MR ? LZ.MEGA_ZONES || [] : []) {
             const tier = btTierOf(z), chroma = tier === BT_CHROMA ? LZ.chromaStage(z.id) : 0;
             if (tier && MR.open(z.id)) list.push({ kind: 'mraid', key: `mraid:${z.id}:${MR.weekKey()}:${btTierKey(tier, chroma)}`, id: z.id, reg: z.region, foe: LZ.eliteFoe(z) ?? z.id, tier, chroma, team: `zone:${z.id}` });
           }
           for (const r of MC?.RAIDS || []) {
-            const id = MC.active(r.key) ? MC.zoneId(r.key) : null, z = id != null && LZ.get(id), foe = z && MC.foe(r.key);
-            if (foe) list.push({ kind: 'mch', key: `mch:${r.key}:${foe.shiny ? 's' : ''}`, id, reg: z.region, foe: foe.id, shiny: !!foe.shiny, level: foe.level, mch: r.key, ch: MC.chapterOf(r.key), trainer: r.trainer || null, team: `zone:${id}` });
+            const st = raidState(r.key), up = MC.active(r.key);
+            if (!up && st.k !== 'now' && st.k !== 'next') continue;
+            const id = MC.zoneId(r.key), z = LZ.get(id), foe = z && MC.foe(r.key);
+            if (foe) raids.push({ kind: 'mch', key: `mch:${r.key}:${foe.shiny ? 's' : ''}`, id, reg: z.region, foe: foe.id, shiny: !!foe.shiny, level: foe.level, mch: r.key, ch: MC.chapterOf(r.key), trainer: r.trainer || null, up, at: up ? null : st.at ?? null, until: st.until ?? null, team: `zone:${id}` });
           }
         });
+        list.push(...raids.sort((a, b) => (a.up ? 0 : 1) - (b.up ? 0 : 1) || (a.at ?? 0) - (b.at ?? 0)));
       } catch {}
     }
     for (const r of NS.STORY.REGIONS || []) {
@@ -5461,9 +5472,11 @@
   }
   // When to play a zone or Elite fight: now (null), or, shut now by its time or moon window, as when it next opens, since
   // the game sends a team out of a shut zone at its first step. Found with the game's own check on its clock, an hour at
-  // a time up to a month ahead; NaN when it does not open.
+  // a time up to a month ahead; NaN when it does not open. A chapter's Mega Raid is fought only while it is up, so one
+  // not up now is played at the start of its next hour within 24 hours.
   function btWhen(f) {
     const G = NS.Game, LZ = NS.LegendZones;
+    if (f.kind === 'mch') return f.up ? null : f.at ?? NaN;
     if (!btZone(f) || !LZ.shut(f.id)) return null;
     const t0 = G.now();
     try {
@@ -6203,9 +6216,10 @@
       : f.kind === 'raid' ? !!adv?.event?.raid && adv.event.reg === f.reg : false;
   };
   // A daily mode waits for the game to load today's, and the Candy Factory for a run under way to end; a raid for its
-  // boss and trainers, and none is left once its boss is caught; Arceus for an attack left today
+  // boss and trainers, and none is left once its boss is caught; Arceus for an attack left today; a chapter's Mega Raid
+  // for an hour it is up within 24 hours
   const btOff = (f) => (f.kind === 'raid' ? !f.ready || !f.drawn || f.done : f.kind === 'wb' ? f.st.phase !== 'shield' || !f.left
-    : btDaily(f) && (!f.day || (f.kind === 'candy' && btBusy(f))));
+    : f.kind === 'mch' ? !f.up && f.at == null : btDaily(f) && (!f.day || (f.kind === 'candy' && btBusy(f))));
   // Puts the best team in as the game's own team pickers do: the fight's team in place (the main team for a gym), saved;
   // for a raid its allies picked too, and for Arceus today's pick marked made, so the game keeps it rather than putting
   // its own in when its page opens. For a gym planned, its trained team (which: 'trained') can go in instead, to be
@@ -7454,10 +7468,10 @@
     document.addEventListener('click', onCollect, true);
     const goTab = (k) => { tab = k; store.set('tab', tab); shSearchOpen = false; closeTip(); body.scrollTop = 0; render(true); };
     panel.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => goTab(b.dataset.tab)));
-    // The status chip opens what is running: the chapter, the queue, the stone hunt's list, or steering on the shiny tab
+    // The status chip opens what is running: the chapter, the queue (its stones too), or steering on the shiny tab
     els.run.onclick = () => {
-      const m = autoMode(), stones = stoneDue() || (!m && stoneAuto);
-      if (stones || m === 'queue') { huntView = stones ? 'stones' : 'mons'; store.set('huntView', huntView); goTab('queue'); return; }
+      const m = autoMode();
+      if (stoneDue() || m === 'queue') { goTab('queue'); return; }
       if (!m) { shinyView = 'wild'; store.set('shinyView', shinyView); }
       goTab(m ? 'chapter' : 'shiny');
     };
@@ -7527,8 +7541,6 @@
       if (row && !e.target.closest('button, .cc-dexmore')) { const id = +row.dataset.dexId; dexOpen = dexOpen === id ? null : id; render(true); return; }
       const stoneAdd = e.target.closest('[data-stone-add]');
       if (stoneAdd) { enqueueStone(stoneAdd.dataset.stoneAdd, stoneAdd.dataset.stoneShiny === '1'); tick(true); return; }
-      const hv = e.target.closest('[data-huntview]');
-      if (hv) { huntView = oneOf(hv.dataset.huntview, ['mons', 'stones'], 'mons'); store.set('huntView', huntView); body.scrollTop = 0; render(true); return; }
       const stonePg = e.target.closest('[data-stone-page]');
       if (stonePg) { stonePage = Math.max(0, stonePage + +stonePg.dataset.stonePage); stoneOpen = null; body.scrollTop = 0; render(true); return; }
       const stone = e.target.closest('.cc-dexrow[data-stone]');
@@ -7577,7 +7589,6 @@
       const act = e.target.closest('[data-act]');
       if (act) {
         if (act.dataset.act === 'shauto') setShinyAuto(!shinyAuto);
-        else if (act.dataset.act === 'stoneauto') setStoneAuto(!stoneAuto);
         else if (act.dataset.act === 'shberry') setBerryAuto(!berryAuto);
         else if (act.dataset.act === 'shautopick') setShinyAutoPick(!shinyAutoPick);
         else if (act.dataset.act === 'pushauto') { setPushAuto(!pushAuto); render(true); }
@@ -7688,7 +7699,7 @@
     if (auto === next.auto && itemAuto === next.itemAuto && stepAuto === next.stepAuto && qauto === next.qauto) return;
     ({ auto, itemAuto, stepAuto, qauto } = next);
     for (const k in next) store.set(k, next[k]);
-    cancelQueued(); notice = ''; emptyRuns = 0; pausedByGuard = false; itemEmpty = null; queueEmpty = null; zoneLost.clear();
+    cancelQueued(); notice = ''; emptyRuns = 0; pausedByGuard = false; itemEmpty = null; queueEmpty = null; zoneLost.clear(); raidSkip.clear(); raidGo = null;
     syncControls();
     tick(true);
   }
@@ -7696,7 +7707,7 @@
     if (!els.modes) return;
     const m = autoMode() || 'off';
     for (const b of els.modes) { const on = b.dataset.mode === m; b.classList.toggle('cc-sel', on); b.setAttribute('aria-pressed', on); }
-    btn.classList.toggle('cc-on', rulesAccepted && (m !== 'off' || shinyAuto || stoneAuto));
+    btn.classList.toggle('cc-on', rulesAccepted && (m !== 'off' || shinyAuto));
   }
 
   // ---------- Queue: drag to reorder ----------
@@ -7946,8 +7957,10 @@
     if (mode === 'items') return { kind: 'items', targets: picks, active: true };
     if (mode === 'steps') return { kind: 'steps', targets: picks, active: true };
     if (mode === 'queue' || (!mode && tab === 'queue')) {
-      const plan = queuePlan();
-      return { kind: 'queue', targets: queueTargetsIn(plan, ADV().chapter), active: mode === 'queue', lead: mode === 'queue' ? plan.pick?.id ?? null : null };
+      // The queue's targets here, its Pokémon and the stones dropped here alike, as its runs are played out for both;
+      // the lead is the entry hunted now
+      const pick = mode !== 'queue' ? null : stoneDue() ? queuePlan(true).pick : queuePlan().pick;
+      return { kind: 'queue', targets: queueTargetsHere(ADV().chapter), active: mode === 'queue', lead: pick && !pick.raid ? pick.id : null };
     }
     return { kind: 'chapter', targets: picks, active: mode === 'chapter' };
   }
@@ -8053,8 +8066,24 @@
       const ticks = cells.slice(a, a + per).map((_, j) => `<span>${j === 0 || (a + j + 1) % 5 === 0 ? a + j + 1 : ''}</span>`).join('');
       route += `<div class="cc-route">${cells.slice(a, a + per).join('')}</div><div class="cc-ticks" aria-hidden="true">${ticks}</div>`;
     }
+    // A queued stone this chapter's Mega Raid gives: when the raid is up, marked while it is (it is entered from the map,
+    // not met on a step)
+    let raid = '';
+    if (kind === 'queue') {
+      const byGem = new Map();
+      for (const e of pendingQueue()) {
+        if (!e.gem || !regionOpen(e.reg) || raidLeft(e.gem, !!e.shiny) == null) continue;
+        let at = null;
+        try { at = MC().chapterOf(e.gem); } catch {}
+        if (at === ch) byGem.set(e.gem, [...(byGem.get(e.gem) || []), qName(e)]);
+      }
+      for (const [gem, names] of byGem) {
+        const st = raidState(gem), skip = raidSkipped(gem), when = esc(raidWhen(st, zoneRun?.raid === gem && ownZone(adv), skip));
+        raid += `<div class="cc-sum">${t.raidHere(esc(names.join(t.listSep)), st.k === 'now' && !skip ? `<b>${when}</b>` : when)}</div>`;
+      }
+    }
     return `<div class="cc-sec cc-run"><div class="cc-where"><span class="cc-ch">${esc(chapterName(ch))}</span><span class="cc-conds">${conds}</span><span class="cc-stepn">${off + r.cur + 1}<small>/${len}</small></span>${helpBtn('route')}</div>
-<div class="cc-routes" style="--n:${per}">${route}</div>${sum ? `<div class="cc-sum">${sum}</div>` : ''}</div>`;
+<div class="cc-routes" style="--n:${per}">${route}</div>${sum ? `<div class="cc-sum">${sum}</div>` : ''}${raid}</div>`;
   }
   const speciesHere = () => { const adv = ADV(); return special(adv) ? [] : chapterSpecies(adv.chapter); };
 
@@ -8095,20 +8124,22 @@
     return `<div class="cc-sec"><div class="cc-label"><span>${t.pvTitle}</span></div>${blocks}</div>`;
   }
 
-  // The hunt tab: the Pokémon to hunt (the run, the queue across chapters, the roaming legendaries to add to it), or the
-  // Mega Stones (the stone hunt and its list, and the chapters' Mega Raids)
+  // The hunt tab: the run, the queue across chapters (its Pokémon and Mega Stones, top first) and the roaming
+  // legendaries to add to it
   function huntHTML() {
     normQueue();
-    const t = T(), seg = `<div class="cc-seg cc-wide cc-views">${[['mons', t.dexMons], ['stones', t.dexStones]].map(([k, l]) => `<button type="button" data-huntview="${k}"${k === huntView ? ' class="cc-sel"' : ''}>${l}</button>`).join('')}</div>`;
-    return seg + (huntView === 'stones' ? stoneHuntCard() + raidCard() : runCard(speciesHere(), huntFocus()) + queueCard() + roamCard());
+    return runCard(speciesHere(), huntFocus()) + queueCard() + roamCard();
   }
+  // The queue, top first, reordered by drag: a Pokémon where it can be caught, a Mega Stone where it drops and when its
+  // chapter's Mega Raid comes up; the one being hunted marked
   function queueCard() {
-    const t = T(), mons = queue.filter((e) => !e.gem), left = mons.filter((e) => !isDone(e)).length;
+    const t = T(), left = queue.filter((e) => !isDone(e)).length;
     const head = `<div class="cc-label"><span>${t.secQueue}</span>${left ? `<span class="cc-meta">${left}</span>` : ''}${helpBtn('queue')}</div>`;
     // A caught entry stays in the queue unseen, and shows again as pending when that Pokémon is lost
-    if (!left) return `<div class="cc-sec">${head}<div class="cc-empty"><span>${mons.length ? t.qCaught : t.qEmpty}</span><button class="cc-link" type="button" data-goto="dex" data-goview="mons">${ico('plus')}${t.qToDex}</button></div></div>`;
-    const plan = queuePlan(), pick = qauto && !stoneDue() ? plan.pick : null;
-    const rows = queue.map((e, qi) => (e.gem || isDone(e) ? '' : queueRow(e, qi, plan, pick))).join('');
+    if (!left) return `<div class="cc-sec">${head}<div class="cc-empty"><span>${queue.length ? t.qCaught : t.qEmpty}</span><button class="cc-link" type="button" data-goto="dex" data-goview="mons">${ico('plus')}${t.qToDex}</button></div></div>`;
+    const plan = queuePlan(), stones = queuePlan(true), due = stoneDue();
+    const pick = qauto && !due ? plan.pick : null, gemPick = due ? stones.pick : null;
+    const rows = queue.map((e, qi) => (isDone(e) ? '' : e.gem ? stoneRow(e, qi, stones, gemPick) : queueRow(e, qi, plan, pick))).join('');
     return `<div class="cc-sec">${head}<ol class="cc-q">${rows}</ol></div>`;
   }
   function queueRow(e, qi, plan, pick) {
@@ -8151,23 +8182,13 @@
     return `<li class="cc-qi${cls}" data-qi="${qi}" title="${esc(tip)}"><span class="cc-grip">${ico('grip')}</span><span class="cc-sp">${spr(id, 32, 30)}</span>
 <span class="cc-qn"><b>${nameOf(id)}</b>${line}</span><button class="cc-qx" type="button" data-qdel="${qi}" aria-label="remove">${ico('x')}</button></li>`;
   }
-  // The stone hunt: its switch and the Mega Raids' least share of wins, then its stones, top first, reordered by the
-  // queue's own drag
-  function stoneHuntCard() {
-    const t = T(), stones = queue.filter((e) => e.gem), left = stones.filter((e) => !isDone(e)).length;
-    const sw = `<button class="cc-tog${stoneAuto ? ' cc-on' : ''}" type="button" data-act="stoneauto" aria-pressed="${stoneAuto}" title="${esc(t.stAutoTip)}"><span>${t.stAuto}</span><span class="cc-switch"><i></i></span></button>`;
-    const min = `<div class="cc-poprow"><span title="${esc(t.raidMinTip)}">${t.raidMin}</span><span><input class="cc-num cc-pct" type="number" min="5" max="95" step="5" inputmode="numeric" data-raid-min value="${raidMin}" title="${esc(t.raidMinTip)}"><span class="cc-dim">%</span></span></div>`;
-    const head = `<div class="cc-label"><span>${t.dexStones}</span>${left ? `<span class="cc-meta">${left}</span>` : ''}${helpBtn('stoneHunt')}</div>`;
-    let list;
-    if (!left) list = `<div class="cc-empty"><span>${stones.length ? t.stDone : t.stEmpty}</span><button class="cc-link" type="button" data-goto="dex" data-goview="stones">${ico('plus')}${t.stToDex}</button></div>`;
-    else {
-      const plan = queuePlan(true), pick = stoneDue() ? plan.pick : null;
-      list = `<ol class="cc-q">${queue.map((e, qi) => (!e.gem || isDone(e) ? '' : stoneRow(e, qi, plan, pick))).join('')}</ol>`;
-    }
-    return `<div class="cc-sec">${sw}${min}</div><div class="cc-sec">${head}${list}</div>`;
+  // The least share of wins a chapter's Mega Raid's best team needs for the queue to go in
+  function raidMinHTML() {
+    const t = T();
+    return `<div class="cc-poprow"><span title="${esc(t.raidMinTip)}">${t.raidMin}</span><span><input class="cc-num cc-pct" type="number" min="5" max="95" step="5" inputmode="numeric" data-raid-min value="${raidMin}" title="${esc(t.raidMinTip)}"><span class="cc-dim">%</span></span></div>`;
   }
-  // A stone on the list: where and when it drops, and when its chapter's Mega Raid comes up, each with the wins still to
-  // go for it; the one being had marked
+  // A stone in the queue: where and when it drops, and when its chapter's Mega Raid comes up, each with the wins still
+  // to go for it; the one being had marked
   function stoneRow(e, qi, plan, pick) {
     const t = T(), { id, gem } = e, shiny = !!e.shiny, mine = !!pick && pick.gem === gem && !!pick.shiny === shiny;
     const lines = [], tips = [];
@@ -8206,53 +8227,7 @@
     return `<li class="cc-qi${active ? ' cc-active' : ''}" data-qi="${qi}" title="${esc(tips.join('\n'))}"><span class="cc-grip">${ico('grip')}</span><span class="cc-sp cc-gemsp">${spr(id, 32, 30, shiny)}<img class="cc-gem" src="${esc(itemSrc(gem))}" alt=""></span>
 <span class="cc-qn"><b>${esc(qName(e))}</b>${lines.join('')}</span><button class="cc-qx" type="button" data-qdel="${qi}" aria-label="remove">${ico('x')}</button></li>`;
   }
-  // A chapter's Mega Raid for the panel: k is off (stones do not drop yet), gone (its shiny stone, all it gives, found),
-  // locked (its chapter not reached), now (until), next (at) or none within 24 hours
-  function raidState(gem) {
-    let ch = null;
-    try { ch = MC().chapterOf(gem); } catch {}
-    const r = raidOf(gem), first = raidTimes(gem)[0];
-    if (!dropsOn()) return { k: 'off', ch };
-    if (r?.shiny && gemFound(gem, true)) return { k: 'gone', ch };
-    if (Number.isInteger(ch) && ch > (ADV()?.unlocked ?? -1)) return { k: 'locked', ch };
-    if (!first) return { k: 'none', ch };
-    return first.now ? { k: 'now', ch, until: first.until } : { k: 'next', ch, at: first.at };
-  }
   const raidWhere = (r, st) => [Number.isInteger(st.ch) && st.ch >= 0 ? placeName(st.ch) : '', tr(r.at?.[0] || r.chapter || ''), r.when ? cond(r.when).name : ''].filter(Boolean).join(' · ');
-  // When it is up, or why the hunt is not in it this hour; here when the hunt is in it or on its way
-  function raidWhen(st, here, skip) {
-    const t = T();
-    if (st.k === 'now') return [here && t.raidFighting, t.raidNow(fmtAt(st.until)), !here && skip && t.raidSkipped(t.raidWhy(skip.why, skip.p, raidMin))].filter(Boolean).join(' · ');
-    return st.k === 'next' ? t.raidNext(fmtAt(st.at)) : st.k === 'locked' ? t.raidLocked(placeName(st.ch)) : st.k === 'gone' ? t.raidGone : st.k === 'off' ? t.raidOff : t.raidNone;
-  }
-  // The chapters' Mega Raids, the ones up first, then by when they come: where, when, the wins still to go for the normal
-  // and the shiny stone, and a button that puts either on the stone hunt's list
-  function raidCard() {
-    const t = T(), raids = MC()?.RAIDS || [];
-    if (!raids.length) return '';
-    const head = `<div class="cc-label"><span>${t.secRaids}</span>${helpBtn('raids')}</div>`;
-    if (!dropsOn()) return `<div class="cc-sec">${head}<div class="cc-empty">${t.raidOff}</div></div>`;
-    const order = { now: 0, next: 1, none: 2, locked: 3, gone: 4, off: 5 };
-    const rows = raids.map((r, i) => ({ r, i, st: raidState(r.key) }))
-      .sort((a, b) => order[a.st.k] - order[b.st.k] || (a.st.at ?? 0) - (b.st.at ?? 0) || a.i - b.i)
-      .map(({ r, st }) => {
-        const gem = r.key, skip = raidSkipped(gem), here = zoneRun?.raid === gem && ownZone(ADV());
-        const wins = ['normal', 'shiny'].filter((k) => raidGives(gem, k === 'shiny')).map((k) => {
-          const shiny = k === 'shiny', n = raidLeft(gem, shiny);
-          return gemFound(gem, shiny) ? t.raidGotK(t.stoneKind[k]) : n != null ? t.winsLeftK(t.stoneKind[k], num(n)) : '';
-        }).filter(Boolean);
-        if (r.shiny) wins.unshift(t.raidNoK(t.stoneKind.normal));
-        const adds = ['normal', 'shiny'].filter((k) => raidGives(gem, k === 'shiny') && !gemFound(gem, k === 'shiny')).map((k) => {
-          const queued = stoneQueued(gem, k === 'shiny');
-          return `<button class="cc-radd${queued ? ' cc-in' : ''}" type="button" data-stone-add="${esc(gem)}" data-stone-shiny="${k === 'shiny' ? 1 : 0}"${queued ? ' disabled' : ''}>${ico(queued ? 'check' : 'plus')}<span>${t.stoneKind[k]}</span></button>`;
-        }).join('');
-        const boss = r.trainer ? `${tr(r.trainer)} · ${rawName(r.mega)}` : rawName(r.mega), when = raidWhen(st, here, skip);
-        return `<li class="cc-qi cc-ri${here ? ' cc-active' : ''}" title="${esc(`${boss} · ${raidWhere(r, st)}`)}"><span class="cc-sp cc-gemsp">${spr(r.mega, 32, 30, !!r.shiny)}<img class="cc-gem" src="${esc(itemSrc(gem))}" alt=""></span>`
-          + `<span class="cc-qn"><b>${esc(tr(itemName(gem)))}</b><small class="cc-wrap${here ? ' cc-hunt' : st.k === 'now' && !skip ? ' cc-ok' : ''}">${here ? ico('play') : ''}${r.when ? condIcons([r.when]) : ''}${esc([Number.isInteger(st.ch) && st.ch >= 0 ? placeName(st.ch) : '', when].filter(Boolean).join(' · '))}</small><small class="cc-wrap">${esc(wins.join(' · '))}</small></span>`
-          + `${adds ? `<span class="cc-radds">${adds}</span>` : ''}</li>`;
-      }).join('');
-    return `<div class="cc-sec">${head}<ol class="cc-q">${rows}</ol></div>`;
-  }
   // The roaming legendaries still free: where each is, and a button that adds it to the queue, which hunts it
   function roamCard() {
     const t = T(), all = roamList(), list = all.filter((r) => !r.caught);
@@ -8365,7 +8340,7 @@
   // under the name, all of them in an opened row. The normal stones or the shiny ones (stoneKind) are listed, each kind
   // with its own count, status, mark and button. As in the Pokédex, the count is the scope's and the status, the kind
   // of way (STONE_CATS) and the search narrow the list; a stone is under each kind it has a way of, with that way under
-  // its name. STONE_PAGE at a time. A stone not found yet that the stone hunt can go for (stoneCan) can be added to it.
+  // its name. STONE_PAGE at a time. A stone not found yet that the queue can go for (stoneCan) can be added to it.
   const STONE_CATS = [['drop', ['megaDrop']], ['spot', ['megaSpot']], ['raid', ['megaRaid']], ['story', ['megaStory']],
     ['under', ['megaUnder', 'megaRank']], ['tower', ['megaTower']], ['nurse', ['megaNurse', 'megaHatch']], ['push', ['megaPush']]];
   const STONE_WAYS = new Set(STONE_CATS.flatMap(([, ks]) => ks)), STONE_PAGE = 15;
@@ -8404,12 +8379,14 @@
     };
     const ways = s.ways.map(text), use = s.all.find((h) => h.k === 'mega');
     const mark = have ? `<span class="cc-own" title="${esc(shiny ? t.stoneShiny : t.stoneGot)}">${shiny ? spark() : ico('ball')}</span>` : '';
-    // Not found yet and one the stone hunt can go for: on its list, or a button that adds it
+    // Not found yet and one the queue can go for: in it, or a button that adds it
     const queued = !have && stoneQueued(s.key, shiny), can = queued || (!have && stoneCan(s.key, shiny));
     const add = can ? `<button class="cc-radd${queued ? ' cc-in' : ''}" type="button" data-stone-add="${esc(s.key)}" data-stone-shiny="${shiny ? 1 : 0}"${queued ? ' disabled' : ''}>${ico(queued ? 'check' : 'plus')}<span>${queued ? t.dexIn : t.dexAdd}</span></button>` : '';
-    // Not found yet: a line of its own with the wins still to go for the kind shown, in its chapter's Mega Raid and where
-    // wild Pokémon drop it; it stays when the row is opened
-    const wins = have ? [] : [['raid', raidLeft(s.key, shiny)], ['drop', dropLeft(s.key, shiny)]].filter(([, n]) => n != null).map(([k, n]) => t.winsLeftK(t.stoneWays[k], num(n)));
+    // Not found yet: a line of its own with the wins still to go for the kind shown, in its chapter's Mega Raid (with
+    // when that comes up) and where wild Pokémon drop it; it stays when the row is opened
+    const raidN = have ? null : raidLeft(s.key, shiny), dropN = have ? null : dropLeft(s.key, shiny), wins = [];
+    if (raidN != null) wins.push(t.raidAt(t.winsLeftK(t.stoneWays.raid, num(raidN)), raidWhen(raidState(s.key), zoneRun?.raid === s.key && ownZone(ADV()), raidSkipped(s.key))));
+    if (dropN != null) wins.push(t.winsLeftK(t.stoneWays.drop, num(dropN)));
     const more = open ? `<div class="cc-dexmore">${[...(ways.length ? ways : [t.stoneNoWay]), ...(use ? [howText([use])] : [])].map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '';
     return `<li class="cc-qi cc-ri cc-dexrow${open ? ' cc-open' : ''}" data-stone="${esc(s.key)}" aria-expanded="${open}"><span class="cc-sp cc-gemsp">${spr(s.mega, 32, 30, shiny)}<img class="cc-gem" src="${esc(itemSrc(s.key))}" alt=""></span><span class="cc-qn"><b>${esc(name)}${mark}</b><small>${esc(s.first ? text(s.first) : ways[0] || t.stoneNoWay)}</small>${wins.length ? `<small class="cc-wrap cc-wins">${esc(wins.join(' · '))}</small>` : ''}</span>${add}${more}</li>`;
   }
@@ -8964,8 +8941,10 @@ ${prizes}`;
     if (btZone(f)) {
       const when = () => { try { return esc(LZ.whenText(LZ.get(f.id)) || ''); } catch { return ''; } };
       icon = f.foe; name = nameOf(f.foe); shiny = f.tier === BT_CHROMA || !!f.shiny;
-      // A trainer's challenge (Lucario at the Tower of Mastery) names the trainer, as the game's own message does
-      sub = f.kind === 'mch' ? [f.trainer ? t.btMchTrainer(esc(tr(f.trainer)), esc(chapterName(f.ch))) : t.btMch(esc(chapterName(f.ch))), f.shiny ? t.btShinyBoss : ''].filter(Boolean).join(' · ')
+      // A chapter's Mega Raid: its chapter, or the trainer whose challenge it is (Lucario at the Tower of Mastery) as the
+      // game's own message names them; when it is up, and whether the queue is in it or has left it this hour
+      const raidAt = () => esc(raidWhen({ k: f.up ? 'now' : f.at != null ? 'next' : 'none', until: f.until ?? gameNow(), at: f.at }, zoneRun?.raid === f.mch && ownZone(ADV()), raidSkipped(f.mch)));
+      sub = f.kind === 'mch' ? [f.trainer ? t.btMchTrainer(esc(tr(f.trainer)), esc(chapterName(f.ch))) : t.btMch(esc(chapterName(f.ch))), raidAt(), f.shiny ? t.btShinyBoss : ''].filter(Boolean).join(' · ')
         : f.kind === 'mraid' ? `${t.btMegaWeek} · ${tier()}`
         : f.kind === 'elite' ? tier() + (f.shut ? ` · ${when()}` : '') : f.state === 'open' ? t.btOpenNow : f.state === 'sealed' ? t.btSealed : when();
     } else if (f.kind === 'league') {
@@ -9132,7 +9111,9 @@ ${prizes}`;
     const keys = list.filter((f) => !btOff(f)).map((f) => f.key);
     const all = btAll ? `<span class="cc-meta">${Math.min(btAll.at + 1, btAll.keys.length)}/${btAll.keys.length}</span><button type="button" class="cc-radd" data-bt-stop>${t.btStop}</button>`
       : keys.length > 1 ? `<button type="button" class="cc-radd" data-bt-all="${esc(keys.join(' '))}"${btJob ? ' disabled' : ''}>${t.btAll}</button>` : '';
-    return `${tabs}<div class="cc-sec"><div class="cc-label"><span>${title}</span>${helpBtn('battle')}${all}</div>${regs}${list.map(btRowHTML).join('')}</div>`;
+    // The Mega tab holds the least share of wins the queue's chapter Mega Raids go in with
+    const min = view === 'mega' && list.some((f) => f.kind === 'mch') ? raidMinHTML() : '';
+    return `${tabs}<div class="cc-sec"><div class="cc-label"><span>${title}</span>${helpBtn('battle')}${all}</div>${min}${regs}${list.map(btRowHTML).join('')}</div>`;
   }
 
   // Eggs: the incubator, the next egg and the next shiny egg, and the next 20
@@ -9228,12 +9209,12 @@ ${prizes}`;
     // The step box follows the setting, except while it is typed in
     if (document.activeElement !== els.stepAt) els.stepAt.value = stepAt;
     els.stepAt.setAttribute('aria-label', t.stepNum);
-    // The head's chip: what runs, with a sparkle while steering is on too
-    const label = [mode && (mode === 'steps' ? t.modeSteps(stepAt) : t.modes[mode]), stoneAuto && t.modeStones].filter(Boolean).join(' · ');
+    // The head's chip: what runs (with the queue's stones while one is hunted), with a sparkle while steering is on too
+    const label = [mode && (mode === 'steps' ? t.modeSteps(stepAt) : t.modes[mode]), stoneDue() && t.modeStones].filter(Boolean).join(' · ');
     const run = rulesAccepted && (label || shinyAuto) ? esc(label || t.modeShiny) + (label && shinyAuto ? spark() : '') : '';
     if (run !== lastRun) { els.run.innerHTML = run; lastRun = run; }
     els.run.hidden = !run;
-    els.run.title = [mode && (mode === 'steps' ? t.modeTips.steps(stepAt) : t.modeTips[mode]), stoneAuto && t.stAuto, shinyAuto && t.shAuto].filter(Boolean).join(' · ');
+    els.run.title = [mode && (mode === 'steps' ? t.modeTips.steps(stepAt) : t.modeTips[mode]), shinyAuto && t.shAuto].filter(Boolean).join(' · ');
     els.set.title = t.setTitle;
     els.set.setAttribute('aria-label', t.setTitle);
     // A newer version: the head's chip, and in the settings the version with links to update and to what's new; Check
@@ -9248,7 +9229,7 @@ ${prizes}`;
     els.updNow.disabled = updateAsking;
     els.updRow.hidden = !nv;
     if (nv) els.updNotes.href = `https://github.com/${REPO}/releases/tag/${encodeURIComponent(update.tag)}`;
-    qtop.hidden = !((tab === 'queue' && huntView === 'mons') || (tab === 'shiny' && shinyView === 'wild' && shSearchOpen));
+    qtop.hidden = !(tab === 'queue' || (tab === 'shiny' && shinyView === 'wild' && shSearchOpen));
     if (qtop.hidden) sugEl.hidden = true;
     if (tab === 'dex') dexControls();
     searchEl.placeholder = tab === 'shiny' ? t.shSearch : t.qSearch;

@@ -36,7 +36,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </td>
 <td width="33%" valign="top">
 <img src="docs/queue-en.png" width="100%" alt="Hunt tab: the current run with Pikachu's step marked, and a queue of Pikachu, Geodude and Poliwag with the chapter each is caught in">
-<p><b>Hunt</b><br>A catch queue that travels to the best chapter for each Pokémon and replays until it is caught. Roaming legendaries too. Its Mega Stones view hunts the stones you add, normal or shiny: a chapter's Mega Raid as it comes up, else where the stone drops, with the wins still to go for each.</p>
+<p><b>Hunt</b><br>A catch queue that travels to the best chapter for each Pokémon and replays until it is caught. Roaming legendaries too. Mega Stones you add, normal or shiny, take their place in the same queue: a chapter's Mega Raid as it comes up, else where the stone drops, with the wins still to go for each. The run marks the battles that can drop a queued stone.</p>
 </td>
 <td width="33%" valign="top">
 <img src="docs/dex-en.png" width="100%" alt="Dex tab filtered to Dragon types: Registered 40/721, 30 owned, 38 listed; Dratini and Dragonair no longer owned, each with a Queue button, Dragonite owned, and Kingdra with Queue base">
@@ -46,7 +46,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 <tr>
 <td valign="top">
 <img src="docs/stones-en.png" width="100%" alt="Mega Stones view: a search, then region, status and way filters, the way set to wild drops, 16 listed; Venusaurite found, Charizardite X queued, the others with a Queue button">
-<p><b>Mega Stones</b><br>All 42 stones, normal or shiny at a switch, the ones you found marked, with every way to get each: wild drops, item spots, story gifts, the Underground, the Battle Tower, the daycare, raids and the Coin Pusher. For one not found yet, the wins still to go in its Mega Raid and where it drops; wins stay in your save, so a raid goes on from there the next time it comes up. Search and filter them by region, status and way, as the Pokémon. One that wild Pokémon drop or a chapter's Mega Raid gives can be added to the Hunt tab's Mega Stones; added before the Kalos League, it starts once the League is won.</p>
+<p><b>Mega Stones</b><br>All 42 stones, normal or shiny at a switch, the ones you found marked, with every way to get each: wild drops, item spots, story gifts, the Underground, the Battle Tower, the daycare, raids and the Coin Pusher. For one not found yet, the wins still to go in its Mega Raid, when that raid next comes up, and where it drops; wins stay in your save, so a raid goes on from there the next time it comes up. Search and filter them by region, status and way, as the Pokémon. One that wild Pokémon drop or a chapter's Mega Raid gives can be added to the Hunt tab's queue; added before the Kalos League, it starts once the League is won.</p>
 </td>
 <td valign="top">
 <img src="docs/shiny-en.png" width="100%" alt="Shiny tab: what shiny battle 2603 can catch, with the next shiny battles to choose from and a Pick button on Oddish, Geodude, Magikarp and Poliwag">
@@ -68,7 +68,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </td>
 <td valign="top">
 <img src="docs/battles-en.png" width="100%" alt="Battles tab, Next gyms: against Team Flare, level cap 62. At the levels now the current team wins 0%; trained to 62 the current team wins 25% and the best team 37%, each sprite marked with the levels it needs, with an Apply button.">
-<p><b>Battles</b><br>Your chance in legendary zone, Elite, league, event and Mega Raid fights, and the best team from your PC, applied in one click. <b>Next gyms</b> plans the next three story fights (gyms, League members and the bosses of chapters with no gym), or, once you reach a League, all of its fights until you beat it. Each is played over its whole chapter, every wild battle and trainer on the way included. It shows your team's chance now and once trained to the level cap, the best team trained there, and the catches and gift choices that help most.</p>
+<p><b>Battles</b><br>Your chance in legendary zone, Elite, league, event and Mega Raid fights, and the best team from your PC, applied in one click. A chapter's Mega Raid is listed from a day ahead with when it comes up, and simulated as it will be then. <b>Next gyms</b> plans the next three story fights (gyms, League members and the bosses of chapters with no gym), or, once you reach a League, all of its fights until you beat it. Each is played over its whole chapter, every wild battle and trainer on the way included. It shows your team's chance now and once trained to the level cap, the best team trained there, and the catches and gift choices that help most.</p>
 </td>
 </tr>
 </table>
@@ -92,15 +92,15 @@ Automatic actions wait until you acknowledge the current rules, even if you enab
 
 | Mode | What it does |
 | --- | --- |
-| **Off** | No automatic chapter replays or queue hunting. The Shiny switches and Hunt Mega Stones are independent. |
+| **Off** | No automatic chapter replays or queue hunting. The Shiny switches are independent. |
 | **Targets** | Replays the chapter once the run is past your last target's step, until a target is caught. |
 | **Items** | Replays the chapter after its last item step. |
 | **Step N** | Replays the chapter after step N. In a League, steps count across the whole League and it starts again at the first room. |
-| **Queue** | Goes to the best chapter for the first Pokémon in your queue it can catch, replays until it is caught, then takes the next. |
+| **Queue** | Goes to the best chapter for the first Pokémon or Mega Stone in your queue it can get now, replays until it is caught or found, then takes the next. |
 
 On the **Shiny** tab, **Steer to shinies** moves you so the next wild shiny lands on a target or the Pokémon you picked for it, **Pick for me** picks one when you have not, and **Eat a Starf Berry when it's time** eats a shiny berry in time for the battles only it makes shiny.
 
-On the **Hunt** tab's Mega Stones, **Hunt Mega Stones** takes over from the mode while a stone on its list can be had, and goes back to what was running once the stone is found or out of reach for now. A chapter's Mega Raid comes first: when one is up, the fight is simulated, the best team is put in, and the raid is left for the hour when that team wins less often than the least rate set there (30% by default) or loses too many times in a row. With no raid up, the stone is farmed where it drops.
+Mega Stones in the queue are taken in its order as well. A stone's chapter Mega Raid comes first: when it is up, the fight is simulated, the best team is put in, and the raid is left for the hour when that team wins less often than the least rate set on the **Battles** tab's Mega view (30% by default) or loses too many times in a row. Otherwise the stone is farmed where it drops.
 
 Every move waits a random 1.5–4 seconds and uses the game's own controls. Berries are eaten by tapping them in the game's Consumables box.
 
@@ -114,7 +114,7 @@ Every move waits a random 1.5–4 seconds and uses the game's own controls. Berr
 
 ## Privacy
 
-- **No save edits of its own.** Changes go through the game's own controls (chapter switches, legendary zone entry, the chapter loop, tapping a berry, tapping the Coin Pusher table) and the **Apply** buttons (or Hunt Mega Stones before a Mega Raid), which set a team the way the game's team pickers do.
+- **No save edits of its own.** Changes go through the game's own controls (chapter switches, legendary zone entry, the chapter loop, tapping a berry, tapping the Coin Pusher table) and the **Apply** buttons (or the queue before a Mega Raid), which set a team the way the game's team pickers do.
 - **Advice only where it says so.** Slots and pachinko never spin or launch, and the Coin Pusher drops only when you ask for one or turn on Auto drop; Mining never sends, recalls or collects; fights are worked out on a copy of your save in the game's sandbox, and the copy is never saved or sent.
 - **Own storage.** Settings and the queue live under `cc-*` keys, plus a few shared with Egg Stargazing.
 - **Network.** Only the game's own files, and a check for new releases on GitHub at most every 6 hours (turn it off in Settings). No analytics; `@grant none`.

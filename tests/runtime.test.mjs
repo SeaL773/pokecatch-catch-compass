@@ -926,7 +926,6 @@ function stoneGame({ queued = true, ...opts } = {}) {
 }
 test('queue Mega Stone: farmed by night where its family is met most, even with auto capture off; the day sends the queue on', () => {
   const g = stoneGame();
-  g.run('stoneAuto = true');
   assert.equal(g.run('queuePlan(true).pick'), null);
   assert.equal(g.run('[...dropSpots("charizardite-x", "kanto")].map(s => s.ch + ":" + s.on + ":" + [...s.when].join()).join(" ")'), '0:false:night 1:false:night');
   g.phase('night'); g.adv.capture.on = false;
@@ -958,7 +957,7 @@ test('queue Mega Stone: the wins left follow the game rolls from its count, and 
   assert.equal(g.run('dropLeft("charizardite-x")'), 7);
   g.state.mega.g = { ...g.state.mega.g, 'charizardite-x': [1, 0] };
   g.run('checkCatch()');
-  assert.equal(g.run('notice'), '拿到了charizardite-x！列表里的超级石都拿到了');
+  assert.equal(g.run('notice'), '拿到了charizardite-x！队列里的超级石都拿到了');
   assert.equal(g.run('dropLeft("charizardite-x")'), null); assert.equal(g.run('pendingQueue().length'), 0);
   assert.deepEqual(g.touched, []);
 });
@@ -987,10 +986,32 @@ test('Mega Stones: a stone not found has a line of its own with the wins still t
   assert.doesNotMatch(row('lucarionite'), /cc-wins/);
   g.run('stoneKind = "shiny"');
   assert.match(row('charizardite-x'), /<small class="cc-wrap cc-wins">野生掉落还要赢 7 场<\/small>/);
-  assert.match(row('lucarionite'), /<small class="cc-wrap cc-wins">超级团体战还要赢 2 场<\/small>/);
+  assert.match(row('lucarionite'), /<small class="cc-wrap cc-wins">超级团体战还要赢 2 场（24 小时内不出现）<\/small>/);
   // Opened, the line stays above every way
   g.run('stoneOpen = "lucarionite"');
-  assert.match(row('lucarionite'), /<small class="cc-wrap cc-wins">超级团体战还要赢 2 场<\/small><\/span>.*<div class="cc-dexmore">/);
+  assert.match(row('lucarionite'), /<small class="cc-wrap cc-wins">超级团体战还要赢 2 场（24 小时内不出现）<\/small><\/span>.*<div class="cc-dexmore">/);
+  assert.deepEqual(g.touched, []);
+});
+test('queue: Pokémon and Mega Stones share one order: a stone below a Pokémon to catch waits and moved above it comes first; a run is played out past the steps of both', () => {
+  const g = stoneGame({ queued: false });
+  // Pidgey on a meadow early in chapter 1; Charmander, of Charizardite's family, on Route 3 later in it
+  const pool = g.ns.Adventure.zonePool;
+  g.ns.Adventure.zonePool = (node, ...rest) => (node.name === 'Meadow' ? [{ id: 16, on: true, pct: 0.5 }]
+    : /^Route [39]$/.test(node.name) ? [{ id: 4, on: true, pct: node.name === 'Route 3' ? 0.5 : 0.2 }] : pool(node, ...rest));
+  g.ns.STORY.CHAPTERS[1].steps.unshift({ kind: 'route', name: 'Meadow', bg: 'grass', wild: 2 });
+  g.phase('night'); g.adv.chapter = 1;
+  g.run('spotCache.stamp = ""; queue = [{ id: 16, reg: "kanto" }]; saveQueue(); enqueueStone("charizardite-x")');
+  assert.deepEqual([g.run('queuePlan().pick?.ch'), g.run('queuePlan(true).pick?.ch')], [1, 1]);
+  assert.deepEqual([g.run('stoneDue()'), g.run('moveMode()')], [false, 'queue']);
+  // The run: the meadow first, Route 3 two steps on
+  g.adv.nodes = [{ type: 'wild', name: 'Meadow', bg: 'grass' }, { type: 'trainer' }, { type: 'wild', name: 'Route 3', bg: 'grass' }, ...Array.from({ length: 4 }, () => ({ type: 'trainer' }))];
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(runInfo(queueTargetsHere(1)).hits)')), [[16], [], [70061], [], [], [], []]);
+  // Hunting Pidgey, the run still goes on to Route 3 (and its two extra steps) before it replays
+  g.adv.node = 3; g.run('lastSwitch = 0; tick()'); assert.equal(g.timers.size, 0);
+  g.adv.node = 5; g.run('tick()'); g.fire(); assert.deepEqual(g.calls.at(-1), ['restart', 1]);
+  // The stone moved above Pidgey comes first
+  g.run('queue = [queue[1], queue[0]]; saveQueue()');
+  assert.deepEqual([g.run('stoneDue()'), g.run('moveMode()')], [true, 'stones']);
   assert.deepEqual(g.touched, []);
 });
 test('Pokédex: Furfrou trims name each taste once in the panel language; Zygarde Cells count what is held now', () => {
@@ -4887,16 +4908,15 @@ test('Mega Raids: the wins still to go for each stone follow the game\'s rolls f
   assert.equal(g.run('raidTimes("slowbronite").length'), 0);
   assert.deepEqual(live.banned, []);
 });
-test('stone hunt: a queued stone\'s Mega Raid up now is worked out, its best team put in and the raid gone into; once the stone is found the hunt leaves for the chapter it came from', async () => {
+test('queue Mega Raid: a queued stone\'s Mega Raid up now is worked out, its best team put in and the raid gone into; once the stone is found the queue leaves for the chapter it came from', async () => {
   // Count 0: battle 1 drops the normal stone
   const mons = [{ uid: 'megaA', id: 70031, power: 100 }, ...fillers()];
   const { g, live } = chapterRaidGame({ mons, rolls: { 'mraid:slowbronite': { 1: [0.5, 0.01] } } });
   assert.equal(g.run('enqueueStone("slowbronite")'), true);
   assert.deepEqual(JSON.parse(g.values.get('cc-queue')), [{ id: 70801, reg: 'kanto', gem: 'slowbronite' }]);
-  // Off, the stone waits
+  // Outside queue mode, the stone waits
   assert.equal(g.run('stoneDue()'), false);
-  g.run('setStoneAuto(true)');
-  assert.equal(g.values.get('cc-stoneAuto'), 'true');
+  g.run('auto = false; qauto = true; tick()');
   assert.match(g.frames.at(-1), /slowbronite：正在模拟超级团体战的最佳队伍/);
   await searched(g);
   g.run('tick()');
@@ -4911,16 +4931,16 @@ test('stone hunt: a queued stone\'s Mega Raid up now is worked out, its best tea
   // As the page's watcher sees it
   g.state.mega.g = { slowbronite: [1, 0] };
   g.run('checkCatch(); tick()');
-  assert.equal(g.run('notice'), '拿到了slowbronite！列表里的超级石都拿到了');
+  assert.equal(g.run('notice'), '拿到了slowbronite！队列里的超级石都拿到了');
   assert.match(g.frames.at(-1), /slowbronite的超级团体战没有要拿的了，退出/);
   g.fire(); assert.deepEqual(g.calls.at(-1), ['go', 0]);
   assert.equal(g.run('stoneDue()'), false);
   assert.deepEqual(live.banned, []);
 });
-test('stone hunt: a Mega Raid whose best team wins less often than the least share set is left for its hour; a lower share tries it again', async () => {
+test('queue Mega Raid: a Mega Raid whose best team wins less often than the least share set is left for its hour; a lower share tries it again', async () => {
   // The team wins one fight in four or so
   const { g } = chapterRaidGame({ mons: fillers(), need: (seed) => (seed % 4 === 0 ? 50 : 1000), rolls: { 'mraid:slowbronite': { 1: [0.5, 0.01] } } });
-  g.run('enqueueStone("slowbronite"); setStoneAuto(true)');
+  g.run('enqueueStone("slowbronite"); auto = false; qauto = true; tick()');
   await searched(g);
   const p = g.run('btRes["mch:slowbronite:"].best.wins / btRes["mch:slowbronite:"].best.n');
   assert.ok(p > 0.05 && p < 0.3, String(p));
@@ -4933,6 +4953,25 @@ test('stone hunt: a Mega Raid whose best team wins less often than the least sha
   g.run(`setRaidMin(${Math.floor(p * 100)})`);
   assert.equal(g.values.get('cc-raidMin'), String(Math.floor(p * 100)));
   assert.equal(g.run('stoneDue()'), true);
+});
+test('battles: a chapter Mega Raid not up now is listed with its next hour and worked out as at that hour; with no hour within 24 hours it is not listed', async () => {
+  const mons = [{ uid: 'megaA', id: 70031, power: 100 }, ...fillers()];
+  const { g, live, t0, s0 } = chapterRaidGame({ mons, on: [3] });
+  // Rain all day: the raid's next hour is three slots on
+  g.ns.WEATHER.hours = () => [{ at: t0 - HOUR, key: 'rain' }];
+  g.run('wxCache = { hour: -1, map: new Map() }; raidTimeCache = { stamp: "", map: new Map() }');
+  live.raid = false;
+  const at = (s0 + 3) * HOUR, f = g.run('btFights().find((x) => x.kind === "mch")');
+  assert.deepEqual([f.up, f.at, g.run('btWhen(btFights().find((x) => x.kind === "mch"))')], [false, at, at]);
+  assert.ok(rowOf(g, '(x) => x.kind === "mch"').includes(g.run(`T().raidNext(fmtAt(${at}))`)));
+  // The game lets the raid be fought only in its hour: the search plays it then
+  g.ns.MegaChapters.active = (key) => key === 'slowbronite' && (live.raid || g.ns.Game.now() === at);
+  const res = await battleOf(g, 'mch');
+  assert.equal(res.best.wins, 60);
+  assert.deepEqual(live.banned, []);
+  const none = chapterRaidGame({ mons, on: [] });
+  none.live.raid = false;
+  assert.equal(none.g.run('btFights().some((x) => x.kind === "mch")'), false);
 });
 test('battles: the week\'s Legendary Mega Raid is listed only while the game opens it, at its next tier, asked on a copy of the save; played as that Elite tier with the tiers held beaten on the copy, one legendary and one Mega to a team; Apply puts the team in the raid\'s own', async () => {
   // Every run asks 230 power: Mewtwo, Mega A and four others get there; with Lugia or Mega B as well, which the Elite
