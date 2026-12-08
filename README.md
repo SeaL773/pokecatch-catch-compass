@@ -32,7 +32,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 <tr>
 <td width="33%" valign="top">
 <img src="docs/chapter-en.png" width="100%" alt="Chapter tab: the Boulder Badge route with the steps where Oddish and Pikachu can appear marked, and the Pokémon of the chapter with both targeted">
-<p><b>Chapter</b><br>What this chapter spawns now, with your targets' steps marked on the route. Pick targets and it replays until one comes.</p>
+<p><b>Chapter</b><br>What this chapter spawns now, with your targets' steps marked on the route. Pick targets and it replays until one comes. A preview of the next three chapters lists their new Pokémon, gifts, trades, items and gym level cap.</p>
 </td>
 <td width="33%" valign="top">
 <img src="docs/queue-en.png" width="100%" alt="Hunt tab: the current run with Pikachu's step marked, and a queue of Pikachu, Geodude and Poliwag with the chapter each is caught in">
@@ -54,7 +54,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </td>
 <td valign="top">
 <img src="docs/battles-en.png" width="100%" alt="Battles tab: Brock already won 100% by the current team; against Lance the current team wins 0% and the best team from the PC 100%, with an Apply button">
-<p><b>Battles</b><br>Your chance in legend, Elite, league, gym, raid and Mega Raid fights, and the best team from your PC, applied in one click.</p>
+<p><b>Battles</b><br>Your chance in legendary zone, Elite, league, gym, event and Mega Raid fights, and the best team from your PC, applied in one click. For the next gyms it also shows your best team trained to the level cap and the catches and gift choices that help most.</p>
 </td>
 </tr>
 </table>
@@ -98,7 +98,7 @@ Every move waits a random 1.5–4 seconds and uses the game's own controls. Berr
 
 ## Privacy
 
-- **No save edits of its own.** Changes go through the game's own controls (chapter switches, legend zone entry, the chapter loop, tapping a berry) and the **Apply** buttons, which set a team the way the game's team pickers do.
+- **No save edits of its own.** Changes go through the game's own controls (chapter switches, legendary zone entry, the chapter loop, tapping a berry) and the **Apply** buttons, which set a team the way the game's team pickers do.
 - **Advice only where it says so.** Casino never spins; Mining never sends, recalls or collects; fights are worked out on a copy of your save in the game's sandbox, and the copy is never saved or sent.
 - **Own storage.** Settings and the queue live under `cc-*` keys, plus a few shared with Egg Stargazing.
 - **Network.** Only the game's own files, and a check for new releases on GitHub at most every 6 hours (turn it off in Settings). No analytics; `@grant none`.
