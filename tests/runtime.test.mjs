@@ -4017,18 +4017,19 @@ test('battles: while a game update waits, a fight played in the game\'s steps is
   assert.deepEqual([off.update, off.best.wins, offline.live.fetched.length], [undefined, 60, 1]);
 });
 
-// The gym planner on the fake game: four Unova chapters, each with a route and a gym (chapter 0's beaten), then a
-// fifth in Johto, not open yet; the level cap of a chapter 20 + 10 × the chapter, and while one is to clear, as the
-// game's nextGymOf has it, that of the next chapter with a gym, or its own in a region capping every chapter
-// (everyCap). A chapter is laid out as the game lays it out, step by step, a route's two wild battles then its
-// trainers; a step wanting a choice (a gift) holds the run, as the game's does until it is made. A Pokémon's strength
-// is its species' (POW) times its level; a team wins a battle when its strength reaches what the battle asks: a gym
-// what the run asks (need), a trainer or a fixed encounter its own ask, a wild Pokémon nothing. A battle lost on the
-// way is the game's defeat; at a gym the team falls and the leader stays. A fixed encounter that cannot be caught
-// (nocatch, as a chapter's boss may be) leaves calm once beaten. Kept: each wild or fixed encounter's capture rate as
-// it ends (rates) and each roaming legend met (roamers). Species 10 evolves into 11 at level 25 (the game's own check,
-// Game.levelEvolutions); 30 only by items, to 31 or 32. 50 is wild from chapter 1; chapter 2 also has a gift of 60 or
-// 61, a fixed encounter (81), a fossil revived (140), a town's trade (70 for 82), an item found and an egg (172 or 173).
+// The gym planner on the fake game: four Unova chapters, each with a route and a gym (chapter 0's beaten) and named
+// after its badge as the game names them, then a fifth in Johto, not open yet; the level cap of a chapter 20 + 10 × the
+// chapter, and while one is to clear, as the game's nextGymOf has it, that of the next chapter with a gym, or its own in
+// a region capping every chapter (everyCap). A chapter is laid out as the game lays it out, step by step, a route's two
+// wild battles then its trainers; a step wanting a choice (a gift) holds the run, as the game's does until it is made.
+// A Pokémon's strength is its species' (POW) times its level; a team wins a battle when its strength reaches what the
+// battle asks: a gym what the run asks (need), a trainer or a fixed encounter its own ask, a wild Pokémon nothing. A
+// battle lost on the way is the game's defeat; at a gym the team falls and the leader stays. A fixed encounter that
+// cannot be caught (nocatch, as a chapter's boss may be) leaves calm once beaten. Kept: each wild or fixed encounter's
+// capture rate as it ends (rates) and each roaming legend met (roamers). Species 10 evolves into 11 at level 25 (the
+// game's own check, Game.levelEvolutions); 30 only by items, to 31 or 32. 50 is wild from chapter 1; chapter 2 also has
+// a gift of 60 or 61, a fixed encounter (81), a fossil revived (140), a town's trade (70 for 82), an item found and an
+// egg (172 or 173).
 const POW = { 11: 3, 31: 5, 32: 5, 50: 4, 60: 4 };
 function gymGame({ mons, need, chapter = 1, unlocked = 1, johto = false, pow = POW }) {
   const strength = (m) => (pow[m?.id] ?? 1) * (+m?.level || 1);
@@ -4037,14 +4038,14 @@ function gymGame({ mons, need, chapter = 1, unlocked = 1, johto = false, pow = P
   const route = (name, species) => ({ kind: 'route', name, bg: 'prairie', wild: 2, trainers: 0, species });
   const gym = (leader, badge, team) => ({ kind: 'gym', name: `${leader} Gym`, bg: 'gym', leader, badge, team });
   ST.CHAPTERS.splice(0, ST.CHAPTERS.length,
-    { steps: [route('Route 0', [70]), gym('Ann', 'A', [[70, 12]])] },
-    { steps: [route('Route 1', [71, 50]), gym('Bea', 'B', [[71, 20], [50, 25]])] },
-    { steps: [route('Route 2', [50, 80]), { kind: 'gift', name: 'Lab', bg: 'town', gift: { key: 'pick', choices: [60, 61], level: 10 } },
+    { name: 'Badge A', steps: [route('Route 0', [70]), gym('Ann', 'A', [[70, 12]])] },
+    { name: 'Badge B', steps: [route('Route 1', [71, 50]), gym('Bea', 'B', [[71, 20], [50, 25]])] },
+    { name: 'Badge C', steps: [route('Route 2', [50, 80]), { kind: 'gift', name: 'Lab', bg: 'town', gift: { key: 'pick', choices: [60, 61], level: 10 } },
       { kind: 'static', name: 'Cave', bg: 'cave', id: 81 }, { kind: 'trade', name: 'Lab', bg: 'town', level: 30, offers: [['dome-fossil', 140]] },
       { kind: 'heal', name: 'Town', bg: 'town' }, { kind: 'find', name: 'Museum', bg: 'town', item: 'old-amber', once: 'amber' },
       { kind: 'egg', name: 'Daycare', bg: 'town', id: [172, 173], once: 'odd' }, gym('Cid', 'C', [[80, 30], [81, 35]])] },
-    { steps: [route('Route 3', [71]), gym('Dee', 'D', [[71, 40]])] },
-    { reg: 'johto', steps: [route('Route 4', [90]), gym('Eve', 'E', [[90, 50]])] });
+    { name: 'Badge D', steps: [route('Route 3', [71]), gym('Dee', 'D', [[71, 40]])] },
+    { name: 'Badge E', reg: 'johto', steps: [route('Route 4', [90]), gym('Eve', 'E', [[90, 50]])] });
   Object.assign(ST, {
     regionOf: (ch) => ({ key: ST.CHAPTERS[ch]?.reg || 'unova' }), regionUnlocked: (reg) => reg === 'unova' || johto,
     aceOf: (ch) => 15 + 10 * ch, capOf: (ch) => 20 + 10 * ch, gymTeam: (ch, s) => s.team, TOWN_TRADES: { Town: [[70, 82]] },
@@ -4120,7 +4121,7 @@ test('gym planner: lists the gym of a chapter being replayed and the next three 
   open.adv.badges.push('D');
   assert.deepEqual(gymKeys(open), [['gym:2', 40, true], ['gym:4', 60, false]]);
   const row = gymRowOf(gymGame({ mons }), 'gym:2');
-  assert.match(row, /<b>Cid<\/b>/);
+  assert.ok(row.includes('<b>Badge C</b>') && !row.includes('Cid'), 'named after its chapter, not its leader');
   assert.ok(row.includes('上限 Lv.40'), 'the level cap shown');
   assert.ok(row.includes('<i data-sp="80"></i><i class="cc-lvb">30</i>') && row.includes('<i data-sp="81"></i><i class="cc-lvb">35</i>'), 'the leader\'s team with levels');
 });
@@ -4227,7 +4228,7 @@ test('gym planner: a chapter with no gym is a fight of its own, from its start t
   // (320) the boss too
   const mons = [{ uid: 'a', id: 32, level: 50 }, { uid: 'b', id: 60, level: 80 }];
   const g = gymGame({ mons, need: () => 150, chapter: 2, unlocked: 2 });
-  g.ns.STORY.CHAPTERS.splice(3, 0, { steps: [{ kind: 'route', name: 'Route 2b', bg: 'prairie', wild: 2, trainers: 0, species: [71] },
+  g.ns.STORY.CHAPTERS.splice(3, 0, { name: 'Lair', steps: [{ kind: 'route', name: 'Route 2b', bg: 'prairie', wild: 2, trainers: 0, species: [71] },
     { kind: 'static', name: 'Lair', bg: 'cave', id: 150, ask: 300, nocatch: true, chapterBoss: true }, { kind: 'gift', name: 'Lair', bg: 'cave', gift: { key: 'lair', choices: [151] } }] });
   const list = (x) => Array.from(x.run('btFights().filter((f) => f.kind === "gym").map((f) => [f.key, f.from, f.cap])'), (w) => Array.from(w));
   // The boss at the cap of Dee's gym, the next the region caps at
@@ -4237,20 +4238,23 @@ test('gym planner: a chapter with no gym is a fight of its own, from its start t
   assert.deepEqual([boss.now.wins, Array.from(boss.best.uids), boss.best.wins], [0, ['b'], 60]);
   assert.equal((await computeOf(g, 'gym:4')).now.wins, 60, 'Dee\'s run starts in Dee\'s chapter');
   const row = gymRowOf(g, 'gym:3');
-  assert.ok(row.includes('<b>150</b>') && row.includes('<i data-sp="150"></i><i class="cc-lvb">45</i>') && !row.includes('打起'), 'the boss at its level, played from its own chapter');
+  assert.ok(row.includes('<b>Lair</b><small></small>') && row.includes('<i data-sp="150"></i><i class="cc-lvb">45</i>'), 'named after its chapter, the boss at its level, played from its own chapter');
   // In a region capping every chapter, the chapter's own cap
   g.ns.STORY.REGIONS[0].everyCap = true;
   assert.deepEqual(list(g)[1], ['gym:3', 3, 50]);
-  // A trainer for the boss: named, with the team the game gives it
+  // A trainer for the boss, with the team the game gives it; the row named after the chapter, not the trainer
   const tb = gymGame({ mons, need: () => 150, chapter: 2, unlocked: 2 });
-  tb.ns.STORY.CHAPTERS.splice(3, 0, { steps: [{ kind: 'trainer', name: 'Lab', bg: 'town', trainer: 'Lysandre', chapterBoss: true, team: [[150, 61], [151, 62]], ask: 300 }] });
-  assert.match(gymRowOf(tb, 'gym:3'), /<b>Lysandre<\/b>[^]*<i data-sp="150"><\/i><i class="cc-lvb">61<\/i>[^]*<i data-sp="151"><\/i><i class="cc-lvb">62<\/i>/);
+  tb.ns.STORY.CHAPTERS.splice(3, 0, { name: 'Team Lab', steps: [{ kind: 'trainer', name: 'Lab', bg: 'town', trainer: 'Lysandre', chapterBoss: true, team: [[150, 61], [151, 62]], ask: 300 }] });
+  const lab = gymRowOf(tb, 'gym:3');
+  assert.match(lab, /<b>Team Lab<\/b>[^]*<i data-sp="150"><\/i><i class="cc-lvb">61<\/i>[^]*<i data-sp="151"><\/i><i class="cc-lvb">62<\/i>/);
+  assert.ok(!lab.includes('Lysandre'));
   // Cid's and Dee's chapters a League's: at Dee's, the run starts at Cid's
   const lg = gymGame({ mons, need: () => 150, chapter: 3, unlocked: 3 });
   const ST = lg.ns.STORY;
   for (const ch of [2, 3]) ST.CHAPTERS[ch].league = true;
   ST.leagueOf = (ch) => (ST.CHAPTERS[ch]?.league ? [2, 3] : null);
   assert.deepEqual(list(lg), [['gym:3', 2, 50]]);
+  assert.ok(gymRowOf(lg, 'gym:3').includes('<b>Badge D</b><small>从Badge C打起 · 本章</small>'), 'the chapter, where its run starts, and that you are at it');
 });
 // The chapters ahead on the Chapter tab, as drawn (sprites stubbed to their species)
 const previewSource = source.slice(source.indexOf('  function previewHTML('), source.indexOf('  // The hunt tab: the run'));
