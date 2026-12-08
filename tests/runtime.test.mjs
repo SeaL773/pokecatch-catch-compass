@@ -64,6 +64,14 @@ function game({ queueMode = false, overlap = false, stored = {}, more = () => ({
     localStorage: { getItem: k => values.get(k) ?? null, setItem: (k, v) => values.set(k, String(v)), removeItem: k => values.delete(k) },
     setTimeout: (fn, ms) => { const id = ++timerId; timers.set(id, { fn, ms }); return id; },
     clearTimeout: id => timers.delete(id),
+    // A message to the page is a task of its own: it runs with the timers
+    MessageChannel: class {
+      constructor() {
+        const port1 = { onmessage: null, close() {} };
+        this.port1 = port1;
+        this.port2 = { postMessage: data => { const id = ++timerId; timers.set(id, { fn: () => port1.onmessage?.({ data }), ms: 0 }); } };
+      }
+    },
     ...globals,
   });
   vm.runInContext(`${core}
@@ -3413,6 +3421,17 @@ test("underground teams: no three the game's team picker keeps from going togeth
   const out = await ugTeamsOf(g);
   assert.deepEqual(Array.from(out.rows[0].teams, (t) => [ugUids(t), t.floors]), [[['bk', 'd1', 'sh'], 105], [['d2', 'w', 'zk'], 75]]);
 });
+test('underground teams: a Pokémon another of its kind matches or beats in level and every stat is never played while that one is free; the second team takes it once the first holds the other', async () => {
+  // x2 is a copy of x and y2 a weaker y; a team holds one of a kind, as the game's holdsOne has it
+  const mons = [['x', 10, 300, 30], ['x2', 10, 300, 30], ['y', 11, 290, 20], ['y2', 11, 100, 8], ['z', 12, 280, 10], ['w', 13, 200, 5], ['v', 14, 190, 4]]
+    .map(([uid, id, power, floors]) => ({ uid, id, power, level: 50, floors }));
+  const byUid = new Map(mons.map((m) => [m.uid, m])), plays = [];
+  const holdsOne = (uids, m) => Array.from(uids, (u) => byUid.get(u)).some((o) => o.id === m.id);
+  const g = ugGame({ simulate: async (team) => { plays.push(team.map((m) => m.uid)); return { floors: team.reduce((sum, m) => sum + m.floors, 0) }; }, holdsOne, mons });
+  const out = await ugTeamsOf(g);
+  assert.deepEqual(Array.from(out.rows[0].teams, (t) => [ugUids(t), t.floors]), [[['x', 'y', 'z'], 60], [['w', 'x2', 'y2'], 43]]);
+  assert.ok(plays.every((t) => !(t.includes('x2') && (t.includes('y') || t.includes('z'))) && !(t.includes('y2') && (t.includes('x') || t.includes('z')))));
+});
 test('underground teams: three that go deep only together are found when alone each falls to the same guard', async () => {
   // Alone every Pokémon falls on floor 9; together a three gets 30 floors deeper for each part of the tunnel it covers.
   // The six strongest cover one part, the two weakest the others: only one of the six with both of those covers all.
@@ -3709,6 +3728,26 @@ test('mining record: runs go under the game day they left on, the latest day fir
   assert.deepEqual(log.teams.map((e) => [e.k, e.best]), [['a|b|c', 120], ['p|q|s', 90], ['t|u|v', 70], ['p|q|r', 40], ['x|y|z', 30]]);
   assert.deepEqual(log.seen, ['e0', 'e1', 'e2', 'e3']);
 });
+test('mining record: a run keeps the geodes collecting pays out: of the floors credited, a plate of a kind you have counting as a geode of its tier, Mega ones only while Mega Evolution is open; a run recorded before has none', () => {
+  for (const mega of [false, true]) {
+    const g = ugGame({ simulate: async () => ({ floors: 0 }), mega });
+    // The Flame Plate held, Arceus's Meadow form owned, the Splash Plate new
+    g.state.under.plates = { flame: 1 };
+    g.ns.FORMS.plateForm = (type) => `arceus-${type}`;
+    g.ns.Game.owns = (form) => form === 'arceus-meadow';
+    // Recalled on floor 3 of a result going to 4
+    g.ns.Underground.progress = () => ({ floor: 3, done: true });
+    const loot = [[{ k: 'geode', t: 0 }, { k: 'money', n: 100 }, { k: 'plate', type: 'meadow', t: 1 }], [{ k: 'geode', t: 3 }, { k: 'plate', type: 'flame', t: 2 }],
+      [{ k: 'geode', t: 4 }, { k: 'plate', type: 'splash', t: 1 }], [{ k: 'geode', t: 3 }]];
+    g.state.under.slots = [{ id: 'e1', bay: 0, theme: 'volcanic', from: 1, start: 1000, end: 2000, mons: [{ uid: 'a', id: 289, level: 100 }], res: { floors: 4, at: [20, 40, 60, 80], loot } }];
+    g.run('ugRecord()');
+    assert.deepEqual(JSON.parse(g.values.get('cc-ugLog')).runs.map((r) => [r.floors, r.g]), [[3, [1, 1, 1, 1, mega ? 1 : 0]]]);
+  }
+  const g = ugGame({ simulate: async () => ({ floors: 0 }) });
+  const run = (k, more) => ({ k, mons: [{ id: 1 }], floors: 3, ...more });
+  const kept = JSON.parse(g.run(`JSON.stringify(ugLogOf(${JSON.stringify({ teams: [], seen: [], runs: [run('a'), run('b', { g: [1, 2] }), run('c', { g: [0, 1, 0, 0, -1] }), run('d', { g: [0, 1, 0, 0, 2] })] })}).runs.map((r) => r.g))`));
+  assert.deepEqual(kept, [null, null, null, [0, 1, 0, 0, 2]]);
+});
 
 // Battles on a fake game: its team rules as the game has them (one of each Pokémon, Reshiram and Zekrom kept apart from
 // Kyurem, one legendary in Elite, one Mega to a team: Pokémon with an id from 70000 are Megas), and an engine where a run
@@ -3979,15 +4018,17 @@ test('battles: while a game update waits, a fight played in the game\'s steps is
 });
 
 // The gym planner on the fake game: four Unova chapters, each with a route and a gym (chapter 0's beaten), then a
-// fifth in Johto, not open yet; the level cap of a chapter's gym 20 + 10 × the chapter. A chapter is laid out as the
-// game lays it out, step by step, a route's two wild battles then its trainers; a step wanting a choice (a gift) holds
-// the run, as the game's does until it is made. A Pokémon's strength is its species' (POW) times its level; a team
-// wins a battle when its strength reaches what the battle asks: a gym what the run asks (need), a route's trainer or a
-// fixed encounter its own ask, a wild Pokémon nothing. A battle lost on the way is the game's defeat; at a gym the
-// team falls and the leader stays. Kept: each wild or fixed encounter's capture rate as it ends (rates) and each
-// roaming legend met (roamers). Species 10 evolves into 11 at level 25 (the game's own check, Game.levelEvolutions);
-// 30 only by items, to 31 or 32. 50 is wild from chapter 1; chapter 2 also has a gift of 60 or 61, a fixed encounter
-// (81), a fossil revived (140), a town's trade (70 for 82), an item found and an egg (172 or 173).
+// fifth in Johto, not open yet; the level cap of a chapter 20 + 10 × the chapter, and while one is to clear, as the
+// game's nextGymOf has it, that of the next chapter with a gym, or its own in a region capping every chapter
+// (everyCap). A chapter is laid out as the game lays it out, step by step, a route's two wild battles then its
+// trainers; a step wanting a choice (a gift) holds the run, as the game's does until it is made. A Pokémon's strength
+// is its species' (POW) times its level; a team wins a battle when its strength reaches what the battle asks: a gym
+// what the run asks (need), a trainer or a fixed encounter its own ask, a wild Pokémon nothing. A battle lost on the
+// way is the game's defeat; at a gym the team falls and the leader stays. A fixed encounter that cannot be caught
+// (nocatch, as a chapter's boss may be) leaves calm once beaten. Kept: each wild or fixed encounter's capture rate as
+// it ends (rates) and each roaming legend met (roamers). Species 10 evolves into 11 at level 25 (the game's own check,
+// Game.levelEvolutions); 30 only by items, to 31 or 32. 50 is wild from chapter 1; chapter 2 also has a gift of 60 or
+// 61, a fixed encounter (81), a fossil revived (140), a town's trade (70 for 82), an item found and an egg (172 or 173).
 const POW = { 11: 3, 31: 5, 32: 5, 50: 4, 60: 4 };
 function gymGame({ mons, need, chapter = 1, unlocked = 1, johto = false, pow = POW }) {
   const strength = (m) => (pow[m?.id] ?? 1) * (+m?.level || 1);
@@ -4007,6 +4048,9 @@ function gymGame({ mons, need, chapter = 1, unlocked = 1, johto = false, pow = P
   Object.assign(ST, {
     regionOf: (ch) => ({ key: ST.CHAPTERS[ch]?.reg || 'unova' }), regionUnlocked: (reg) => reg === 'unova' || johto,
     aceOf: (ch) => 15 + 10 * ch, capOf: (ch) => 20 + 10 * ch, gymTeam: (ch, s) => s.team, TOWN_TRADES: { Town: [[70, 82]] },
+    chaptersOf: (reg) => ST.CHAPTERS.flatMap((_, ch) => (ST.regionOf(ch).key === reg ? [ch] : [])),
+    nextGymOf: (reg, adv) => ST.chaptersOf(reg).find((ch) => ch >= (adv?.unlocked || 0) && (ST.REGIONS.find((r) => r.key === reg)?.everyCap || ST.CHAPTERS[ch].steps.some((s) => s.kind === 'gym'))) ?? null,
+    staticLevel: (ch, s) => s.level ?? ST.aceOf(ch), trainerTeam: (ch, s) => s.team,
   });
   Object.assign(g.ns.EVOLUTIONS, { 10: [{ to: 11, level: 25 }], 30: [{ to: 31, item: 'x' }, { to: 32, item: 'y' }] });
   const setDice = G.setDice;
@@ -4014,6 +4058,8 @@ function gymGame({ mons, need, chapter = 1, unlocked = 1, johto = false, pow = P
   Object.assign(G, {
     setDice: (d) => { seed = d?.seed; setDice(d); },
     levelEvolutions: (m) => (g.ns.EVOLUTIONS[m.id] || []).filter((e) => e.level && m.level >= e.level),
+    // A Pokémon's stats are its strength, all in its HP
+    statsOf: (m) => ({ hp: strength(m), atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }),
   });
   Object.assign(A, {
     counterParts: (m) => ({ value: strength(m), dot: 0, para: 0 }),
@@ -4026,7 +4072,8 @@ function gymGame({ mons, need, chapter = 1, unlocked = 1, johto = false, pow = P
           for (let i = 0; i < s.wild; i++) nodes.push({ ...at, type: 'wild', areas: [s.name], ...(i === 0 && s.roam ? { roamer: s.roam } : {}) });
           for (let i = 0; i < s.trainers; i++) nodes.push({ ...at, type: 'trainer', classes: ['youngster'], ask: s.ask });
         } else if (s.kind === 'gym') nodes.push({ ...at, type: 'gym', gym: s, team: s.team });
-        else if (s.kind === 'static') nodes.push({ ...at, type: 'static', id: s.id, level: s.level, ask: s.ask, rate: 45 });
+        else if (s.kind === 'trainer') nodes.push({ ...at, type: 'trainer', trainer: s.trainer, team: s.team, ask: s.ask, chapterBoss: s.chapterBoss });
+        else if (s.kind === 'static') nodes.push({ ...at, type: 'static', id: s.id, level: s.level, ask: s.ask, rate: 45, nocatch: s.nocatch, chapterBoss: s.chapterBoss });
         else if (s.kind === 'heal') nodes.push({ ...at, type: 'heal' });
         else nodes.push({ ...at, type: s.kind === 'gift' ? 'gift' : 'item' });
       }
@@ -4037,7 +4084,7 @@ function gymGame({ mons, need, chapter = 1, unlocked = 1, johto = false, pow = P
       if (n?.type === 'heal') { adv.node++; return [{ type: 'heal' }]; }
       if (!['wild', 'trainer', 'static', 'gym'].includes(n?.type)) return [{ type: 'waiting' }];
       if (!adv.battle) {
-        adv.battle = { kind: n.type, enemies: [{ hp: 50 }], rate: n.rate ?? null };
+        adv.battle = { kind: n.type, enemies: [{ hp: 50, nocatch: !!n.nocatch }], rate: n.rate ?? null };
         if (n.roamer) g.roamers.push(n.roamer);
         return [{ type: 'battleStart' }];
       }
@@ -4045,7 +4092,7 @@ function gymGame({ mons, need, chapter = 1, unlocked = 1, johto = false, pow = P
       adv.battle = null;
       adv.node++;
       if (b.kind === 'wild' || b.kind === 'static') g.rates.push(b.rate);
-      if (power >= (n.type === 'gym' ? need(seed) : n.ask || 0)) return [{ type: 'victory' }];
+      if (power >= (n.type === 'gym' ? need(seed) : n.ask || 0)) return [b.enemies[0].nocatch ? { type: 'fled', calm: true } : { type: 'victory' }];
       return n.type === 'gym' ? [{ type: 'allyKo' }, { type: 'fled' }] : [{ type: 'allyKo' }, { type: 'defeat' }];
     },
   });
@@ -4059,7 +4106,7 @@ const btPlanRowSource = source.slice(source.indexOf('  function btCutWhy('), sou
 const spotSource = source.slice(source.indexOf('  const spotWhere = '), source.indexOf('  // What a legend zone waits for'))
   + source.slice(source.indexOf('  const spotText = '), source.indexOf('\n', source.indexOf('  const spotText = ')));
 function gymRowOf(g, key) {
-  if (!g.run('typeof btRowHTML === "function"')) g.run(`${escSource}\nconst nameOf = (id) => String(id), spr = (id) => \`<i data-sp="\${id}"></i>\`, sprRank = (m) => \`<i data-mon="\${m.id}:\${m.level}"></i>\`, doneHTML = (s) => s, num = String, ugHM = () => '', itemSrc = (k) => k;\n${spotSource}\n${btPlanRowSource}`);
+  if (!g.run('typeof btRowHTML === "function"')) g.run(`${escSource}\nconst nameOf = (id) => String(id), spr = (id) => \`<i data-sp="\${id}"></i>\`, sprRank = (m) => \`<i data-mon="\${m.id}:\${m.level}"></i>\`, doneHTML = (s) => s, num = String, ugHM = () => '', itemSrc = (k) => k, shinyBadge = () => '', rankBadge = () => '', rankOf = () => 0;\n${spotSource}\n${btPlanRowSource}`);
   return g.run(`btRowHTML(btFights().find((x) => x.key === ${JSON.stringify(key)}))`);
 }
 const gymKeys = (g) => Array.from(g.run('btFights().filter((f) => f.kind === "gym").map((f) => [f.key, f.cap, f.here])'), (x) => Array.from(x));
@@ -4074,7 +4121,7 @@ test('gym planner: lists the gym of a chapter being replayed and the next three 
   assert.deepEqual(gymKeys(open), [['gym:2', 40, true], ['gym:4', 60, false]]);
   const row = gymRowOf(gymGame({ mons }), 'gym:2');
   assert.match(row, /<b>Cid<\/b>/);
-  assert.ok(row.includes('等级上限 Lv.40'), 'the level cap shown');
+  assert.ok(row.includes('上限 Lv.40'), 'the level cap shown');
   assert.ok(row.includes('<i data-sp="80"></i><i class="cc-lvb">30</i>') && row.includes('<i data-sp="81"></i><i class="cc-lvb">35</i>'), 'the leader\'s team with levels');
 });
 test('gym planner: the box trained to the cap evolves by level as the game would, beats a gym the current levels lose, and the real save is never touched', async () => {
@@ -4090,21 +4137,24 @@ test('gym planner: the box trained to the cap evolves by level as the game would
   assert.ok(!g.calls.some(([c]) => c === 'save'), 'never saved');
   assert.deepEqual(Array.from(g.state.mons, (m) => `${m.id}:${m.level}`), ['10:12', '30:12']);
   const row = gymRowOf(g, 'gym:2');
-  assert.ok(row.includes('练到 Lv.40') && row.includes('data-mon="11:40"') && row.includes('data-mon="30:40"'), 'the trained team as it would be');
-  assert.ok(row.includes(g.run('T().btFullWin')));
+  assert.match(row, /练到 Lv\.40[^]*title="10（练成11） Lv\.12 → 40"><i data-sp="11"><\/i><i class="cc-lvb cc-lvup">\+28<\/i>/, 'the trained team as it would be, with the levels to gain');
+  assert.match(row, /title="30 Lv\.12 → 40"><i data-sp="30"><\/i><i class="cc-lvb cc-lvup">\+28<\/i>/);
+  assert.ok(!row.includes(g.run('T().btCatchHead')) && !row.includes(g.run('T().btCatchNone')), 'nothing to catch when it wins every run');
   assert.ok(row.includes(g.run('T().btNoWin')), 'at current levels no team wins');
 });
-test('gym planner: of trained teams winning every run, the one your raised Pokémon carry with the least training is taken, with the levels it needs', async () => {
-  // One a team, against the 155 every run asks: 60 at level 38 (152 now, 4 × 40 = 160 at the cap of 40) and 31 at
-  // level 5 (25 now, 200 at the cap) both win at the cap; the one two levels short is taken over the stronger one
-  // 35 short, which is the team in place
+test('gym planner: of trained teams winning every run, the stronger at the cap is taken, though it needs more levels than one caught higher; of two as strong, the one needing least training, with the levels it needs', async () => {
+  // One a team, against the 155 every run asks. 60 at level 38 (152 now, 4 × 40 = 160 at the cap of 40), the team in
+  // place, and 31 at level 5 (25 now, 200 at the cap) both win at the cap: 31, the stronger there, is taken
   const g = gymGame({ mons: [{ uid: 'b', id: 31, level: 5 }, { uid: 'a', id: 60, level: 38 }], need: () => 155 });
-  g.ns.CONFIG.TEAM_SIZE = 1; g.state.team = ['b'];
+  g.ns.CONFIG.TEAM_SIZE = 1; g.state.team = ['a'];
   const r = await computeOf(g, 'gym:2');
-  assert.deepEqual([r.best.wins, r.trained.wins, r.trained.n, Array.from(r.trained.uids)], [0, 60, 60, ['a']]);
-  assert.deepEqual(JSON.parse(JSON.stringify(r.trained.need)), [{ id: 60, from: 38 }]);
-  const row = gymRowOf(g, 'gym:2');
-  assert.match(row, /需练级：[^<]*38→40/, 'the levels to gain');
+  assert.deepEqual([r.best.wins, r.trained.wins, r.trained.n, Array.from(r.trained.uids)], [0, 60, 60, ['b']]);
+  assert.match(gymRowOf(g, 'gym:2'), /title="31 Lv\.5 → 40"><i data-sp="31"><\/i><i class="cc-lvb cc-lvup">\+35<\/i>/, 'the levels to gain on its sprite');
+  // 50 at level 30, the team in place, and 60 at level 38 are as strong at the cap (160): the one two levels short
+  const even = gymGame({ mons: [{ uid: 'c', id: 50, level: 30 }, { uid: 'a', id: 60, level: 38 }], need: () => 155 });
+  even.ns.CONFIG.TEAM_SIZE = 1; even.state.team = ['c'];
+  assert.deepEqual(Array.from((await computeOf(even, 'gym:2')).trained.uids), ['a']);
+  assert.match(gymRowOf(even, 'gym:2'), /title="60 Lv\.38 → 40"><i data-sp="60"><\/i><i class="cc-lvb cc-lvup">\+2<\/i>/);
 });
 test('gym planner: the trained team, when not the best now, has its own Apply, which puts it in to be trained; it is then the team in place, as it plays now', async () => {
   // One a team, against the 170 every run asks: 60 at level 38 (152 now, 160 at the cap of 40), the team in place,
@@ -4113,7 +4163,10 @@ test('gym planner: the trained team, when not the best now, has its own Apply, w
   g.ns.CONFIG.TEAM_SIZE = 1; g.state.team = ['a'];
   const r = await computeOf(g, 'gym:2');
   assert.deepEqual([Array.from(r.now.uids), Array.from(r.best.uids), Array.from(r.trained.uids), r.trained.wins], [['a'], ['a'], ['b'], 60]);
+  const labels = () => Array.from(gymRowOf(g, 'gym:2').matchAll(/class="cc-btk"><span class="cc-btl">([^<]*)</g), (m) => m[1]);
   const trainedLine = () => { const row = gymRowOf(g, 'gym:2'); return row.slice(row.indexOf('练到 Lv.40')).split('</div>')[0]; };
+  // No team wins now, so there is no best to put in: the team in place and the trained team
+  assert.deepEqual(labels(), ['对手', '当前', '练到 Lv.40']);
   assert.ok(trainedLine().includes('>应用</button>'), 'Apply beside the trained team');
   assert.equal(g.run('btApply("gym:2", "trained")'), true);
   assert.deepEqual(Array.from(g.state.team), ['b']);
@@ -4121,7 +4174,7 @@ test('gym planner: the trained team, when not the best now, has its own Apply, w
   const now = g.run('btRes["gym:2"].now');
   assert.deepEqual([Array.from(now.uids), now.wins, now.n], [['b'], 0, 60]);
   assert.ok(trainedLine().includes('已应用') && !trainedLine().includes('</button>'), 'marked applied');
-  assert.match(gymRowOf(g, 'gym:2'), /最佳[^]*>应用<\/button>[^]*练到 Lv\.40/, 'the best still to apply');
+  assert.deepEqual(labels(), ['对手', '当前', '练到 Lv.40'], 'the card keeps its rows');
 });
 test('gym planner: a catch on the way that wins more runs is recommended with where and how often it is met, and a gift\'s options are compared', async () => {
   // Odd runs ask 150, even ones 250: the trained pair (160) wins only the odd. Species 50 (4 × 40) from Route 1 wins
@@ -4140,10 +4193,10 @@ test('gym planner: a catch on the way that wins more runs is recommended with wh
   assert.ok(!g.calls.some(([c]) => c === 'save'));
   const row = gymRowOf(g, 'gym:2'), how = g.run('spotText(btRes["gym:2"].catches[0].how.s)');
   assert.match(how, /约 \d+ 场一遇/, 'the Pokédex says how often');
-  assert.ok(row.includes(g.run('T().btCatchHead')) && row.includes('data-mon="50:40"') && row.includes(g.run('esc')(how)), 'the catch, trained, with where and how often');
+  assert.ok(row.includes(g.run('T().btCatchHead')) && row.includes('data-sp="50"') && row.includes(g.run('esc')(how)), 'the catch, as met, with where and how often');
   assert.ok(row.includes(`+${Math.round((100 * (60 - r.trained.wins)) / 60)}%`), 'the runs it adds');
   assert.match(row, /礼物选择 · [^<]*Lab/);
-  assert.match(row, /data-mon="60:40"[\s\S]*cc-pill cc-good">最佳/);
+  assert.match(row, /data-sp="60"[^]*?cc-pill cc-good">最佳/);
 });
 test('gym planner: a catch you can get now comes before one further on, even adding fewer runs, a spot with its catch rate', async () => {
   // Runs ask 150, 250 and 300 in turn: the trained pair (160) wins a third. 50 from Route 1 (a chapter reached) at
@@ -4155,7 +4208,7 @@ test('gym planner: a catch you can get now comes before one further on, even add
   assert.equal(r.trained.wins, 20);
   assert.deepEqual(Array.from(r.catches, (c) => [c.id, c.how.ch, c.now, c.wins]), [[50, 1, true, 40], [80, 2, false, 60]]);
   assert.equal(r.catches[0].chance, 0.2);
-  assert.match(gymRowOf(g, 'gym:2'), /data-mon="50:40"[^]*?约 \d+ 场一遇 · 捕获率 20%/);
+  assert.match(gymRowOf(g, 'gym:2'), /data-sp="50"[^]*?约 \d+ 场一遇 · 捕获率 20%/);
 });
 test('gym planner: a run plays the gym\'s chapter from its start, so a trainer on the way the team loses to fails it; no Ball holds in a wild or fixed encounter and no roaming legend is met', async () => {
   // Each run asks 150 at Dee's gym and Route 3's trainer asks 200: 31 at level 35 (175) beats Dee but not the
@@ -4168,24 +4221,36 @@ test('gym planner: a run plays the gym\'s chapter from its start, so a trainer o
   assert.ok(g.rates.length && g.rates.every((x) => x === 0), 'every wild battle ends with its capture rate at 0');
   assert.deepEqual(g.roamers, [], 'the roaming legend is never met');
 });
-test('gym planner: a gym\'s way runs on from the gym listed before it, through a chapter with no gym and its boss, and a League member\'s from the League\'s first, where a defeat sends the team back', async () => {
-  // After Cid's chapter, one with no gym whose fixed encounter asks 300; Dee's gym asks 150. 32 at level 50 (250)
-  // beats Dee alone, 60 at level 80 (320) the way there too
+test('gym planner: a chapter with no gym is a fight of its own, from its start to its boss, at the cap the game holds there; a gym\'s run is its own chapter\'s, and a League member\'s from the League\'s first, where a defeat sends the team back', async () => {
+  // After Cid's chapter (2), one with no gym (3): its boss a fixed encounter asking 300 that cannot be caught, leaving
+  // calm once beaten, then a gift; Dee's gym (4) asks 150. 32 at level 50 (250) beats Dee, not the boss; 60 at level 80
+  // (320) the boss too
   const mons = [{ uid: 'a', id: 32, level: 50 }, { uid: 'b', id: 60, level: 80 }];
-  const g = gymGame({ mons, need: () => 150 });
-  g.ns.STORY.CHAPTERS.splice(3, 0, { steps: [{ kind: 'route', name: 'Route 2b', bg: 'prairie', wild: 2, trainers: 0, species: [71] }, { kind: 'static', name: 'Lair', bg: 'cave', id: 150, level: 70, ask: 300 }] });
-  const ways = (x) => Array.from(x.run('btFights().filter((f) => f.kind === "gym").map((f) => [f.key, f.from])'), (w) => Array.from(w));
-  assert.deepEqual(ways(g), [['gym:1', 1], ['gym:2', 2], ['gym:4', 3]]);
+  const g = gymGame({ mons, need: () => 150, chapter: 2, unlocked: 2 });
+  g.ns.STORY.CHAPTERS.splice(3, 0, { steps: [{ kind: 'route', name: 'Route 2b', bg: 'prairie', wild: 2, trainers: 0, species: [71] },
+    { kind: 'static', name: 'Lair', bg: 'cave', id: 150, ask: 300, nocatch: true, chapterBoss: true }, { kind: 'gift', name: 'Lair', bg: 'cave', gift: { key: 'lair', choices: [151] } }] });
+  const list = (x) => Array.from(x.run('btFights().filter((f) => f.kind === "gym").map((f) => [f.key, f.from, f.cap])'), (w) => Array.from(w));
+  // The boss at the cap of Dee's gym, the next the region caps at
+  assert.deepEqual(list(g), [['gym:2', 2, 40], ['gym:3', 3, 60], ['gym:4', 4, 60]]);
   g.ns.CONFIG.TEAM_SIZE = 1; g.state.team = ['a'];
-  const r = await computeOf(g, 'gym:4');
-  assert.deepEqual([r.now.wins, Array.from(r.best.uids), r.best.wins], [0, ['b'], 60]);
-  assert.ok(gymRowOf(g, 'gym:4').includes(`从${g.run('placeName(3)')}打起`), 'the chapter its way starts from');
-  // Cid's and Dee's chapters a League's: at Dee's, the way starts at Cid's
+  const boss = await computeOf(g, 'gym:3');
+  assert.deepEqual([boss.now.wins, Array.from(boss.best.uids), boss.best.wins], [0, ['b'], 60]);
+  assert.equal((await computeOf(g, 'gym:4')).now.wins, 60, 'Dee\'s run starts in Dee\'s chapter');
+  const row = gymRowOf(g, 'gym:3');
+  assert.ok(row.includes('<b>150</b>') && row.includes('<i data-sp="150"></i><i class="cc-lvb">45</i>') && !row.includes('打起'), 'the boss at its level, played from its own chapter');
+  // In a region capping every chapter, the chapter's own cap
+  g.ns.STORY.REGIONS[0].everyCap = true;
+  assert.deepEqual(list(g)[1], ['gym:3', 3, 50]);
+  // A trainer for the boss: named, with the team the game gives it
+  const tb = gymGame({ mons, need: () => 150, chapter: 2, unlocked: 2 });
+  tb.ns.STORY.CHAPTERS.splice(3, 0, { steps: [{ kind: 'trainer', name: 'Lab', bg: 'town', trainer: 'Lysandre', chapterBoss: true, team: [[150, 61], [151, 62]], ask: 300 }] });
+  assert.match(gymRowOf(tb, 'gym:3'), /<b>Lysandre<\/b>[^]*<i data-sp="150"><\/i><i class="cc-lvb">61<\/i>[^]*<i data-sp="151"><\/i><i class="cc-lvb">62<\/i>/);
+  // Cid's and Dee's chapters a League's: at Dee's, the run starts at Cid's
   const lg = gymGame({ mons, need: () => 150, chapter: 3, unlocked: 3 });
   const ST = lg.ns.STORY;
   for (const ch of [2, 3]) ST.CHAPTERS[ch].league = true;
   ST.leagueOf = (ch) => (ST.CHAPTERS[ch]?.league ? [2, 3] : null);
-  assert.deepEqual(ways(lg), [['gym:3', 2]]);
+  assert.deepEqual(list(lg), [['gym:3', 2, 50]]);
 });
 // The chapters ahead on the Chapter tab, as drawn (sprites stubbed to their species)
 const previewSource = source.slice(source.indexOf('  function previewHTML('), source.indexOf('  // The hunt tab: the run'));
@@ -4537,7 +4602,8 @@ test('battles: a Battle Tower run of an earlier week is not under way; a Tower t
 // two from the raid's team, the allies picked made into allies, the event written. From the next step the team (your
 // two and the allies' pairs) deals its power to the boss each turn; the boss falls when its health (400 to 600 by the
 // run's seed) runs out, and the team after 4 turns. At the fall the game throws its ball: any catch rate left catches
-// the boss and posts it to the news feed; then it records the throw, which has its Raids page redrawn.
+// the boss and posts it to the news feed; then it records the throw, which has its Raids page redrawn. A boss that
+// cannot be caught (nocatch, as the game marks a chapter's boss) leaves calm instead: no ball, nothing recorded.
 function raidGame({ mons, held, friends = [], raids }) {
   const date = '2026-12-06', posts = [], emits = [];
   const g = game({ more: () => ({
@@ -4575,15 +4641,16 @@ function raidGame({ mons, held, friends = [], raids }) {
     },
     step: () => {
       const S = G.S, adv = S.adv, hp = 400 + 100 * (dice.seed % 3);
-      if (!adv.battle) { adv.battle = { turn: 0, rate: adv.nodes[0].rate, enemies: [{ hp, max: hp }] }; return [{ type: 'battleStart' }]; }
+      if (!adv.battle) { const n = adv.nodes[0]; adv.battle = { turn: 0, rate: n.rate, enemies: [{ hp, max: hp, nocatch: !!n.nocatch }] }; return [{ type: 'battleStart' }]; }
       const b = adv.battle, power = [...S.eventTeams[`raid:${adv.event.reg}`].map(getMon), ...rec().allies].reduce((s, m) => s + (m?.power || 0), 0);
       b.turn++;
       b.enemies[0].hp -= power;
       if (b.enemies[0].hp <= 0) {
+        adv.battle = null;
+        if (b.enemies[0].nocatch) return [{ type: 'fled', enemy: b.enemies[0], calm: true }];
         const caught = b.rate > 0;
         if (caught) { rec().done[adv.event.reg] = 1; g.ns.News.share({ k: 'raid' }); }
         g.ns.Raids.emit();
-        adv.battle = null;
         return [{ type: caught ? 'capture' : 'raidMiss', success: caught }, { type: 'victory' }];
       }
       if (b.turn >= 4) { adv.battle = null; return [{ type: 'defeat', raid: true }]; }
@@ -4599,7 +4666,7 @@ function raidGame({ mons, held, friends = [], raids }) {
   return { ...g, posts, emits };
 }
 const pair = (key, name, a, b) => ({ key, name, mons: [{ uid: `${key}-0`, id: 10 + a, power: a }, { uid: `${key}-1`, id: 11 + b, power: b }] });
-test('raids: the best of your two and of the allies offered, the faster of two always winning, friends first of two alike; the save and the news feed stay as they were; Apply puts your two in and picks the allies', async () => {
+test('raids: the best of your two and of the allies offered, the faster of two always winning, friends first of two alike; the save and the news feed stay as they were and the Events page is never redrawn; Apply puts your two in and picks the allies', async () => {
   // Your two in place (30 each) with the two weak friends picked (20 a pair) take down only the weakest boss. The
   // strongest two (60 each) win every run with any allies: slowly with those two friends, in fewer turns with stronger
   // allies, where two friends' pairs (100 each) do as well as a trainer's (101, a little stronger by matchup). So the
@@ -4623,11 +4690,13 @@ test('raids: the best of your two and of the allies offered, the faster of two a
   assert.deepEqual(Array.from(res.best.allies).sort(), ['f-ash', 'f-brock']);
   assert.deepEqual([res.best.wins, res.best.turns, res.now.wins], [60, 2, 20]);
   assert.deepEqual(Array.from(res.now.allies), ['f-gary', 'f-tracey']);
-  // Nothing caught or posted, the save as it was, and the game's Raids page last redrawn from it
+  // Nothing caught, posted or recorded, so the game's Raids page is never redrawn; the save as it was. Apply redraws it
+  // from the save
   assert.deepEqual(g.posts, []);
   assert.equal(JSON.stringify(g.state), before);
-  assert.equal(g.emits.at(-1), true);
+  assert.deepEqual(g.emits, []);
   assert.equal(g.run('btApply("raid:kanto:2026-12-06")'), true);
+  assert.deepEqual(g.emits, [true]);
   assert.deepEqual(Array.from(g.state.eventTeams['raid:kanto']), ['a', 'b']);
   assert.deepEqual(Array.from(g.state.raids.pick.kanto), Array.from(res.best.allies));
   assert.ok(g.calls.some((c) => c[0] === 'save'));

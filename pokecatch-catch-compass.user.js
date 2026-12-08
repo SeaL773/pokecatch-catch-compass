@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.3.2
+// @version      6.4.0
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.3.2';
+  const VERSION = '6.4.0';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -336,7 +336,7 @@
       btTabs: { raid: '活动', zone: '传说', elite: '精英', mega: '超级', league: '联盟', gym: '开荒' },
       btCalc: '计算', btRecalc: '重新计算', btStop: '停止', btApply: '应用', btNow: '当前', btBest: '最佳',
       btWorking: (p) => `模拟中 ${p}%`, btWon: (w, n) => `${n} 场赢 ${w} 场`,
-      btSame: '已是最佳', btApplied: '已应用', btTrainIn: '已是当前队伍', btRate: (p) => `胜率 ${p}%`, btNoWin: '都打不过', btNoWinBest: '都打不过；最佳是离赢最近的队伍', btAll: '全部计算', btQueued: '排队中',
+      btSame: '已是最佳', btApplied: '已应用', btTrainIn: '已是当前队伍', btNoWin: '都打不过', btAll: '全部计算', btQueued: '排队中',
       btAwayIn: (s, d) => `${s} 在地下探险，${d}后回来，领取后才能应用`, btAwayBack: (s) => `${s} 已探险回来，领取后才能应用`, btAwayTag: '探险中',
       btNoMons: '没有能在这里出战的宝可梦', btFail: '计算失败，请重试。', btNone: '现在没有可以计算的对战。',
       btUpdWait: '游戏有新版本待刷新，刷新前不再计算。',
@@ -344,9 +344,9 @@
       btChroma: (catching, p) => (catching ? `精英 ✦ · 每赢一次投一个球，${p}% 抓到` : '精英 ✦（异色）'),
       btMegaWeek: '本周传说超级团体战', btMch: (c) => `超级团体战 · ${c}`, btMchTrainer: (who, c) => `训练家挑战 · ${who} · ${c}`, btShinyBoss: '异色',
       btHere: '本章', btWayFrom: (c) => `从${c}打起`, btFighting: '这场对战正在进行，打完再应用', btStale: '队伍里有宝可梦已不能上场，请重新计算。',
-      btCapLv: (lv) => `等级上限 Lv.${lv}`, btFoeTeam: '对手', btTrained: (lv) => `练到 Lv.${lv}`, btEvolved: (a, b) => `${a}（练成${b}）`,
-      btCatchHead: '推荐捕捉（加入练满的队伍）', btCatchNone: '路上能抓到的宝可梦都提不高胜率。', btFullWin: '练满后已能全胜，不用再补。', btGain: (p) => `+${p}%`,
-      btTrainNeed: (xs) => `需练级：${xs.join('、')}`, btTrainNone: '队伍都已到等级上限，不用练级。', btCatchRate: (p) => `捕获率 ${p}%`,
+      btCapLv: (lv) => `等级上限 Lv.${lv}`, btCap: (lv) => `上限 Lv.${lv}`, btFoeTeam: '对手', btTrained: (lv) => `练到 Lv.${lv}`, btEvolved: (a, b) => `${a}（练成${b}）`,
+      btCatchHead: '推荐捕捉', btCatchNone: '路上能抓到的都提不高胜率', btGain: (p) => `+${p}%`,
+      btCatchRate: (p) => `捕获率 ${p}%`,
       btGiftHead: (at) => `礼物选择 · ${at}`, btPlanCut: '时间用完，还有几只没算。',
       btCutKind: '同种宝可梦只能带一只', btCutApart: (s) => `不能和${s}同队`, btCutLegend: '精英战和精英联盟只能带一只传说宝可梦', btCutMega: '每队只能带一只超级进化', btCutHere: '不能在这里出战',
       btCutNote: (s, why) => `${s}不会出战：${why}`, btAtOpen: '区域现在关闭，按它开放时模拟。', btShut: '这个区域一个月内都不开放，算不出来。',
@@ -382,8 +382,8 @@
         pachi: '中间的洞有时会留住弹珠并给一件道具。第几颗给什么是定好的，这里列出接下来的奖品。',
         push: '在推币机的副本上模拟，不碰真正的台面。投下的硬币要先弹 8 次才落到推板上，所以这里给的是期望值：在每个位置投一枚，接下来约 10 秒推进得分格的代币，和推出奖品的概率。排名次时一件奖品按 100 代币算；差不多时偏向中间，因为靠边的硬币容易掉进两侧的洞。\n「按建议投一枚」和「自动投币」会先等 1.5–4 秒，再在投币口移到最佳位置的那一刻点一下台面，投一枚。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。每个栏位只知道下一条通道（再下一条要等出发时随机抽）。',
-        ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均：层数和晶洞数都是估计（同一天固定几次模拟的平均）。\n出发层：在你开放的出发层里，选平均拿到传说和 Mega 晶洞最多的；相差不到 0.05 个时，选晶洞总价值（按开出的宝石算）高的。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
-        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「开荒」列出接下来的道馆：除了当前和最佳队伍，还算出练到等级上限（能进化就进化）后的最佳队伍，胜率一样时优先用已经练高的、要练的级最少，并写出要练几级，这支队伍也能「应用」换上去练；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。道馆胜率按整段路算：从章节开头打到馆主（前面没有道馆的章节也算上，联盟从第一位打起），路上的野生宝可梦、训练家和首领都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔；「超级」标签里是本周传说超级团体战和现在开放的超级团体战。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
+        ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。只试能力值前 10 和「能力×属性」前 10 的宝可梦：同种里等级和各项能力都不比另一只强的不试，按属性挑的不到最强者六成能力的也不试。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均：层数和晶洞数都是估计（同一天固定几次模拟的平均）。\n出发层：在你开放的出发层里，选平均拿到传说和 Mega 晶洞最多的；相差不到 0.05 个时，选晶洞总价值（按开出的宝石算）高的。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
+        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍（都打不过就不列）。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「开荒」列出剧情里接下来的三关：道馆、联盟成员，以及没有道馆的章节的首领。除了当前和最佳队伍，还算出练到等级上限（能进化就进化）后的最佳队伍，胜率一样时先选练到上限后能力值高的（刚抓的高等级宝可梦不会因为少练几级就顶掉练好的主力），再选要练的少的，头像上的「+数字」是还要练几级，这支队伍也能「应用」换上去练；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。胜率按整章算：从章节开头打到馆主或首领（联盟从第一位打起），路上的野生宝可梦和训练家都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。等级上限是游戏在这一章时的上限。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔；「超级」标签里是本周传说超级团体战和现在开放的超级团体战。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
       },
     },
     en: {
@@ -565,7 +565,7 @@
       btTabs: { raid: 'Events', zone: 'Legends', elite: 'Elite', mega: 'Mega', league: 'Leagues', gym: 'Next gyms' },
       btCalc: 'Work it out', btRecalc: 'Again', btStop: 'Stop', btApply: 'Apply', btNow: 'Current', btBest: 'Best',
       btWorking: (p) => `Playing it out ${p}%`, btWon: (w, n) => `Won ${w} of ${n}`,
-      btSame: 'Already best', btApplied: 'Applied', btTrainIn: 'Already your team', btRate: (p) => `Wins ${p}%`, btNoWin: 'No team wins', btNoWinBest: 'No team wins; the best comes closest', btAll: 'Work out all', btQueued: 'Queued',
+      btSame: 'Best', btApplied: 'Applied', btTrainIn: 'In use', btNoWin: 'Can’t win', btAll: 'Work out all', btQueued: 'Queued',
       btAwayIn: (s, d) => `${s} out on an expedition, back in ${d}; Apply once collected`, btAwayBack: (s) => `${s} back from the expedition; Apply once collected`, btAwayTag: 'On an expedition',
       btNoMons: 'No Pokémon can fight here', btFail: 'Could not work it out; try again.', btNone: 'No fight to work out right now.',
       btUpdWait: 'A game update is waiting; nothing is worked out until you reload the game.',
@@ -573,9 +573,9 @@
       btChroma: (catching, p) => (catching ? `Elite ✦ · each win throws a Ball, ${p}% to catch` : 'Elite ✦ (shiny)'),
       btMegaWeek: 'Legendary Mega Raid of the week', btMch: (c) => `Mega Raid · ${c}`, btMchTrainer: (who, c) => `Trainer challenge · ${who} · ${c}`, btShinyBoss: 'shiny',
       btHere: 'This chapter', btWayFrom: (c) => `from ${c}`, btFighting: 'This fight is under way; apply once it is over', btStale: 'A Pokémon of this team can no longer fight here; work it out again.',
-      btCapLv: (lv) => `Level cap ${lv}`, btFoeTeam: 'Opponent', btTrained: (lv) => `Trained to ${lv}`, btEvolved: (a, b) => `${a} (as ${b})`,
-      btCatchHead: 'Worth catching (added to the trained team)', btCatchNone: 'Nothing you can catch on the way raises the chance.', btFullWin: 'Trained to the cap, it wins every time: nothing to add.', btGain: (p) => `+${p}%`,
-      btTrainNeed: (xs) => `To train: ${xs.join(', ')}`, btTrainNone: 'All at the level cap already: no training needed.', btCatchRate: (p) => `catch rate ${p}%`,
+      btCapLv: (lv) => `Level cap ${lv}`, btCap: (lv) => `Cap Lv.${lv}`, btFoeTeam: 'Opponent', btTrained: (lv) => `To Lv.${lv}`, btEvolved: (a, b) => `${a} (as ${b})`,
+      btCatchHead: 'Worth catching', btCatchNone: 'Nothing to catch on the way raises it', btGain: (p) => `+${p}%`,
+      btCatchRate: (p) => `catch rate ${p}%`,
       btGiftHead: (at) => `Gift choice · ${at}`, btPlanCut: 'Out of time: a few options were not tried.',
       btCutKind: 'one of each kind', btCutApart: (s) => `not with ${s}`, btCutLegend: 'Elite fights take one legendary', btCutMega: 'one Mega per team', btCutHere: 'cannot fight here',
       btCutNote: (s, why) => `${s} will not fight: ${why}`, btAtOpen: 'The zone is shut now; played as when it opens.', btShut: 'This zone does not open within a month, so it cannot be worked out.',
@@ -611,8 +611,8 @@
         pachi: 'The middle hole sometimes keeps a ball and gives an item. What each kept ball gives is fixed, so the next prizes are listed here.',
         push: 'Worked out on a copy of the pusher; the real one is never touched. A dropped medal bounces 8 times before it lands on the pusher plate, so these are expected values: for a medal dropped at each spot, the coins pushed into the scoring bins over the next 10 seconds or so, and the chance to push out a prize. For the ranking a prize counts as 100 coins, and close calls lean to the middle: medals near the edges tend to end in the side holes.\n"Drop one as advised" and "Auto drop" wait 1.5–4 s, then tap the table once at the moment the launcher passes the best spot.',
         ugToday: 'Expeditions refill at midnight Paris time, and each Pokémon can go once a day. Each bay only knows its next tunnel (the one after is drawn when it leaves).',
-        ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known: floors and geode counts are averages (estimates over the same few simulated runs all day).\nStart floor: of those you have opened, the one bringing the most legendary and Mega geodes on average; within 0.05 of as many, the one whose geodes are worth more (by the gems they open into).\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nRuns simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
-        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC.\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nNext gyms lists the gyms ahead: besides the current and best teams, it works out the best team trained to the level cap (evolved where the game would), taking, of teams that do as well, the one your raised Pokémon carry with the least training, and lists the levels to gain; Apply puts that team in too, to train it. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A gym’s chance covers the whole way: from the chapter’s start to the leader (chapters before it with no gym included, a League from its first member), winning every wild battle, trainer and boss on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower; the Mega tab, the week’s Legendary Mega Raid and the Mega Raids open now. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
+        ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. It tries only the 10 strongest by stats and the 10 strongest by stats and types, leaving out any that another of its kind matches or beats in level and every stat, and, of those picked for their types, any under 60% of the strongest’s stats. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known: floors and geode counts are averages (estimates over the same few simulated runs all day).\nStart floor: of those you have opened, the one bringing the most legendary and Mega geodes on average; within 0.05 of as many, the one whose geodes are worth more (by the gems they open into).\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nRuns simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
+        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC (none when no team wins).\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nNext gyms lists the next three fights of the story: gyms, League members and the bosses of chapters with no gym. Besides the current and best teams, it works out the best team trained to the level cap (evolved where the game would), taking, of teams that do as well, the one with the higher stats at the cap (so a fresh catch of a higher level never pushes out a stronger Pokémon you have raised just by needing fewer levels), then the one needing the least training, each sprite marked with the levels it still needs (+N); Apply puts that team in too, to train it. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A chance covers the whole chapter: from its start to the leader or boss (a League from its first member), winning every wild battle and trainer on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start. The level cap is the game’s while you are in that chapter.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower; the Mega tab, the week’s Legendary Mega Raid and the Mega Raids open now. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
       },
     },
   };
@@ -4113,19 +4113,28 @@
   // write it): the game keeps them from going
   const ugCandy = () => new Set((Array.isArray(NS.Game.S.candy?.run?.mons) ? NS.Game.S.candy.run.mons : []).map((m) => m?.src));
   // Who can go, as Underground.why has it: in your PC, party and buddy included, not on a Candy Factory run, allowed in
-  // Sinnoh while the regions are apart, and not gone yet today. With the sum of their stats now and how their types
-  // fare in each tunnel (ugFit), which pick who goes alone first there.
+  // Sinnoh while the regions are apart, and not gone yet today. With their stats now and the sum of them, and how their
+  // types fare in each tunnel (ugFit), which pick who goes alone first there.
   function ugPool(st) {
     const G = NS.Game, out = [], themes = st.C.THEMES.map((x) => x.key), candy = ugCandy();
     for (const mon of G.S.mons || []) {
       if (!mon?.uid || st.used[mon.uid] || candy.has(mon.uid)) continue;
       try { if (G.can(mon, 'region', 'sinnoh')) continue; } catch { continue; }
-      let power = 0;
-      try { power = Object.values(G.statsOf(mon)).reduce((s, v) => s + (+v || 0), 0); } catch {}
-      out.push({ mon, power, fit: Object.fromEntries(themes.map((th) => [th, ugFit(mon, th)])) });
+      let stats = {};
+      try { stats = G.statsOf(mon) || {}; } catch {}
+      const power = Object.values(stats).reduce((s, v) => s + (+v || 0), 0);
+      out.push({ mon, stats, power, fit: Object.fromEntries(themes.map((th) => [th, ugFit(mon, th)])) });
     }
     return out;
   }
+  // Of some Pokémon, those worth a try: none that another of its kind the game's team picker keeps it from going with
+  // (Game.holdsOne, a shiny one and a plain one counting apart) beats or matches in level and in every stat, as it goes
+  // no deeper in its place, and a copy the simulation cannot tell apart would only be played for nothing. Of two alike,
+  // the one with more experience, else the first.
+  const UG_STATS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+  const ugCovers = (q, p) => q.mon.id === p.mon.id && (+q.mon.level || 0) >= (+p.mon.level || 0) && UG_STATS.every((k) => (+q.stats[k] || 0) >= (+p.stats[k] || 0)) && NS.Game.holdsOne([q.mon.uid], p.mon);
+  const ugField = (list) => list.filter((p, i) => !list.some((q, j) => j !== i && ugCovers(q, p)
+    && (!ugCovers(p, q) || (+q.mon.xp || 0) > (+p.mon.xp || 0) || ((+q.mon.xp || 0) === (+p.mon.xp || 0) && j < i))));
   // How a Pokémon's types fare in a tunnel by the game's type chart: the wild Pokémon and guards there all share one of
   // the tunnel's types, and each side attacks with its best move, its own types getting a bonus. So: the best of its
   // types against the tunnel's, over what the tunnel's types do to it; 1 when either side's types are unknown.
@@ -4142,17 +4151,18 @@
   // of how deep each goes alone (alone, nearly all fall to the same guard): it turns on how their types meet the
   // tunnel's foes and on each run's dice, so threes are played, never guessed. Each is played on the same UG_NUMS sample
   // runs (ugSeeds), so how deep a team gets is an estimate. The candidates are the UG_CANDS strongest by stats and the
-  // UG_CANDS strongest by stats and types (ugFit) of the Pokémon left. A search starts from the threes already played
-  // that those Pokémon can make and the UG_SEEDS threes of the candidates strongest by either measure: the UG_KEEP
-  // deepest of them on the first sample go on the others too, and the deepest on average is where it starts. Then, up
-  // to UG_ROUNDS times, each place of that three takes each other candidate the game lets go with the two left
-  // (ugCanGo); the UG_KEEP deepest of those on the first sample go on the others too, and the deepest on average takes
-  // over when it gets deeper. The second team is found the same way among the Pokémon left, so both can leave
-  // together, and the bays' plan (ugPlanBays) searches the same way among the Pokémon its other picks leave. Each team
-  // then starts from the floor you have opened that brings the most on average on those runs: legendary and Mega
-  // geodes, or within UG_NEAR of as many, the geodes' worth, then floors (ugMore). A team's Pokémon go strongest first:
-  // the order hardly matters, as they fight one at a time.
-  const UG_CANDS = 10, UG_SEEDS = 12, UG_KEEP = 3, UG_ROUNDS = 3, UG_NUMS = 3;
+  // UG_CANDS strongest by stats and types (ugFit) of those with UG_FLOOR of the strongest one's stats at least (a weaker
+  // one, however its types fare, goes down far sooner), less those not worth a try (ugField). A search starts from the
+  // threes already played that those Pokémon can make and the UG_SEEDS threes of the candidates strongest by either
+  // measure: the UG_KEEP deepest of them on the first sample go on the others too, and the deepest on average is where
+  // it starts. Then, up to UG_ROUNDS times, each place of that three takes each other candidate the game lets go with
+  // the two left (ugCanGo); the UG_KEEP deepest of those on the first sample go on the others too, and the deepest on
+  // average takes over when it gets deeper. The second team is found the same way among the Pokémon left, so both can
+  // leave together, and the bays' plan (ugPlanBays) searches the same way among the Pokémon its other picks leave.
+  // Each team then starts from the floor you have opened that brings the most on average on those runs: legendary and
+  // Mega geodes, or within UG_NEAR of as many, the geodes' worth, then floors (ugMore). A team's Pokémon go strongest
+  // first: the order hardly matters, as they fight one at a time.
+  const UG_CANDS = 10, UG_FLOOR = 0.6, UG_SEEDS = 12, UG_KEEP = 3, UG_ROUNDS = 3, UG_NUMS = 3;
   // The simulations a search takes, about, for the progress bar
   const UG_PICK = UG_SEEDS + 3 * UG_KEEP * (UG_NUMS - 1) + 2 * 3 * UG_CANDS;
   let ugBest = null, ugJob = null;
@@ -4164,14 +4174,18 @@
   // simulate gets as deep in any), kept for the game day by what sets them: each one's species, level and rank
   let ugMemo = { day: null, map: new Map() };
   const ugMemoOf = (day) => (ugMemo.day === day ? ugMemo.map : (ugMemo = { day, map: new Map() }).map);
+  // Each simulation starts on a task of its own (a message to the page), which lets the page draw in between: the game's
+  // simulate pauses on timers within a long run, which the browser holds back for a few ms each once timers nest (one
+  // set from another's callback), as they would from one simulation into the next
+  const ugTask = () => new Promise((resolve) => { const ch = new MessageChannel(); ch.port1.onmessage = () => { ch.port1.close(); resolve(); }; ch.port2.postMessage(null); });
   async function ugSim(team, themeKey, start, n, job) {
     const key = `${team.map((m) => `${m.uid}:${m.id}:${m.level}:${m.rank || 0}`).sort().join(',')}|${themeKey}|${start}|${n}`, memo = (job.memo ||= new Map());
     if (memo.has(key)) return memo.get(key);
+    await ugTask();
     if (job.stop) throw new Error('stopped');
     let r = null;
     try { r = await NS.Underground.simulate(team, NS.Underground.themeOf(themeKey), start, n); } catch {}
     job.done++;
-    await new Promise((resolve) => setTimeout(resolve, 0));
     const floors = Math.max(0, Math.floor(+r?.floors || 0));
     memo.set(key, floors);
     return floors;
@@ -4208,8 +4222,9 @@
     };
     // The three going deepest on the sample runs among the Pokémon a set of uids leaves
     const pick = async (taken, ns = nums) => {
-      const free = pool.filter((p) => !taken.has(p.mon.uid)), top = (f) => [...free].sort((a, b) => f(b) - f(a)).slice(0, UG_CANDS);
-      const cands = [...new Set([...top(power), ...top(score)])], sum = (f) => (ps) => ps.reduce((s, p) => s + f(p), 0);
+      const free = pool.filter((p) => !taken.has(p.mon.uid)), top = (list, f) => [...list].sort((a, b) => f(b) - f(a)).slice(0, UG_CANDS);
+      const floor = UG_FLOOR * Math.max(0, ...free.map(power)), sum = (f) => (ps) => ps.reduce((s, p) => s + f(p), 0);
+      const cands = ugField([...new Set([...top(free, power), ...top(free.filter((p) => p.power >= floor), score)])]);
       // It starts from the threes found before and those already played on the first sample run that these Pokémon
       // make, and the UG_SEEDS new threes of the candidates strongest by either measure
       const seeds = [...new Set([...found, ...played.values()])].filter((x) => x.ps.every((p) => !taken.has(p.mon.uid)) && (found.includes(x) || x.by.has(ns[0])));
@@ -4429,6 +4444,8 @@
     const ok = !!v && typeof v === 'object' && Array.isArray(v.teams) && Array.isArray(v.seen), int = (x, min) => Number.isInteger(x) && x >= min;
     const str = (x) => (typeof x === 'string' ? x : ''), monsOk = (ms) => Array.isArray(ms) && ms.length > 0 && ms.every((m) => m && int(m.id, 1));
     const mons = (ms) => ms.slice(0, 3).map((m) => ({ id: m.id, s: m.s === true })), from = (x) => (int(x, 1) ? x : 1), at = (x) => (Number.isFinite(x) ? x : 0);
+    // The geodes a run brought, by tier as UG_GEODES counts them; none kept for a run recorded before they were
+    const geodes = (g) => (Array.isArray(g) && g.length === UG_GEODES.length && g.every((n) => int(n, 0)) ? [...g] : null);
     const teams = ok ? v.teams.filter((e) => e && typeof e.k === 'string' && monsOk(e.mons) && int(e.best, 0) && int(e.runs, 1)) : [];
     const out = {
       teams: teams.slice(0, UG_LOG_TEAMS).map((e) => ({ k: e.k, who: str(e.who), mons: mons(e.mons), best: e.best, runs: e.runs, th: str(e.th), from: from(e.from), at: at(e.at) })),
@@ -4437,7 +4454,7 @@
     // A run read before the game is up may have no day yet: ugLogDays asks again
     const runs = !ok ? [] : Array.isArray(v.runs) ? v.runs.filter((r) => r && typeof r.k === 'string' && monsOk(r.mons) && int(r.floors, 0))
       : out.teams.filter((e) => e.at > 0).sort((a, b) => a.at - b.at).map((e) => ({ d: ugDayOf(e.at), who: e.who, k: e.k, mons: e.mons, floors: e.best, th: e.th, from: e.from, at: e.at }));
-    out.runs = runs.slice(-UG_LOG_RUNS).map((r) => ({ d: str(r.d), who: str(r.who), k: r.k, mons: mons(r.mons), floors: r.floors, th: str(r.th), from: from(r.from), at: at(r.at) }));
+    out.runs = runs.slice(-UG_LOG_RUNS).map((r) => ({ d: str(r.d), who: str(r.who), k: r.k, mons: mons(r.mons), floors: r.floors, th: str(r.th), from: from(r.from), at: at(r.at), g: geodes(r.g) }));
     return out;
   }
   let ugLog = ugLogOf(store.get('ugLog', null)), ugLogAt = null;
@@ -4472,6 +4489,14 @@
     const floors = Math.min(p.floor, ugTop(s));
     return Number.isInteger(floors) && floors >= 0 ? floors : null;
   }
+  // The geodes an expedition pays out as collecting it does (Underground.collect): those of the floors it is credited
+  // with, and each plate of a kind you have already as a geode of its tier; Mega ones only while Mega Evolution is open
+  function ugGeodesOf(s, floors) {
+    const G = NS.Game, U = G.S.under || {}, sum = ugTally(Array.isArray(s.res?.loot) ? s.res.loot : [], floors), g = [...sum.geodes];
+    for (const p of sum.plates) if (U.plates?.[p.type] || G.owns(NS.FORMS?.plateForm(p.type))) g[p.t]++;
+    if (!ugMegaOpen()) g[4] = 0;
+    return g;
+  }
   function ugRecord() {
     const slots = NS?.Game?.S?.under?.slots;
     if (!Array.isArray(slots)) return;
@@ -4497,7 +4522,9 @@
       e.runs++;
       const run = { th: typeof s.theme === 'string' ? s.theme : '', from: Math.max(1, Math.floor(+s.from || 1)), at: Number.isFinite(+s.start) && +s.start > 0 ? +s.start : 0 };
       if (floors > e.best) Object.assign(e, { best: floors, ...run });
-      ugLog.runs.push({ d: ugDayOf(run.at || undefined), who, k, mons: e.mons, floors, ...run });
+      let g = null;
+      try { g = ugGeodesOf(s, floors); } catch {}
+      ugLog.runs.push({ d: ugDayOf(run.at || undefined), who, k, mons: e.mons, floors, ...run, g });
       ugLog.seen.push(id);
       changed = true;
     }
@@ -4618,35 +4645,47 @@
     } catch {}
     return list;
   }
-  // The gyms ahead: the gym of the chapter played when you replay it (beaten already), then the next BT_GYMS gyms not
-  // beaten yet from the furthest chapter reached, in story order and on into the next regions while they are open (a
-  // League's members as well). Each with the level cap the game holds while it is the next gym to beat: its ace's level
-  // and the chapter's margin (STORY.capOf), at most the top level; and the first chapter of its way (from): the furthest
-  // reached for the first gym ahead, else the one after the gym listed before it, so the chapters with no gym in between
-  // are gone through too; for a League's member its first member's, as a defeat in a League sends the team back there.
+  // The fights ahead in the story: the chapter played when you replay it (beaten already), then the next BT_GYMS from
+  // the furthest chapter reached, in story order and on into the next regions while they are open: each gym not beaten
+  // yet (a League's members as well) and each chapter with no gym, ended by its boss (the step the game marks so, else
+  // its last battle). A chapter is played alone from its start (from), as a defeat sends the team back there; a
+  // League's member from its first member's, where a defeat in a League sends it. Each with the level cap the game holds
+  // while the chapter is the one to clear, as STORY.levelCap has it: the cap (STORY.capOf: an ace's level and margin) of
+  // the next chapter its region caps (STORY.nextGymOf: one with a gym, or any where the region caps every chapter), at
+  // most the top level.
   const BT_GYMS = 3;
   function btGymCap(ch) {
     const ST = NS.STORY, top = NS.CONFIG.MAX_LEVEL || 100;
-    try { const c = ST.aceOf(ch) != null ? +ST.capOf(ch) : NaN; return Number.isFinite(c) ? Math.min(top, c) : top; } catch { return top; }
+    try {
+      const at = ST.nextGymOf(regionOfCh(ch), { ...ADV(), unlocked: ch }) ?? ch, c = ST.aceOf(at) != null ? +ST.capOf(at) : NaN;
+      return Number.isFinite(c) ? Math.min(top, c) : top;
+    } catch { return top; }
   }
+  const btBossOf = (ch) => { const steps = (NS.STORY.CHAPTERS[ch]?.steps || []).filter((s) => s.kind === 'trainer' || s.kind === 'static'); return steps.find((s) => s.chapterBoss) || steps.at(-1) || null; };
   function btGymList(adv) {
-    const CH = NS.STORY.CHAPTERS || [], here = adv.chapter | 0, out = [], gymOf = (ch) => CH[ch]?.steps?.find((s) => s.kind === 'gym');
+    const CH = NS.STORY.CHAPTERS || [], here = adv.chapter | 0, out = [], gymOf = (ch) => CH[ch]?.steps?.find((s) => s.kind === 'gym') || null;
     const back = (ch) => { try { return NS.STORY.leagueOf(ch)?.[0] ?? ch; } catch { return ch; } };
-    const add = (ch, next, from) => out.push({ kind: 'gym', key: `gym:${ch}`, ch, from: Math.min(from, back(ch)), reg: regionOfCh(ch), gym: gymOf(ch), here: ch === here, next, cap: btGymCap(ch) });
-    if (here < (adv.unlocked | 0) && gymOf(here) && regionOpen(regionOfCh(here))) add(here, false, here);
-    for (let ch = adv.unlocked | 0, n = 0, from = ch; ch < CH.length && n < BT_GYMS; ch++) {
-      const gym = gymOf(ch), reg = regionOfCh(ch);
-      if (!gym) continue;
+    const add = (ch, next) => {
+      const gym = gymOf(ch), boss = gym ? null : btBossOf(ch);
+      if (!gym && !boss) return false;
+      out.push({ kind: 'gym', key: `gym:${ch}`, ch, from: back(ch), reg: regionOfCh(ch), gym, boss, here: ch === here, next, cap: btGymCap(ch) });
+      return true;
+    };
+    if (here < (adv.unlocked | 0) && regionOpen(regionOfCh(here))) add(here, false);
+    for (let ch = adv.unlocked | 0, n = 0; ch < CH.length && n < BT_GYMS; ch++) {
+      const reg = regionOfCh(ch), badge = gymOf(ch)?.badge;
       if (!reg || !regionOpen(reg)) break;
-      if (gym.badge && adv.badges?.includes(gym.badge)) continue;
-      add(ch, true, from);
-      from = ch + 1;
-      n++;
+      if (badge && adv.badges?.includes(badge)) continue;
+      if (add(ch, true)) n++;
     }
     return out;
   }
-  // The leader's team as the game fields it at its gym, levels and all
-  const btGymTeam = (f) => { try { return NS.STORY.gymTeam(f.ch, f.gym) || f.gym.team || []; } catch { return f.gym.team || []; } };
+  // The team met at the end: the leader's as the game fields it at its gym, levels and all, or the boss's as the game
+  // builds its step
+  const btGymTeam = (f) => {
+    const ST = NS.STORY, b = f.boss;
+    try { return (b ? (b.kind === 'static' ? [[b.id, ST.staticLevel(f.ch, b)]] : ST.trainerTeam(f.ch, b)) : ST.gymTeam(f.ch, f.gym)) || (b || f.gym).team || []; } catch { return (b || f.gym).team || []; }
+  };
   // Who may fight here: a daily mode's own rule; in a raid or against Arceus anyone, as their team pickers ask nothing
   // (Arceus's those who attacked today rest, which its plan keeps to); else the game's link rule for the zone or for
   // the region
@@ -4724,15 +4763,17 @@
       adv.nodes = nodes;
       return { from: 0, to: nodes.length - 1 };
     }
-    // A gym: a chapter of its way built afresh, as the game builds it when the team enters it, and played from its start:
-    // its battles and Pokémon Centers, to the leader in the gym's chapter and through the last step in the others. Left
-    // out: steps that want a choice or hand something out (gifts, trades, items, eggs), a roaming legend met there (the
-    // game's Roaming module records its catch) and what a fixed encounter hands out once beaten.
+    // A gym or a chapter's boss: a chapter of its way built afresh, as the game builds it when the team enters it, and
+    // played from its start: its battles and Pokémon Centers, to the leader or the boss (the step the game marks so, else
+    // the last battle) in the fight's chapter and through the last step in the others. Left out: steps that want a
+    // choice or hand something out (gifts, trades, items, eggs), a roaming legend met there (the game's Roaming module
+    // records its catch) and what a fixed encounter hands out once beaten.
     adv.chapter = ch;
     NS.Adventure.buildChapter(ch);
     let nodes = adv.nodes.filter((n) => BT_WAY.has(n.type)).map((n) => { const x = { ...n }; delete x.roamer; delete x.reward; return x; });
     if (ch === f.ch) {
-      const to = nodes.findIndex((n) => n.type === 'gym');
+      const boss = nodes.findIndex((n) => n.chapterBoss);
+      const to = f.gym ? nodes.findIndex((n) => n.type === 'gym') : boss >= 0 ? boss : nodes.findLastIndex((n) => n.type === 'trainer' || n.type === 'static');
       if (to < 0) throw new Error('no gym');
       nodes = nodes.slice(0, to + 1);
     }
@@ -4777,15 +4818,16 @@
     return NaN;
   }
   // One run of the fight in the game's engine, on a copy of the save holding only the team, at the time given (on the
-  // game's clock, as its own catch-up sets it). Won on the game's victory at the last step; lost on its defeat, on the
-  // legend fleeing once the team is down (the game then moves on as after a win), or on leaving the steps any other way.
+  // game's clock, as its own catch-up sets it). Won on the game's victory at the last step, or there on a foe that
+  // cannot be caught leaving once beaten (a chapter's boss, calm); lost on its defeat, on the legend fleeing once the
+  // team is down (the game then moves on as after a win), or on leaving the steps any other way.
   // A gym's way is played a chapter at a time, the team healed on entering each as the game heals it there, and won with
-  // the leader beaten at its end. A loss also tells how far it got (steps cleared, and the share of the foes' health
-  // taken; on a gym's way, chapters too), which steers the search while the teams tried lose. Nothing is handed out on
-  // the copy: an Elite win gives its tier's rewards (gems, a frame, the Legendary Mega Raid's catches) only for a tier
-  // not yet beaten, so the copy holds the area's tiers all beaten; and the capture rate is put to 0 at the last step of
-  // every zone fight and in every wild or fixed encounter on a gym's way, so no Ball the game throws holds (a catch of a
-  // legend or a shiny records it and has the game's cloud save sent at once).
+  // the leader or the chapter's boss beaten at its end. A loss also tells how far it got (steps cleared, and the share of
+  // the foes' health taken; on a gym's way, chapters too), which steers the search while the teams tried lose. Nothing is
+  // handed out on the copy: an Elite win gives its tier's rewards (gems, a frame, the Legendary Mega Raid's catches) only
+  // for a tier not yet beaten, so the copy holds the area's tiers all beaten; and the capture rate is put to 0 at the
+  // last step of every zone fight and in every wild or fixed encounter on a gym's way, so no Ball the game throws holds
+  // (a catch of a legend or a shiny records it and has the game's cloud save sent at once).
   function btTrial(f, state, seed, when = null) {
     const G = NS.Game, A = NS.Adventure;
     let r = { win: false, prog: 0 };
@@ -4811,7 +4853,7 @@
             const b = adv.battle;
             if (b && (btZone(f) ? adv.node === span.to : f.kind === 'gym' && (b.kind === 'wild' || b.kind === 'static'))) b.rate = 0;
             const at = adv.node, ev = A.step() || [], has = (t) => ev.some((e) => e?.type === t);
-            if (last && at === span.to && has('victory')) { r = { win: true, prog: 1 }; return; }
+            if (last && at === span.to && (has('victory') || ev.some((e) => e?.type === 'fled' && (e.calm || e.spirit)))) { r = { win: true, prog: 1 }; return; }
             if (has('defeat') || (last && at === span.to && has('fled')) || adv.nodes !== nodes || adv.node > span.to + (last ? 0 : 1)) {
               const foes = b?.enemies || [], all = foes.reduce((s, e) => s + (+G.maxHp(e) || 0), 0), left = foes.reduce((s, e) => s + Math.max(0, +e.hp || 0), 0);
               r = { win: false, prog: Math.min(1, Math.max(0, (k + (at - span.from + (all ? 1 - left / all : 0)) / (span.to - span.from + 1)) / legs.length)) };
@@ -4902,11 +4944,10 @@
   // The box for this fight, expeditions included, each with the game's matchup reckoning against its foes (the one its
   // Optimiser sorts by; on average for gyms and leagues), strongest first; of each kind its rules count once, the
   // strongest kept, apart for those out. Of the box given (the gym planner's, trained), else of yours. With cost (the
-  // gym planner's training each needs), of a kind's Pokémon within BT_NEAR of its strongest, the one needing least.
+  // gym planner's training each needs), of a kind's Pokémon as strong, the one needing least.
   const btParts = (m, foes) => {
     try { return foes.length === 1 ? NS.Adventure.counterParts(m, foes[0]) : { value: foes.reduce((s, x) => s + (+NS.Adventure.counterParts(m, x).value || 0), 0) / Math.max(1, foes.length) }; } catch { return {}; }
   };
-  const BT_NEAR = 0.95;
   async function btPool(f, foes, job, box = null, cost = null) {
     const G = NS.Game, kind = btElite(f) || f.kind === 'league' ? G.speciesOf : G.beingOf;
     const away = new Set(btAwayMons().map((m) => m?.uid)), uids = new Set(), out = [];
@@ -4924,18 +4965,15 @@
     out.sort((a, b) => b.value - a.value);
     for (const p of out) {
       const key = keyOf(p), top = key && keep.get(key);
-      if (!key) continue;
-      if (!top) keep.set(key, { p, value: p.value });
-      else if (cost && p.value >= top.value - Math.abs(top.value) * (1 - BT_NEAR) && (cost.get(p.mon.uid) || 0) < (cost.get(top.p.mon.uid) || 0)) top.p = p;
+      if (key && (!top || (cost && p.value === top.value && (cost.get(p.mon.uid) || 0) < (cost.get(top.mon.uid) || 0)))) keep.set(key, p);
     }
-    return out.filter((p) => { const key = keyOf(p); return !key || keep.get(key).p === p; });
+    return out.filter((p) => { const key = keyOf(p); return !key || keep.get(key) === p; });
   }
-  // The candidates a search swaps in: the n strongest here by the game's matchup reckoning (the pool's order) and the n
-  // strongest by their stats as the game's battles reckon them in this fight. The game's own reckoning rates each
-  // Pokémon at its full rank and level; in a fight its stats count its rank only up to the Elite tier or league tier
-  // fought (each rank above counting a tenth), its level only up to the zone's or raid's, and the Shiny Pokédex bonus
-  // of its region: so the stats are asked on a copy of the save standing in that fight.
-  function btCands(pool, n, f) {
+  // The stats of each of a pool as the game's battles reckon them in this fight, summed, by uid. The game's own
+  // reckoning rates each Pokémon at its full rank and level; in a fight its stats count its rank only up to the Elite
+  // tier or league tier fought (each rank above counting a tenth), its level only up to the zone's or raid's, and the
+  // Shiny Pokédex bonus of its region: so the stats are asked on a copy of the save standing in that fight.
+  function btStats(pool, f) {
     const G = NS.Game, S = G.S, C = NS.CONFIG, adv = { ...S.adv, zone: null, league: null, event: null, tower: null };
     if (btZone(f)) {
       const z = NS.LegendZones.get(f.id), e = btElite(f) ? btFightTier(f) : 0;
@@ -4945,10 +4983,16 @@
     const stat = new Map();
     try {
       G.sandbox({ ...S, adv }, () => {
-        for (const p of pool) { let v = 0; try { const s = G.statsOf(p.mon); v = s.hp + s.atk + s.def + s.spa + s.spd + s.spe; } catch {} stat.set(p, v || 0); }
+        for (const p of pool) { let v = 0; try { const s = G.statsOf(p.mon); v = s.hp + s.atk + s.def + s.spa + s.spd + s.spe; } catch {} stat.set(p.mon.uid, v || 0); }
       });
     } catch {}
-    return [...new Set([...pool.slice(0, n), ...[...pool].sort((a, b) => (stat.get(b) || 0) - (stat.get(a) || 0)).slice(0, n)].map((p) => p.mon.uid))];
+    return stat;
+  }
+  // The candidates a search swaps in: the n strongest here by the game's matchup reckoning (the pool's order) and the n
+  // strongest by their stats in this fight (stat, btStats)
+  function btCands(pool, n, stat) {
+    const of = (p) => stat.get(p.mon.uid) || 0;
+    return [...new Set([...pool.slice(0, n), ...[...pool].sort((a, b) => of(b) - of(a)).slice(0, n)].map((p) => p.mon.uid))];
   }
   // Of some teams, the BT_KEEP doing best on the first runs played on more (from run 100 on, apart from those and from
   // the runs shown): the best there, as a search reckons it (measure plays a team on some runs, before tells whether
@@ -4968,8 +5012,10 @@
   // must win more of them to be shown, or, when neither wins any, come closer. The gym planner gives a box of its own
   // (trained, box) to search with its own player (play, holding those and more), with no team in place weighed, and
   // a cap of its own on the time the swaps may start in; with the training each Pokémon needs (cost, uid to amount),
-  // of two doing as well the one needing less wins, swaps go on while a team winning every run needs any, and its
-  // own starts and candidates (yours at their levels) are tried too.
+  // of two doing as well the one stronger by its stats in this fight wins (btStats: at the cap, so a raised Pokémon
+  // beats a fresh catch of a higher level but weaker kind, which falls behind past this gym), then the one needing less
+  // training; swaps go on while a team winning every run needs any, and its own starts and candidates (yours at their
+  // levels) are tried too.
   async function btSearch(f, job, use = {}) {
     const G = NS.Game, A = NS.Adventure, base = use.play ? null : JSON.parse(JSON.stringify(G.S)), box = use.box || null;
     const when = btWhen(f);
@@ -4994,8 +5040,10 @@
     const full = fill(now), starts = [];
     for (const t of [...(use.starts || []).map((s) => fill(s.filter((u) => mons.has(u)))), ...(full.length > now.length ? [] : [now]), full, fill(opt), fill([]), fill(now, true)]) if (t.length && !starts.some((s) => s.join() === t.join())) starts.push(t);
     const candy = f.kind === 'candy', screen = candy ? BT_CANDY_SCREEN : BT_SCREEN, confirm = candy ? BT_CANDY_CONFIRM : BT_CONFIRM, inPool = new Set(pool.map((p) => p.mon.uid));
-    const cands = [...new Set([...btCands(pool, candy ? BT_CANDY_CANDS : BT_CANDS, f), ...(use.cands || []).filter((u) => inPool.has(u))])];
-    const before = (x, y) => x.s > y.s || (x.s === y.s && (outN(x.team) < outN(y.team) || (outN(x.team) === outN(y.team) && costOf(x.team) < costOf(y.team))));
+    const stat = btStats(pool, f), statOf = (team) => team.reduce((s, u) => s + (stat.get(u) || 0), 0);
+    const cands = [...new Set([...btCands(pool, candy ? BT_CANDY_CANDS : BT_CANDS, stat), ...(use.cands || []).filter((u) => inPool.has(u))])];
+    const tie = (x, y) => (cost ? statOf(x.team) - statOf(y.team) || costOf(y.team) - costOf(x.team) : 0);
+    const before = (x, y) => x.s > y.s || (x.s === y.s && (outN(x.team) < outN(y.team) || (outN(x.team) === outN(y.team) && tie(x, y) > 0)));
     // The runs this takes, about, for the progress shown: the starts, two rounds of swaps (one taking over, one finding
     // none better) and the final runs, each team's once; each round reckons again from its own swaps, as if one more
     // followed, and once none follows only the final runs are left
@@ -5133,8 +5181,8 @@
   const btHypo = (id) => ({ uid: `cc-plan-${++btHypoN}`, id, level: 1, xp: 0, caughtAt: Date.now(), shiny: false });
   // A gym planned: (a) the team in place and (b) the best team in the box at their levels, as for any fight (Apply puts
   // (b) in); (c) the team with the box trained to the gym's level cap (btTrain) winning the most runs and, of those
-  // doing as well, needing the least training (the experience each lacks to the cap, Game.xpForNext, else the levels),
-  // (b) tried first, so the Pokémon you have raised carry it; searched on a player holding the trained box and the
+  // doing as well, the strongest by its stats there, then needing the least training (the experience each lacks to the
+  // cap, Game.xpForNext, else the levels), (b) tried first; searched on a player holding the trained box and the
   // Pokémon you could add. (c)'s team is played at its levels too, as (a) and (b) are: Apply can put it in, to be
   // trained, and it is then the team in place. Then each of those in that team, taking the place that does best (or a
   // free one), as a search's swaps do (btTop): the options of each gift with a choice before the gym, and of what you
@@ -5163,7 +5211,7 @@
       try { for (let L = lv; L < f.cap; L++) xp += +G.xpForNext(L, m) || 0; } catch {}
       return Math.max(1, xp);
     };
-    const cost = new Map(orig.map((m) => [m.uid, lacks(m)])), origOf = new Map(orig.map((m) => [m.uid, m]));
+    const cost = new Map(orig.map((m) => [m.uid, lacks(m)]));
     const has = new Set(box.map((m) => m.id)), gifts = btGymGifts(f), src = [...btGymSources(f)], reached = ADV()?.unlocked | 0;
     const hypos = btTrain([...gifts.flatMap((g) => g.choices), ...src.map(([id]) => id)].map(btHypo), f.cap, box, copy);
     const opts = gifts.map((g) => ({ ...g, options: g.choices.map((id) => ({ id, mon: hypos.shift() })) }));
@@ -5180,9 +5228,7 @@
     const top = await btSearch(f, job, { box, play: player, cap: BT_PLAN_CAP, cost, starts: [res.best.uids], cands: res.best.uids });
     const out = { ...res, plan: true, cap: f.cap, at: Date.now() };
     if (!top.best) return out;
-    // What each of the team needs to reach the cap, from the level it is at
-    const need = top.best.uids.map((u) => origOf.get(u)).filter((m) => m && (+m.level || 1) < f.cap).map((m) => ({ id: m.id, from: +m.level || 1 }));
-    out.trained = { ...top.best, mons: top.best.uids.map((u) => player.mons.get(u)), need };
+    out.trained = { ...top.best, mons: top.best.uids.map((u) => player.mons.get(u)) };
     out.trainedNow = await now0.play.final(top.best.uids, BT_FINAL);
     part(2);
     const T = top.best.uids, size = btSize(f), full = top.best.wins === top.best.n;
@@ -5290,38 +5336,36 @@
   }
   // One raid run in the game's engine, on a copy of the save holding only your two, with the allies picked: the raid
   // started as the game starts it (the picks made into allies, the team healed), and the boss fought until it falls or
-  // the team does. The boss's catch rate is put to 0 in the copy and the Master Ball gauge emptied, so the ball the game
-  // throws at its fall never holds: nothing is caught, recorded or shared. Won with the boss down, in the turns it took;
-  // lost with the team down, the share of the boss's health taken telling how close; null when the game would not start
-  // it. The game records each throw and has its Raids page redrawn, which in the sandbox draws the copy: once out, the
-  // page is redrawn from the save.
+  // the team does. In the copy the boss is one that cannot be caught, as the game makes a chapter's boss: at its fall
+  // the game throws no ball and only says it fled, calm, so nothing is caught, recorded or shared, and the Raids module
+  // never has its Events page redrawn (each redraw rebuilds the page, its scenes flickering); its catch rate is put to
+  // 0 and the Master Ball gauge emptied as well. Won with the boss down, in the turns it took; lost with the team down,
+  // the share of the boss's health taken telling how close; null when the game would not start it.
   function btRaidTrial(f, state, seed) {
     const G = NS.Game, A = NS.Adventure;
     let r = null;
-    try {
-      G.sandbox(state, () => {
-        G.setDice(G.awayDice(`cc|${f.key}|${seed}`));
-        try {
-          const S = G.S, adv = A.ensure();
-          Object.assign(adv, { event: null, tower: null, league: null, zone: null, battle: null, pending: null });
-          if (S.raids?.pity) delete S.raids.pity[f.reg];
-          if (!A.startRaid(f.reg)) return;
-          const nodes = adv.nodes;
-          r = { win: false, prog: 0, turns: 0 };
-          for (let i = 0; i < 5000; i++) {
-            for (const n of adv.nodes || []) if (n?.raid) n.rate = 0;
-            if (adv.battle) adv.battle.rate = 0;
-            const b = adv.battle, ev = A.step() || [], has = (t) => ev.some((e) => e?.type === t);
-            if (has('victory')) { r = { win: true, prog: 1, turns: +b?.turn || 0 }; return; }
-            if (has('defeat') || has('raidOver') || has('raidDone') || adv.nodes !== nodes) {
-              const foes = b?.enemies || [], all = foes.reduce((s, e) => s + (+G.maxHp(e) || 0), 0), left = foes.reduce((s, e) => s + Math.max(0, +e.hp || 0), 0);
-              r = { win: false, prog: all ? Math.min(1, Math.max(0, 1 - left / all)) : 0, turns: 0 };
-              return;
-            }
+    G.sandbox(state, () => {
+      G.setDice(G.awayDice(`cc|${f.key}|${seed}`));
+      try {
+        const S = G.S, adv = A.ensure();
+        Object.assign(adv, { event: null, tower: null, league: null, zone: null, battle: null, pending: null });
+        if (S.raids?.pity) delete S.raids.pity[f.reg];
+        if (!A.startRaid(f.reg)) return;
+        const nodes = adv.nodes;
+        r = { win: false, prog: 0, turns: 0 };
+        for (let i = 0; i < 5000; i++) {
+          for (const n of adv.nodes || []) if (n?.raid) Object.assign(n, { rate: 0, nocatch: true });
+          if (adv.battle) { adv.battle.rate = 0; for (const e of adv.battle.enemies || []) e.nocatch = true; }
+          const b = adv.battle, ev = A.step() || [], has = (t) => ev.some((e) => e?.type === t);
+          if (has('victory') || ev.some((e) => e?.type === 'fled' && e.calm)) { r = { win: true, prog: 1, turns: +b?.turn || 0 }; return; }
+          if (has('defeat') || has('fled') || has('raidOver') || has('raidDone') || adv.nodes !== nodes) {
+            const foes = b?.enemies || [], all = foes.reduce((s, e) => s + (+G.maxHp(e) || 0), 0), left = foes.reduce((s, e) => s + Math.max(0, +e.hp || 0), 0);
+            r = { win: false, prog: all ? Math.min(1, Math.max(0, 1 - left / all)) : 0, turns: 0 };
+            return;
           }
-        } finally { G.setDice(null); }
-      });
-    } finally { try { NS.Raids.emit(); } catch {} }
+        }
+      } finally { G.setDice(null); }
+    });
     return r;
   }
   // Today's raid: your two and two allies, each a friend's pair or a trainer's as the game offers them. Your two come
@@ -5382,7 +5426,7 @@
       if (t && t.mine.length === mine && t.allies.length === two && !starts.some((s) => s.mine.join() === t.mine.join() && s.allies.join() === t.allies.join())) starts.push(t);
     }
     if (!starts.length) return { none: true, at: Date.now() };
-    const cands = btCands(pool, BT_CANDS, f), t0 = Date.now(), round = (k) => k * BT_SCREEN + Math.min(BT_KEEP, k) * BT_CONFIRM;
+    const cands = btCands(pool, BT_CANDS, btStats(pool, f)), t0 = Date.now(), round = (k) => k * BT_SCREEN + Math.min(BT_KEEP, k) * BT_CONFIRM;
     const key = (t) => `${t.mine.join()}|${t.allies.join()}`, finals = (t) => (cur && !(t && key(t) === key(cur)) ? 2 : 1) * BT_FINAL;
     // The runs this takes, about, for the progress shown, reckoned as the best team's search does
     job.total = job.runs + round(starts.length) + 2 * round(mine * Math.max(1, cands.length - mine) + two * Math.max(1, ranked.length - two)) + finals(null);
@@ -5495,6 +5539,8 @@
     btRaidMemo = null;
     try { NS.App.refresh(); } catch {}
     if (f.kind === 'raid') try { NS.Raids.emit(); } catch {}
+    // The team in place when worked out stays known, as it settles which rows the card shows
+    if (!('was' in r)) r.was = r.now;
     r.now = { ...pick };
     r.applied = which;
     return true;
@@ -6449,6 +6495,9 @@
 #cc-panel .cc-uglog{grid-template-columns:minmax(0,1fr) auto}
 #cc-panel .cc-uglog .cc-ugnm,#cc-panel .cc-uglog .cc-ugst{grid-column:1/-1;justify-self:start}
 #cc-panel .cc-uglog+.cc-uglog{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+#cc-panel .cc-uglog .cc-ugst:not(:last-child){grid-column:1}
+#cc-panel .cc-uglog .cc-uglg{grid-column:2;justify-self:end;flex:none;gap:2px 8px}
+#cc-panel .cc-uglg .cc-ugi img{width:18px;height:18px}
 #cc-panel .cc-ugn{font-size:12px;color:var(--dim)}
 #cc-panel .cc-ugy,#cc-panel .cc-ugn.cc-ugy{color:var(--acc)}
 #cc-panel .cc-ugl{display:flex;flex:1;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}
@@ -6485,11 +6534,12 @@
 #cc-panel .cc-btname b,#cc-panel .cc-btname small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cc-panel .cc-btname b{font-weight:600}
 #cc-panel .cc-btname small{font-size:11.5px;color:var(--dim)}
-#cc-panel .cc-btg{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;align-items:center;gap:6px 10px;min-width:0;font-size:12px}
-#cc-panel .cc-btk{display:flex;flex-direction:column;line-height:1.25}
-#cc-panel .cc-btl{color:var(--dim)}
+#cc-panel .cc-btg{display:grid;grid-template-columns:max-content minmax(0,1fr) minmax(56px,max-content);grid-auto-rows:minmax(34px,auto);align-items:center;gap:4px 8px;min-width:0;font-size:12px}
+#cc-panel .cc-btk{display:flex;flex-direction:column;justify-content:center;gap:2px;line-height:1.15}
+#cc-panel .cc-btl{font-size:11.5px;color:var(--dim)}
 #cc-panel .cc-btp{font-size:14px;font-variant-numeric:tabular-nums}
-#cc-panel .cc-btg .cc-ugsp{flex-wrap:wrap;gap:3px;min-width:0}
+#cc-panel .cc-btp.cc-btpct{font:20px/1 "Jersey 10",system-ui,sans-serif;letter-spacing:.5px}
+#cc-panel .cc-btg .cc-ugsp{flex-wrap:wrap;gap:2px;min-width:0}
 #cc-panel .cc-btout{opacity:.45}
 #cc-panel .cc-btcut{opacity:.35;filter:grayscale(1)}
 #cc-panel .cc-btsep{margin-left:8px}
@@ -6499,7 +6549,13 @@
 #cc-panel .cc-btc{font-size:11.5px;color:var(--dim)}
 #cc-panel .cc-btlo{color:var(--bad)}
 #cc-panel .cc-lvb{position:absolute;left:-2px;bottom:-3px;min-width:13px;padding:0 2px;border-radius:4px;background:rgba(14,18,28,.9);color:var(--dim);font:700 9.5px/13px system-ui,sans-serif;font-style:normal;text-align:center;pointer-events:none}
-#cc-panel .cc-btpick{display:flex;align-items:center;gap:6px;min-width:0}
+#cc-panel .cc-lvb.cc-lvup{color:var(--acc)}
+#cc-panel .cc-btsec{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
+#cc-panel .cc-btsh{font-size:12px;font-weight:600;color:var(--soft)}
+#cc-panel .cc-btpk{display:grid;grid-template-columns:30px minmax(0,1fr) max-content;align-items:center;gap:6px 10px}
+#cc-panel .cc-btpn{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.25}
+#cc-panel .cc-btpn b{display:flex;align-items:center;gap:6px;min-width:0;font-weight:600;white-space:nowrap}
+#cc-panel .cc-btpn small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--dim)}
 #cc-panel .cc-pv+.cc-pv{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 #cc-panel .cc-pvh{display:flex;align-items:baseline;gap:8px;min-width:0;margin-bottom:2px}
 #cc-panel .cc-pvh b{flex:none;font-weight:600}
@@ -7904,7 +7960,9 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     const time = (ms) => (ms > 0 ? new Date(ms).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '');
     const rows = runs.map((e) => {
       const meta = [e.th && ugThemeText(e.th), e.from > 1 && t.ugStart(e.from), time(e.at)].filter(Boolean).join(' · ');
-      return `<div class="cc-ugtm cc-uglog"><span class="cc-ugsp">${e.mons.map((m) => `<span class="cc-pic">${spr(m.id, 30, 26, m.s)}${shinyBadge({ shiny: m.s })}</span>`).join('')}</span><b class="cc-ugd">${t.ugDeep(e.floors, true)}</b><span class="cc-ugnm">${ugNames(e.mons)}</span>${meta ? `<small class="cc-ugst">${meta}</small>` : ''}</div>`;
+      // The geodes it brought, the legendary first; nothing else of its loot
+      const geodes = (e.g || []).map((n, i) => [i, n]).filter(([, n]) => n > 0).reverse().map(([i, n]) => `<span class="cc-ugi" title="${esc(ugGeodeName(i))}"><img src="${esc(ugGeodeSrc(i))}" alt="">${n > 1 ? `<small>×${big(n)}</small>` : ''}</span>`).join('');
+      return `<div class="cc-ugtm cc-uglog"><span class="cc-ugsp">${e.mons.map((m) => `<span class="cc-pic">${spr(m.id, 30, 26, m.s)}${shinyBadge({ shiny: m.s })}</span>`).join('')}</span><b class="cc-ugd">${t.ugDeep(e.floors, true)}</b><span class="cc-ugnm">${ugNames(e.mons)}</span>${meta ? `<small class="cc-ugst">${meta}</small>` : ''}${geodes ? `<span class="cc-ugl cc-uglg">${geodes}</span>` : ''}</div>`;
     }).join('');
     return `<div class="cc-sec"><div class="cc-label"><span>${t.ugLog}</span><span class="cc-meta">${t.ugRuns(runs.length)}</span></div>${pager}${rows}</div>`;
   }
@@ -7986,8 +8044,9 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
   }
   // A team's result: its chance to win; for the Pokéblock boss the step the boss is raised to, for the Candy Factory the
   // floor reached on average, and for Arceus the damage. Hovering tells the rest: the runs won (and for a raid, the
-  // turns the boss held), the boss's last bar and the Pokéblocks it brings, the furthest floor, Arceus's spread.
-  function btScoreHTML(f, x) {
+  // turns the boss held), the boss's last bar and the Pokéblocks it brings, the furthest floor, Arceus's spread; and any
+  // more given (what a catch adds).
+  function btScoreHTML(f, x, more = '') {
     const t = T();
     if (f.kind === 'bloc') {
       const s = NS.BlocBoss.stepsOf(f.day.taste)?.[x.step] || {};
@@ -7997,8 +8056,11 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     if (f.kind === 'candy') return `<b class="cc-btp cc-okc" title="${esc(t.btFloors(Math.round(x.floor), x.top))}">${esc(t.btFloor(Math.round(x.floor)))}</b>`;
     if (f.kind === 'wb') return `<b class="cc-btp cc-okc" title="${esc(t.btWbTip(num(x.lo), num(x.hi), x.s))}">${esc(t.btWbDmg(num(x.dmg)))}</b>`;
     const p = Math.round((100 * x.wins) / Math.max(1, x.n));
-    return `<b class="cc-btp ${p >= 90 ? 'cc-okc' : p >= 60 ? 'cc-ugy' : 'cc-btlo'}" title="${esc(f.kind === 'raid' && x.wins ? t.btRaidWon(x.wins, x.n, Math.round(10 * x.turns) / 10) : t.btWon(x.wins, x.n))}">${esc(t.btRate(p))}</b>`;
+    const tip = [f.kind === 'raid' && x.wins ? t.btRaidWon(x.wins, x.n, Math.round(10 * x.turns) / 10) : t.btWon(x.wins, x.n), more].filter(Boolean).join(' · ');
+    return `<b class="cc-btp cc-btpct ${p >= 90 ? 'cc-okc' : p >= 60 ? 'cc-ugy' : 'cc-btlo'}" title="${esc(tip)}">${p}%</b>`;
   }
+  // A row of a fight's card: its label over its result, its Pokémon, then what can be done with it
+  const btLineHTML = (label, score, mid, end = '') => `<span class="cc-btk"><span class="cc-btl">${label}</span>${score}</span>${mid}<span class="cc-bte">${end}</span>`;
   function btRowHTML(f) {
     const t = T(), LZ = NS.LegendZones, ST = NS.STORY, r = btRes[f.key], job = btJob?.key === f.key ? btJob : null;
     // An Elite tier; the ✦ step as the shiny to beat, or to catch with one Ball on each win at the game's rate
@@ -8036,9 +8098,11 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
       icon = 493; name = nameOf(493);
       sub = (st.phase === 'shield' ? [t.btWbDay(st.day + 1, C.SHIELD_DAYS), st.boost > 1 ? t.btWbBoost(st.boost) : '', t.btWbLeft(f.left)] : [t.btWbCatch]).filter(Boolean).join(' · ');
     } else {
-      // A gym: its leader, its chapter (named after its badge; with its region when another), the chapter its way starts
-      // from when it is another, and whether you are replaying it
-      icon = f.gym.team?.at(-1)?.[0]; name = esc(tr(f.gym.leader || f.gym.name));
+      // A gym: its leader, else the chapter's boss; its chapter (a gym's named after its badge; with its region when
+      // another), the chapter its way starts from when it is another, and whether you are replaying it
+      const b = f.boss;
+      icon = btGymTeam(f).at(-1)?.[0];
+      name = f.gym ? esc(tr(f.gym.leader || f.gym.name)) : b.kind === 'static' ? nameOf(b.id) : esc(tr(b.trainer || b.name));
       sub = [esc(placeName(f.ch)), f.from < f.ch ? esc(t.btWayFrom(placeName(f.from))) : '', f.here ? t.btHere : ''].filter(Boolean).join(' · ');
     }
     // A fight waiting its turn in Work out all says so
@@ -8046,7 +8110,9 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     const btn = job ? `<button type="button" class="cc-radd" data-bt-stop>${t.btStop}</button>`
       : queued ? `<button type="button" class="cc-radd" disabled>${t.btQueued}</button>`
       : `<button type="button" class="cc-radd" data-bt-calc="${esc(f.key)}"${btJob || btAll || off ? ' disabled' : ''}>${r && !r.failed && !r.update ? t.btRecalc : t.btCalc}</button>`;
-    let body = '';
+    // The card's rows (a gym's opponents, then the teams), lined up as one grid, and what goes below them
+    let body = '', rows = '';
+    const quiet = (s) => `<span class="cc-btc">${s}</span>`;
     // How far it has got, by the runs it takes for the searches that reckon them, else by the time searches take; the
     // gym planner's by its three parts in turn; never going back when a search finds it has more to play
     if (job) {
@@ -8068,12 +8134,13 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
       body = r.closed ? `<div class="cc-btc">${t.btTowerNo}</div>` : `<div class="cc-btg">${r.cont ? line(t.btTowerCont, r.cont) : ''}${line(t.btTowerFresh, r.fresh)}</div>`;
     }
     else if (f.kind === 'wb' && r && !r.none && !r.failed) {
-      // The team the game sends next, then the best and Apply, or that it is the best; then the day's later attacks and
-      // the day's damage, with the game's own picks' when they deal less
-      const line = (label, x, end = '') => `<span class="cc-btk"><span class="cc-btl">${label}</span>${btScoreHTML(f, x)}</span>${btTeamHTML(x.uids)}<span class="cc-bte">${end}</span>`;
-      const label = r.now.game ? t.btWbGame : t.btNow;
-      const head = r.best.uids.join() === r.now.uids.join() ? line(label, r.now, r.applied ? doneHTML(t.btApplied) : `<span class="cc-btc">${t.btSame}</span>`)
-        : line(label, r.now) + line(t.btBest, r.best, `<button type="button" class="cc-radd" data-bt-apply="${esc(f.key)}"${btJob ? ' disabled' : ''}>${t.btApply}</button>`);
+      // The team the game sends next, then the best and Apply, or that it is the best, the rows settled by the team when
+      // worked out (r.was, kept by Apply); then the day's later attacks and the day's damage, with the game's own picks'
+      // when they deal less
+      const line = (label, x, end = '') => btLineHTML(label, btScoreHTML(f, x), btTeamHTML(x.uids), end);
+      const label = r.now.game ? t.btWbGame : t.btNow, base = 'was' in r ? r.was : r.now, put = r.best.uids.join() === r.now.uids.join();
+      const head = r.best.uids.join() === base.uids.join() ? line(label, r.now, put ? (r.applied ? doneHTML(t.btApplied) : quiet(t.btSame)) : '')
+        : line(label, r.now) + line(t.btBest, r.best, put ? doneHTML(t.btApplied) : `<button type="button" class="cc-radd" data-bt-apply="${esc(f.key)}"${btJob ? ' disabled' : ''}>${t.btApply}</button>`);
       body = `<div class="cc-btg">${head}${r.later.map((x, i) => line(t.btWbNext(i + 2), x)).join('')}</div>`
         + (r.later.length ? `<div class="cc-btc">${esc(t.btWbTotal(r.later.length + 1, num(r.total), r.total > r.gameTotal ? num(r.gameTotal) : ''))}</div>` : '')
         + (r.stale ? `<div class="cc-btc cc-btlo">${t.btStale}</div>` : '');
@@ -8081,26 +8148,29 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     else if (r?.none) body = `<div class="cc-btc">${t.btNoMons}</div>`;
     else if (r?.shut) body = `<div class="cc-btc">${t.btShut}</div>`;
     else if (r) {
-      // Each team: its label and chance, its Pokémon, then Apply for the best team, or that the team in place is the best
-      // or that no team wins; with no team winning, the best offered is the one coming closest, said below. The team in
-      // place shows as the game holds it, those its rules leave out faded, with who and why in a line below; a fight shut
-      // now was played as when it opens.
+      // The team in place with its chance; then, when another team does better, the best with Apply. With no team
+      // winning there is no best to put in: the team in place says so. Which rows there are is settled by the team in
+      // place when worked out (r.was, kept by Apply), so Apply changes what they hold and not the card's shape. The team
+      // in place shows as the game holds it, those its rules leave out faded, with who and why in a line below; a fight
+      // shut now was played as when it opens.
       const sent = r.now?.uids || [], lost = !btDaily(f) && !r.best.wins, raid = f.kind === 'raid';
       const cut = new Map((r.now?.held || []).filter((u) => !sent.includes(u) && btMon(u)).map((u) => [u, btCutWhy(f, sent, u)]));
       // A raid's team is your two and its allies' pairs
       const team = (x) => (raid ? btTeamHTML(x.uids, null, btAlliesHTML(x.allies, r.allies)) : x === r.now ? btTeamHTML(x.held || x.uids, cut) : btTeamHTML(x.uids));
-      const line = (label, x, end = '') => `<span class="cc-btk"><span class="cc-btl">${label}</span>${btScoreHTML(f, x)}</span>${team(x)}<span class="cc-bte">${end}</span>`;
-      const same = r.now && r.best.uids.join() === r.now.uids.join() && (!raid || r.best.allies.join() === r.now.allies.join());
-      const allies = raid ? `<div class="cc-btc">${esc(t.btRaidWith((same ? r.now : r.best).allies.map((k) => r.allies[k]).filter(Boolean).map(btAllyName).join(lang === 'zh' ? '、' : ', ')))}</div>` : '';
+      const line = (label, x, end = '') => btLineHTML(label, btScoreHTML(f, x), team(x), end);
+      const same = (x, y) => !!x && !!y && x.uids.join() === y.uids.join() && (!raid || x.allies.join() === y.allies.join());
+      const base = 'was' in r ? r.was : r.now, split = !lost && !same(r.best, base), put = same(r.now, r.best);
+      if (r.now) rows += line(t.btNow, r.now, split ? '' : lost ? quiet(t.btNoWin) : put ? (r.applied ? doneHTML(t.btApplied) : quiet(t.btSame)) : '');
+      if (split || !r.now) rows += line(t.btBest, r.best, lost ? quiet(t.btNoWin) : put ? doneHTML(t.btApplied) : btApplyHTML(f, r.best.uids));
+      if (r.trained) rows += btTrainedRowHTML(f, r, split);
+      const allies = raid ? `<div class="cc-btc">${esc(t.btRaidWith((split || !r.now ? r.best : r.now).allies.map((k) => r.allies[k]).filter(Boolean).map(btAllyName).join(lang === 'zh' ? '、' : ', ')))}</div>` : '';
       const notes = [...new Set(cut.values())].map((why) => `<div class="cc-btc">${esc(t.btCutNote([...cut].filter(([, w]) => w === why).map(([u]) => rawName(btMon(u).id)).join(lang === 'zh' ? '、' : ', '), why))}</div>`).join('')
         + (r.when ? `<div class="cc-btc">${t.btAtOpen}</div>` : '') + (r.stale ? `<div class="cc-btc cc-btlo">${t.btStale}</div>` : '');
-      if (same) body = `<div class="cc-btg">${line(t.btNow, r.now, r.applied ? doneHTML(t.btApplied) : `<span class="cc-btc">${lost ? t.btNoWin : t.btSame}</span>`)}</div>${allies}${notes}`;
-      else body = `<div class="cc-btg">${r.now ? line(t.btNow, r.now) : ''}${line(t.btBest, r.best, btApplyHTML(f, r.best.uids))}</div>${allies}${lost ? `<div class="cc-btc">${t.btNoWinBest}</div>` : ''}${notes}`;
-      if (r.plan) body += btPlanHTML(f, r);
+      body = allies + notes + (r.plan ? btPlanHTML(f, r) : '');
     }
-    // A gym's leader's team, its levels on the sprites, and the level cap there
-    const foes = f.kind === 'gym' ? `<div class="cc-btg"><span class="cc-btl">${t.btFoeTeam}</span><span class="cc-ugsp">${btGymTeam(f).map(([id, lv]) => `<span class="cc-pic" title="${esc(`${rawName(id)} Lv.${lv}`)}">${spr(id, 30, 26)}<i class="cc-lvb">${lv}</i></span>`).join('')}</span><span class="cc-bte cc-btc">${esc(t.btCapLv(f.cap))}</span></div>` : '';
-    return `<div class="cc-bt"><div class="cc-bth"><span class="cc-sp">${img ? `<img src="${esc(img)}" width="28" height="28" alt="">` : icon != null ? spr(icon, 32, 28, shiny) : ''}</span><span class="cc-btname"><b>${name}</b><small>${sub}</small></span>${btn}</div>${foes}${body}</div>`;
+    // A gym's leader's team, its levels on the sprites, under the level cap there, heading the rows
+    if (f.kind === 'gym') rows = btLineHTML(t.btFoeTeam, `<span class="cc-btl">${esc(t.btCap(f.cap))}</span>`, `<span class="cc-ugsp">${btGymTeam(f).map(([id, lv]) => `<span class="cc-pic" title="${esc(`${rawName(id)} Lv.${lv}`)}">${spr(id, 30, 26)}<i class="cc-lvb">${lv}</i></span>`).join('')}</span>`) + rows;
+    return `<div class="cc-bt"><div class="cc-bth"><span class="cc-sp">${img ? `<img src="${esc(img)}" width="28" height="28" alt="">` : icon != null ? spr(icon, 32, 28, shiny) : ''}</span><span class="cc-btname"><b>${name}</b><small>${sub}</small></span>${btn}</div>${rows ? `<div class="cc-btg">${rows}</div>` : ''}${body}</div>`;
   }
   // Apply for a team (which: the best, or a gym planner's trained one), waiting for the fight, run or raid under way and
   // for Pokémon out on an expedition, saying why on hover
@@ -8108,29 +8178,33 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     const t = T(), busy = btBusy(f), away = btAwayNote(uids), why = busy ? (f.kind === 'candy' ? t.btRunning : f.kind === 'raid' ? t.btRaidBusy : t.btFighting) : away;
     return `<button type="button" class="cc-radd" data-bt-apply="${esc(f.key)}"${which === 'best' ? '' : ` data-bt-which="${which}"`}${busy || away || btJob ? ' disabled' : ''}${why ? ` title="${esc(why)}"` : ''}>${t.btApply}</button>`;
   }
-  // The gym planner's results below the teams: (c) the best team trained to the level cap, its Pokémon as they would
-  // be, with Apply to put it in to be trained (or that it is the team in place); the catches recommended, each with the
-  // chance of that team with it in, where it is met and how often (as the Pokédex says it) and the wins it adds; each
-  // gift with a choice, its options' chances, the best marked
+  // A gym planner's team trained to the level cap, as a row of its card: its Pokémon as they would be, each marked with
+  // the levels it still needs from where it is now (its name and levels on hover), and Apply to put it in to be
+  // trained, or that it is the team in place; the best team's own Apply serves when that row shows the same team
+  function btTrainedRowHTML(f, r, bestShown) {
+    const t = T(), cap = r.cap, x = r.trained;
+    const pic = (m) => {
+      const was = btMon(m.uid), from = Math.min(cap, +was?.level || cap), up = cap - from;
+      const tip = `${was && was.id !== m.id ? t.btEvolved(rawName(was.id), rawName(m.id)) : rawName(m.id)} Lv.${from}${up ? ` → ${cap}` : ''}`;
+      return `<span class="cc-pic" title="${esc(tip)}">${spr(m.id, 30, 26, !!m.shiny)}${shinyBadge(m)}${rankBadge(rankOf(m))}${up ? `<i class="cc-lvb cc-lvup">+${up}</i>` : ''}</span>`;
+    };
+    const inPlace = !!r.now && r.now.uids.join() === x.uids.join(), dup = bestShown && r.best.uids.join() === x.uids.join();
+    const end = inPlace ? (r.applied ? doneHTML(t.btApplied) : `<span class="cc-btc">${t.btTrainIn}</span>`) : r.trainedNow && !dup ? btApplyHTML(f, x.uids, 'trained') : '';
+    return btLineHTML(esc(t.btTrained(cap)), btScoreHTML(f, x), `<span class="cc-ugsp">${x.mons.filter(Boolean).map(pic).join('')}</span>`, end);
+  }
+  // Below a gym planner's teams: the catches recommended, each as met in the wild, with where and how often (as the
+  // Pokédex says it) and the chance of the trained team with it in, what it adds on hover; each gift with a choice, its
+  // options' chances, the best marked
   function btPlanHTML(f, r) {
     const t = T();
     if (!r.trained) return '';
-    const pics = (ms) => `<span class="cc-ugsp">${ms.filter(Boolean).map((m) => sprRank(m)).join('')}</span>`;
-    const line = (label, x, mid, end = '') => `<span class="cc-btk"><span class="cc-btl">${label}</span>${btScoreHTML(f, x)}</span>${mid}<span class="cc-bte">${end}</span>`;
     const how = (c) => (c.how.k === 'spot' ? spotText(c.how.s) : howMethodText(c.how)) + (c.chance ? ` · ${t.btCatchRate(Math.round(100 * c.chance))}` : '');
-    const need = r.trained.need || [];
-    const inPlace = !!r.now && r.now.uids.join() === r.trained.uids.join();
-    const put = inPlace ? (r.applied ? doneHTML(t.btApplied) : `<span class="cc-btc">${t.btTrainIn}</span>`) : r.trainedNow ? btApplyHTML(f, r.trained.uids, 'trained') : '';
-    let h = `<div class="cc-btg">${line(esc(t.btTrained(r.cap)), r.trained, pics(r.trained.mons), put)}</div>`;
-    h += `<div class="cc-btc">${esc(need.length ? t.btTrainNeed(need.map((x) => `${rawName(x.id)} ${x.from}→${r.cap}`)) : t.btTrainNone)}</div>`;
-    if (r.full) h += `<div class="cc-btc">${t.btFullWin}</div>`;
-    else if (r.catches?.length) {
-      h += `<div class="cc-btc">${t.btCatchHead}</div><div class="cc-btg">${r.catches.map((c) => line(esc(c.mon.id === c.id ? rawName(c.id) : t.btEvolved(rawName(c.id), rawName(c.mon.id))), c,
-        `<span class="cc-btpick">${pics([c.mon])}<span class="cc-btc">${esc(how(c))}</span></span>`, `<b class="cc-okc">${esc(t.btGain(Math.round((100 * c.gain) / Math.max(1, c.n))))}</b>`)).join('')}</div>`;
-    } else h += `<div class="cc-btc">${t.btCatchNone}</div>`;
-    for (const g of r.gifts || []) {
-      h += `<div class="cc-btc">${esc(t.btGiftHead(`${placeName(g.ch)} · ${tr(g.s.name)}`))}</div><div class="cc-btg">${g.options.map((o) => line(esc(o.mon.id === o.id ? rawName(o.id) : t.btEvolved(rawName(o.id), rawName(o.mon.id))), o, pics([o.mon]), o.id === g.best ? `<span class="cc-pill cc-good">${t.btBest}</span>` : '')).join('')}</div>`;
-    }
+    const name = (x) => esc(x.mon.id === x.id ? rawName(x.id) : t.btEvolved(rawName(x.id), rawName(x.mon.id)));
+    const item = (x, sub, tag = '', more = '') => `<span class="cc-pic">${spr(x.id, 30, 26)}</span><span class="cc-btpn"><b>${name(x)}${tag}</b>${sub ? `<small title="${esc(sub)}">${esc(sub)}</small>` : ''}</span>${btScoreHTML(f, x, more)}`;
+    const sec = (head, items) => `<div class="cc-btsec"><div class="cc-btsh">${head}</div><div class="cc-btpk">${items}</div></div>`;
+    let h = '';
+    if (!r.full) h += r.catches?.length ? sec(t.btCatchHead, r.catches.map((c) => item(c, how(c), '', t.btGain(Math.round((100 * c.gain) / Math.max(1, c.n))))).join('')) : `<div class="cc-btc">${t.btCatchNone}</div>`;
+    for (const g of r.gifts || []) h += sec(esc(t.btGiftHead(`${placeName(g.ch)} · ${tr(g.s.name)}`)), g.options.map((o) => item(o, '', o.id === g.best ? `<span class="cc-pill cc-good">${t.btBest}</span>` : '')).join(''));
     return h + (r.cut ? `<div class="cc-btc">${t.btPlanCut}</div>` : '');
   }
   // The Battles page: tabs for the kinds of fight (the game's Event page as one, the Mega Raids as one) and, for legend
