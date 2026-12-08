@@ -313,9 +313,9 @@
       pcCounts: (s, b) => `已发射 ${s} · 进洞 ${b}`, pcTop: '后续好奖品', pcNext: (n) => `后续 ${n} 次进洞`,
       pcAt: (n) => `第 ${n} 次进洞`, pcNoTop: (n) => `后续 ${n} 次进洞内没有`, pcStone: '进化石',
       csPush: '推币机', puLocked: '打败卡洛斯联盟后开放推币机。', puClosed: '在游戏城打开推币机，就能在这里投币。',
-      puNext1: '下一枚', puMid: '落在正中间（返还代币最多）', puPushIt: (n) => `落在${n}后面，推它进奖励口`, puLand: '落点', puExact: (n) => (n ? `精确（已核对 ${n} 枚）` : '精确'), puCal: '校准中：落下一枚就精确', puRough: '不精确',
+      puNext1: '下一枚', puMid: '落在正中间（返还代币最多）', puPushIt: (n) => `落在${n}后面，推它进奖励口`, puLand: '落点', puExact: '精确', puCal: '校准中：落下一枚就精确', puRough: '不精确', puRecover: '重新校准中', puHit: (p, h, n) => `${p}%（${n} 枚里 ${h} 枚）`,
       puReload: '刷新页面后再打开推币机，落点就能算准。', puAll: '累计', puNow: '本次', puBack: (n, c, p) => `投 ${n} 枚 · 返还 ${c} 代币（${p}%）`,
-      puOnce: '按建议投一枚', puAuto: '自动投币', puPrize: '推奖品', puPrizeTip: '台面上有奖品时，硬币落在它后面把它推进奖励口；关掉就一直落在正中间',
+      puOnce: (n) => `按建议投 ${n} 枚`, puAuto: (n) => `自动投币（每轮 ${n} 枚）`, puPrize: '推奖品', puPrizeTip: '台面上有奖品时，硬币落在它后面把它推进奖励口；关掉就一直落在正中间',
       puKeep: '保留代币', puKeepTip: '代币少于这个数就不再投',
       puSoon: '马上投币…', puSync: '投币口的位置没对上：刷新页面后再打开推币机。', puStopped: (why) => `自动投币已停止：${why}`,
       puWhy: { keep: '代币到了保留数', closed: '推币机没打开', hidden: '页面在后台', rules: '还没确认使用须知', lock: '游戏在别的标签页运行',
@@ -324,6 +324,8 @@
       puNext: '接下来的奖品', puNextIn: (n) => `下一件还要投 ${n} 枚`, puTop: '大奖', puNoTop: (n) => `接下来 ${n} 件里没有大奖`,
       puAt: (n, m) => `第 ${n} 件 · 还要投 ${m} 枚`, puIn: (m) => `还要投 ${m} 枚`, puShiny: '异色',
       puGoal: '目标', puGoalSet: '设为目标', puGoalClear: '取消目标', puGoalStop: '拿到后停止自动投币', puGoalNone: '接下来没有这件奖品',
+      puOdds: '算概率', puOddsWait: '等待台面上的投币和奖励落定…', puOddsSync: '需要先对准投币口并跟上台面的随机数。', puOddsRun: (n, m) => `模拟中 ${n}/${m}`, puStale: '台面已变，结果仅供参考',
+      puEstimate: (p, n, cap, secs, paid, back, net) => `限额内推进去的概率约 ${p}%（模拟 ${n} 次，每次最多 ${cap} 枚或 ${secs} 秒）· 平均花 ${paid} 代币，返还 ${back}，净支出 ${net}`, puUnsettled: (n) => `${n} 次未分出结果，不代表最终会输`,
       puGem: (type, tier) => `${type}宝石（${['常见', '少见', '稀有', '传说'][tier] || ''}）`,
       eggNoSave: '尚未读取存档',
       eggInc: '孵化器', eggIncEmpty: '孵化器为空', eggReady: '可孵化',
@@ -408,7 +410,7 @@
         eggs: '根据存档推算孵化器里的蛋、下一颗蛋和下一颗异色蛋。\n「喂靛莓果才异色」是本来不异色、喂了靛莓果（异色率 ×2）就异色的蛋：每颗新蛋用掉一次靛莓果加成，所以等它成为下一颗时喂 1 颗就够。下面的格子里虚线框、带果子的也是。',
         slots: '数字是还要转几次。绿色：你的钱够转到那一次。小奖下面是那一转赢的代币。',
         pachi: '中间的洞有时会留住弹珠并给一件道具。第几颗给什么是定好的，这里列出接下来的奖品。',
-        push: '每投 100 枚，把计量条投满的那一枚会让天上掉下一件奖品。第几件是什么、从哪里掉，都由游戏自己的固定随机数定好，所以「接下来的奖品」能列出之后每一件和还要投多少枚，金色的是大奖：稀有和传说宝石、进化道具。胡地进化石另算：除了投满计量条的那一枚，每投一枚计一次，满 2000 次就从正中间掉下；没拿到会回到展示柜，重新计数。\n奖品先落在推板上，被推下来后一路往前，从前沿掉进奖励口才算拿到。越过隔板起点后就换不了道：在奖励口那一路的「肯定能拿到」，在中间或两边的「拿不到了」，在那之前都「还没定」。\n用游戏自己的推币模型模拟：硬币一直落在正中间，会把推板上的奖品挤到墙边、掉进侧洞，982 件一件没拿到。所以打开「推奖品」时，硬币落在还没定的奖品后面：奖品在奖励口那一路，就落在它正后方；不在，就落在它远离奖励口的那一侧（只推它时偏 18 px，轮流推时偏 10 px），把它往奖励口挤。台面上只有一件时，模拟里 30 件拿到 28 件；有好几件时轮流推，约 7 成能拿到。这期间每枚只返还约两成代币。设了目标就只推目标，否则先推大奖。这一枚怎么弹都落不到那里时，落在能落到的最近处；那样会把奖品往反方向推时，就落在正中间。没有可推的奖品时也落在正中间：落点在正中间左右 7% 以内，每枚约返还 3.5 代币（三分之一），越往两边越少，贴边不到 1 代币。\n「设为目标」：台面上还没定的奖品和接下来的大奖都能设，之后只推这种奖品；游戏记下拿到一件后，自动投币停止，目标取消。\n硬币下落时弹 8 次，往哪边弹由这张台自己的随机数决定。推币机一打开就开始跟着这些随机数，之后每一枚落在哪里都能提前算准；第一枚落下后，投币口的位置也校准到分毫不差。「按建议投一枚」和「自动投币」会先等 1.5–4 秒，再在硬币正好会落在该落位置的那一刻点一下台面。没跟上时（比如脚本加载前已经投过币），改在投币口经过那里时投，落点会偏一些。\n「累计」和「本次」是游戏自己记的投币数和返还的代币。',
+        push: '每投 100 枚，把计量条投满的那一枚会让天上掉下一件奖品。第几件是什么、从哪里掉，都由游戏自己的固定随机数定好，所以「接下来的奖品」能列出之后每一件和还要投多少枚，金色的是大奖：稀有和传说宝石、进化道具。胡地进化石另算：除了投满计量条的那一枚，每投一枚计一次，满 2000 次就从正中间掉下；没拿到会回到展示柜，重新计数。\n奖品先落在推板上，被推下来后一路往前，从前沿掉进奖励口才算拿到。越过隔板起点后就换不了道：在奖励口那一路的「肯定能拿到」，在中间或两边的「拿不到了」，在那之前都「还没定」。\n用游戏自己的推币模型模拟：硬币一直落在正中间，会把推板上的奖品挤到墙边、掉进侧洞，982 件一件没拿到。所以打开「推奖品」时，硬币落在还没定的奖品后面：奖品在奖励口那一路，就落在它正后方；不在，就落在它远离奖励口的那一侧（只推它时偏 18 px，轮流推时偏 10 px），把它往奖励口挤。台面上只有一件时，模拟里 30 件拿到 28 件；有好几件时轮流推，约 7 成能拿到。这期间每枚只返还约两成代币。设了目标就只推目标，否则先推大奖。这一枚怎么弹都落不到那里时，落在能落到的最近处；那样会把奖品往反方向推时，就落在正中间。没有可推的奖品时也落在正中间：落点在正中间左右 7% 以内，每枚约返还 3.5 代币（三分之一），越往两边越少，贴边不到 1 代币。\n「设为目标」：台面上还没定的奖品和接下来的大奖都能设，之后只推这种奖品（台面上有好几件时推最前面那件）；游戏记下拿到一件后，自动投币停止，目标取消。目标在台面上还没定时，「算概率」在本机复制这张台模拟几次（不花代币）：按现在的 ×N 一直推它，看限额内推进奖励口的比例，以及平均花掉、返还多少代币。模拟次数少，结果只是大概；到限额还没定的不算拿到。\n硬币下落时弹 8 次，往哪边弹由这张台自己的随机数决定。推币机一打开就开始跟着这些随机数，之后每一枚落在哪里都能提前算准；第一枚落下后，投币口的位置也校准到分毫不差。「按建议投」和「自动投币」按游戏的 ×N 一轮投 N 枚：每轮先等 1.5–4 秒，再逐枚在硬币正好会落在该落位置的那一刻点一下台面，每枚之前都看一下保留代币。没跟上时（比如脚本加载前已经投过币），改在投币口经过那里时投，落点会偏一些。\n「落点」后面的百分比和条：最近 20 枚能核对的落点里，和算出来的完全一样的占多少；绿色 90% 以上，黄色 60% 以上，红色更低。连续 3 枚对不上就是跟丢了：之后用接下来的落点自动找回（「重新校准中」），连续两枚都对上就回到「精确」，不用刷新。投币口的位置也丢了时（「不精确」），才要刷新页面后再打开推币机。\n「累计」和「本次」是游戏自己记的投币数和返还的代币。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。每个栏位只知道下一条通道（再下一条要等出发时随机抽）。',
         ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。只试能力值前 10 和「能力×属性」前 10 的宝可梦：同种里等级和各项能力都不比另一只强的不试，按属性挑的不到最强者六成能力的也不试。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均：层数和晶洞数都是估计（同一天固定几次模拟的平均）。\n出发层：在你开放的出发层里，选平均拿到传说和 Mega 晶洞最多的；相差不到 0.05 个时，选晶洞总价值（按开出的宝石算）高的。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
         battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍（都打不过就不列）。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「开荒」列出剧情里接下来的三关：道馆、联盟成员，以及没有道馆的章节的首领；打到联盟后，固定列出联盟的全部关卡，直到打通联盟。卡片分两段：「现在的等级」是当前和最佳队伍现在的胜率；「练到 Lv.N」是练到等级上限（能进化就进化）后的胜率，「当前」是当前队伍练上去，「最佳」是练上去最好的队伍：胜率一样时先选练到上限后能力值高的（刚抓的高等级宝可梦不会因为少练几级就顶掉练好的主力），再选要练的少的；当前队伍练上去赢得更多时就是它。头像上的「+数字」是还要练几级，这支队伍也能「应用」换上去练；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。胜率按整章算：从章节开头打到馆主或首领（联盟从第一位打起），路上的野生宝可梦和训练家都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。等级上限是游戏在这一章时的上限。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔。「超级」标签里是本周传说超级团体战，和已到达章节的超级团体战（附出现时间；没在进行的，按它下次出现的时间模拟）；队列去打章节团体战前也会这样模拟，最佳队伍的胜率低于这里设的「团体战最低胜率」就不去。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
@@ -569,9 +571,9 @@
       pcCounts: (s, b) => `${s} shots · ${b} kept`, pcTop: 'Good items from the middle hole', pcNext: (n) => `The hole's next ${n} items`,
       pcAt: (n) => `${ordinal(n)} ball it keeps`, pcNoTop: (n) => `none in the next ${n} balls it keeps`, pcStone: 'Evolution stone',
       csPush: 'Coin Pusher', puLocked: 'The Coin Pusher opens once you beat the Kalos League.', puClosed: 'Open the Coin Pusher in the Game Corner to drop from here.',
-      puNext1: 'Next medal', puMid: 'lands in the middle (most coins back)', puPushIt: (n) => `lands behind ${n}, pushing it to a paying bin`, puLand: 'Landing', puExact: (n) => (n ? `exact (${n} checked)` : 'exact'), puCal: 'calibrating: exact once a medal lands', puRough: 'not exact',
+      puNext1: 'Next medal', puMid: 'lands in the middle (most coins back)', puPushIt: (n) => `lands behind ${n}, pushing it to a paying bin`, puLand: 'Landing', puExact: 'exact', puCal: 'calibrating: exact once a medal lands', puRough: 'not exact', puRecover: 'recalibrating', puHit: (p, h, n) => `${p}% (${h} of ${n})`,
       puReload: 'Reload the page, then open the Coin Pusher, to make it exact.', puAll: 'All time', puNow: 'This session', puBack: (n, c, p) => `${n} dropped · ${c} coins back (${p}%)`,
-      puOnce: 'Drop one as advised', puAuto: 'Auto drop', puPrize: 'Push prizes', puPrizeTip: 'With a prize on the table, medals land behind it to push it into a paying bin; off, they always land in the middle',
+      puOnce: (n) => `Drop ${n} as advised`, puAuto: (n) => `Auto drop (${n} per round)`, puPrize: 'Push prizes', puPrizeTip: 'With a prize on the table, medals land behind it to push it into a paying bin; off, they always land in the middle',
       puKeep: 'Keep coins', puKeepTip: 'No drop that would take your coins below this',
       puSoon: 'Dropping…', puSync: 'The launcher position is out of sync: reload the page, then open the Coin Pusher.', puStopped: (why) => `Auto drop stopped: ${why}`,
       puWhy: { keep: 'coins down to what you keep', closed: 'the Coin Pusher is not open', hidden: 'the page is in the background', rules: 'the rules are not acknowledged yet', lock: 'the game runs in another tab',
@@ -580,6 +582,8 @@
       puNext: 'Prizes to come', puNextIn: (n) => `next in ${n} medals`, puTop: 'Jackpots', puNoTop: (n) => `none in the next ${n}`,
       puAt: (n, m) => `${ordinal(n)} · in ${m} medals`, puIn: (m) => `in ${m} medals`, puShiny: 'shiny',
       puGoal: 'Goal', puGoalSet: 'Set as goal', puGoalClear: 'Clear goal', puGoalStop: 'Auto drop stops once it is won', puGoalNone: 'Not among the prizes to come',
+      puOdds: 'Work out odds', puOddsWait: 'Waiting for falling medals and bonuses to land…', puOddsSync: 'The launcher and table draws must be in sync first.', puOddsRun: (n, m) => `Simulating ${n}/${m}`, puStale: 'The table has changed; this estimate is out of date',
+      puEstimate: (p, n, cap, secs, paid, back, net) => `About ${p}% won within the limit (${n} runs, up to ${cap} medals or ${secs} s each) · mean ${paid} coins spent, ${back} back, ${net} net cost`, puUnsettled: (n) => `${n} unresolved, not necessarily lost`,
       puGem: (type, tier) => `${['Common', 'Uncommon', 'Rare', 'Legendary'][tier] || ''} ${type} Gem`,
       eggNoSave: 'No save yet',
       eggInc: 'Incubator', eggIncEmpty: 'Incubator is empty', eggReady: 'Ready',
@@ -664,7 +668,7 @@
         eggs: 'The eggs in the incubator, the next egg and the next shiny egg, worked out from your save.\nShiny with a Belue Berry is an egg that is not shiny as things stand but would be with a Belue Berry fed (shiny rate ×2). Each new egg uses up one Belue charge, so one berry fed once it is the next egg is enough. In the grid, such eggs have a dashed frame and the berry.',
         slots: 'Numbers are spins to go. Green: your money lasts that long. Under the small win: the coins that spin pays.',
         pachi: 'The middle hole sometimes keeps a ball and gives an item. What each kept ball gives is fixed, so the next prizes are listed here.',
-        push: 'Every 100 medals, the one that fills the gauge brings a prize down from the sky. Which prize comes and where it falls is set ahead by the game\'s own fixed random numbers, so Prizes to come lists each next one and the medals until it; the gold ones are jackpots: rare and legendary gems and evolution items. Alakazite counts apart: every medal counts once, except one that fills the gauge, and at 2,000 it falls from the middle; lost, it goes back to its case and the count starts over.\nA prize lands on the plate, is pushed off it, then moves forward until it drops off the front: into a paying bin, it is won. Past the start of the fences it cannot change lanes, so one in a paying lane is Sure to be won, one in the middle or at a side is Lost, and before that it is Not settled yet.\nIn runs of the game\'s own pusher model, medals that always land in the middle crowd the prizes on the plate to a wall and into a side hole: none of 982 was won. So with Push prizes on, medals land behind a prize not settled yet: straight behind it in a paying lane, else to its side away from the lane (18 px when it is pushed alone, 10 px in turn), crowding it toward the lane. With one prize on the table, 28 of 30 were won; with several, pushed in turn, about 7 in 10. Meanwhile medals bring back only about a fifth of their cost. With a goal, only the goal is pushed; else jackpots first. When no bounces can bring a medal there, it lands as close as one can, or in the middle if that would push the prize the wrong way. With no prize to push, medals land in the middle too: hundreds landing within 7% of it brought back about 3.5 coins each, a third of their cost; further out it falls, to under 1 coin by the walls.\nSet as goal, on a prize on the table not settled yet or a jackpot to come: only that prize is pushed from then on, and once the game counts one won, Auto drop stops and the goal is cleared.\nA dropped medal bounces 8 times, each way set by the table\'s own random numbers. Followed from when the pusher opens, they tell exactly where each medal will land; once the first medal lands, the launcher\'s position is exact too. "Drop one as advised" and "Auto drop" wait 1.5–4 s, then tap the table on the frame whose medal lands on its spot. Without them (medals dropped before the script loaded, say) the tap goes as the launcher passes that spot, and the landing strays a little.\n"All time" and "This session" are the game\'s own count of medals dropped and coins won.',
+        push: 'Every 100 medals, the one that fills the gauge brings a prize down from the sky. Which prize comes and where it falls is set ahead by the game\'s own fixed random numbers, so Prizes to come lists each next one and the medals until it; the gold ones are jackpots: rare and legendary gems and evolution items. Alakazite counts apart: every medal counts once, except one that fills the gauge, and at 2,000 it falls from the middle; lost, it goes back to its case and the count starts over.\nA prize lands on the plate, is pushed off it, then moves forward until it drops off the front: into a paying bin, it is won. Past the start of the fences it cannot change lanes, so one in a paying lane is Sure to be won, one in the middle or at a side is Lost, and before that it is Not settled yet.\nIn runs of the game\'s own pusher model, medals that always land in the middle crowd the prizes on the plate to a wall and into a side hole: none of 982 was won. So with Push prizes on, medals land behind a prize not settled yet: straight behind it in a paying lane, else to its side away from the lane (18 px when it is pushed alone, 10 px in turn), crowding it toward the lane. With one prize on the table, 28 of 30 were won; with several, pushed in turn, about 7 in 10. Meanwhile medals bring back only about a fifth of their cost. With a goal, only the goal is pushed; else jackpots first. When no bounces can bring a medal there, it lands as close as one can, or in the middle if that would push the prize the wrong way. With no prize to push, medals land in the middle too: hundreds landing within 7% of it brought back about 3.5 coins each, a third of their cost; further out it falls, to under 1 coin by the walls.\nSet as goal, on a prize on the table not settled yet or a jackpot to come: only that prize is pushed from then on (the frontmost, with several on the table), and once the game counts one won, Auto drop stops and the goal is cleared. While the goal is on the table and not settled yet, Work out odds plays a copy of the table a few times on your device, spending no coins: pushing it at the current ×N, the share of runs that bring it to a paying bin within the limit, and the coins spent and back on average. With so few runs it is a rough figure; a run not settled at the limit does not count as won.\nA dropped medal bounces 8 times, each way set by the table\'s own random numbers. Followed from when the pusher opens, they tell exactly where each medal will land; once the first medal lands, the launcher\'s position is exact too. "Drop N as advised" and "Auto drop" go in rounds of the game\'s ×N: each round waits 1.5–4 s, then taps the table for each medal on the frame whose medal lands on its spot, checking the coins you keep before each. Without the draws (medals dropped before the script loaded, say) the tap goes as the launcher passes that spot, and the landing strays a little.\nThe share after Landing, with its bar: of the last 20 landings that could be checked, how many fell exactly where worked out; green from 90%, yellow from 60%, red below. Three misses in a row lose the draws: the next landings find them again on their own ("recalibrating"), and two fits in a row make it exact again, with no reload. Only when the launcher\'s position is lost too ("not exact") reload the page, then open the Coin Pusher.\n"All time" and "This session" are the game\'s own count of medals dropped and coins won.',
         ugToday: 'Expeditions refill at midnight Paris time, and each Pokémon can go once a day. Each bay only knows its next tunnel (the one after is drawn when it leaves).',
         ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. It tries only the 10 strongest by stats and the 10 strongest by stats and types, leaving out any that another of its kind matches or beats in level and every stat, and, of those picked for their types, any under 60% of the strongest’s stats. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known: floors and geode counts are averages (estimates over the same few simulated runs all day).\nStart floor: of those you have opened, the one bringing the most legendary and Mega geodes on average; within 0.05 of as many, the one whose geodes are worth more (by the gems they open into).\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nRuns simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
         battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC (none when no team wins).\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nNext gyms lists the next three fights of the story: gyms, League members and the bosses of chapters with no gym. Once you reach a League, it lists all of the League’s fights until you beat it. Its card has two parts: Levels now, the current and best teams as they are; and Trained to Lv.N, the chances at the level cap (evolved where the game would). There Current is your current team once trained, and Best the best team trained, taking, of teams that do as well, the one with the higher stats at the cap (so a fresh catch of a higher level never pushes out a stronger Pokémon you have raised just by needing fewer levels), then the one needing the least training; your current team is the best when it wins more. Each sprite is marked with the levels it still needs (+N); Apply puts that team in too, to train it. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A chance covers the whole chapter: from its start to the leader or boss (a League from its first member), winning every wild battle and trainer on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start. The level cap is the game’s while you are in that chapter.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower. The Mega tab holds the week’s Legendary Mega Raid and the Mega Raids of the chapters reached, with when each is up; one not up now is simulated as at its next hour. The queue simulates a chapter’s raid the same way before it goes in, and skips it when its best team wins less often than the Mega Raid min. win rate set there. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
@@ -3903,6 +3907,8 @@
   }
   const pushPeriod = (qty) => (qty >= 100 ? 1.6 : 3.2);
   function pushQty() { const m = /×\s*(\d+)/.exec(pushEl('.cs-uqty')?.textContent || ''); return m ? +m[1] : 10; }
+  const PUSH_SPACING = { 1: 0.26, 5: 0.20, 10: 0.14, 50: 0.07, 100: 0.035 };
+  const pushSpacing = (qty) => PUSH_SPACING[qty];
   // The launcher's phase: the time it has swept since the table's first frame, at the speed of each stretch. The
   // save's table, read while there is no live one, is where the next one starts.
   let pushClock = null, pushBase = null, pushRng = null, pushRaf = 0;
@@ -3910,7 +3916,7 @@
     let tb = null;
     try { tb = NS.Screens?.casino?.pushT?.() || null; } catch {}
     if (!tb) {
-      pushClock = null; pushRng = null;
+      pushClock = null; pushRng = null; pushTap = null; pushOther = null; pushMarks = null; pushLands = null;
       try { const s = NS.Game.S.casino?.push?.tb; pushBase = { had: !!s, t: +s?.t || 0, gg: +s?.gg || 0 }; } catch { pushBase = null; }
       return;
     }
@@ -3929,6 +3935,7 @@
   function pushClick(e) {
     try {
       pushWake();
+      if (e.target?.closest?.('#screen-casino .cs-ulaunch, #screen-casino .cs-uauto')) pushOtherInput();
       if (!e.target?.closest?.('#screen-casino .cs-uqty')) return;
       pushSync();
       const c = pushClock;
@@ -3949,80 +3956,243 @@
   // Where the next medal from x0 lands, while the draws are followed
   const pushLandAt = (P, x0) => pushPath(P, x0, (i) => pushDraw(pushRng, i), pushRng.gauge, pushRng.need).x;
   const pushExact = (tb) => !!(pushRng && pushRng.ok && pushRng.tb === tb);
-  // The draws a table made the same way took: its next one, found among the seed's first. Drops before this first look
-  // (the gauge moved from the save's) leave the count unknown.
+  // Keep enough consumed draws to rewind around a landing, even with other medals still in flight.
+  // The working set slides with the game; a long session never replays the seed from index zero.
+  const PUSH_HISTORY = 2048, PUSH_FLIGHT = 760;
+  function pushAt(s, k) {
+    const tape = s.tape, i = k - tape.start;
+    while (tape.draws.length <= i) tape.draws.push(tape.gen());
+    return tape.draws[i];
+  }
+  // The absolute tape is independent of the prediction cursor. Discard old history in batches
+  // rather than shifting thousands of draw values for every medal on a long-running table.
+  function pushSeek(s, k) {
+    if (k > s.k) pushDraw(s, k - s.k - 1);
+    const used = s.buf.splice(0, k - s.k);
+    s.ahead = Math.max(s.ahead, k); s.k = k;
+    const trim = k - PUSH_HISTORY - s.tape.start;
+    if (trim >= 256) { pushAt(s, k - 1); s.tape.draws.splice(0, trim); s.tape.start += trim; }
+    return used;
+  }
+  function pushLose(s) {
+    s.ok = false; s.witness = null; s.checks.length = 0;
+    s.recover = !!(s.gen && pushClock?.tb === s.tb && !pushClock.lost);
+  }
+  function pushGap(s, frame) {
+    pushLose(s); s.log.length = 0; s.pend.length = 0; s.ignoreUntil = frame + PUSH_FLIGHT;
+  }
   function pushRngStart(tb) {
-    pushRng = { tb, ok: false };
+    const seen = new WeakSet(tb.coins);
+    for (const o of tb.air) seen.add(o);
+    const s = pushRng = { tb, ok: false, recover: false, gauge: tb.gauge, need: tb.need, t: tb.t, pend: [], seen,
+      checks: [], log: [], shower: 0, rains: 0, rainGuardUntil: -Infinity, drops: 0, lastDrop: -Infinity, lastSky: tb.t,
+      mc: NS.Game.S.casino?.push?.mc || 0, fixed: false, miss: 0, fits: 0, prev: pushRiders(tb) };
     const CP = pushCP(), base = pushBase;
-    if (!CP || !base || !Number.isFinite(tb.seed) || (base.had ? base.gg : 0) !== tb.gauge) return;
-    const next = CP.create(base.had ? { FILL: 0 } : {}, tb.seed).rand(), gen = CP.rng(tb.seed);
+    if (!CP || !base || !Number.isFinite(tb.seed)) return;
+    const next = CP.create(base.had ? { FILL: 0 } : {}, tb.seed).rand(), gen = CP.rng(tb.seed), past = [];
     for (let k = 0; k < 4096; k++) {
-      if (gen() !== next) continue;
-      const seen = new WeakSet();
-      for (const o of tb.air) seen.add(o);
-      pushRng = { tb, ok: true, gen, buf: [next], k, gauge: tb.gauge, need: tb.need, t: tb.t, pend: [], seen, shower: 0, fixed: false, miss: 0, fits: 0, prev: pushRiders(tb) };
+      const v = gen();
+      if (v !== next) { past.push(v); continue; }
+      past.push(next);
+      Object.assign(s, { tape: { gen, draws: past, start: 0 }, gen: () => pushAt(s, s.ahead++), ahead: k + 1,
+        buf: [next], k, ok: (base.had ? base.gg : 0) === tb.gauge });
+      if (!s.ok) pushLose(s);
       return;
     }
   }
   const pushRiders = (tb) => ({ t: tb.t, yp: tb.yp, wall: tb.wallUntil, air: tb.air.map((o) => ({ ...o })) });
-  // Each frame the pusher shows: a drop (one a frame at most) replayed, each landing checked, a shower's coins counted
-  function pushFollow(tb) {
-    const s = pushRng, P = tb.P;
+  // es() calls path before land/sky/rain, then the game steps the table. Path includes the sky,
+  // wall and rain rolls. Fixed sky loot, the mega counter and refilling the Auto queue draw nothing
+  // from this stream; rain() alone takes another two draws per coin, on the frame it appears.
+  function pushFollow(tb, stamp) {
+    const s = pushRng, P = tb.P, frame = Number.isFinite(stamp) ? stamp : tb.t * 1000;
+    if (pushClock?.lost && (s.ok || s.recover)) pushLose(s);
+    if (s.frame === undefined && !s.ok) s.ignoreUntil = frame + PUSH_FLIGHT;
+    // An observed drop which was already due on the previous game frame cannot own a new
+    // coordinate now. It may have left the field before we saw it. Check both possible RAF orders.
+    const age = (d, late) => Number.isFinite(stamp) ? (late ? s.frame - d.before : frame - d.at) : (tb.t - d.t) * 1000;
+    const wasDue = (d) => Number.isFinite(stamp) ? s.frame - d.at >= PUSH_FLIGHT && s.olderFrame - d.before >= PUSH_FLIGHT : (s.t - d.t) * 1000 >= PUSH_FLIGHT;
+    while (s.pend.length && wasDue(s.pend[0])) s.pend.shift();
     if (tb.gauge !== s.gauge) {
-      const r = pushPath(P, P.W / 2, (i) => pushDraw(s, i), s.gauge, s.need);
-      if (r.gauge !== tb.gauge) { s.ok = false; return; }
-      s.pend.push({ t: s.t, draws: s.buf.splice(0, r.n), gauge: s.gauge, need: s.need });
-      s.k += r.n; s.gauge = r.gauge;
-      if (r.rain) { s.shower += r.rain; for (const o of tb.coins) s.seen.add(o); }
+      const d = { t: s.t, at: frame, before: s.frame, k: s.k, gauge: s.gauge, need: s.need,
+        rains: s.rains, id: ++s.drops, u: pushClock && !pushClock.lost ? pushPhase(pushClock, s.t) : NaN };
+      pushSawTap(tb, s.t);
+      s.lastDrop = s.t;
+      const mc = NS.Game.S.casino?.push?.mc || 0;
+      if (tb.gauge < s.gauge || (s.mc && !mc)) s.lastSky = s.t;
+      s.mc = mc;
+      if (!s.gen && tb.gauge !== s.gauge + 1 && !(tb.gauge === 0 && s.gauge + 1 >= (s.need || P.SKY.every))) {
+        pushGap(s, frame);
+      } else if (s.gen) {
+        const r = pushPath(P, P.W / 2, (i) => pushDraw(s, i), s.gauge, s.need);
+        d.draws = pushSeek(s, s.k + r.n);
+        if (r.gauge !== tb.gauge) {
+          // Missed launches: neither their clock phases nor the ownership of their medals are known.
+          pushGap(s, frame);
+        } else {
+          s.pend.push(d); s.log.push(d); if (s.log.length > 80) s.log.shift();
+          if (s.ok) s.shower += r.rain;
+        }
+      } else s.pend.push(d);
+      s.gauge = tb.gauge;
     }
     s.need = tb.need;
-    const fresh = tb.air.filter((o) => !s.seen.has(o));
-    for (const o of fresh) {
+    const air = [], field = [];
+    let newRider = false;
+    for (const o of tb.air) if (!s.seen.has(o)) {
       s.seen.add(o);
-      if (o.k !== 'c') continue;
-      const d = s.pend.shift();
-      // Landed with nothing else new (a prize from the sky lands with its medal), it can be replayed
-      if (d && fresh.length === 1) pushCheck(d, o, tb);
-      if (!s.ok) return;
+      if (o.k === 'c') air.push(o); else newRider = true;
     }
-    if (s.shower > 0) for (const o of tb.coins) {
-      if (s.seen.has(o)) continue;
+    for (const o of tb.coins) if (!s.seen.has(o)) {
       s.seen.add(o);
-      if (o.k === 'c') { pushDraw(s, 1); s.buf.splice(0, 2); s.k += 2; s.shower--; }
+      if (o.k === 'c') field.push(o);
     }
-    s.prev = pushRiders(tb);
-    s.t = tb.t;
+    // A medal pushed off the plate on its first frame is in the coins already. Rain goes straight into the coins
+    // before the step moves riders there; riders keep their identity. The page's frame order can put this watcher on
+    // either side of the game's: when the two possible game times disagree on what is due during a shower, no medal
+    // is credited.
+    let direct = 0, ambiguous = false;
+    if (field.length && s.pend.length) {
+      const due = (late) => {
+        let n = 0;
+        for (const d of s.pend) {
+          if (!(age(d, late) + 1e-6 >= PUSH_FLIGHT)) break;
+          n++;
+        }
+        return Math.min(field.length, Math.max(0, n - air.length));
+      };
+      const a = due(false), b = due(true);
+      // Rain is added first, so the last direct new coin is the (single) due medal.
+      if (a !== b && (!s.ok || s.shower || tb.t <= s.rainGuardUntil)) ambiguous = true;
+      else direct = Math.max(a, b);
+    }
+    if (ambiguous || s.pend.length > 64) {
+      pushGap(s, frame);
+    } else {
+      const n = air.length + direct;
+      for (let i = 0; i < n; i++) {
+        const d = s.pend[0];
+        if (!d || frame <= s.ignoreUntil) break;
+        if (!(age(d, false) + 1e-6 >= PUSH_FLIGHT || age(d, true) + 1e-6 >= PUSH_FLIGHT)) break;
+        s.pend.shift();
+        // Several arrivals in one frame don't identify the source of each observed coordinate.
+        if (n !== 1) { s.witness = null; continue; }
+        const o = air[0] || field[field.length - 1];
+        // Field physics includes the whole pile. Its position is observable, but the riders-only
+        // replay can't verify it. A simultaneous new sky rider also changes the collision order.
+        if (air.length && !newRider && Number.isFinite(d.u)) pushCheck(d, o, tb);
+        else s.witness = null;
+      }
+      const rain = field.length - direct;
+      if (rain && s.gen) {
+        s.rains += rain; s.shower = Math.max(0, s.shower - rain);
+        pushSeek(s, s.k + 2 * rain);
+      }
+    }
+    s.prev = pushRiders(tb); s.t = tb.t; s.olderFrame = s.frame; s.frame = frame;
+    if (s.recover && s.checks.length) pushRecover(s);
   }
-  // Where a medal landing at p is a frame of n steps on: the model's step on a stand-in table holding the riders of
-  // the frame before alone
-  function pushRide(prev, p, n, P) {
-    const CP = pushCP(), tb = CP.create({ FILL: 0 }, 1), m = { x: p.x, y: p.y, k: 'c', r: P.R };
-    Object.assign(tb, { P, t: prev.t, yp: prev.yp, wallUntil: prev.wall, coins: [], out: [], air: [...prev.air.map((o) => ({ ...o })), m] });
-    for (let i = 0; i < n; i++) CP.step(tb);
-    return m.x;
+  // Replay only an observed air medal: it was still on the plate, so field coins could not have
+  // nudged it. Reuse one stand-in for every candidate for this observation. With no other riders
+  // its x cannot change at all. Never advance the live table or its private generator.
+  function pushFits(s, obs, k, dv) {
+    const { d, prev, n, x } = obs, P = s.tb.P;
+    const u = ((d.u + dv) % 1 + 1) % 1;
+    const p = pushPath(P, pushAimAt(P, u), s.ok && d.draws ? (i) => d.draws[i] : (i) => pushAt(s, k + i), d.gauge, d.need);
+    if (n && (prev.air.length || s.ok)) {
+      const cp = pushCP(), ride = obs.ride ||= cp.create({ FILL: 0 }, 1);
+      const m = { x: p.x, y: p.y, k: 'c', r: P.R };
+      Object.assign(ride, { P, t: prev.t, yp: prev.yp, wallUntil: prev.wall, air: [...prev.air.map((o) => ({ ...o })), m] });
+      ride.coins.length = 0; ride.out.length = 0;
+      for (let i = 0; i < n; i++) cp.step(ride);
+      if (!ride.air.includes(m)) return null;
+      p.x = m.x;
+    }
+    return Math.abs(p.x - x) < 1e-6 ? p : null;
   }
-  // A landing, replayed: from where the clock puts the launcher when it dropped, it has to end where it is. Till the
-  // first fits, the launcher started on one of the first steps of the table's first frame: the one start that fits
-  // sets it. Three running that fit nothing end the sync.
+  function pushFixPhase(s, dv) {
+    pushClock.acc += dv; s.fixed = true;
+    for (const d of s.pend) d.u += dv;
+  }
+  const pushPhases = (s) => s.fixed ? [0] : [-1, 0, 1, 2, 3, 4].map((j) => (0.5 - j) * s.tb.P.DT * pushClock.rate0);
   function pushCheck(d, o, tb) {
-    const s = pushRng, c = pushClock, P = tb.P;
-    if (!c || c.lost || c.tb !== tb) return;
-    const n = Math.round((tb.t - s.prev.t) / P.DT), u = pushPhase(c, d.t);
-    const fits = (dv) => Math.abs(pushRide(s.prev, pushPath(P, pushAimAt(P, (((u + dv) % 1) + 1) % 1), (i) => d.draws[i], d.gauge, d.need), n, P) - o.x) < 1e-6;
-    const ok = s.fixed ? (fits(0) ? [0] : []) : [-1, 0, 1, 2, 3, 4].map((k) => (0.5 - k) * P.DT * c.rate0).filter(fits);
-    if (!ok.length) { if (++s.miss >= 3) s.ok = false; return; }
+    const s = pushRng, n = Math.round((tb.t - s.prev.t) / tb.P.DT);
+    if ((!s.ok && !s.recover) || n < 0 || n > 8 || !Number.isFinite(o.x)) return;
+    const obs = { d, x: o.x, prev: s.prev, n };
+    if (s.recover) {
+      if (s.checks.length >= 12) { s.checks.length = 0; s.witness = null; }
+      s.checks.push(obs);
+      return;
+    }
+    const ok = pushPhases(s).filter((dv) => pushFits(s, obs, d.k, dv));
+    pushMark(tb, ok.length > 0);
+    if (!ok.length) { if (++s.miss >= 3) pushLose(s); return; }
     s.miss = 0;
-    if (ok.length > 1) return;
-    c.acc += ok[0]; s.fixed = true; s.fits++;
+    if (ok.length === 1) { pushFixPhase(s, ok[0]); s.fits++; }
+  }
+  // Rebuild from the second witness through every later drop, those still in flight included. A path's length varies
+  // with a sky or rain roll, and each shower seen on the field took two draws after that frame's launch. The game's
+  // own generator is at the far end of the rolling buffer already.
+  function pushRelock(s, d, k, dv) {
+    const drops = s.log.filter((p) => p.id >= d.id);
+    if (drops[0] !== d || drops.length !== s.drops - d.id + 1 || k < s.tape.start) return false;
+    let rains = d.rains, shower = 0;
+    for (const p of drops) {
+      k += 2 * (p.rains - rains); shower = Math.max(0, shower - (p.rains - rains));
+      p.k = k; p.draws = null; rains = p.rains;
+      const r = pushPath(s.tb.P, s.tb.P.W / 2, (i) => pushAt(s, k + i), p.gauge, p.need);
+      k += r.n; shower += r.rain;
+    }
+    s.buf.length = 0; s.ahead = s.k = k + 2 * (s.rains - rains);
+    s.shower = Math.max(0, shower - (s.rains - rains)); s.rainGuardUntil = s.tb.t + 3.6;
+    s.ok = true; s.recover = false; s.miss = 0; s.fits += 2;
+    s.checks.length = 0; s.witness = null; pushFixPhase(s, dv);
+    pushLands = null;
+    return true;
+  }
+  // Search for the first observation in small slices a frame; the second tests only the starts the first one's
+  // matches imply, never a fresh window. Relocked only when exactly one candidate fits both.
+  function pushRecover(s) {
+    const now = () => globalThis.performance?.now() ?? Date.now(), until = now() + 3;
+    for (let work = 0; s.checks.length && work < 64 && now() <= until; work++) {
+      const o = s.checks[0], d = o.d;
+      if (!o.hits) {
+        const w = s.witness;
+        o.proofs = w?.d.id === d.id - 1 ? w.hits : null;
+        o.rainGap = w ? 2 * (d.rains - w.d.rains) : 0;
+        o.hits = []; o.phases = pushPhases(s); o.j = 0;
+        o.start = Math.max(s.tape.start, d.k - 50); o.end = d.k + 300;
+      }
+      let k, dv;
+      if (o.proofs && o.j < o.proofs.length) {
+        const p = o.proofs[o.j++]; k = p.next + o.rainGap; dv = p.dv;
+      } else if (!o.proofs && o.start + Math.floor(o.j / o.phases.length) <= o.end) {
+        k = o.start + Math.floor(o.j / o.phases.length); dv = o.phases[o.j++ % o.phases.length];
+      } else {
+        if (o.proofs && o.hits.length === 1 && pushRelock(s, d, o.hits[0].k, o.hits[0].dv)) return;
+        if (o.proofs && !o.hits.length) { o.proofs = null; o.j = 0; continue; }
+        s.witness = o.hits.length ? { d, hits: o.hits } : null;
+        s.checks.shift(); continue;
+      }
+      if (k < s.tape.start) continue;
+      const p = pushFits(s, o, k, dv);
+      if (p) o.hits.push({ k, dv, next: k + p.n });
+    }
   }
   // Every frame while the Game Corner is open (a click or the tick starts it): the table's start, then what it draws
-  function pushWatch() {
+  function pushWatch(stamp) {
     pushRaf = 0;
     if (NS?.App?.current !== 'casino') return;
     try {
       pushSync();
-      if (pushRng?.ok && pushTable() === pushRng.tb) pushFollow(pushRng.tb);
-    } catch { if (pushRng) pushRng.ok = false; }
+      if (pushRng && pushTable() === pushRng.tb) pushFollow(pushRng.tb, stamp);
+    } catch {
+      const s = pushRng;
+      if (s) {
+        pushGap(s, Number.isFinite(stamp) ? stamp : s.tb.t * 1000);
+        s.t = s.tb.t; s.gauge = s.tb.gauge; s.need = s.tb.need;
+      }
+    }
     pushRaf = requestAnimationFrame(pushWatch);
   }
   function pushWake() { if (!pushRaf && NS) pushRaf = requestAnimationFrame(pushWatch); }
@@ -4038,8 +4208,8 @@
   // behind the next in turn: in 8 runs of 1200 drops, 59 of the 85 settled were won with 18 px alone and 10 px in turn
   // (58 of 87 with 10 px always, 49 of 81 with 18 px; in 4 runs always pushing the frontmost, 14 of 39), coins back
   // falling from a third to 23%.
-  // Drops: after the usual 1.5–4 s, a tap on the table on the frame its medal lands on the spot pushWant picks, or after
-  // a whole sweep as close as it came (while the draws are followed; else the frame the launcher is over it)
+  // Each ×N round waits 1.5–4 s. Within it each medal waits only for the game's launch cooldown and its own aimed
+  // frame; if a whole sweep misses the spot, the closest observed landing will do.
   const PUSH_BAND = 23, PUSH_NUDGE = 18, PUSH_NUDGE_TURNS = 10;
   // The paying lanes' middles, from the table's bins
   function pushLanes(P) {
@@ -4048,22 +4218,24 @@
     for (const b of Array.isArray(P.BINS) ? P.BINS : []) { if (b.k !== 'lost') out.push(at + b.w / 2); at += b.w; }
     return out;
   }
-  // The prizes medals push: the goal's, else the jackpots, else every one not past the fences yet, frontmost first; each
-  // drop goes behind the next in turn (pushTurn counts the drops). Where that medal lands, the middle with none (or
-  // with prizes off).
+  // Push the foremost matching goal alone, else rotate through jackpots, else all unsettled prizes.
+  // With none, or prize steering off, aim for the middle.
   let pushTurn = 0;
-  function pushSteer(tb) {
-    const P = tb.P, mid = P.W / 2, lanes = pushLanes(P);
-    if (!pushPrize || !lanes.length) return { x: mid, o: null, all: [] };
-    const fence = pushFenceY(P);
-    let all = [], rank = 3;
-    for (const it of tb.coins.concat(tb.air)) {
-      if (it.k !== 'it' || !(it.y < fence)) continue;
-      const p = pushPrizeFrom(it.item, it.g), r = pushGoal && pushKey(p) === pushGoal ? 0 : pushTop(p) ? 1 : 2;
-      if (r < rank) { all = [it]; rank = r; } else if (r === rank) all.push(it);
+  function pushSteer(tb, target = null, lanes = pushLanes(tb.P)) {
+    const P = tb.P, mid = P.W / 2;
+    if ((!target && !pushPrize) || !lanes.length) return { x: mid, o: null, all: [] };
+    let all = target ? [target] : [], rank = 3;
+    if (!target) {
+      const fence = pushFenceY(P);
+      for (const it of tb.coins.concat(tb.air)) {
+        if (it.k !== 'it' || !(it.y < fence)) continue;
+        const p = pushPrizeFrom(it.item, it.g), r = pushGoal && pushKey(p) === pushGoal ? 0 : pushTop(p) ? 1 : 2;
+        if (r < rank) { all = [it]; rank = r; } else if (r === rank) all.push(it);
+      }
+      all.sort((a, b) => b.y - a.y);
+      if (rank === 0) all.length = 1;
     }
     if (!all.length) return { x: mid, o: null, all };
-    all.sort((a, b) => b.y - a.y);
     const o = all[pushTurn % all.length];
     const c = lanes.reduce((a, b) => (Math.abs(b - o.x) < Math.abs(a - o.x) ? b : a));
     const x = Math.abs(o.x - c) <= PUSH_BAND ? o.x : o.x + Math.sign(o.x - c) * (all.length > 1 ? PUSH_NUDGE_TURNS : PUSH_NUDGE);
@@ -4071,27 +4243,51 @@
   }
   // Where a medal from each of 129 spots along the launcher's sweep lands on the draws now, kept till they move on
   let pushLands = null;
+  function pushReachAt(P, land) {
+    const xs = [];
+    for (let i = 0; i <= 128; i++) xs.push(land(pushAimAt(P, i / 256)));
+    return xs;
+  }
   function pushReach(P) {
     const s = pushRng;
     if (pushLands?.s !== s || pushLands.k !== s.k) {
-      const xs = [];
-      for (let i = 0; i <= 128; i++) xs.push(pushLandAt(P, pushAimAt(P, i / 256)));
-      pushLands = { s, k: s.k, xs };
+      pushLands = { s, k: s.k, xs: pushReachAt(P, (x) => pushLandAt(P, x)) };
     }
     return pushLands.xs;
   }
   // The spot a medal is aimed at: pushSteer's, unless no medal can land there on the draws now (one strays up to ROWS
   // × STEP to one side, so a spot by a wall is out of reach on about half of them). Then the closest spot one can reach,
   // if that still pushes the prize the same way, else the middle.
-  function pushWant(tb) {
-    const s = pushSteer(tb);
-    if (!s.o || !pushExact(tb)) return s.x;
+  function pushWant(tb, s = pushSteer(tb), reach = null) {
+    if (!s.o || (!reach && !pushExact(tb))) return s.x;
     let c = Infinity;
-    for (const l of pushReach(tb.P)) if (Math.abs(l - s.x) < Math.abs(c - s.x)) c = l;
+    for (const l of reach || pushReach(tb.P)) if (Math.abs(l - s.x) < Math.abs(c - s.x)) c = l;
     if (Math.abs(c - s.x) <= 2) return s.x;
     return (c - s.o.x) * (s.x - s.o.x) > 0 ? c : tb.P.W / 2;
   }
   let pushPend = null, pushNote = null;
+  let pushTap = null, pushOther = null, pushSending = false, pushMarks = null;
+  // A game launch or a player's tap can get ahead of ours in the game's own queue: the next tap waits as after any drop
+  function pushOtherInput() {
+    const tb = pushTable();
+    if (tb) pushOther = { tb, t: tb.t };
+  }
+  function pushPointer(e) { if (!pushSending && e.target === pushBoard()) pushOtherInput(); }
+  // The drop seen at the table time of our tap is that tap's: the next medal of the round may go
+  function pushSawTap(tb, t) {
+    if (pushTap?.tb === tb && pushTap.t === t) pushTap.observed = true;
+  }
+  // The landings checked lately (pushCheck), each landing where its replay put it or not: the last 20 on this table
+  function pushMark(tb, fit) {
+    if (pushMarks?.tb !== tb) pushMarks = { tb, hits: [] };
+    if (pushMarks.hits.length === 20) pushMarks.hits.shift();
+    pushMarks.hits.push(fit);
+  }
+  function pushAccuracy(tb) {
+    if (pushMarks?.tb !== tb || !pushMarks.hits.length) return null;
+    const n = pushMarks.hits.length, hits = pushMarks.hits.filter(Boolean).length, pct = Math.round(100 * hits / n);
+    return { hits, n, pct, color: hits >= 0.9 * n ? 'good' : hits >= 0.6 * n ? 'gold' : 'bad' };
+  }
   const pushGameAuto = () => pushEl('.cs-uauto')?.getAttribute('aria-pressed') === 'true';
   const pushBoard = () => pushEl('.cs-ubox canvas:not(.cs-u3d)');
   const pushCoins = () => { try { return Math.max(0, +NS.Game.itemCount('coin') || 0); } catch { return 0; } };
@@ -4121,30 +4317,37 @@
   }
   function pushArm(kind) {
     pushNote = null;
-    pushPend = { kind, timer: setTimeout(() => pushAim(kind), randInt(1500, 4000)), raf: 0 };
+    pushPend = { kind, left: pushQty(), timer: setTimeout(() => pushAim(kind), randInt(1500, 4000)), raf: 0 };
   }
   function pushAim(kind) {
-    if (!pushPend) return;
-    pushPend.timer = null;
+    const round = pushPend;
+    if (!round) return;
+    round.timer = null;
     const tb = pushTable(), why = pushBlock(tb);
     if (why) return pushFail(why, kind);
     const P = tb.P, span = P.W - 2 * (P.R + 2), start = tb.t, sweep = 1 / pushClock.rate, until = start + 2 * sweep;
-    let seen = tb.t, gauge = tb.gauge, moved = -Infinity, best = Infinity;
+    const lastDrop = pushRng?.tb === tb ? pushRng.lastDrop : undefined;
+    let seen = tb.t, gauge = tb.gauge, moved = Number.isFinite(lastDrop) && lastDrop !== pushTap?.t ? lastDrop : -Infinity, best = Infinity;
     const frame = () => {
-      if (!pushPend) return;
-      pushPend.raf = 0;
+      if (pushPend !== round || pushGoalCheck()) return;
+      round.raf = 0;
       try {
         const now = pushTable(), no = pushBlock(now);
         if (no || now !== tb) return pushFail(no || 'closed', kind);
         // A medal the game is dropping (a launch of ×N still going) would queue the tap behind it, at another spot
-        if (tb.gauge !== gauge) { gauge = tb.gauge; moved = tb.t; }
+        if (tb.gauge !== gauge) {
+          if (pushTap?.tb !== tb || pushTap.t !== seen || pushTap.gauge !== gauge) moved = tb.t;
+          gauge = tb.gauge;
+        }
+        if (pushOther?.tb === tb) moved = Math.max(moved, pushOther.t);
         // Where the medal lands moves as fast as the launcher, this far in one frame's steps
         const c = pushClock, near = 0.55 * 2 * span * c.rate * Math.max(P.DT, tb.t - seen);
         seen = tb.t;
-        const x = pushAimAt(P, pushPhase(c, tb.t)), at = pushExact(tb) ? pushLandAt(P, x) : x, off = Math.abs(at - pushWant(tb));
+        const x = pushAimAt(P, pushPhase(c, tb.t)), at = pushExact(tb) ? pushLandAt(P, x) : x, want = pushWant(tb), off = Math.abs(at - want);
         // Frames can step over the spot (they fall on the same phases every sweep, and a spot by a fold of the bounces
         // is passed in a moment): after a whole sweep, as close as it came will do
-        if ((off <= near || (tb.t - start > sweep && off <= best + near)) && tb.t - moved >= 0.5) return pushFire(kind);
+        const ready = pushTap?.tb !== tb || ((pushTap.observed || tb.gauge !== pushTap.gauge) && tb.t - pushTap.t >= pushTap.spacing);
+        if (ready && (off <= near || (tb.t - start > sweep && off <= best + near)) && tb.t - moved >= 0.5) return pushFire(kind, tb);
         if (tb.t - start <= sweep) best = Math.min(best, off);
         if (tb.t > until) return pushFail('miss', kind);
         pushPend.raf = requestAnimationFrame(frame);
@@ -4152,16 +4355,20 @@
     };
     pushPend.raf = requestAnimationFrame(frame);
   }
-  function pushFire(kind) {
+  function pushFire(kind, tb) {
     const el = pushBoard();
-    pushPend = null;
     if (!el) return pushFail('board', kind);
     const r = el.getBoundingClientRect(), Ev = typeof PointerEvent === 'function' ? PointerEvent : MouseEvent;
     const at = { bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
-    el.dispatchEvent(new Ev('pointerdown', { ...at, buttons: 1 }));
-    el.dispatchEvent(new Ev('pointerup', { ...at, buttons: 0 }));
+    pushTap = { tb, t: tb.t, gauge: tb.gauge, spacing: pushSpacing(pushQty()), observed: false };
+    pushSending = true;
+    try {
+      el.dispatchEvent(new Ev('pointerdown', { ...at, buttons: 1 }));
+      el.dispatchEvent(new Ev('pointerup', { ...at, buttons: 0 }));
+    } finally { pushSending = false; }
     pushTurn++;
-    pushAutoNext();
+    if (--pushPend.left > 0) pushAim(kind);
+    else { pushPend = null; pushAutoNext(); }
     render();
   }
   function pushOnce() {
@@ -4191,6 +4398,7 @@
   let pushGoalAt = null;
   const pushWon = (key) => { try { return Math.max(0, Math.floor(+NS.Game.S.casino?.n?.items?.[key] || 0)); } catch { return 0; } };
   function setPushGoal(key) {
+    pushOddsCancel();
     pushGoal = typeof key === 'string' && key ? key : null;
     store.set('pushGoal', pushGoal);
     pushGoalAt = pushGoal ? { who: trainerKey(), key: pushGoal, n: pushWon(pushGoal) } : null;
@@ -4203,6 +4411,7 @@
     if (pushWon(pushGoal) <= pushGoalAt.n) return false;
     const key = pushGoal, auto = pushAuto || pushPend?.kind === 'auto';
     pushCancel();
+    pushOddsCancel();
     pushGoal = null; store.set('pushGoal', null); pushGoalAt = null;
     if (pushAuto) { pushAuto = false; store.set('pushAuto', false); }
     pushNote = { why: 'goal', auto, key };
@@ -4280,6 +4489,197 @@
     for (let i = 0; i < P.BINS.length; i++) if (o.x < (at += P.BINS[i].w)) { bin = i; break; }
     return P.BINS[bin].k === 'lost' ? 'lose' : 'win';
   }
+
+  // Goal odds: physics and table draws are fixed. Only the round waits and (as on the page) the
+  // shower positions/times vary. Each trial starts a new round, with enough coins for all its medals.
+  let pushOdds = null, pushOddsJob = null;
+  function pushOddsTarget(tb) {
+    if (!pushGoal || !tb) return null;
+    const fence = pushFenceY(tb.P);
+    let best = null;
+    for (const pile of [tb.coins, tb.air]) for (const o of pile) {
+      if (o.k === 'it' && o.y < fence && (!best || o.y > best.y) && pushKey(pushPrizeFrom(o.item, o.g)) === pushGoal) best = o;
+    }
+    return best;
+  }
+  const pushOddsDrops = () => +NS.Game.S.casino?.n?.push?.coins || 0;
+  function pushOddsStale() {
+    const o = pushOdds;
+    if (!o) return false;
+    return o.tb !== pushTable() || !pushExact(o.tb) || o.observer !== pushRng || o.fixed !== pushRng.fixed
+      || o.key !== pushGoal || o.qty !== pushQty() || o.target !== pushOddsTarget(o.tb)
+      || Math.hypot(o.target.x - o.x, o.target.y - o.y) >= 20 || Math.abs(pushOddsDrops() - o.drops) >= 10;
+  }
+  function pushOddsCancel() {
+    if (pushOddsJob) { clearTimeout(pushOddsJob.timer); cancelAnimationFrame(pushOddsJob.raf); }
+    pushOddsJob = pushOdds = null;
+  }
+  const pushOddsNow = () => globalThis.performance?.now() ?? Date.now();
+  const pushOddsPile = (a) => a.map((o) => ({ ...o })); // The model's pieces have only scalar fields.
+  function pushOddsReady(tb, qty) {
+    const cp = pushCP();
+    return pushExact(tb) && pushClock?.tb === tb && !pushClock.lost && !!pushSpacing(qty)
+      && typeof NS.Game.fixedRoll === 'function' && ['land', 'sky', 'rain'].every((k) => typeof cp?.[k] === 'function');
+  }
+  // Six full trials on 150 pieces took 98 s including timer yields. Larger piles need fewer trials and shorter horizons.
+  function pushOddsRuns(tb, qty) {
+    const pieces = tb.coins.length + tb.air.length, bigPile = pieces >= 100;
+    return { runs: !bigPile ? (qty === 1 ? 4 : 6) : pieces >= 250 ? 3 : 4,
+      cap: qty === 1 ? 64 : 160, frameCap: bigPile ? (pieces >= 250 ? 7000 : 8500) : (qty === 1 ? 12000 : 10000) };
+  }
+  function pushOddsStart(random = Math.random) {
+    pushOddsCancel();
+    const tb = pushTable(), target = pushOddsTarget(tb), CP = pushCP(), qty = pushQty();
+    if (!target || !pushOddsReady(tb, qty)) return false;
+    const o = pushOdds = { tb, target, key: pushGoal, qty, x: target.x, y: target.y, drops: pushOddsDrops(), observer: pushRng, fixed: pushRng.fixed, waiting: true,
+      ...pushOddsRuns(tb, qty),
+      done: 0, wins: 0, losses: 0, capped: 0, unresolved: 0, spent: 0, back: 0, error: false };
+    const j = pushOddsJob = { o, CP, random, timer: 0, raf: 0 };
+    pushOddsSlice(j);
+    return true;
+  }
+  // The private launch/sky/shower queues cannot be copied. Wait for the observed medal and rain
+  // queues to drain and for any sky to have landed (760 + 800 ms since the most recent sky launch).
+  // The follower may run before or after the game's frame: a frame behind with no launch since takes no draws.
+  function pushOddsSnapshot(j) {
+    const { o, CP } = j, { tb, target } = o, s = pushRng;
+    if (s.pend.length || s.shower > 0 || tb.t < s.rainGuardUntil || tb.t - s.t > 0.25 || s.gauge !== tb.gauge || tb.t - s.lastSky < 1.6) return false;
+    const p = NS.Game.S.casino?.push || {}, P = JSON.parse(JSON.stringify(tb.P));
+    const pile = tb.coins.includes(target) ? 'coins' : 'air';
+    let stones = [];
+    try { stones = (NS.Game.shopStones() || []).filter((id) => typeof id === 'string'); } catch {}
+    const k = Math.max(0, Math.floor(+p.k || 0)), slots = P.SKY.slots.filter((_, i) => i !== P.SKY.megaSlot);
+    const skies = [], first = Math.max(1, (tb.need || P.SKY.every) - tb.gauge);
+    for (let n = first; n <= o.cap; n += P.SKY.every) {
+      const i = k + skies.length, prize = pushPrizeOf(i, P, stones);
+      skies.push({ x: P.W * slots[i % slots.length][0], y: P.PMIN, item: prize.id, g: prize.id === 'gem' ? `${prize.type}.${prize.tier}` : undefined });
+    }
+    j.base = { P, seed: tb.seed, t: tb.t, yp: tb.yp, wallUntil: tb.wallUntil, gauge: tb.gauge, need: tb.need,
+      coins: pushOddsPile(tb.coins), air: pushOddsPile(tb.air), pile, index: tb[pile].indexOf(target),
+      phase: pushPhase(pushClock, tb.t), rate: pushClock.rate, lanes: pushLanes(P), fence: pushFenceY(P), skies,
+      mc: +p.mc || 0, megaOut: tb.coins.some((a) => a.item === 'mega') || tb.air.some((a) => a.item === 'mega'),
+      megaNormal: gemFound(PUSH_MEGA.gem), megaShiny: gemFound(PUSH_MEGA.gem, true) };
+    // Rebuild once, without touching tb.rand. The followed stream supplies an independent check,
+    // not an RNG shared with the page. Skip in slices even on a long-running table.
+    j.gen = CP.rng(tb.seed); j.skip = s.k; j.draws = [];
+    j.check = Array.from({ length: 8 }, (_, i) => pushDraw(s, i));
+    Object.assign(o, { x: target.x, y: target.y, drops: pushOddsDrops(), observer: s, fixed: s.fixed, waiting: false });
+    return true;
+  }
+  function pushOddsDraw(j, i) {
+    while (j.draws.length <= i) j.draws.push(j.gen());
+    return j.draws[i];
+  }
+  const pushOddsWait = (rand) => (1500 + Math.floor(rand() * 2501)) / 1000;
+  function pushOddsTrial(j) {
+    const b = j.base, tb = j.CP.create({ ...b.P, FILL: 0 }, b.seed);
+    Object.assign(tb, { t: b.t, yp: b.yp, wallUntil: b.wallUntil, gauge: b.gauge, need: b.need,
+      coins: pushOddsPile(b.coins), air: pushOddsPile(b.air), out: [] });
+    const rand = j.CP.rng(Math.floor(j.random() * 0x100000000)), weather = j.CP.rng(Math.floor(j.random() * 0x100000000));
+    const r = { tb, target: tb[b.pile][b.index], rand, weather, pos: 0, reachAt: -1, frame: 0,
+      clock: { at: b.t, acc: b.phase, rate: b.rate }, left: j.o.qty, last: -Infinity, start: pushOddsWait(rand), best: Infinity,
+      medals: 0, back: 0, falling: [], skies: [], rains: [], sky: 0, mc: b.mc, megaOut: b.megaOut,
+      normal: b.megaNormal, shiny: b.megaShiny, warpUntil: -Infinity };
+    tb.rand = () => pushOddsDraw(j, r.pos++);
+    r.landAt = (x) => {
+      let i = r.pos;
+      return j.CP.path({ P: tb.P, gauge: tb.gauge, need: tb.need, rand: () => pushOddsDraw(j, i++) }, x).x;
+    };
+    return r;
+  }
+  function pushOddsLaunch(j, r, t, x) {
+    const { tb } = r, P = tb.P, p = j.CP.path(tb, x);
+    if (p.sky) {
+      p.sky = j.base.skies[r.sky++]; tb.need = P.SKY.every;
+    } else if (!(r.normal && r.shiny) && !r.megaOut && t >= r.warpUntil && ++r.mc >= PUSH_MEGA.every) {
+      r.mc = 0; r.megaOut = true;
+      p.sky = { x: P.W * P.SKY.slots[P.SKY.megaSlot][0], y: P.PMIN, item: 'mega', g: PUSH_MEGA.gem };
+    }
+    r.falling.push({ at: t + 0.76, p });
+    r.last = t; r.medals++; r.start = t; r.best = Infinity;
+    if (!--r.left) { r.left = j.o.qty; r.start += pushOddsWait(r.rand); }
+  }
+  function pushOddsFrame(j, r) {
+    const { tb } = r, P = tb.P, t = r.frame * P.DT, sweep = 1 / r.clock.rate;
+    // The tap is on the previous displayed position, then this game frame runs launch, land,
+    // sky, rain, step and payout in that order. The next tap is at least one frame later.
+    if (t > r.start) {
+      if (r.reachAt !== r.pos) { r.reach = pushReachAt(P, r.landAt); r.reachAt = r.pos; }
+      const x = pushAimAt(P, pushPhase(r.clock, tb.t)), at = r.landAt(x);
+      const off = Math.abs(at - pushWant(tb, pushSteer(tb, r.target, j.base.lanes), r.reach));
+      const near = 1.1 * (P.W - 2 * (P.R + 2)) * r.clock.rate * P.DT, elapsed = t - r.start;
+      if (t - r.last >= pushSpacing(j.o.qty) && (off <= near || (elapsed > sweep && off <= r.best + near))) pushOddsLaunch(j, r, t, x);
+      else if (elapsed <= sweep) r.best = Math.min(r.best, off);
+      else if (elapsed > 2 * sweep) return 'miss';
+    }
+    for (let i = r.falling.length - 1; i >= 0; i--) {
+      const { at, p } = r.falling[i]; if (t < at) continue;
+      j.CP.land(tb, p); r.falling.splice(i, 1);
+      if (p.sky) r.skies.push({ at: t + 0.8, p: p.sky });
+      if (p.rain) {
+        const drops = [];
+        for (let k = 0; k < p.rain.n; k++) drops.push({ x: P.R + r.weather() * (P.W - 2 * P.R),
+          y: P.PMAX + (P.D - P.PMAX) * (0.06 + r.weather() * 0.74), n: 1, at: t + 1 + 1.8 * (k + r.weather() * 0.8) / p.rain.n });
+        r.rains.push({ drops, next: 0 });
+      }
+    }
+    for (let i = r.skies.length - 1; i >= 0; i--) if (t >= r.skies[i].at) { j.CP.sky(tb, r.skies[i].p); r.skies.splice(i, 1); }
+    for (let i = r.rains.length - 1; i >= 0; i--) {
+      const shower = r.rains[i];
+      while (shower.next < shower.drops.length && t >= shower.drops[shower.next].at) j.CP.rain(tb, shower.drops[shower.next++]);
+      if (shower.next === shower.drops.length) r.rains.splice(i, 1);
+    }
+    j.CP.step(tb); r.frame++;
+    for (const e of tb.out) {
+      r.back += e.jetons || 0;
+      if (e.item !== 'mega') continue;
+      r.megaOut = false;
+      if (e.tp) r.warpUntil = t + 1.4;
+      else if (!e.lost && e.kind !== 'hole') {
+        if (!r.normal && (r.shiny || r.weather() >= 0.1)) r.normal = true; else r.shiny = true;
+      }
+    }
+    tb.out.length = 0;
+    const target = r.target;
+    if (target.x < 0 || target.x > P.W) return 'lose';
+    const fate = target.y >= j.base.fence && pushFate(P, target);
+    if (fate) return fate;
+    if (!tb.coins.includes(target) && !tb.air.includes(target)) return 'lose';
+    return r.medals >= j.o.cap || r.frame >= j.o.frameCap ? 'cap' : null;
+  }
+  function pushOddsSlice(j) {
+    if (pushOddsJob !== j) return;
+    const o = j.o;
+    if (pushTable() !== o.tb || pushGoal !== o.key) { pushOddsCancel(); render(); return; }
+    try {
+      if (o.waiting) {
+        if (!pushExact(o.tb) || pushOddsTarget(o.tb) !== o.target) { pushOddsCancel(); render(); return; }
+        if (!pushOddsSnapshot(j)) {
+          // Read after every page/follower RAF, even if this request registered before theirs.
+          j.raf = requestAnimationFrame(() => { if (pushOddsJob === j) j.timer = setTimeout(() => pushOddsSlice(j), 0); });
+          return;
+        }
+      }
+      const until = pushOddsNow() + 6;
+      do {
+        if (j.skip > 0) { const n = Math.min(512, j.skip); for (let i = 0; i < n; i++) j.gen(); j.skip -= n; continue; }
+        if (j.check) {
+          if (j.check.some((v, i) => v !== pushOddsDraw(j, i))) throw new Error('Pusher draw mismatch');
+          j.check = null;
+        }
+        const r = j.trial ||= pushOddsTrial(j), fate = pushOddsFrame(j, r);
+        if (!fate) continue;
+        o.done++; o.spent += r.medals * r.tb.P.COIN; o.back += r.back;
+        if (fate === 'win') o.wins++;
+        else if (fate === 'lose') o.losses++;
+        else { o.unresolved++; if (fate === 'cap') o.capped++; }
+        j.trial = null; render();
+        if (o.done === o.runs) { pushOddsJob = null; return; }
+      } while (pushOddsNow() < until);
+      j.timer = setTimeout(() => pushOddsSlice(j), 0);
+    } catch { o.error = true; o.waiting = false; pushOddsJob = null; render(); }
+  }
+
   // The next prizes from the sky (at: medals from now), the jackpots among the next PUSH_SCAN, Alakazite, the prizes on
   // the table (the one medals push now marked), and the goal's next one
   let pushScan = null;
@@ -4316,7 +4716,8 @@
     const onTable = items.map((o) => ({ ...o, fate: pushFate(D, o), top: pushTop(o), pushed: steer.includes(o.o) }));
     let goal = null;
     if (pushGoal) {
-      const here = onTable.find((o) => pushKey(o) === pushGoal), coming = pushScan.list.find((e) => pushKey(e) === pushGoal);
+      const target = pushOddsTarget(tb);
+      const here = onTable.find((o) => target ? o.o === target : pushKey(o) === pushGoal), coming = pushScan.list.find((e) => pushKey(e) === pushGoal);
       goal = here ? { ...here, on: true } : pushGoal === mg ? (mega ? { ...mega } : null) : coming ? at(coming) : null;
       if (goal) goal.key = pushGoal;
     }
@@ -7527,6 +7928,7 @@
     // A click may open the pusher (its table's first frame is watched), and its ×N button changes how fast the launcher
     // sweeps: seen before the game's own handler
     document.addEventListener('click', pushClick, true);
+    document.addEventListener('pointerdown', pushPointer, true);
     body.addEventListener('click', (e) => {
       const go = e.target.closest('[data-goto]');
       if (go) { if (go.dataset.goview) { dexView = oneOf(go.dataset.goview, ['mons', 'stones'], 'mons'); store.set('dexView', dexView); } goTab(go.dataset.goto); return; }
@@ -7584,6 +7986,7 @@
       const casino = e.target.closest('[data-casino]');
       if (casino) { casinoView = oneOf(casino.dataset.casino, ['slots', 'pachi', 'push'], 'slots'); store.set('casinoView', casinoView); render(true); return; }
       if (e.target.closest('[data-push-once]')) { pushOnce(); render(true); return; }
+      if (e.target.closest('[data-push-odds]')) { pushOddsStart(); render(true); return; }
       const pgoal = e.target.closest('[data-push-goal]');
       if (pgoal) { setPushGoal(pgoal.dataset.pushGoal); render(true); return; }
       const act = e.target.closest('[data-act]');
@@ -8633,14 +9036,19 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     if (!tb) body = `<div class="cc-empty">${t.puClosed}</div>`;
     else {
       const lost = pushClock?.tb === tb && pushClock.lost, s = pushExact(tb) ? pushRng : null, aim = pushSteer(tb).o;
+      const recovering = !lost && !s && pushRng?.tb === tb && pushRng.recover;
+      const state = lost ? t.puRough : s ? (s.fixed ? t.puExact : t.puCal) : recovering ? t.puRecover : t.puRough;
+      // How many of the landings checked lately fit, while the landings are worked out
+      const a = s ? pushAccuracy(tb) : null, count = a ? t.puHit(a.pct, a.hits, a.n) : '';
+      const meter = a ? `<div class="cc-prog" role="meter" aria-label="${t.puLand}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${a.pct}" aria-valuetext="${count}"><i style="width:${a.pct}%;background:var(--${{ good: 'good', gold: 'acc', bad: 'bad' }[a.color]})"></i></div>` : '';
       body = `<div class="cc-kv"><span>${t.puNext1}</span><b>${aim ? t.puPushIt(esc(name(pushPrizeFrom(aim.item, aim.g)))) : t.puMid}</b></div>
-<div class="cc-kv"><span>${t.puLand}</span><b>${!s ? t.puRough : s.fixed ? t.puExact(s.fits) : t.puCal}</b></div>
-${lost ? `<div class="cc-sub cc-warn">${t.puSync}</div>` : s ? '' : `<div class="cc-sub">${t.puReload}</div>`}`;
+<div class="cc-kv"><span>${t.puLand}</span><b>${state}${a ? ` <span class="cc-pill cc-${a.color}">${count}</span>` : ''}</b></div>${meter}
+${lost ? `<div class="cc-sub cc-warn">${t.puSync}</div>` : s || recovering ? '' : `<div class="cc-sub">${t.puReload}</div>`}`;
     }
     const back = (k, s) => (s.drops > 0 ? `<div class="cc-kv"><span>${k}</span><b>${t.puBack(big(s.drops), big(s.won), s.paid > 0 ? Math.round((100 * s.won) / s.paid) : 0)}</b></div>` : '');
     const stats = st ? back(t.puAll, st.all) + back(t.puNow, st.now) : '';
     const why = pushNote && t.puWhy[pushNote.why], note = why ? `<div class="cc-sub">${pushNote.auto ? t.puStopped(why) : why}</div>` : '';
-    const once = `<div class="cc-pact"><button type="button" class="cc-radd" data-push-once${pushPend || !tb ? ' disabled' : ''}>${pushPend ? t.puSoon : t.puOnce}</button></div>`;
+    const qty = pushQty(), once = `<div class="cc-pact"><button type="button" class="cc-radd" data-push-once${pushPend || !tb ? ' disabled' : ''}>${pushPend ? t.puSoon : t.puOnce(qty)}</button></div>`;
     const tog = (act, on, label, tip) => `<button class="cc-tog${on ? ' cc-on' : ''}" type="button" data-act="${act}" aria-pressed="${on}"${tip ? ` title="${esc(tip)}"` : ''}><span>${label}</span><span class="cc-switch"><i></i></span></button>`;
     const keep = `<div class="cc-poprow cc-pkeeprow"><span title="${esc(t.puKeepTip)}">${t.puKeep}</span><span><input class="cc-num cc-pkeep" type="number" min="0" step="10" inputmode="numeric" data-push-keep value="${pushKeep}" title="${esc(t.puKeepTip)}"></span></div>`;
     // The goal: on the table, coming (the medals until it), or not among the prizes to come
@@ -8649,7 +9057,18 @@ ${lost ? `<div class="cc-sub cc-warn">${t.puSync}</div>` : s ? '' : `<div class=
       const g = f?.goal, gem = /^gem-([a-z]+):(\d)$/.exec(pushGoal);
       const p = gem ? { id: 'gem', type: gem[1], tier: +gem[2] } : { id: pushGoal };
       const where = !g ? t.puGoalNone : g.on ? t.puFate[fateOf(g)] : g.n ? t.puAt(g.n, big(g.at)) : t.puIn(big(g.at));
-      goal = `<div class="cc-psub">${t.puGoal}</div>${row(p, `${esc(where)} · ${t.puGoalStop}`, goalBtn(pushGoal))}`;
+      const o = pushOdds, active = o && !o.error && o.done < o.runs, target = g?.on && !g.fate && tb;
+      const synced = target && pushOddsReady(tb, qty);
+      const calc = target ? `<button type="button" class="cc-radd" data-push-odds${active || !synced ? ' disabled' : ''}>${t.puOdds}</button>` : '';
+      let estimate = '';
+      if (o?.error) estimate = t.puOddsSync;
+      else if (active) estimate = o.waiting ? t.puOddsWait : t.puOddsRun(o.done, o.runs);
+      else if (o?.done) {
+        estimate = t.puEstimate(Math.round(100 * o.wins / o.done), o.done, o.cap, Math.round(o.frameCap * o.tb.P.DT), num(o.spent / o.done), num(o.back / o.done), num((o.spent - o.back) / o.done));
+        if (o.unresolved) estimate += ` · ${t.puUnsettled(o.unresolved)}`;
+      } else if (target && !synced) estimate = t.puOddsSync;
+      if (o && !o.waiting && pushOddsStale()) estimate += ` · ${t.puStale}`;
+      goal = `<div class="cc-psub">${t.puGoal}</div>${row(p, `${esc(where)} · ${t.puGoalStop}`, calc + goalBtn(pushGoal))}${estimate ? `<div class="cc-sub">${esc(estimate)}</div>` : ''}`;
     }
     let prizes = '';
     if (f) {
@@ -8664,7 +9083,7 @@ ${lost ? `<div class="cc-sub cc-warn">${t.puSync}</div>` : s ? '' : `<div class=
 <div class="cc-psub">${t.puTop}</div>${tops.length ? tops.join('') : `<div class="cc-empty">${t.puNoTop(PUSH_SCAN)}</div>`}</div>`;
     }
     return `<div class="cc-sec"><div class="cc-label"><span>${t.csPush}</span>${helpBtn('push')}</div>${body}${stats}</div>
-<div class="cc-sec">${once}${tog('pushauto', pushAuto, t.puAuto)}${tog('pushprize', pushPrize, t.puPrize, t.puPrizeTip)}${keep}${goal}${note}</div>
+<div class="cc-sec">${once}${tog('pushauto', pushAuto, t.puAuto(qty))}${tog('pushprize', pushPrize, t.puPrize, t.puPrizeTip)}${keep}${goal}${note}</div>
 ${prizes}`;
   }
   function casinoHTML() {
