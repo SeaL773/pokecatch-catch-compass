@@ -1827,8 +1827,8 @@ test('preview: a draw that cannot be made gives steering no chance on that node 
 // Wild shinies. Battle numbers run from 100; fixedRoll('wild', n) is under the rate only for the numbers in `shiny`.
 // This run (chapter 0) holds two wild nodes of species 1; chapter 2's daytime route gives 333, two wild Pokémon a run.
 // A draw is the node's first species, so where a number lands decides what it meets.
-function shinyGame({ wildN = 100, shiny = [101], stored = {} } = {}) {
-  const g = game({ stored: { 'cc-auto': 'false', 'cc-shinyAuto': 'true', 'cc-shinyPicks': '[333]', ...stored } });
+function shinyGame({ wildN = 100, shiny = [101], stored = {}, more } = {}) {
+  const g = game({ stored: { 'cc-auto': 'false', 'cc-shinyAuto': 'true', 'cc-shinyPicks': '[333]', ...stored }, more });
   const set = new Set(shiny), rolls = { wild: [], catch: [0.1, 0.1, 0.1, 0.1] };
   g.state.wildN = wildN; g.state.trainer = { since: 1, id: 7 };
   Object.assign(g.ns.CONFIG, { SHINY_RATE: 0.01, CAPTURE_MAX: 0.6, CAPTURE_BONUS: 0.6, LEGENDARY_CAPTURE_RATE: 3 });
@@ -2458,8 +2458,8 @@ test('shiny pick: a stage the game ranks Rare is worth catching after the guide 
 // The game's clock as the look ahead moves it: the real clock stays at t0, setClock moves what Game.now(), the time of day
 // and the weather read. Counted in hours from the next whole hour: night from hour 2 to 10 (the cave gives 41 then, 1
 // otherwise) and rain in the forest for hours 0 and 1 (60 then, 333 otherwise); day before and after.
-function laterGame(stored = {}) {
-  const g = shinyGame({ stored });
+function laterGame(stored = {}, more) {
+  const g = shinyGame({ stored, more });
   const H = 3600e3, t0 = Date.now(), base = (Math.floor(t0 / H) + 1) * H;
   let real = t0, clock = null;
   const hour = (t) => Math.floor((t - base) / H), night = (t) => hour(t) >= 2 && hour(t) < 10;
@@ -2488,6 +2488,15 @@ test('shiny pick: the options add what the shiny can be at another time of day o
   const rows = (later) => JSON.parse(g.run(`JSON.stringify(shinyRows(101, 1, true, ${later}).rows.map((r) => [r.id, r.keys || null]))`));
   assert.deepEqual(rows(true), [[333, null], [1, null], [60, ['rain']], [41, ['night']]]);
   assert.deepEqual(rows(false), [[333, null], [1, null]]);
+});
+test("shiny pick: the Friend Safari is drawn ahead only until the game's day turns, midnight in Paris, when its type changes", () => {
+  // The forest is the Safari here and the game's day turns at hour 1: its rain gives 60 at hour 0 only; the cave as before
+  let turn = 0;
+  const g = laterGame({}, () => ({ Underground: { dayKey: (t) => (t < turn ? 'd1' : 'd2') } }));
+  turn = g.base + g.H;
+  g.ns.Adventure.isSafari = (node) => node?.bg === 'forest';
+  const later = JSON.parse(g.run(`JSON.stringify(shinyLater(101).map((o) => [o.id, o.stay != null ? 'run' : o.ch, (o.at - ${g.base}) / ${g.H}, o.until == null ? null : (o.until - ${g.base}) / ${g.H}]).sort((a, b) => a[0] - b[0]))`));
+  assert.deepEqual(later, [[41, 0, 2, 10], [60, 2, 0, 1]]);
 });
 test('shiny pick: a draw berry working now counts in the next 24 hours only until it runs out, which is a moment of its own', () => {
   const g = laterGame();
@@ -3541,14 +3550,14 @@ test('eggs: Egg Stargazing check records carry over; one cap, other trainers go 
 });
 test("build check: any of the game's own bundles passes under the verified BUILD; another build, origin, path, query or hash does not", () => {
   const check = source.slice(source.indexOf('  const BUILD ='), source.indexOf('  const warn ='));
-  const window = { BUILD: '36a57471c9' };
+  const window = { BUILD: '677608f987' };
   const verified = vm.runInNewContext(`(() => {\n${check}\nreturn verified; })()`, { window, location: { origin: 'https://pokecatch-online.app' }, URL });
   const ok = (href, script = true) => verified(new URL(href), script);
   const base = 'https://pokecatch-online.app/bundle/app.';
-  for (const h of ['bd2af65dff', '73dc76a357']) assert.equal(ok(`${base}${h}.js`), true);
-  assert.equal(ok(`${base}bd2af65dff.js?r=36a57471c9`), true);
-  assert.equal(ok(`${base}bd2af65dff.js?r=36a57471c9`, false), false);
-  assert.equal(ok(`${base}bd2af65dff.js?r=c8699192f6`), false);
+  for (const h of ['d013573e60', 'bd2af65dff']) assert.equal(ok(`${base}${h}.js`), true);
+  assert.equal(ok(`${base}d013573e60.js?r=677608f987`), true);
+  assert.equal(ok(`${base}d013573e60.js?r=677608f987`, false), false);
+  assert.equal(ok(`${base}d013573e60.js?r=36a57471c9`), false);
   for (const href of [`${base}f203bbb4dc.js?r=x`, `${base}f203bbb4dc.js#x`, `${base}F203BBB4DC.js`, `${base}f203bbb4d.js`,
     'https://pokecatch-online.app/bundle/app.js', 'https://example.com/bundle/app.f203bbb4dc.js', 'https://pokecatch-online.app/assets/app.f203bbb4dc.js']) {
     assert.equal(ok(href), false, href);
@@ -3562,7 +3571,7 @@ function ugGame({ simulate, geode = 0, mons = [], ug = {}, under = {}, dex = {},
   Object.assign(g.ns.Game, { statsOf: (mon) => ({ hp: mon.power }), can: () => null, holdsOne, DEX: dex, getMon: (uid) => g.state.mons.find((m) => m.uid === uid) || null });
   Object.assign(g.ns.CONFIG, { UNDERGROUND: {
     OPEN_BADGE: 'Forêt', PER_DAY: 2, PER_BOUGHT: [1, 1, 0], SLOTS: 1, SLOT_BUY: [150, 500, 1000], STEP_MS: 2800, GUARD_EVERY: 0, FLOORS: 1000, FLOOR_EXTRA: 0.83, WALL_SLOW: [1.8, 1.8, 1.2, 1],
-    START_FLOORS: [], START_BONUS: {}, MILESTONES: [], GEODE_UP: [], GEM_PRICE: [100, 170, 340, 1000], THEMES: [{ key: 'volcanic', name: 'Volcaniques', types: [] }],
+    START_FLOORS: [], START_BONUS: {}, MILESTONES: [], GEODE_UP: [], GEM_PRICE: [100, 170, 340, 1000, 5000], THEMES: [{ key: 'volcanic', name: 'Volcaniques', types: [] }],
     LOOT: { BANDS: [1], FIGHT: [100], MONEY: [100], SHARDS: [1], GUARD_SHARDS: [1], GUARD_MULT: 3, WALL_ROLLS: 1, GUARD_ROLLS: 0, PLATE_THEME: 4,
       ITEMS: [{ id: 'money', kind: 'money', w: [1] }, { id: `geode${geode}`, kind: 'geode', tier: geode, w: [1] }], PLATES: {}, FOSSILS: {}, GEODES: [] },
     ...ug,

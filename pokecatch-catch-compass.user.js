@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.4
+// @version      6.7.5
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -53,7 +53,7 @@
   'use strict';
   // Start only when the game's main script is inserted under the verified BUILD, before it executes.
   // BUILD and URL are deployment identifiers, not a digest of the response bytes.
-  const BUILD = '36a57471c9';
+  const BUILD = '677608f987';
   // boot.js may use different same-origin bundle names under the same deployment identifier.
   const MAIN = /^\/bundle\/app\.[0-9a-f]{10}\.js$/;
   const GAME_ORIGIN = 'https://pokecatch-online.app';
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.4';
+  const VERSION = '6.7.5';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -752,7 +752,7 @@
   }
   const regCaught = (id, reg) => { try { return !!NS.Game.S.dex?.[id]?.regs?.[reg]; } catch { return false; } };
   const caughtHere = (id) => ownedIn(id);
-  // ---------- Berry buffs (game v0.6.0) ----------
+  // ---------- Berry buffs (game v0.6.1) ----------
   // The game keeps one buff per family in S.buffs[family] = { key, until, side }, working while `until` is ahead of its
   // clock, read here on the real clock, so draws made ahead on the game's clock (shinyLater) see those working now, and
   // drawBoosts tells which still work then. One eaten on the side an unfinished link leaves from (side "from") does
@@ -1233,7 +1233,7 @@
   // A run holds the targets catchable here now only by chance when all of them are such fixed encounters: the best chance
   const pickChance = (species, targets) => { const hit = species.filter((s) => s.on && targets.has(s.id)); return hit.length && hit.every((s) => s.chance < 1) ? Math.max(...hit.map((s) => s.chance)) : 1; };
 
-  // ---------- Read-only encounter forecast (game v0.6.0) ----------
+  // ---------- Read-only encounter forecast (game v0.6.1) ----------
   // zonePool sorts and merges entries for display. A roll needs the original order and level ranges.
   // Never call nextWild, random, simulate, step or a save-mutating initialization method here.
   const previewInRegion = (id, ch) => (NS.FORMS?.baseOf(id) ?? id) <= (NS.STORY.regionOf(ch)?.dex?.[1] ?? 151);
@@ -1584,7 +1584,7 @@
   // The form the queue hunts for a species: the lower form the same rule reaches it from, or the species itself when it
   // is held where the queue hunts it, a roamer or has no such lower form
   const queueId = (id) => (isRoamer(id) || ownedIn(id, queueReg) ? id : evolvePlan(id, hasSource(id))?.from ?? id);
-  // ---------- Pokédex (game v0.6.0) ----------
+  // ---------- Pokédex (game v0.6.1) ----------
   // The national species in the game's regional Pokédex ranges, in its order. A form (Unown's letters, regional forms,
   // event Pokémon) belongs to its base species and is listed only with the forms switch; a form the game files under a
   // region of its own (the Megas, under Kalos) is listed after that region's species, as the game's Pokédex does.
@@ -2168,7 +2168,7 @@
   // Runs that keep missing a target: try other entries for a while. A roamer is skipped until the game moves it.
   const skipFor = (id) => { const at = isRoamer(id) && roamInfo(id).at; return at ? Math.max(60000, at.until - gameNow()) : 10 * 60000; };
 
-  // ---------- Legend zones (game v0.6.0) ----------
+  // ---------- Legend zones (game v0.6.1) ----------
   // A legend zone (the legendary panels on the map) holds one legendary, or one of its forms a week. Once you go in, the
   // game repeats the zone by itself, win or lose, until that Pokémon is caught or the zone's time window shuts, then goes
   // back to the chapter you came from. The queue goes in only in the game's own "open" state: a wall inscription, a
@@ -2238,7 +2238,8 @@
     return wxCache.map.get(key);
   }
   const weatherIn = (list, t) => { let key = null; for (const h of list || []) { if (!(h.at <= t)) break; key = h.key; } return key; };
-  // Moments in the next 24 hours when a condition can change: weather hours, tides, day phases, the season
+  // Moments in the next 24 hours when a condition can change: weather hours (these hold midnight in Paris, where the
+  // game's day and so the Friend Safari's type turn), tides, day phases, the season
   function changeTimes(now) {
     const end = now + AHEAD, out = new Set();
     const add = (t) => { if (t > now && t <= end) out.add(t); };
@@ -2548,7 +2549,7 @@
     });
   }
 
-  // ---------- Wild shinies (game v0.6.0) ----------
+  // ---------- Wild shinies (game v0.6.1) ----------
   // A wild battle of a chapter run takes the save's next number (S.wildN) as it starts; a free roamer, an event, a
   // legend zone and a Mega Raid (a zone too) take none. The number fixes the battle: fixedRoll('wild', n) under the
   // region's shiny rate (doubled once that region's Pokédex is complete) times the shiny berry makes it shiny,
@@ -3214,13 +3215,14 @@
   // game has not set its clock itself (as it does catching up). The berries battle n meets there are those working now
   // that last until then, and a moment one runs out is one more change (drawBoosts). In a chapter, a moment whose time of
   // day, tide, step weathers and berries match one made already gives the same, and one matching now what shinyOptions
-  // gives. Past a change of season, a step whose habitat changes with the seasons is left out (the game's
-  // habitat tables read the season off the real clock), and so is this run's step once a roamer in its chapter moves on
-  // (its weather goes with it). Each species in reach keeps its earliest moment and place, the moments right after it
-  // that still give it there (until: null past the 24 hours), and what differs there from now: the time of day, the
-  // step's weather ('clear' for none) or the tide. A step's draw is kept while what it reads stays (the battle, the
-  // berries eaten, the chapters unlocked, the region, a link, Pokédex registrations), so a new minute or battle only
-  // reads the weather and tides again.
+  // gives. Two tables the game reads off the real clock instead: past a change of season, a step whose habitat changes
+  // with the seasons is left out, and past midnight in Paris so is the Friend Safari, which keeps only the species of
+  // the game's day's type (Adventure.safariType); so is this run's step once a roamer in its chapter moves on (its
+  // weather goes with it). Each species in reach keeps its earliest moment and place, the moments right after it that
+  // still give it there (until: null past the 24 hours), and what differs there from now: the time of day, the step's
+  // weather ('clear' for none) or the tide. A step's draw is kept while what it reads stays (the battle, the berries
+  // eaten, the chapters unlocked, the region, a link, Pokédex registrations, the game's day), so a new minute or battle
+  // only reads the weather and tides again.
   let shinyLaterDraws = { key: '', map: new Map() }, shinyLaterCache = { key: '', nodes: null, val: [] };
   function shinyLater(n, mult = 1) {
     const G = NS.Game, S = G.S, adv = ADV(), CH = NS.STORY.CHAPTERS, catchUp = NS.CatchUp;
@@ -3228,14 +3230,18 @@
     const now = gameNow(), d = n - wildAfterMove(), at = !special(adv) ? numberedAhead(adv).find((x) => x.n === n) : null;
     const buffs = Object.entries(S.buffs || {}).filter(([, b]) => b?.until > G.time()).map(([f, b]) => `${f}:${b.key}:${b.side || ''}`).join();
     const regs = Object.values(S.dex || {}).reduce((s, x) => s + Object.keys(x?.regs || {}).length, 0);
-    const drawKey = [trainerKey(), n, adv.unlocked | 0, curRegion(), buffs, JSON.stringify(S.link || null), regs].join('|');
+    let today = '';
+    try { today = NS.Underground.dayKey(G.time()); } catch {}
+    const drawKey = [trainerKey(), n, adv.unlocked | 0, curRegion(), buffs, JSON.stringify(S.link || null), regs, today].join('|');
     const key = [drawKey, mult, Math.floor(now / 60000), d, at?.i ?? '', captureKey()].join('|');
     if (shinyLaterCache.key === key && shinyLaterCache.nodes === adv.nodes) return shinyLaterCache.val;
     if (shinyLaterDraws.key !== drawKey) shinyLaterDraws = { key: drawKey, map: new Map() };
     const ends = DRAW_FAMILIES.map((f) => berryLeft(f, curRegion())).filter((ms) => ms > 0 && ms <= AHEAD).map((ms) => now + ms);
     const drawn = shinyLaterDraws.map, times = [...new Set([...changeTimes(now), ...ends])].sort((a, b) => a - b);
-    let seasonEnd = Infinity;
+    let seasonEnd = Infinity, dayEnd = now;
     try { seasonEnd = NS.DAYTIME.seasonUntil(now); } catch {}
+    // The game's day turns at midnight in Paris (Underground.dayKey's), on one of the weather hours
+    try { dayEnd = times.find((t) => NS.Underground.dayKey(t) !== today) ?? Infinity; } catch {}
     const seasons = new Set((NS.DAYTIME?.SEASONS || []).map((s) => s.key));
     const seasonal = (node) => {
       try {
@@ -3243,6 +3249,10 @@
         return !!h && Object.entries(h).some(([k, tbl]) => seasons.has(k) || Object.keys(tbl || {}).some((id) => NS.FORMS?.seasonOf?.(+id)));
       } catch { return false; }
     };
+    const isSafari = (node) => { try { return !!NS.Adventure.isSafari?.(node); } catch { return false; } };
+    // Until when a step can be drawn ahead: the season's end for one whose habitat changes with the seasons (and this
+    // run's special step), the day's end for the Safari
+    const stopOf = (node, special = false) => Math.min(special || seasonal(node) ? seasonEnd : Infinity, isSafari(node) ? dayEnd : Infinity);
     const wx = (node) => { try { return NS.WEATHER.current(node) || ''; } catch { return ''; } };
     const tide = (t) => { try { return NS.STORY.lowTide(t) ? 'tide-low' : 'tide-high'; } catch { return ''; } };
     // A step's draw with the berries bm sets, kept by its key (none for this run's step)
@@ -3264,11 +3274,11 @@
       const routes = (c.steps || []).filter((s) => s.kind === 'route');
       if (!routes.some((s) => +s.wild > 0)) continue;
       const nodes = routes.map((step, i) => routeNode(ch, { step, i, len: routes.length }));
-      places.push({ ch, nodes, tides: routes.some((s) => s.tides || s.tide), seasonal: nodes.map(seasonal) });
+      places.push({ ch, nodes, tides: routes.some((s) => s.tides || s.tide), stop: nodes.map((node) => stopOf(node)) });
     }
     if (at && shinyAt(n, regionOfCh(adv.chapter), mult)) {
       const node = adv.nodes[at.i];
-      places.push({ ch: adv.chapter, nodes: [node], tides: false, seasonal: [!!node?.special || seasonal(node)], stay: at.i, until: roamUntil.get(adv.chapter) ?? Infinity });
+      places.push({ ch: adv.chapter, nodes: [node], tides: false, stop: [stopOf(node, !!node?.special)], stay: at.i, until: roamUntil.get(adv.chapter) ?? Infinity });
     }
     // What a place's draws depend on at time t (now when null): the time of day, the tide where a step waits for one,
     // each step's weather, and the draw berries battle n meets there (bm, bk as text)
@@ -3276,31 +3286,33 @@
       const bm = drawBoosts(n, regionOfCh(p.ch), [], t == null ? 0 : t - now);
       return { ph: phaseAt(t), tide: p.tides ? tide(t ?? now) : '', wx: p.nodes.map(wx), bm, bk: `${bm.rare}:${bm.dex}` };
     };
-    const sigOf = (s, past) => [s.ph, s.tide, s.wx.join(','), s.bk, past ? 1 : 0].join('|');
+    // Which steps are past their stop at t, as text
+    const pastOf = (p, t) => p.stop.map((x) => (t >= x ? 1 : 0)).join('');
+    const sigOf = (s, past) => [s.ph, s.tide, s.wx.join(','), s.bk, past].join('|');
     // A step whose time of day, tide, weather and berries are those now is numbered and drawn as shinyOptions has it: left
     // out
-    const runDraws = (p, t, s, past) => {
+    const runDraws = (p, t, s) => {
       const same = (i) => s.ph === p.s0.ph && s.tide === p.s0.tide && s.wx[i] === p.s0.wx[i] && s.bk === p.s0.bk;
-      if (p.stay != null) return (past && p.seasonal[0]) || same(0) ? [] : [{ i: 0, entries: draw(p.nodes[0], p.ch, null, s.bm) }];
+      if (p.stay != null) return t >= p.stop[0] || same(0) ? [] : [{ i: 0, entries: draw(p.nodes[0], p.ch, null, s.bm) }];
       const list = freshWilds(p.ch, t), out = [];
       list.forEach((w, k) => {
-        if ((k && list[k - 1].step === w.step) || k > d || (past && p.seasonal[w.i]) || same(w.i)) return;
+        if ((k && list[k - 1].step === w.step) || k > d || t >= p.stop[w.i] || same(w.i)) return;
         let to = k;
         while (list[to + 1]?.step === w.step) to++;
         out.push({ i: w.i, step: w.step, from: k, to, entries: draw(p.nodes[w.i], p.ch, `${p.ch}|${w.i}|${s.ph}|${s.wx[w.i]}|${s.bk}`, s.bm) });
       });
       return out;
     };
-    for (const p of places) { p.s0 = stateOf(p, null); p.sig0 = sigOf(p.s0, false); p.made = new Map(); }
+    for (const p of places) { p.s0 = stateOf(p, null); p.sig0 = sigOf(p.s0, pastOf(p, now)); p.made = new Map(); }
     try {
       times.forEach((t, w) => {
         G.setClock(t);
         for (const p of places) {
           if (t >= (p.until ?? Infinity)) continue;
-          const past = t >= seasonEnd && p.seasonal.some(Boolean), s = stateOf(p, t), sig = sigOf(s, past);
+          const s = stateOf(p, t), sig = sigOf(s, pastOf(p, t));
           if (sig === p.sig0) continue;
           let m = p.made.get(sig);
-          if (!m) p.made.set(sig, m = { s, wins: [], steps: runDraws(p, t, s, past) });
+          if (!m) p.made.set(sig, m = { s, wins: [], steps: runDraws(p, t, s) });
           m.wins.push(w);
         }
       });
@@ -3468,7 +3480,7 @@
     return shinyRecCache.list.filter((r) => !shinyHeld(r.target));
   }
 
-  // ---------- Game Corner slots (game v0.6.0) ----------
+  // ---------- Game Corner slots (game v0.6.1) ----------
   // A spin's three stops come from fixedRoll('slot', `${bet}x${tier}:${count}`, reel): one count per bet multiplier,
   // shared by every Game Corner and moved on only by a spin at that bet. The game always plays tier 3, all five lines:
   // its tier starts at 3 and the only call that sets it passes the current one. A reel shows its stop and the two
@@ -3528,7 +3540,7 @@
     return out;
   }
 
-  // ---------- Game Corner pachinko (game v0.6.0) ----------
+  // ---------- Game Corner pachinko (game v0.6.1) ----------
   // The hole in the middle sometimes keeps a ball and gives an item: fixedRoll('mys', balls it kept so far) on the game's
   // weighted table; a stone takes fixedRoll('mys', n, 1) among the shop's stones, and an EXP candy steps down to the
   // largest one the shop sells. Every kept ball counts, however it got there. Which ball the hole keeps is the physics
@@ -3582,7 +3594,7 @@
     return { ...pachiScan, shots };
   }
 
-  // ---------- Game Corner coin pusher (game v0.6.01) ----------
+  // ---------- Game Corner coin pusher (game v0.6.1) ----------
   // The pusher is a table of the game's CoinPusher model (a page global, window.CoinPusher: the namespace leaves it
   // out), which the casino screen steps every frame while the pusher shows (pushT hands it out); only the model's
   // create, step and land run here, on copies. A medal starts where the launcher is, bounces ROWS times STEP to either
@@ -3856,7 +3868,7 @@
     pushAutoNext();
   }
 
-  // ---------- Drop stats (game v0.6.0) ----------
+  // ---------- Drop stats (game v0.6.1) ----------
   // What the game's own counters gained since this chapter started here, or since a reset: battles, catches, eggs
   // hatched, prize money (Game.earn), coins, and every item into the bag, bought ones too. Mega Stones never reach the
   // bag: the game keeps each one's [held, used] count in S.mega (g normal, s shiny), and their sum only grows. EXP has
@@ -3933,7 +3945,7 @@
   }
   const resetDrops = () => { drops = null; trackDrops(); };
 
-  // ---------- Eggs (game v0.6.0) ----------
+  // ---------- Eggs (game v0.6.1) ----------
   // Read-only daycare forecast (was Egg Stargazing). Egg #k: fixedRoll('egg', k, 1) picks the laying parent,
   // fixedRoll('egg', k, 2) makes a Pichu egg from Pikachu or Raichu the Spiky-eared Pichu, and the egg is shiny when
   // fixedRoll('egg', k) < rate. Who lays and what follow the game's own data, read live: its PENSION config, its
@@ -4132,7 +4144,7 @@
     return view;
   }
 
-  // ---------- Underground (game v0.6.0) ----------
+  // ---------- Underground (game v0.6.1) ----------
   // An expedition is settled when it leaves: Underground.send asks the server for a seed (Cloud.underSeed: the number
   // and a secret; you must be signed in), plays simulate(team, tunnel, start, seed), keeps the result and moves the
   // number S.under.n on. Its fights run on awayDice('under|<seed>|…') and each floor's loot on fixedRoll('under',
@@ -4205,12 +4217,12 @@
     return { items, plates };
   }
   // What a geode counts for: the shard price of the gem it opens into, a tier higher by chance as the game rolls it. A
-  // plate the game already gave turns into its geode, so it counts as that geode. A Mega Geode's Opal has no price in the
-  // game: it counts as the dearest gem.
+  // plate the game already gave turns into its geode, so it counts as that geode. A Mega Geode opens into an Opal: the
+  // counter's Opal price.
   function ugGeodeW() {
     const U = UGC();
     return [0, 1, 2, 3, 4].map((t) => {
-      if (t > 3) return Math.max(0, ...(U.GEM_PRICE || []).map((x) => +x || 0));
+      if (t > 3) return +U.GEM_PRICE?.[4] || 0;
       let reach = 1, gems = 0;
       for (let k = t; k <= 3; k++) { const stay = k < 3 ? 1 - (+U.GEODE_UP?.[k] || 0) : 1; gems += reach * stay * (+U.GEM_PRICE?.[k] || 0); reach *= 1 - stay; }
       return gems;
@@ -4708,7 +4720,7 @@
     store.set('ugLog', ugLog);
   }
 
-  // ---------- Battles (game v0.6.0): the chance to win a fight, and the best team in the box for it ----------
+  // ---------- Battles (game v0.6.1): the chance to win a fight, and the best team in the box for it ----------
   // A fight is played by the game's own battle engine on a copy of the save, as the game's Underground planner plays
   // expeditions (Game.sandbox: the game's save does nothing in there, and the real save stays as it was). Each run seeds
   // the game's dice, so on the same run two teams meet the same rolls and the better one shows in fewer runs.
@@ -6013,7 +6025,7 @@
     }, delay);
   }
 
-  // ---------- Game text in the panel's language (game v0.6.0) ----------
+  // ---------- Game text in the panel's language (game v0.6.1) ----------
   // The panel's languages and the game's language packs they read
   const NAME_LANG = { zh: 'zh-Hans', en: 'en' };
   // What loadNames read from the file of a language the game has not loaded: its dictionary (the game's French strings
@@ -6094,7 +6106,7 @@
     return tr(shown);
   }
 
-  // ---------- Pokémon names, read from the game's own language packs (game v0.6.0) ----------
+  // ---------- Pokémon names, read from the game's own language packs (game v0.6.1) ----------
   // nameState[l]: what the names were last checked against (sig), whether names and labels fit it, the game's live pack
   // read, the language file asked for once (tried), its text kept for labels while the game's forms are not there, and
   // the download in flight
