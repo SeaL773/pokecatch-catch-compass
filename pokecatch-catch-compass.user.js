@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.3.1
+// @version      6.3.2
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.3.1';
+  const VERSION = '6.3.2';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -336,7 +336,7 @@
       btTabs: { raid: '活动', zone: '传说', elite: '精英', mega: '超级', league: '联盟', gym: '开荒' },
       btCalc: '计算', btRecalc: '重新计算', btStop: '停止', btApply: '应用', btNow: '当前', btBest: '最佳',
       btWorking: (p) => `模拟中 ${p}%`, btWon: (w, n) => `${n} 场赢 ${w} 场`,
-      btSame: '已是最佳', btApplied: '已应用', btRate: (p) => `胜率 ${p}%`, btNoWin: '都打不过', btNoWinBest: '都打不过；最佳是离赢最近的队伍', btAll: '全部计算', btQueued: '排队中',
+      btSame: '已是最佳', btApplied: '已应用', btTrainIn: '已是当前队伍', btRate: (p) => `胜率 ${p}%`, btNoWin: '都打不过', btNoWinBest: '都打不过；最佳是离赢最近的队伍', btAll: '全部计算', btQueued: '排队中',
       btAwayIn: (s, d) => `${s} 在地下探险，${d}后回来，领取后才能应用`, btAwayBack: (s) => `${s} 已探险回来，领取后才能应用`, btAwayTag: '探险中',
       btNoMons: '没有能在这里出战的宝可梦', btFail: '计算失败，请重试。', btNone: '现在没有可以计算的对战。',
       btUpdWait: '游戏有新版本待刷新，刷新前不再计算。',
@@ -383,7 +383,7 @@
         push: '在推币机的副本上模拟，不碰真正的台面。投下的硬币要先弹 8 次才落到推板上，所以这里给的是期望值：在每个位置投一枚，接下来约 10 秒推进得分格的代币，和推出奖品的概率。排名次时一件奖品按 100 代币算；差不多时偏向中间，因为靠边的硬币容易掉进两侧的洞。\n「按建议投一枚」和「自动投币」会先等 1.5–4 秒，再在投币口移到最佳位置的那一刻点一下台面，投一枚。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。每个栏位只知道下一条通道（再下一条要等出发时随机抽）。',
         ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均：层数和晶洞数都是估计（同一天固定几次模拟的平均）。\n出发层：在你开放的出发层里，选平均拿到传说和 Mega 晶洞最多的；相差不到 0.05 个时，选晶洞总价值（按开出的宝石算）高的。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
-        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「开荒」列出接下来的道馆：除了当前和最佳队伍，还算出练到等级上限（能进化就进化）后的最佳队伍，胜率一样时优先用已经练高的、要练的级最少，并写出要练几级；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。道馆胜率按整段路算：从章节开头打到馆主（前面没有道馆的章节也算上，联盟从第一位打起），路上的野生宝可梦、训练家和首领都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔；「超级」标签里是本周传说超级团体战和现在开放的超级团体战。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
+        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「开荒」列出接下来的道馆：除了当前和最佳队伍，还算出练到等级上限（能进化就进化）后的最佳队伍，胜率一样时优先用已经练高的、要练的级最少，并写出要练几级，这支队伍也能「应用」换上去练；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。道馆胜率按整段路算：从章节开头打到馆主（前面没有道馆的章节也算上，联盟从第一位打起），路上的野生宝可梦、训练家和首领都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔；「超级」标签里是本周传说超级团体战和现在开放的超级团体战。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
       },
     },
     en: {
@@ -565,7 +565,7 @@
       btTabs: { raid: 'Events', zone: 'Legends', elite: 'Elite', mega: 'Mega', league: 'Leagues', gym: 'Next gyms' },
       btCalc: 'Work it out', btRecalc: 'Again', btStop: 'Stop', btApply: 'Apply', btNow: 'Current', btBest: 'Best',
       btWorking: (p) => `Playing it out ${p}%`, btWon: (w, n) => `Won ${w} of ${n}`,
-      btSame: 'Already best', btApplied: 'Applied', btRate: (p) => `Wins ${p}%`, btNoWin: 'No team wins', btNoWinBest: 'No team wins; the best comes closest', btAll: 'Work out all', btQueued: 'Queued',
+      btSame: 'Already best', btApplied: 'Applied', btTrainIn: 'Already your team', btRate: (p) => `Wins ${p}%`, btNoWin: 'No team wins', btNoWinBest: 'No team wins; the best comes closest', btAll: 'Work out all', btQueued: 'Queued',
       btAwayIn: (s, d) => `${s} out on an expedition, back in ${d}; Apply once collected`, btAwayBack: (s) => `${s} back from the expedition; Apply once collected`, btAwayTag: 'On an expedition',
       btNoMons: 'No Pokémon can fight here', btFail: 'Could not work it out; try again.', btNone: 'No fight to work out right now.',
       btUpdWait: 'A game update is waiting; nothing is worked out until you reload the game.',
@@ -612,7 +612,7 @@
         push: 'Worked out on a copy of the pusher; the real one is never touched. A dropped medal bounces 8 times before it lands on the pusher plate, so these are expected values: for a medal dropped at each spot, the coins pushed into the scoring bins over the next 10 seconds or so, and the chance to push out a prize. For the ranking a prize counts as 100 coins, and close calls lean to the middle: medals near the edges tend to end in the side holes.\n"Drop one as advised" and "Auto drop" wait 1.5–4 s, then tap the table once at the moment the launcher passes the best spot.',
         ugToday: 'Expeditions refill at midnight Paris time, and each Pokémon can go once a day. Each bay only knows its next tunnel (the one after is drawn when it leaves).',
         ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known: floors and geode counts are averages (estimates over the same few simulated runs all day).\nStart floor: of those you have opened, the one bringing the most legendary and Mega geodes on average; within 0.05 of as many, the one whose geodes are worth more (by the gems they open into).\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nRuns simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
-        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC.\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nNext gyms lists the gyms ahead: besides the current and best teams, it works out the best team trained to the level cap (evolved where the game would), taking, of teams that do as well, the one your raised Pokémon carry with the least training, and lists the levels to gain. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A gym’s chance covers the whole way: from the chapter’s start to the leader (chapters before it with no gym included, a League from its first member), winning every wild battle, trainer and boss on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower; the Mega tab, the week’s Legendary Mega Raid and the Mega Raids open now. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
+        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC.\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nNext gyms lists the gyms ahead: besides the current and best teams, it works out the best team trained to the level cap (evolved where the game would), taking, of teams that do as well, the one your raised Pokémon carry with the least training, and lists the levels to gain; Apply puts that team in too, to train it. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A gym’s chance covers the whole way: from the chapter’s start to the leader (chapters before it with no gym included, a League from its first member), winning every wild battle, trainer and boss on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower; the Mega tab, the week’s Legendary Mega Raid and the Mega Raids open now. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
       },
     },
   };
@@ -5135,10 +5135,11 @@
   // (b) in); (c) the team with the box trained to the gym's level cap (btTrain) winning the most runs and, of those
   // doing as well, needing the least training (the experience each lacks to the cap, Game.xpForNext, else the levels),
   // (b) tried first, so the Pokémon you have raised carry it; searched on a player holding the trained box and the
-  // Pokémon you could add. Then each of those in that team, taking the place that does best (or a free one), as a
-  // search's swaps do (btTop): the options of each gift with a choice before the gym, and of what you can get on the
-  // way (btGymSources), each trained to the cap, those whose species the trained box holds already left out; those you
-  // can get now (nowOf) first, the BT_PLAN_TRY strongest by the game's matchup reckoning.
+  // Pokémon you could add. (c)'s team is played at its levels too, as (a) and (b) are: Apply can put it in, to be
+  // trained, and it is then the team in place. Then each of those in that team, taking the place that does best (or a
+  // free one), as a search's swaps do (btTop): the options of each gift with a choice before the gym, and of what you
+  // can get on the way (btGymSources), each trained to the cap, those whose species the trained box holds already left
+  // out; those you can get now (nowOf) first, the BT_PLAN_TRY strongest by the game's matchup reckoning.
   // Played on the runs (c) is shown on; of those adding runs won, three are recommended: those you can get now first,
   // then by the runs they add in tenths, then the fewest battles a catch takes (how often it is met, times the one
   // ball's chance; a gift, fossil or trade none). With (c) winning all of them, none is: nothing more can help. The
@@ -5147,7 +5148,8 @@
   async function btGymPlan(f, job) {
     const G = NS.Game, part = (k) => { job.part = [k, 3]; job.runs = 0; job.total = 0; };
     part(0);
-    const res = await btSearch(f, job, { cap: BT_PLAN_CAP });
+    const now0 = btPlayer(f, job, JSON.parse(JSON.stringify(G.S)));
+    const res = await btSearch(f, job, { cap: BT_PLAN_CAP, play: now0 });
     if (!res.best) return res;
     part(1);
     const base = JSON.parse(JSON.stringify(G.S)), copy = JSON.parse(JSON.stringify(G.S)), foes = btFoes(f);
@@ -5181,6 +5183,7 @@
     // What each of the team needs to reach the cap, from the level it is at
     const need = top.best.uids.map((u) => origOf.get(u)).filter((m) => m && (+m.level || 1) < f.cap).map((m) => ({ id: m.id, from: +m.level || 1 }));
     out.trained = { ...top.best, mons: top.best.uids.map((u) => player.mons.get(u)), need };
+    out.trainedNow = await now0.play.final(top.best.uids, BT_FINAL);
     part(2);
     const T = top.best.uids, size = btSize(f), full = top.best.wins === top.best.n;
     const tries = [...opts.flatMap((g) => g.options), ...(full ? [] : cands)], per = Math.min(size, T.length + 1);
@@ -5474,11 +5477,12 @@
     : btDaily(f) && (!f.day || (f.kind === 'candy' && btBusy(f))));
   // Puts the best team in as the game's own team pickers do: the fight's team in place (the main team for a gym), saved;
   // for a raid its allies picked too, and for Arceus today's pick marked made, so the game keeps it rather than putting
-  // its own in when its page opens
-  function btApply(key) {
-    const G = NS.Game, f = btFights().find((x) => x.key === key), r = btRes[key];
-    if (!f || !r?.best || btJob || btBusy(f)) return false;
-    const uids = r.best.uids;
+  // its own in when its page opens. For a gym planned, its trained team (which: 'trained') can go in instead, to be
+  // trained: the team in place then shows as that team plays at its levels now.
+  function btApply(key, which = 'best') {
+    const G = NS.Game, f = btFights().find((x) => x.key === key), r = btRes[key], pick = which === 'trained' ? r?.trainedNow : r?.best;
+    if (!f || !pick || btJob || btBusy(f)) return false;
+    const uids = pick.uids;
     if (uids.some((u) => !G.getMon(u) && btAwaySlot(u))) return false;
     if (!uids.every((u) => { const m = G.getMon(u); return m && btCan(f, m); }) || !btFits(f, uids)
       || (f.kind === 'raid' && !r.best.allies.every((k) => f.offers.some((o) => o.key === k)))
@@ -5491,8 +5495,8 @@
     btRaidMemo = null;
     try { NS.App.refresh(); } catch {}
     if (f.kind === 'raid') try { NS.Raids.emit(); } catch {}
-    r.now = { ...r.best };
-    r.applied = true;
+    r.now = { ...pick };
+    r.applied = which;
     return true;
   }
   // The search for a fight's kind
@@ -6838,7 +6842,7 @@
       if (btc) { btCompute(btc.dataset.btCalc); render(true); return; }
       if (e.target.closest('[data-bt-stop]')) { if (btJob) btJob.stop = true; render(true); return; }
       const bta = e.target.closest('[data-bt-apply]');
-      if (bta) { btApply(bta.dataset.btApply); render(true); return; }
+      if (bta) { btApply(bta.dataset.btApply, bta.dataset.btWhich || 'best'); render(true); return; }
       const btv = e.target.closest('[data-bt-view]');
       if (btv) { btView = oneOf(btv.dataset.btView, BT_VIEWS, 'raid'); store.set('btView', btView); render(true); return; }
       const btr = e.target.closest('[data-bt-reg]');
@@ -8091,21 +8095,23 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
       const notes = [...new Set(cut.values())].map((why) => `<div class="cc-btc">${esc(t.btCutNote([...cut].filter(([, w]) => w === why).map(([u]) => rawName(btMon(u).id)).join(lang === 'zh' ? '、' : ', '), why))}</div>`).join('')
         + (r.when ? `<div class="cc-btc">${t.btAtOpen}</div>` : '') + (r.stale ? `<div class="cc-btc cc-btlo">${t.btStale}</div>` : '');
       if (same) body = `<div class="cc-btg">${line(t.btNow, r.now, r.applied ? doneHTML(t.btApplied) : `<span class="cc-btc">${lost ? t.btNoWin : t.btSame}</span>`)}</div>${allies}${notes}`;
-      else {
-        // Apply waits for the fight, run or raid under way and for Pokémon out on an expedition, saying why on hover
-        const away = btAwayNote(r.best.uids), why = busy ? (f.kind === 'candy' ? t.btRunning : raid ? t.btRaidBusy : t.btFighting) : away;
-        const apply = `<button type="button" class="cc-radd" data-bt-apply="${esc(f.key)}"${busy || away || btJob ? ' disabled' : ''}${why ? ` title="${esc(why)}"` : ''}>${t.btApply}</button>`;
-        body = `<div class="cc-btg">${r.now ? line(t.btNow, r.now) : ''}${line(t.btBest, r.best, apply)}</div>${allies}${lost ? `<div class="cc-btc">${t.btNoWinBest}</div>` : ''}${notes}`;
-      }
+      else body = `<div class="cc-btg">${r.now ? line(t.btNow, r.now) : ''}${line(t.btBest, r.best, btApplyHTML(f, r.best.uids))}</div>${allies}${lost ? `<div class="cc-btc">${t.btNoWinBest}</div>` : ''}${notes}`;
       if (r.plan) body += btPlanHTML(f, r);
     }
     // A gym's leader's team, its levels on the sprites, and the level cap there
     const foes = f.kind === 'gym' ? `<div class="cc-btg"><span class="cc-btl">${t.btFoeTeam}</span><span class="cc-ugsp">${btGymTeam(f).map(([id, lv]) => `<span class="cc-pic" title="${esc(`${rawName(id)} Lv.${lv}`)}">${spr(id, 30, 26)}<i class="cc-lvb">${lv}</i></span>`).join('')}</span><span class="cc-bte cc-btc">${esc(t.btCapLv(f.cap))}</span></div>` : '';
     return `<div class="cc-bt"><div class="cc-bth"><span class="cc-sp">${img ? `<img src="${esc(img)}" width="28" height="28" alt="">` : icon != null ? spr(icon, 32, 28, shiny) : ''}</span><span class="cc-btname"><b>${name}</b><small>${sub}</small></span>${btn}</div>${foes}${body}</div>`;
   }
+  // Apply for a team (which: the best, or a gym planner's trained one), waiting for the fight, run or raid under way and
+  // for Pokémon out on an expedition, saying why on hover
+  function btApplyHTML(f, uids, which = 'best') {
+    const t = T(), busy = btBusy(f), away = btAwayNote(uids), why = busy ? (f.kind === 'candy' ? t.btRunning : f.kind === 'raid' ? t.btRaidBusy : t.btFighting) : away;
+    return `<button type="button" class="cc-radd" data-bt-apply="${esc(f.key)}"${which === 'best' ? '' : ` data-bt-which="${which}"`}${busy || away || btJob ? ' disabled' : ''}${why ? ` title="${esc(why)}"` : ''}>${t.btApply}</button>`;
+  }
   // The gym planner's results below the teams: (c) the best team trained to the level cap, its Pokémon as they would
-  // be; the catches recommended, each with the chance of that team with it in, where it is met and how often (as the
-  // Pokédex says it) and the wins it adds; each gift with a choice, its options' chances, the best marked
+  // be, with Apply to put it in to be trained (or that it is the team in place); the catches recommended, each with the
+  // chance of that team with it in, where it is met and how often (as the Pokédex says it) and the wins it adds; each
+  // gift with a choice, its options' chances, the best marked
   function btPlanHTML(f, r) {
     const t = T();
     if (!r.trained) return '';
@@ -8113,7 +8119,9 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     const line = (label, x, mid, end = '') => `<span class="cc-btk"><span class="cc-btl">${label}</span>${btScoreHTML(f, x)}</span>${mid}<span class="cc-bte">${end}</span>`;
     const how = (c) => (c.how.k === 'spot' ? spotText(c.how.s) : howMethodText(c.how)) + (c.chance ? ` · ${t.btCatchRate(Math.round(100 * c.chance))}` : '');
     const need = r.trained.need || [];
-    let h = `<div class="cc-btg">${line(esc(t.btTrained(r.cap)), r.trained, pics(r.trained.mons))}</div>`;
+    const inPlace = !!r.now && r.now.uids.join() === r.trained.uids.join();
+    const put = inPlace ? (r.applied ? doneHTML(t.btApplied) : `<span class="cc-btc">${t.btTrainIn}</span>`) : r.trainedNow ? btApplyHTML(f, r.trained.uids, 'trained') : '';
+    let h = `<div class="cc-btg">${line(esc(t.btTrained(r.cap)), r.trained, pics(r.trained.mons), put)}</div>`;
     h += `<div class="cc-btc">${esc(need.length ? t.btTrainNeed(need.map((x) => `${rawName(x.id)} ${x.from}→${r.cap}`)) : t.btTrainNone)}</div>`;
     if (r.full) h += `<div class="cc-btc">${t.btFullWin}</div>`;
     else if (r.catches?.length) {

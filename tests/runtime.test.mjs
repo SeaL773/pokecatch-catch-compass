@@ -4106,6 +4106,23 @@ test('gym planner: of trained teams winning every run, the one your raised Poké
   const row = gymRowOf(g, 'gym:2');
   assert.match(row, /需练级：[^<]*38→40/, 'the levels to gain');
 });
+test('gym planner: the trained team, when not the best now, has its own Apply, which puts it in to be trained; it is then the team in place, as it plays now', async () => {
+  // One a team, against the 170 every run asks: 60 at level 38 (152 now, 160 at the cap of 40), the team in place,
+  // comes closest now; only 31 at level 5 (25 now, 200 at the cap) wins once trained
+  const g = gymGame({ mons: [{ uid: 'a', id: 60, level: 38 }, { uid: 'b', id: 31, level: 5 }], need: () => 170 });
+  g.ns.CONFIG.TEAM_SIZE = 1; g.state.team = ['a'];
+  const r = await computeOf(g, 'gym:2');
+  assert.deepEqual([Array.from(r.now.uids), Array.from(r.best.uids), Array.from(r.trained.uids), r.trained.wins], [['a'], ['a'], ['b'], 60]);
+  const trainedLine = () => { const row = gymRowOf(g, 'gym:2'); return row.slice(row.indexOf('练到 Lv.40')).split('</div>')[0]; };
+  assert.ok(trainedLine().includes('>应用</button>'), 'Apply beside the trained team');
+  assert.equal(g.run('btApply("gym:2", "trained")'), true);
+  assert.deepEqual(Array.from(g.state.team), ['b']);
+  assert.ok(g.calls.some(([c]) => c === 'save'), 'saved');
+  const now = g.run('btRes["gym:2"].now');
+  assert.deepEqual([Array.from(now.uids), now.wins, now.n], [['b'], 0, 60]);
+  assert.ok(trainedLine().includes('已应用') && !trainedLine().includes('</button>'), 'marked applied');
+  assert.match(gymRowOf(g, 'gym:2'), /最佳[^]*>应用<\/button>[^]*练到 Lv\.40/, 'the best still to apply');
+});
 test('gym planner: a catch on the way that wins more runs is recommended with where and how often it is met, and a gift\'s options are compared', async () => {
   // Odd runs ask 150, even ones 250: the trained pair (160) wins only the odd. Species 50 (4 × 40) from Route 1 wins
   // them all; of the rest only gift option 60 does as well, 61 adds nothing
