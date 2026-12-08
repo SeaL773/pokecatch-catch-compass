@@ -2,11 +2,12 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.1.0
-// @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results and what the pachinko's middle hole gives next, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
-// @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果和弹珠台中间洞的奖品预测、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
+// @version      6.2.0
+// @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
+// @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
 // @author       SeaL773
+// @copyright    2026, SeaL773 (https://github.com/SeaL773)
 // @match        https://pokecatch-online.app/*
 // @match        https://pokecatch-online.pages.dev/*
 // @icon         https://pokecatch-online.app/assets/items/poke-ball.png
@@ -18,6 +19,35 @@
 // @downloadURL  https://raw.githubusercontent.com/SeaL773/pokecatch-tools/main/pokecatch-catch-compass.user.js
 // @updateURL    https://raw.githubusercontent.com/SeaL773/pokecatch-tools/main/pokecatch-catch-compass.user.js
 // ==/UserScript==
+
+// PokeCatch Tools (PokeCatch 工具箱), original author SeaL773: https://github.com/SeaL773/pokecatch-tools
+// You may use, copy, modify, share and sell this script under the MIT License below. Every copy and every modified
+// version must keep the copyright notice and the license text; please also name the original author with a link to
+// the repository above. If it helps you, a star on GitHub is appreciated.
+// 原作者 SeaL773，原版见上方链接。本脚本按下面的 MIT 许可证开源，可以使用、复制、修改、转发和出售；任何副本和改版都
+// 必须保留版权声明和许可证全文，也请注明原作者并附上原版链接。觉得好用的话，请到 GitHub 给原作者点个 Star。
+//
+// MIT License
+//
+// Copyright (c) 2026 SeaL773
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
 
 (function runOnVerifiedBuild(start) {
   'use strict';
@@ -95,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.1.0';
+  const VERSION = '6.2.0';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -135,7 +165,7 @@
       autoLabel: '自动', modes: { off: '关', chapter: '目标', items: '道具', queue: '队列' }, modeSteps: (n) => `第${n}步`, modeShiny: '异色定位',
       modeTips: { off: '不自动操作', chapter: '越过本章最后一个目标后重玩', items: '取完本轮道具点后重玩', steps: (n) => `第 ${n} 步后重玩`, queue: '按追捕页的队列跨章节捕捉' },
       modeStepA: '第', modeStepB: '步', stepNum: '第几步后重玩', setTitle: '设置', setLang: '语言', extra: '重玩前追加', extraUnit: '步',
-      setUpd: '自动检查更新', setVer: '版本', updOn: '开', updOff: '关', updLatest: '已是最新', updNotes: '更新内容', updNow: '检查更新', updAsking: '检查中…',
+      setUpd: '自动检查更新', setVer: '版本', setAuthor: '原作者', setStar: '去 GitHub 点个 Star', updOn: '开', updOff: '关', updLatest: '已是最新', updNotes: '更新内容', updNow: '检查更新', updAsking: '检查中…',
       riskTitle: '游戏规则风险', riskText: '游戏 v0.6.0 起，替你玩或提前读取抽取结果都算作弊，本工具两样都有。确认作弊会清空存档；再犯，或清空的存档又回来，永久封号。首次确认后，已开启的自动操作才会运行。', riskOk: '我知道了', setRisk: '游戏规则', riskShow: '风险说明',
       updChip: (v) => `新版本 ${v}`, updGo: '更新', updTip: (v, cur) => `有新版本 ${v}（当前 ${cur}）：点击打开安装链接，脚本管理器会提示更新`,
       updToast: (v) => `PokeCatch 工具箱有新版本 ${v}：打开面板，点右上角的「新版本 ${v}」即可更新`, updUpToDate: (v) => `已是最新版本 ${v}`, updFail: '检查更新失败，请稍后再试',
@@ -230,7 +260,7 @@
       shAhead: (n) => `场后为异色 · 第 ${n} 场`, shNextUp: (n) => `下一场即为异色 · 第 ${n} 场`,
       shAheadBerry: (n, b) => `场后为异色（需${b}生效）· 第 ${n} 场`, shNextUpBerry: (n, b) => `下一场即为异色（需${b}生效）· 第 ${n} 场`, shPlainNext: (n, k, b) => `不使用${b}的下一只：第 ${n} 场，还要 ${k} 场`,
       shSeqLabel: '后续野生异色', shGap: (k) => `间隔 ${k} 场`, shAbout: (s) => `约 ${s}后`,
-      shCatchBerry: (b) => `需先使用${b}`, shCatchEat: (b) => `届时自动使用${b}`, shDrawEat: (b) => `选定后届时自动使用${b}`,
+      shCatchBerry: (b) => `需先使用${b}`, shCatchLack: (b) => `需先使用${b}，背包里没有`, shCatchEat: (b) => `届时自动使用${b}`, shDrawEat: (b) => `选定后届时自动使用${b}`,
       shStepHere: (n, s, k) => (k > 0 ? `第 ${n} 场异色在第 ${s} 步，还剩 ${k} 步` : `第 ${n} 场异色在本步`), shNotRun: (n) => `第 ${n} 场异色不在本轮`, shShiny: '异色',
       shTargets: '异色目标', shSearch: '搜索宝可梦，设为异色目标', shOwned: '已有异色', shAdd: '添加',
       shAuto: '异色定位', shAutoTip: (a) => `异色定位：下一只异色还有 ${a} 场以内时，换到能让它落在目标上的章节，在合适的时候重开（需打开游戏的自动捕捉）。要吃果子才抓得住或才出现时，到时替你吃一颗。`,
@@ -261,6 +291,14 @@
       csSlots: '老虎机', csPachi: '弹珠台',
       pcCounts: (s, b) => `已发射 ${s} · 进洞 ${b}`, pcTop: '后续好奖品', pcNext: (n) => `后续 ${n} 次进洞`,
       pcAt: (n) => `第 ${n} 次进洞`, pcNoTop: (n) => `后续 ${n} 次进洞内没有`, pcStone: '进化石',
+      csPush: '推币机', puLocked: '打败卡洛斯联盟后开放推币机。', puClosed: '在游戏城打开推币机，这里就会算出往哪儿投最好。',
+      puBusy: (p) => `计算中 ${p}%`, puAge: (s) => `${s} 秒前`, puBest: '最佳位置', puBestAt: (p) => `离左边 ${p}%`,
+      puBack: '每枚平均返还', puBackV: (c, p) => `${c} 代币（${p}%）`, puItem: '推出奖品的概率', puStrip: '各位置的平均返还（左 → 右）',
+      puCell: (p, c, i) => `离左边 ${p}% · 返还 ${c} 代币 · 奖品 ${i}%`, puNone: '现在投下去，几秒内基本推不下东西：新币会先留在推板上。',
+      puOnce: '按建议投一枚', puAuto: '自动投币', puKeep: '保留代币', puKeepTip: '代币少于这个数就不再投',
+      puSoon: '马上投币…', puDone: (n) => `本次已投 ${n} 枚`, puSync: '投币口的位置没对上：刷新页面后再打开推币机。', puStopped: (why) => `自动投币已停止：${why}`,
+      puWhy: { keep: '代币到了保留数', closed: '推币机没打开', hidden: '页面在后台', rules: '还没确认使用须知', lock: '游戏在别的标签页运行',
+        gameauto: '游戏自带的自动投币开着', sync: '投币口的位置没对上', error: '出错了', board: '找不到推币机的画面', advice: '还在计算', miss: '没等到投币时机' },
       eggNoSave: '尚未读取存档',
       eggInc: '孵化器', eggIncEmpty: '孵化器为空', eggReady: '可孵化',
       eggNext: '下一颗', eggNoParent: '培育屋中没有可生蛋的宝可梦', eggFrom: (p) => `亲代 ${p}`, eggBerry: (n) => `靛莓果加成 ${n} 颗`,
@@ -272,27 +310,26 @@
       eggPredOff: '服务器结果与本地算法不符，已关闭异色预测',
       eggLinkedTag: '本地预测', eggPredOffTag: '预测已关',
       ugLocked: (b) => `获得${b}后开放`, ugNoSave: '先在游戏里打开一次地下通道',
-      ugToday: '今天', ugLeft: (n, of) => `还能派 ${n}/${of} 次`, ugNextNo: (n) => `下一次是 ${n} 号`,
+      ugToday: '今天', ugLeft: (n, of) => `还能派 ${n}/${of} 次`,
       ugBay: (b) => `${b} 号栏位`, ugFree: '空闲', ugBack: '已回来，可领取', ugFloor: (f, of) => `第 ${f}/${of} 层`, ugIn: (d) => `${d}后回来`,
       ugThen: (x) => `之后：${x}`, ugUnknownTheme: '通道未定',
       ugPlan: '推荐队伍', ugCalc: '计算', ugRecalc: '重新计算', ugStop: '停止', ugCalcing: (p) => `计算中 ${p}%`,
       ugTeamsNone: '为每条通道找出一队和二队。',
-      ugTeamsStale: '之后派出过探险，或者已经过了一天；重新计算更准。', ugCandyRedo: (n) => `有 ${n} 只宝可梦在这之后进了糖果工厂，派不出去；重新计算。`, ugPlanFail: '计算失败，请重试。',
+      ugTeamsStale: '已经过了一天，重新计算一下。', ugCandyRedo: (n) => `有 ${n} 只宝可梦在这之后进了糖果工厂，派不出去；重新计算。`, ugPlanFail: '计算失败，请重试。',
       ugNoneLeft: '今天的次数用完了。', ugNoTeam: '可派的宝可梦不足 3 只。',
       ugTeam: ['一队', '二队'], ugNoTeam2: '剩下的宝可梦不足 3 只',
       ugDeep: (f, exact) => (exact ? `${f} 层` : `约 ${f} 层`), ugDeepTip: (list) => `估计：${list.length} 次模拟分别到第 ${list.join('、')} 层`,
       ugAvgTip: (g) => `${g}：平均数量（估计）`,
-      ugNextOf: (b) => `${b}的下一条`, ugSendTo: (b, n) => `${b}派 ${n} 号`, ugStart: (f) => `${f} 层出发`,
-      ugKeepTo: (b, n) => `${b}留到 ${n} 号`, ugBackTo: (b, n) => `${b}回来后派 ${n} 号`, ugFor: (n) => `派 ${n} 号`,
-      ugOrder: '派遣顺序', ugAny: '任选计划外的 3 只', ugWait: '等栏位回来',
-      ugWaitFor: (b) => `等 ${b}回来`, ugOr: '或 ', ugTwinTip: (lv, sum) => `Lv.${lv} · 能力值总和 ${sum}`,
+      ugNextOf: (b) => `${b}的下一条`, ugSendTo: (b) => `${b}现在派`, ugStart: (f) => `${f} 层出发`,
+      ugBackTo: (b) => `${b}回来后派`,
+      ugOrder: '派遣建议', ugAny: '任选计划外的 3 只', ugTwinTip: (lv, sum) => `Lv.${lv} · 能力值总和 ${sum}`,
       ugRest: '剩下最强的三只', ugShiny: '(闪)',
-      ugNowTag: '现在派', ugKeepTag: '先留着', rankTip: (r) => `等阶 ${r}`, monShiny: '异色',
+      ugNowTag: '现在派', ugBackTag: '回来后派', rankTip: (r) => `等阶 ${r}`, monShiny: '异色',
       ugApplyTip: '把这三只放进这个栏位的队伍，和在地下页选队一样，出发层也一起选好；不会派出。', ugApplyAway: '栏位回来后才能应用',
       ugFromPick: (n) => `出发层要在地下页选第 ${n} 层`, ugApplyStale: '这支队伍有宝可梦已经派出、进了糖果工厂或不在电脑里，请重新计算。',
-      ugMore: (n) => `另有 ${n} 次，派完这些再排`,
+      ugMore: (n) => `今天还能再派 ${n} 次：栏位出发后才抽到下一条通道，到时再算。`, ugReplan: '有栏位出发后抽到了新通道，重新计算一下；算过的不会重算，很快。',
       ugInParty: '队伍中', ugBuddy: '伙伴', ugInCandy: '糖果工厂',
-      ugLog: '挖矿记录', ugLogNone: '还没有记录', ugRuns: (n) => `共 ${n} 次`,
+      ugLog: '挖矿记录', ugLogNone: '还没有记录', ugLogDay: (d, today) => (today ? `${d}（今天）` : d), ugRuns: (n) => `共 ${n} 次`, ugLogPrev: '前一天', ugLogNext: '后一天',
       ugFloors: (fs) => `${fs}\u00a0层`,
       ugAway: '探险中', ugStill: '还会拿到', ugGot: '带回',
       btLegends: '传说', btElite: '精英·传说', btLeague: '精英·联盟', btGyms: '开荒', btMega: '超级团体战',
@@ -309,6 +346,7 @@
       btHere: '本章', btFighting: '这场对战正在进行，打完再应用', btStale: '队伍里有宝可梦已不能上场，请重新计算。',
       btCapLv: (lv) => `等级上限 Lv.${lv}`, btFoeTeam: '对手', btTrained: (lv) => `练到 Lv.${lv}`, btEvolved: (a, b) => `${a}（练成${b}）`,
       btCatchHead: '推荐捕捉（加入练满的队伍）', btCatchNone: '路上能抓到的宝可梦都提不高胜率。', btFullWin: '练满后已能全胜，不用再补。', btGain: (p) => `+${p}%`,
+      btTrainNeed: (xs) => `需练级：${xs.join('、')}`, btTrainNone: '队伍都已到等级上限，不用练级。', btCatchRate: (p) => `捕获率 ${p}%`,
       btGiftHead: (at) => `礼物选择 · ${at}`, btPlanCut: '时间用完，还有几只没算。',
       btCutKind: '同种宝可梦只能带一只', btCutApart: (s) => `不能和${s}同队`, btCutLegend: '精英战和精英联盟只能带一只传说宝可梦', btCutMega: '每队只能带一只超级进化', btCutHere: '不能在这里出战',
       btCutNote: (s, why) => `${s}不会出战：${why}`, btAtOpen: '区域现在关闭，按它开放时模拟。', btShut: '这个区域一个月内都不开放，算不出来。',
@@ -342,9 +380,10 @@
         eggs: '根据存档推算孵化器里的蛋、下一颗蛋和下一颗异色蛋。',
         slots: '数字是还要转几次。绿色：你的钱够转到那一次。小奖下面是那一转赢的代币。',
         pachi: '中间的洞有时会留住弹珠并给一件道具。第几颗给什么是定好的，这里列出接下来的奖品。',
+        push: '在推币机的副本上模拟，不碰真正的台面。投下的硬币要先弹 8 次才落到推板上，所以这里给的是期望值：在每个位置投一枚，接下来约 10 秒推进得分格的代币，和推出奖品的概率。排名次时一件奖品按 100 代币算；差不多时偏向中间，因为靠边的硬币容易掉进两侧的洞。\n「按建议投一枚」和「自动投币」会先等 1.5–4 秒，再在投币口移到最佳位置的那一刻点一下台面，投一枚。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。每个栏位只知道下一条通道（再下一条要等出发时随机抽）。',
-        ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。探险出发时才由服务器决定战斗和掉落，所以层数和晶洞数都是估计（几次模拟的平均）。\n派遣顺序：空闲的栏位先派，外出的栏位回来后再派。\n「现在派」：现在该派的编号。「先留着」：空着但要留给后面编号的栏位。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n每派出一次再算一遍，后面的安排可能会变。头像角上的 I–V 是等阶，地下按等阶加强能力。',
-        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「开荒」列出接下来的道馆：除了当前和最佳队伍，还算出全部练到等级上限（能进化就进化）后的最佳队伍、路上最值得抓的宝可梦，以及礼物该选哪只。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔；「超级」标签里是本周传说超级团体战和现在开放的超级团体战。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
+        ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均：层数和晶洞数都是估计（同一天固定几次模拟的平均）。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
+        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「开荒」列出接下来的道馆：除了当前和最佳队伍，还算出练到等级上限（能进化就进化）后的最佳队伍，胜率一样时优先用已经练高的、要练的级最少，并写出要练几级；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔；「超级」标签里是本周传说超级团体战和现在开放的超级团体战。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
       },
     },
     en: {
@@ -355,7 +394,7 @@
       autoLabel: 'Auto', modes: { off: 'Off', chapter: 'Targets', items: 'Items', queue: 'Queue' }, modeSteps: (n) => `Step ${n}`, modeShiny: 'Shiny',
       modeTips: { off: 'No automatic moves', chapter: 'Replay the chapter after its last target', items: 'Replay the chapter after this run’s item steps', steps: (n) => `Replay the chapter after step ${n}`, queue: 'Hunt the Hunt tab’s queue across chapters' },
       modeStepA: 'Step', modeStepB: '', stepNum: 'Replay after this step', setTitle: 'Settings', setLang: 'Language', extra: 'Extra steps before a replay', extraUnit: '',
-      setUpd: 'Auto update check', setVer: 'Version', updOn: 'On', updOff: 'Off', updLatest: 'Up to date', updNotes: "What's new", updNow: 'Check now', updAsking: 'Checking…',
+      setUpd: 'Auto update check', setVer: 'Version', setAuthor: 'Original author', setStar: 'Star it on GitHub', updOn: 'On', updOff: 'Off', updLatest: 'Up to date', updNotes: "What's new", updNow: 'Check now', updAsking: 'Checking…',
       riskTitle: "The game's rules", riskText: 'Since v0.6.0, the game counts playing for you or reading draws in advance as cheating. This tool does both. Confirmed cheating resets your save; a repeat or a restored reset save means a permanent ban. Enabled automatic actions run only after you acknowledge these rules.', riskOk: 'Got it', setRisk: 'Game rules', riskShow: 'Risk note',
       updChip: (v) => `Update ${v}`, updGo: 'Update', updTip: (v, cur) => `Version ${v} is out (you have ${cur}): click to open the install link, where your userscript manager offers the update`,
       updToast: (v) => `PokeCatch Tools ${v} is out: open the panel and click "Update ${v}" at the top to update`, updUpToDate: (v) => `Up to date: ${v}`, updFail: 'Could not check for updates; try again later',
@@ -450,7 +489,7 @@
       shAhead: (n) => `wild battles to go · shiny battle ${n}`, shNextUp: (n) => `The next wild battle is shiny · battle ${n}`,
       shAheadBerry: (n, b) => `wild battles to go · shiny battle ${n} while a ${b} is active`, shNextUpBerry: (n, b) => `The next wild battle is shiny while a ${b} is active · battle ${n}`, shPlainNext: (n, k, b) => `Without a ${b}: battle ${n}, ${k} to go`,
       shSeqLabel: 'Wild shinies ahead', shGap: (k) => `${k} ordinary`, shAbout: (s) => `in about ${s}`,
-      shCatchBerry: (b) => `needs a ${b} first`, shCatchEat: (b) => `eats a ${b} in time`, shDrawEat: (b) => `eats a ${b} in time once picked`,
+      shCatchBerry: (b) => `needs a ${b} first`, shCatchLack: (b) => `needs a ${b} first; none in the bag`, shCatchEat: (b) => `eats a ${b} in time`, shDrawEat: (b) => `eats a ${b} in time once picked`,
       shStepHere: (n, s, k) => (k > 0 ? `Shiny battle ${n} at step ${s}, ${k} to go` : `Shiny battle ${n} is at this step`), shNotRun: (n) => `Shiny battle ${n} is not on this run`, shShiny: 'Shiny',
       shTargets: 'Shiny targets', shSearch: 'Search a Pokémon to target its shiny', shOwned: 'shiny owned', shAdd: 'Add',
       shAuto: 'Steer to shinies', shAutoTip: (a) => `Steer to shinies: when the next shiny is within ${a} wild battles, moves to a chapter where it lands on a target and restarts at the right moment (the game's auto capture must be on). When a berry is needed to catch it or make it appear, eats one in time.`,
@@ -481,6 +520,14 @@
       csSlots: 'Slots', csPachi: 'Pachinko',
       pcCounts: (s, b) => `${s} shots · ${b} kept`, pcTop: 'Good items from the middle hole', pcNext: (n) => `The hole's next ${n} items`,
       pcAt: (n) => `${ordinal(n)} ball it keeps`, pcNoTop: (n) => `none in the next ${n} balls it keeps`, pcStone: 'Evolution stone',
+      csPush: 'Coin Pusher', puLocked: 'The Coin Pusher opens once you beat the Kalos League.', puClosed: 'Open the Coin Pusher in the Game Corner to see where to drop.',
+      puBusy: (p) => `working out ${p}%`, puAge: (s) => `${s}s ago`, puBest: 'Best spot', puBestAt: (p) => `${p}% from the left`,
+      puBack: 'Back per medal on average', puBackV: (c, p) => `${c} coins (${p}%)`, puItem: 'Chance to push out a prize', puStrip: 'Average return by spot (left → right)',
+      puCell: (p, c, i) => `${p}% from the left · ${c} coins back · prize ${i}%`, puNone: 'A medal dropped now hardly pushes anything off for a while: new medals stay on the pusher plate first.',
+      puOnce: 'Drop one as advised', puAuto: 'Auto drop', puKeep: 'Keep coins', puKeepTip: 'No drop that would take your coins below this',
+      puSoon: 'Dropping…', puDone: (n) => `${n} dropped this session`, puSync: 'The launcher position is out of sync: reload the page, then open the Coin Pusher.', puStopped: (why) => `Auto drop stopped: ${why}`,
+      puWhy: { keep: 'coins down to what you keep', closed: 'the Coin Pusher is not open', hidden: 'the page is in the background', rules: 'the rules are not acknowledged yet', lock: 'the game runs in another tab',
+        gameauto: 'the game\'s own auto play is on', sync: 'the launcher position is out of sync', error: 'something went wrong', board: 'the Coin Pusher table is not on the page', advice: 'still working out', miss: 'the launcher never reached the spot' },
       eggNoSave: 'No save yet',
       eggInc: 'Incubator', eggIncEmpty: 'Incubator is empty', eggReady: 'Ready',
       eggNext: 'Next egg', eggNoParent: 'Nothing here can breed', eggFrom: (p) => `from ${p}`, eggBerry: (n) => `Belue ×2: ${n} left`,
@@ -492,27 +539,26 @@
       eggPredOff: "Server results don't match the formula; shiny guesses are off",
       eggLinkedTag: 'Local guess', eggPredOffTag: 'Guesses off',
       ugLocked: (b) => `Opens after the ${b}`, ugNoSave: 'Open the Underground once in the game first',
-      ugToday: 'Today', ugLeft: (n, of) => `${n} of ${of} left`, ugNextNo: (n) => `next #${n}`,
+      ugToday: 'Today', ugLeft: (n, of) => `${n} of ${of} left`,
       ugBay: (b) => `Bay ${b}`, ugFree: 'Free', ugBack: 'Back, ready to collect', ugFloor: (f, of) => `floor ${f}/${of}`, ugIn: (d) => `back in ${d}`,
       ugThen: (x) => `then ${x}`, ugUnknownTheme: 'tunnel not drawn yet',
       ugPlan: 'Teams', ugCalc: 'Work it out', ugRecalc: 'Again', ugStop: 'Stop', ugCalcing: (p) => `Working it out ${p}%`,
       ugTeamsNone: 'Finds each tunnel a first and a second team.',
-      ugTeamsStale: 'Expeditions have left or a new day began since; work it out again for a closer fit.', ugCandyRedo: (n) => `${n} of these went on a Candy Factory run since and cannot go; work it out again.`, ugPlanFail: 'Could not work it out; try again.',
+      ugTeamsStale: 'A new day began since: work it out again.', ugCandyRedo: (n) => `${n} of these went on a Candy Factory run since and cannot go; work it out again.`, ugPlanFail: 'Could not work it out; try again.',
       ugNoneLeft: 'No expeditions left today.', ugNoTeam: 'Fewer than 3 Pokémon can go.',
       ugTeam: ['Team 1', 'Team 2'], ugNoTeam2: 'Fewer than 3 others can go',
       ugDeep: (f, exact) => (exact ? `floor ${f}` : `~floor ${f}`), ugDeepTip: (list) => `Estimate: ${list.length} simulated runs reached floors ${list.join(', ')}`,
       ugAvgTip: (g) => `${g}: average count (estimate)`,
-      ugNextOf: (b) => `${b} next`, ugSendTo: (b, n) => `${b}: #${n} now`, ugStart: (f) => `from floor ${f}`,
-      ugKeepTo: (b, n) => `${b}: keep for #${n}`, ugBackTo: (b, n) => `${b}: #${n} once back`, ugFor: (n) => `for #${n}`,
-      ugOrder: 'Order', ugAny: 'any three the order leaves', ugWait: 'Once a bay is back',
-      ugWaitFor: (b) => `Once ${b} is back`, ugOr: ' or ', ugTwinTip: (lv, sum) => `Lv.${lv} · stat total ${sum}`,
+      ugNextOf: (b) => `${b} next`, ugSendTo: (b) => `${b}: send now`, ugStart: (f) => `from floor ${f}`,
+      ugBackTo: (b) => `${b}: once back`,
+      ugOrder: 'What to send', ugAny: 'any three the others leave', ugTwinTip: (lv, sum) => `Lv.${lv} · stat total ${sum}`,
       ugRest: 'best three left', ugShiny: ' (shiny)',
-      ugNowTag: 'Now', ugKeepTag: 'Keep', rankTip: (r) => `Rank ${r}`, monShiny: 'Shiny',
+      ugNowTag: 'Now', ugBackTag: 'Once back', rankTip: (r) => `Rank ${r}`, monShiny: 'Shiny',
       ugApplyTip: "Puts these three in the bay's team, as picking them on the Underground screen does, with the start floor; it does not send them.", ugApplyAway: 'Once the bay is back',
       ugFromPick: (n) => `Pick start floor ${n} on the Underground screen`, ugApplyStale: 'One of this team has gone, is on a Candy Factory run or left the PC: work it out again.',
-      ugMore: (n) => `${n} more once these have gone`,
+      ugMore: (n) => `${n} more today: a bay draws its next tunnel as it leaves; work it out again then.`, ugReplan: 'A bay drew a new tunnel as it left: work it out again (runs simulated already are kept, so it is quick).',
       ugInParty: 'In party', ugBuddy: 'Buddy', ugInCandy: 'Candy run',
-      ugLog: 'Mining record', ugLogNone: 'No record yet', ugRuns: (n) => `${n} runs`,
+      ugLog: 'Mining record', ugLogNone: 'No record yet', ugLogDay: (d, today) => (today ? `${d} (today)` : d), ugRuns: (n) => `${n} ${n > 1 ? 'runs' : 'run'}`, ugLogPrev: 'Day before', ugLogNext: 'Day after',
       ugFloors: (fs, n) => `${n > 1 ? 'floors' : 'floor'} ${fs}`,
       ugAway: 'Out now', ugStill: 'Still to come', ugGot: 'Bringing back',
       btLegends: 'Legends', btElite: 'Elite legends', btLeague: 'Elite leagues', btGyms: 'Next gyms', btMega: 'Mega Raids',
@@ -529,6 +575,7 @@
       btHere: 'This chapter', btFighting: 'This fight is under way; apply once it is over', btStale: 'A Pokémon of this team can no longer fight here; work it out again.',
       btCapLv: (lv) => `Level cap ${lv}`, btFoeTeam: 'Opponent', btTrained: (lv) => `Trained to ${lv}`, btEvolved: (a, b) => `${a} (as ${b})`,
       btCatchHead: 'Worth catching (added to the trained team)', btCatchNone: 'Nothing you can catch on the way raises the chance.', btFullWin: 'Trained to the cap, it wins every time: nothing to add.', btGain: (p) => `+${p}%`,
+      btTrainNeed: (xs) => `To train: ${xs.join(', ')}`, btTrainNone: 'All at the level cap already: no training needed.', btCatchRate: (p) => `catch rate ${p}%`,
       btGiftHead: (at) => `Gift choice · ${at}`, btPlanCut: 'Out of time: a few options were not tried.',
       btCutKind: 'one of each kind', btCutApart: (s) => `not with ${s}`, btCutLegend: 'Elite fights take one legendary', btCutMega: 'one Mega per team', btCutHere: 'cannot fight here',
       btCutNote: (s, why) => `${s} will not fight: ${why}`, btAtOpen: 'The zone is shut now; played as when it opens.', btShut: 'This zone does not open within a month, so it cannot be worked out.',
@@ -562,9 +609,10 @@
         eggs: 'The eggs in the incubator, the next egg and the next shiny egg, worked out from your save.',
         slots: 'Numbers are spins to go. Green: your money lasts that long. Under the small win: the coins that spin pays.',
         pachi: 'The middle hole sometimes keeps a ball and gives an item. What each kept ball gives is fixed, so the next prizes are listed here.',
+        push: 'Worked out on a copy of the pusher; the real one is never touched. A dropped medal bounces 8 times before it lands on the pusher plate, so these are expected values: for a medal dropped at each spot, the coins pushed into the scoring bins over the next 10 seconds or so, and the chance to push out a prize. For the ranking a prize counts as 100 coins, and close calls lean to the middle: medals near the edges tend to end in the side holes.\n"Drop one as advised" and "Auto drop" wait 1.5–4 s, then tap the table once at the moment the launcher passes the best spot.',
         ugToday: 'Expeditions refill at midnight Paris time, and each Pokémon can go once a day. Each bay only knows its next tunnel (the one after is drawn when it leaves).',
-        ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. The server decides an expedition’s fights and loot only when it leaves, so floors and geode counts are estimates (the average of a few simulated runs).\nOrder: free bays go first, bays that are out go once back.\nNow: the number to send now. Keep: a free bay saved for a later number.\nApply puts a number’s three Pokémon in its bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nWork it out again after each expedition leaves: the plan may change. The I–V on a sprite is its rank, which boosts its stats underground.',
-        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC.\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nNext gyms lists the gyms ahead: besides the current and best teams, it works out the best team with everyone trained to the level cap (evolved where the game would), the Pokémon on the way most worth catching, and which gift to pick.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower; the Mega tab, the week’s Legendary Mega Raid and the Mega Raids open now. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
+        ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known: floors and geode counts are averages (estimates over the same few simulated runs all day).\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nRuns simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
+        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC.\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nNext gyms lists the gyms ahead: besides the current and best teams, it works out the best team trained to the level cap (evolved where the game would), taking, of teams that do as well, the one your raised Pokémon carry with the least training, and lists the levels to gain. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower; the Mega tab, the week’s Legendary Mega Raid and the Mega Raids open now. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
       },
     },
   };
@@ -633,7 +681,10 @@
   let berryAuto = store.get('berryAuto', false) === true, berryQueued = null, berryRun = { n: -1, tries: 0 }, berryState = null;
   let catchQueued = null, catchRun = { n: -1, tries: 0 }, catchState = null;   // the capture berry steering eats
   let drawQueued = null, drawRun = { n: -1, key: null, tries: 0 }, drawState = null;   // the draw berries a pick needs
-  let casinoView = oneOf(store.get('casinoView', 'slots'), ['slots', 'pachi'], 'slots');
+  let casinoView = oneOf(store.get('casinoView', 'slots'), ['slots', 'pachi', 'push'], 'slots');
+  // The coin pusher's automatic drops (off until you turn them on) and the coins they keep
+  const clampKeep = (v) => { const n = Math.floor(+v); return Number.isFinite(n) ? Math.max(0, Math.min(1e9, n)) : 0; };
+  let pushAuto = store.get('pushAuto', false) === true, pushKeep = clampKeep(store.get('pushKeep', 0));
   let shinyView = savedTab === 'eggs' ? 'eggs' : oneOf(store.get('shinyView', 'wild'), ['wild', 'eggs'], 'wild');
   // Up to v2.5.2 a roaming legendary had its own lock; normQueue turns a saved one into a queue entry
   let legacyRoamLock = store.get('roamLock', null);
@@ -2355,6 +2406,9 @@
   // The strongest berry of a family, as [key, berry]
   const topBerry = (family) => Object.entries(NS.CONFIG?.BUFF_BERRIES || {})
     .filter(([, b]) => b?.family === family && +b.mult > 1).sort((a, b) => b[1].mult - a[1].mult)[0] || null;
+  // The capture berries of the game's table, weakest first, as [key, berry]
+  const captureBerries = () => Object.entries(NS.CONFIG?.BUFF_BERRIES || {})
+    .filter(([, b]) => b?.family === 'capture' && +b.mult > 1).sort((a, b) => a[1].mult - b[1].mult);
   // The first shiny number from `from` at a rate. A scan holds until the save passes the shiny it found.
   const SHINY_SCAN = 200000;
   let shinyScans = { who: null, map: new Map() };
@@ -2579,15 +2633,20 @@
   }
   // The draw berries steering can eat for battle n: those its pick needs, in the bag, with steering on
   const landDraw = (n) => (shinyAuto && n !== pickOff ? drawsOf(choiceAt(n)?.draws).filter((k) => heldCount(k) > 0) : []);
-  // Steering eats the strongest capture berry for a shiny whose one ball needs it: with its switch on and one held
-  const landEats = () => { try { const top = topBerry('capture'); return shinyAuto && !!top && +NS.Game.itemCount(top[0]) > 0; } catch { return false; } };
-  // Whether the one ball after battle n catches a species: with the capture berry it meets (ok), only after the
-  // strongest capture berry (berry), and whether steering eats that one for it (eat)
+  // Steering eats a capture berry for a shiny whose one ball needs one: with its switch on and one held
+  const landEats = () => { try { return shinyAuto && captureBerries().some(([k]) => heldCount(k) > 0); } catch { return false; } };
+  // Whether the one ball after battle n catches a species: with the capture berry it meets (ok); else the weakest
+  // capture berry in the bag that makes it hold, so a stronger one is kept for a harder ball, or the weakest there is
+  // that does when none in the bag does (lack) (berry); and whether steering eats it for it (eat)
   function catchOdds(id, n, reg, eat = landEats()) {
-    const need = catchNeed(n), top = topBerry('capture'), ok = catchChance(id, captureAt(n, reg)) > need;
-    const berry = !ok && top && catchChance(id, top[1].mult) > need ? top[0] : null;
-    return { ok, berry, eat: !!berry && eat };
+    const need = catchNeed(n), ok = catchChance(id, captureAt(n, reg)) > need;
+    if (ok) return { ok, berry: null, eat: false };
+    const fit = captureBerries().filter(([, b]) => catchChance(id, +b.mult) > need), held = fit.find(([k]) => heldCount(k) > 0);
+    const berry = held || fit[0];
+    return berry ? { ok, berry: berry[0], eat: !!(eat && held), ...(!held && { lack: true }) } : { ok, berry: null, eat: false };
   }
+  // What steering's capture berries are now, for what caches catchOdds: its switch and the capture berries held
+  const captureKey = () => { try { return `${shinyAuto ? 1 : 0}:${captureBerries().filter(([k]) => heldCount(k) > 0).map(([k]) => k).join(',')}`; } catch { return ''; } };
   // What battle n gives on a node, with the draw berries it meets and those eaten for it (draws): its draw, each species
   // with catchOdds, a veiled one caught by nothing; and in it the species steering goes for (hits). p adds up those
   // caught, with the capture berry steering eats.
@@ -2624,7 +2683,7 @@
   let landCache = { key: '', map: new Map() };
   function landOddsAt(ch, at, n, draws = []) {
     let key = '';
-    try { key = [Math.floor(Date.now() / 60000), NS.DAYTIME?.phase?.().key, JSON.stringify(NS.Game.S.buffs || {}), landEats()].join('|'); } catch {}
+    try { key = [Math.floor(Date.now() / 60000), NS.DAYTIME?.phase?.().key, JSON.stringify(NS.Game.S.buffs || {}), captureKey()].join('|'); } catch {}
     if (landCache.key !== key) landCache = { key, map: new Map() };
     const k = [n, [...landIds(n)].join(), draws.join(), ch, at.i].join('|');
     if (!landCache.map.has(k)) landCache.map.set(k, landOdds(routeNode(ch, at), ch, n, draws));
@@ -2873,15 +2932,17 @@
     store.set('berryAuto', berryAuto); tick(true);
   }
   // ---------- Capture berry for steering ----------
-  // When the shiny steering goes for needs the strongest capture berry for its one ball, the steering switch eats one the
-  // shiny berry's way: by its cell in the game's Consumables box after the usual 1.5–4 second wait, once the battle is
+  // When the shiny steering goes for needs a capture berry for its one ball, the steering switch eats one the shiny
+  // berry's way: by its cell in the game's Consumables box after the usual 1.5–4 second wait, once the battle is
   // BERRY_LEAD minutes away at the recent pace but no fewer than BERRY_NEAR battles (within BERRY_BLIND while no pace is
-  // known), and at once while that battle is on. A berry eaten then lasts its hour past the battle. Two tries a shiny.
+  // known), and at once while that battle is on. A berry eaten then lasts its hour past the battle. Of the berries its
+  // species need (catchOdds), the strongest, so whichever of them comes is caught. Two tries a shiny.
   function catchDue(plan, o) {
-    const top = topBerry('capture');
-    if (!top || !o?.hits?.some((e) => e.eat && (plan.live ? plan.ids : plan.goal).has(e.id))) return null;
+    const want = plan.live ? plan.ids : plan.goal, mult = (k) => +NS.CONFIG?.BUFF_BERRIES?.[k]?.mult || 0;
+    const keys = (o?.hits || []).filter((e) => e.eat && e.berry && want.has(e.id)).map((e) => e.berry).sort((a, b) => mult(b) - mult(a));
+    if (!keys.length) return null;
     const k = plan.n - plan.w, span = eatSpan(pacePerHour());
-    return { key: top[0], n: plan.n, now: !!plan.live || k <= span, at: plan.n - span };
+    return { key: keys[0], n: plan.n, now: !!plan.live || k <= span, at: plan.n - span };
   }
   function catchTick(plan, o) {
     const due = catchDue(plan, o);
@@ -2994,7 +3055,7 @@
     const buffs = Object.entries(S.buffs || {}).filter(([, b]) => b?.until > G.time()).map(([f, b]) => `${f}:${b.key}:${b.side || ''}`).join();
     const regs = Object.values(S.dex || {}).reduce((s, x) => s + Object.keys(x?.regs || {}).length, 0);
     const drawKey = [trainerKey(), n, adv.unlocked | 0, curRegion(), buffs, JSON.stringify(S.link || null), regs].join('|');
-    const key = [drawKey, mult, Math.floor(now / 60000), d, at?.i ?? '', landEats()].join('|');
+    const key = [drawKey, mult, Math.floor(now / 60000), d, at?.i ?? '', captureKey()].join('|');
     if (shinyLaterCache.key === key && shinyLaterCache.nodes === adv.nodes) return shinyLaterCache.val;
     if (shinyLaterDraws.key !== drawKey) shinyLaterDraws = { key: drawKey, map: new Map() };
     const ends = DRAW_FAMILIES.map((f) => berryLeft(f, curRegion())).filter((ms) => ms > 0 && ms <= AHEAD).map((ms) => now + ms);
@@ -3347,6 +3408,280 @@
     return { ...pachiScan, shots };
   }
 
+  // ---------- Game Corner coin pusher (game v0.6.01) ----------
+  // The pusher is a table of the game's CoinPusher model (a page global, window.CoinPusher: the namespace leaves it
+  // out), which the casino screen steps every frame while the pusher shows (pushT hands it out); only the model's
+  // create, step and land run here, on copies. A medal starts where the launcher is, bounces ROWS times STEP to either
+  // side off the walls (the table's own seeded rng, kept in a closure no copy can share) and lands on the pusher plate
+  // PUSH_FALL steps (760 ms) later. The rest of the model draws nothing, so the advice copies the table as it is (the
+  // live one is only read), runs the copy to the landing, then puts one medal down at each of PUSH_N spots across the
+  // plate, each in a copy of its own, and steps it until the extra medal has pushed something off and the table matches
+  // a copy without it in count for PUSH_GRACE steps, or it rests on the plate a stroke on, PUSH_H at most (a single
+  // medal at rest acts within about 4 s, and nothing more follows in a minute). What falls is what the game settles:
+  // coins into a scoring bin, prizes. A spot to aim at is the average over the 2^ROWS bounces, so the map gives
+  // expected values.
+  // The launcher sweeps the plate and back over 3.2 s of the table's time, 1.6 s at ×100 medals a launch, counted from
+  // the first frame after the table is made (it starts at the time the save held) and never reset until a reload: the
+  // ×N button's clicks are the only other input. A tap on the table, the game's own control, drops one medal from where
+  // the launcher is on that frame.
+  const PUSH_N = 19, PUSH_FALL = 46, PUSH_H = 600, PUSH_GRACE = 60, PUSH_AIMS = 64, PUSH_CELLS = 16, PUSH_PRIZE = 100, PUSH_MID = 0.01;
+  const PUSH_SLICE = 6, PUSH_GAP = 12, PUSH_EVERY = 20000, PUSH_QTY = [1, 5, 10, 50, 100];
+  const pushOn = () => { try { return NS.CasinoPushOn?.() === true; } catch { return false; } };
+  // The game's model, read only, while it has what the advice runs
+  const pushCP = () => { const CP = window.CoinPusher; return CP && ['create', 'step', 'land'].every((k) => typeof CP[k] === 'function') ? CP : null; };
+  const pushEl = (sel) => document.getElementById('screen-casino')?.querySelector(sel) ?? null;
+  // The live table while the pusher shows, else null
+  function pushTable() {
+    try {
+      if (NS.App?.current !== 'casino' || document.getElementById('screen-casino')?.dataset.tab !== 'push' || document.getElementById('cs-root')?.hidden !== false) return null;
+      const tb = NS.Screens?.casino?.pushT?.();
+      return tb && tb.P && Array.isArray(tb.coins) && Array.isArray(tb.air) && Number.isFinite(tb.t) ? tb : null;
+    } catch { return null; }
+  }
+  const pushPeriod = (qty) => (qty >= 100 ? 1.6 : 3.2);
+  function pushQty() { const m = /×\s*(\d+)/.exec(pushEl('.cs-uqty')?.textContent || ''); return m ? +m[1] : 10; }
+  // The launcher's phase: the time it has swept since the table's first frame, at the speed of each stretch
+  let pushClock = null, pushBase = null;
+  function pushSync() {
+    let tb = null;
+    try { tb = NS.Screens?.casino?.pushT?.() || null; } catch {}
+    if (!tb) {
+      pushClock = null;
+      try { pushBase = +NS.Game.S.casino?.push?.tb?.t || 0; } catch { pushBase = null; }
+      return;
+    }
+    // A table made before this page's script saw the save has an unknown phase
+    if (pushClock?.tb !== tb) pushClock = pushBase == null ? { tb, lost: true } : { tb, at: pushBase + tb.P.DT / 2, acc: 0, rate: 1 / pushPeriod(pushQty()) };
+  }
+  const pushPhase = (c, t) => (((c.acc + (t - c.at) * c.rate) % 1) + 1) % 1;
+  const pushAimAt = (P, u) => { const e = P.R + 2; return e + (P.W - 2 * e) * (u < 0.5 ? u * 2 : 2 - u * 2); };
+  // The ×N button: the game reads the new count from the next frame on. This runs first (capture), on the old one.
+  function pushQtyClick(e) {
+    try {
+      if (!e.target?.closest?.('#screen-casino .cs-uqty')) return;
+      pushSync();
+      const c = pushClock;
+      if (!c || c.lost) return;
+      const next = PUSH_QTY[(PUSH_QTY.indexOf(pushQty()) + 1) % PUSH_QTY.length];
+      c.acc += (c.tb.t - c.at) * c.rate; c.at = c.tb.t; c.rate = 1 / pushPeriod(next);
+    } catch {}
+  }
+  // Where a medal aimed at x lands, as [x, chance], its jitter of a few tenths of a step left out
+  function pushBounces(P, x) {
+    let at = new Map([[x, 1]]);
+    for (let r = 0; r < P.ROWS; r++) {
+      const next = new Map();
+      for (const [y0, p] of at) for (const s of [-P.STEP, P.STEP]) {
+        let y = y0 + s;
+        if (y < P.R) y = 2 * P.R - y; else if (y > P.W - P.R) y = 2 * (P.W - P.R) - y;
+        next.set(y, (next.get(y) || 0) + p / 2);
+      }
+      at = next;
+    }
+    return at;
+  }
+  function pushCopy(tb) {
+    const c = pushCP().create({ FILL: 0 }, 1);
+    return Object.assign(c, { P: { ...tb.P }, t: tb.t, yp: tb.yp, wallUntil: tb.wallUntil, gauge: tb.gauge, need: tb.need,
+      coins: tb.coins.map((o) => ({ ...o })), air: tb.air.map((o) => ({ ...o })), out: [] });
+  }
+  // A copy's outcomes so far: coins back, and prizes into a scoring bin
+  function pushTally(tb, sum) {
+    for (const o of tb.out.splice(0)) {
+      if (o.jetons > 0) sum.coins += o.jetons;
+      if (o.k === 'it' && !o.lost && !o.tp && o.kind !== 'hole') sum.items++;
+    }
+  }
+  const pushSig = (tb) => `${tb.gauge}|${tb.coins.length + tb.air.length}`;
+  let pushJob = null, pushAdvice = null, pushSeen = null, pushTimer = null;
+  function pushStart(tb) {
+    const P = tb.P, xs = Array.from({ length: PUSH_N }, (_, i) => P.R + ((P.W - 2 * P.R) * i) / (PUSH_N - 1));
+    pushJob = { tb, sig: pushSig(tb), t: tb.t, pre: pushCopy(tb), fall: 0, xs, i: -1, run: null, base: [], res: [], began: Date.now(), cpu: 0 };
+  }
+  // Steps the job for about ms; true once every spot is done. Spot -1 is the copy without a medal. A medal still on the
+  // plate a full stroke after landing, the plate holding one more than without it, has settled there: nothing moved.
+  function pushWork(ms) {
+    const j = pushJob, CP = pushCP(), end = Date.now() + ms, P = j.pre.P, rest = Math.ceil(P.PERIOD / P.DT) + 30;
+    for (; j.fall < PUSH_FALL; j.fall++) { if (Date.now() >= end) return false; CP.step(j.pre); }
+    j.pre.out.length = 0;
+    for (;;) {
+      if (!j.run) {
+        if (j.i >= PUSH_N) return true;
+        const tb = pushCopy(j.pre);
+        if (j.i >= 0) CP.land(tb, { x: j.xs[j.i], y: P.R + 0.5 });
+        j.run = { tb, medal: tb.air[tb.air.length - 1], k: 0, coins: 0, items: 0, even: 0 };
+      }
+      const r = j.run;
+      while (r.k < PUSH_H) {
+        if (Date.now() >= end) return false;
+        CP.step(r.tb); r.k++; pushTally(r.tb, r);
+        const n = r.tb.coins.length + r.tb.air.length;
+        if (j.i < 0) { j.base.push([r.coins, r.items, n, r.tb.air.length]); continue; }
+        const b = j.base[r.k - 1];
+        r.even = n <= b[2] ? r.even + 1 : 0;
+        if (r.even >= PUSH_GRACE || (r.k >= rest && r.tb.air.length === b[3] + 1 && r.tb.air.includes(r.medal))) break;
+      }
+      if (j.i >= 0) { const b = j.base[r.k - 1]; j.res.push({ coins: r.coins - b[0], items: r.items - b[1] }); }
+      j.run = null; j.i++;
+    }
+  }
+  const pushProgress = (j) => Math.min(99, Math.round((100 * (j.i + 1 + (j.run ? j.run.k / PUSH_H : 0))) / (PUSH_N + 1)));
+  // Each aim across the launcher's sweep, by its bounces between the spots worked out; the best by coins back with a
+  // prize as PUSH_PRIZE coins; and PUSH_CELLS cells across for the strip. A medal that pushes nothing off soon stays on
+  // the plate and spills later where it lies, and over many drops the edges pay least (the side holes take what reaches
+  // them): so the best leans to the middle by PUSH_MID coins a unit, which also picks it when no spot differs.
+  function pushFinish(j) {
+    const P = j.pre.P, V = j.res, last = V.length - 1, gap = j.xs[1] - j.xs[0], e = P.R + 2, aims = [];
+    for (let a = 0; a < PUSH_AIMS; a++) {
+      const x = e + ((P.W - 2 * e) * a) / (PUSH_AIMS - 1);
+      let coins = 0, item = 0;
+      for (const [y, p] of pushBounces(P, x)) {
+        const f = Math.max(0, Math.min(last, (y - j.xs[0]) / gap)), i = Math.min(last - 1, Math.floor(f)), w = f - i;
+        coins += p * (V[i].coins * (1 - w) + V[i + 1].coins * w);
+        item += p * (V[i].items * (1 - w) + V[i + 1].items * w);
+      }
+      aims.push({ x, pos: (x - e) / (P.W - 2 * e), coins, item, score: coins + PUSH_PRIZE * item });
+    }
+    const rank = (x) => x.score - PUSH_MID * Math.abs(x.x - P.W / 2);
+    const best = aims.reduce((b, x) => (rank(x) > rank(b) + 1e-9 ? x : b));
+    const cells = Array.from({ length: PUSH_CELLS }, (_, c) => {
+      const part = aims.filter((x) => Math.min(PUSH_CELLS - 1, Math.floor(x.pos * PUSH_CELLS)) === c), avg = (k) => part.reduce((s, x) => s + x[k], 0) / part.length;
+      return { pos: (c + 0.5) / PUSH_CELLS, coins: avg('coins'), item: avg('item'), score: avg('score'), best: part.includes(best) };
+    });
+    return { tb: j.tb, sig: j.sig, t: j.t, at: Date.now(), aims, best, cells, cpu: j.cpu, wall: Date.now() - j.began };
+  }
+  // Works the advice out in slices while the pusher shows and the advice is on view or drops want it: again once the
+  // table has held still for a second after a drop, or every PUSH_EVERY ms; nothing while the pusher is closed or the
+  // page is hidden
+  const pushWanted = () => pushAuto || !!pushPend || (tab === 'slots' && casinoView === 'push' && !!document.getElementById('cc-panel')?.classList.contains('cc-open'));
+  function pushPump() {
+    clearTimeout(pushTimer); pushTimer = null;
+    if (off) return;
+    try {
+      pushSync();
+      const tb = pushTable();
+      if (!tb || document.hidden || !pushCP() || !pushWanted()) { pushJob = null; return; }
+      if (pushJob && pushJob.tb !== tb) pushJob = null;
+      const sig = pushSig(tb);
+      if (pushSeen?.tb !== tb || pushSeen.sig !== sig) pushSeen = { tb, sig, t: tb.t };
+      if (!pushJob) {
+        const stale = !pushAdvice || pushAdvice.tb !== tb || pushAdvice.sig !== sig || Date.now() - pushAdvice.at >= PUSH_EVERY;
+        if (!stale || tb.t - pushSeen.t < 1) { pushTimer = setTimeout(pushPump, 500); return; }
+        pushStart(tb);
+      }
+      const t0 = Date.now(), done = pushWork(PUSH_SLICE);
+      pushJob.cpu += Date.now() - t0;
+      if (!done) { pushTimer = setTimeout(pushPump, PUSH_GAP); return; }
+      pushAdvice = pushFinish(pushJob); pushJob = null;
+      pushTimer = setTimeout(pushPump, 500);
+      render();
+      pushAutoNext();
+    } catch { pushJob = null; if (pushAuto) pushFail('error', 'auto'); }
+  }
+  // Drops: after the usual 1.5–4 s, a tap on the table on the frame the launcher passes the best spot
+  let pushPend = null, pushLast = null, pushNote = null, pushCount = 0;
+  const pushGameAuto = () => pushEl('.cs-uauto')?.getAttribute('aria-pressed') === 'true';
+  const pushBoard = () => pushEl('.cs-ubox canvas:not(.cs-u3d)');
+  const pushCoins = () => { try { return Math.max(0, +NS.Game.itemCount('coin') || 0); } catch { return 0; } };
+  // Why a drop cannot go now, or ''
+  function pushBlock(tb) {
+    if (off || isOff() || warned()) return 'off';
+    if (!rulesAccepted) return 'rules';
+    if (!ownsGameLock()) return 'lock';
+    if (document.hidden) return 'hidden';
+    if (!tb) return 'closed';
+    if (pushGameAuto()) return 'gameauto';
+    if (!pushClock || pushClock.tb !== tb || pushClock.lost) return 'sync';
+    if (pushCoins() - tb.P.COIN < pushKeep) return 'keep';
+    if (!pushBoard()) return 'board';
+    if (!pushAdvice || pushAdvice.tb !== tb) return 'advice';
+    return '';
+  }
+  function pushCancel() {
+    if (pushPend) { clearTimeout(pushPend.timer); if (pushPend.raf) cancelAnimationFrame(pushPend.raf); }
+    pushPend = null;
+  }
+  // A drop that cannot go: the automatic ones stop
+  function pushFail(why, kind) {
+    pushCancel();
+    if (why === 'off') { shutDown(); return; }
+    const auto = kind === 'auto' || pushAuto;
+    if (pushAuto) { pushAuto = false; store.set('pushAuto', false); }
+    pushNote = { why, auto };
+    render();
+  }
+  function pushArm(kind) {
+    pushNote = null;
+    pushPend = { kind, timer: setTimeout(() => pushAim(kind), randInt(1500, 4000)), raf: 0 };
+  }
+  function pushAim(kind) {
+    if (!pushPend) return;
+    pushPend.timer = null;
+    const tb = pushTable(), why = pushBlock(tb);
+    if (why) return pushFail(why, kind);
+    const P = tb.P, aim = pushAdvice.best.x, span = P.W - 2 * (P.R + 2), until = tb.t + 2 / pushClock.rate;
+    let seen = tb.t, gauge = tb.gauge, moved = -Infinity;
+    const frame = () => {
+      if (!pushPend) return;
+      pushPend.raf = 0;
+      try {
+        const now = pushTable(), no = pushBlock(now);
+        if (no || now !== tb) return pushFail(no || 'closed', kind);
+        // A medal the game is dropping (a launch of ×N still going) would queue the tap behind it, at another spot
+        if (tb.gauge !== gauge) { gauge = tb.gauge; moved = tb.t; }
+        // The launcher moves this far in one frame's steps; the tap goes on the frame closest to the spot
+        const c = pushClock, near = 0.55 * 2 * span * c.rate * Math.max(P.DT, tb.t - seen);
+        seen = tb.t;
+        const x = pushAimAt(P, pushPhase(c, tb.t));
+        if (Math.abs(x - aim) <= near && tb.t - moved >= 0.5) return pushFire(tb, kind, aim, x);
+        if (tb.t > until) return pushFail('miss', kind);
+        pushPend.raf = requestAnimationFrame(frame);
+      } catch { pushFail('error', kind); }
+    };
+    pushPend.raf = requestAnimationFrame(frame);
+  }
+  function pushFire(tb, kind, aim, x) {
+    const el = pushBoard();
+    pushPend = null;
+    if (!el) return pushFail('board', kind);
+    const r = el.getBoundingClientRect(), Ev = typeof PointerEvent === 'function' ? PointerEvent : MouseEvent;
+    const at = { bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+    el.dispatchEvent(new Ev('pointerdown', { ...at, buttons: 1 }));
+    el.dispatchEvent(new Ev('pointerup', { ...at, buttons: 0 }));
+    pushLast = { tb, t: tb.t, aim, x, kind };
+    pushCount++;
+    render();
+  }
+  function pushOnce() {
+    if (pushPend) return;
+    pushSync();
+    const why = pushBlock(pushTable());
+    if (why) { pushNote = { why, auto: false }; render(); return; }
+    pushArm('once');
+  }
+  // The next automatic drop, on advice worked out after the last drop landed
+  function pushAutoNext() {
+    if (!pushAuto || pushPend) return;
+    pushSync();
+    const tb = pushTable(), why = pushBlock(tb);
+    if (why === 'advice') return;
+    if (why) return pushFail(why, 'auto');
+    if (pushLast?.tb === tb && pushAdvice.t < pushLast.t + 1) return;
+    pushArm('auto');
+  }
+  function setPushAuto(on) {
+    pushCancel(); pushNote = null;
+    pushAuto = on; store.set('pushAuto', on);
+    if (on) pushAutoNext();
+    render();
+  }
+  function setPushKeep(v) { pushKeep = clampKeep(v); store.set('pushKeep', pushKeep); pushAutoNext(); }
+  function pushTick() {
+    pushSync();
+    if (!pushTimer) pushPump();
+    pushAutoNext();
+  }
+
   // ---------- Drop stats (game v0.6.0) ----------
   // What the game's own counters gained since this chapter started here, or since a reset: battles, catches, eggs
   // hatched, prize money (Game.earn), coins, and every item into the bag, bought ones too. Mega Stones never reach the
@@ -3627,11 +3962,11 @@
   // An expedition is settled when it leaves: Underground.send asks the server for a seed (Cloud.underSeed: the number
   // and a secret; you must be signed in), plays simulate(team, tunnel, start, seed), keeps the result and moves the
   // number S.under.n on. Its fights run on awayDice('under|<seed>|…') and each floor's loot on fixedRoll('under',
-  // '<seed>:<floor>'), so nothing of an expedition is known before it leaves. Here simulate runs on the next few
-  // numbers alone, as sample runs of how deep a team gets (an estimate), and what a run brings is the game's average
-  // loot by floor (ugExpect). simulate plays in the game's sandbox, where nothing is saved, and runs here only when
-  // asked. A bay's next tunnel is drawn by chance (Math.random) when its expedition leaves, so one tunnel per bay is
-  // known ahead.
+  // '<seed>:<floor>'), so nothing of an expedition is known before it leaves. Here simulate runs on sample seeds of the
+  // panel's own (ugSeeds), as sample runs of how deep a team gets (an estimate), and what a run brings is the game's
+  // average loot by floor (ugExpect). simulate plays in the game's sandbox, where nothing is saved, and runs here only
+  // when asked. A bay's next tunnel is drawn by chance (Math.random) when its expedition leaves, so one tunnel per bay
+  // is known ahead.
   const UGC = () => NS.CONFIG?.UNDERGROUND;
   const UG_GEODES = ['common', 'uncommon', 'rare', 'legendary', 'mega'];
   const UG_FOSSIL_ITEM = { 138: 'helix-fossil', 140: 'dome-fossil', 142: 'old-amber', 345: 'root-fossil', 347: 'claw-fossil', 408: 'skull-fossil', 410: 'armor-fossil', 564: 'cover-fossil', 566: 'plume-fossil', 696: 'jaw-fossil', 698: 'sail-fossil' };
@@ -3653,7 +3988,7 @@
     const perDay = C.PER_BOUGHT.reduce((sum, x, i) => sum + (i < extra ? x : 0), C.PER_DAY), sent = fresh ? 0 : Math.max(0, +U.sent || 0);
     return {
       C, U, day, slots, perDay, sent, left: Math.max(0, perDay - sent), used: fresh ? {} : U.used || {},
-      n: Number.isInteger(U.n) && U.n >= 0 ? U.n : 0, best: +U.best || 0, miles: U.miles || {},
+      best: +U.best || 0, miles: U.miles || {},
       bayCount: Math.max(C.SLOTS + extra, slots.length, ...slots.map((s) => (Number.isInteger(s.bay) ? s.bay : -1) + 1)),
     };
   }
@@ -3799,25 +4134,31 @@
   // Found by the game's own simulate, in the game's sandbox, which saves nothing. How deep three go together is no sum
   // of how deep each goes alone (alone, nearly all fall to the same guard): it turns on how their types meet the
   // tunnel's foes and on each run's dice, so threes are played, never guessed. Each is played on the same UG_NUMS sample
-  // runs (simulate on the next numbers alone: the server's seed is not known before an expedition leaves), so how deep
-  // a team gets is an estimate. The candidates are the UG_CANDS strongest by stats and the UG_CANDS strongest by stats
-  // and types (ugFit) of the Pokémon left. A search starts from the threes already played that those Pokémon can make
-  // and the UG_SEEDS threes of the candidates strongest by either measure: the UG_KEEP deepest of them on the first
-  // sample go on the others too, and the deepest on average is where it starts. Then, up to UG_ROUNDS times, each place
-  // of that three takes each other candidate the game lets go with the two left (ugCanGo); the UG_KEEP deepest of
-  // those on the first sample go on the others too, and the deepest on average takes over when it gets deeper. The
-  // second team is found the same way among the Pokémon left, so both can leave together, and the order (ugPlanBays)
-  // searches the same way among the Pokémon its other picks leave. Each team then starts from the floor you have opened
-  // that brings the most on average on those runs: legendary and Mega geodes, then geodes, then floors (ugWorth). A
-  // team's Pokémon go strongest first: the order hardly matters, as they fight one at a time.
+  // runs (ugSeeds), so how deep a team gets is an estimate. The candidates are the UG_CANDS strongest by stats and the
+  // UG_CANDS strongest by stats and types (ugFit) of the Pokémon left. A search starts from the threes already played
+  // that those Pokémon can make and the UG_SEEDS threes of the candidates strongest by either measure: the UG_KEEP
+  // deepest of them on the first sample go on the others too, and the deepest on average is where it starts. Then, up
+  // to UG_ROUNDS times, each place of that three takes each other candidate the game lets go with the two left
+  // (ugCanGo); the UG_KEEP deepest of those on the first sample go on the others too, and the deepest on average takes
+  // over when it gets deeper. The second team is found the same way among the Pokémon left, so both can leave
+  // together, and the bays' plan (ugPlanBays) searches the same way among the Pokémon its other picks leave. Each team
+  // then starts from the floor you have opened that brings the most on average on those runs: legendary and Mega
+  // geodes, then geodes, then floors (ugWorth). A team's Pokémon go strongest first: the order hardly matters, as they
+  // fight one at a time.
   const UG_CANDS = 10, UG_SEEDS = 12, UG_KEEP = 3, UG_ROUNDS = 3, UG_NUMS = 3;
   // The simulations a search takes, about, for the progress bar
   const UG_PICK = UG_SEEDS + 3 * UG_KEEP * (UG_NUMS - 1) + 2 * 3 * UG_CANDS;
   let ugBest = null, ugJob = null;
-  // A team's floors in a tunnel from a start floor on a number, each played once a search (the plan meets many the team
-  // search played), whatever order its Pokémon go in: the game's simulate gets as deep in any
+  // The sample runs a team is played on: UG_NUMS seeds of the panel's own for the game day. The numbers ahead are no
+  // better (an expedition's seed is the server's secret, drawn as it leaves), and these stay the same all day, so the
+  // floors played carry over from one working out to the next (ugMemo).
+  const ugSeeds = (day) => Array.from({ length: UG_NUMS }, (_, k) => `cc.${day}.${k}`);
+  // A team's floors in a tunnel from a start floor on a sample run, whatever order its Pokémon go in (the game's
+  // simulate gets as deep in any), kept for the game day by what sets them: each one's species, level and rank
+  let ugMemo = { day: null, map: new Map() };
+  const ugMemoOf = (day) => (ugMemo.day === day ? ugMemo.map : (ugMemo = { day, map: new Map() }).map);
   async function ugSim(team, themeKey, start, n, job) {
-    const key = `${team.map((m) => m.uid).sort().join(',')}|${themeKey}|${start}|${n}`, memo = (job.memo ||= new Map());
+    const key = `${team.map((m) => `${m.uid}:${m.id}:${m.level}:${m.rank || 0}`).sort().join(',')}|${themeKey}|${start}|${n}`, memo = (job.memo ||= new Map());
     if (memo.has(key)) return memo.get(key);
     if (job.stop) throw new Error('stopped');
     let r = null;
@@ -3838,9 +4179,9 @@
   // plain one of a kind count apart) and no pair it keeps apart (Reshiram with Kyurem or White Kyurem, Zekrom with
   // Kyurem or Black Kyurem)
   const ugCanGo = (ps) => ps.every((p, i) => !NS.Game.holdsOne(ps.slice(0, i).map((q) => q.mon.uid), p.mon));
-  async function ugTunnel(th, pool, starts, n0, job) {
-    const nums = Array.from({ length: UG_NUMS }, (_, k) => n0 + k), score = (p) => p.power * p.fit[th], power = (p) => p.power;
-    // Each three's floors by number, by its uids; and the threes searches found, which later searches start from
+  async function ugTunnel(th, pool, starts, nums, job) {
+    const score = (p) => p.power * p.fit[th], power = (p) => p.power;
+    // Each three's floors by sample run, by its uids; and the threes searches found, which later searches start from
     const played = new Map(), found = [];
     const three = (ps) => {
       const key = ps.map((p) => p.mon.uid).sort().join('|');
@@ -3849,7 +4190,7 @@
     };
     const on = async (x, n) => { if (!x.by.has(n)) x.by.set(n, await ugSim(x.ps.map((p) => p.mon), th, 1, n, job)); return x.by.get(n); };
     const mean = (x, ns) => ugMean(ns.map((n) => x.by.get(n)));
-    // Of some threes, the UG_KEEP deepest on the first of some numbers, played on the others too: the deepest on
+    // Of some threes, the UG_KEEP deepest on the first of some sample runs, played on the others too: the deepest on
     // average, of two as deep the deeper on the first
     const deepest = async (list, ns) => {
       const few = [...new Set(list)];
@@ -3858,13 +4199,12 @@
       for (const x of few) for (const n of ns.slice(1)) await on(x, n);
       return few.sort((a, b) => mean(b, ns) - mean(a, ns) || b.by.get(ns[0]) - a.by.get(ns[0]))[0] || null;
     };
-    // The three going deepest on some numbers (the next UG_NUMS, or the one an expedition takes) among the Pokémon a
-    // set of uids leaves
+    // The three going deepest on the sample runs among the Pokémon a set of uids leaves
     const pick = async (taken, ns = nums) => {
       const free = pool.filter((p) => !taken.has(p.mon.uid)), top = (f) => [...free].sort((a, b) => f(b) - f(a)).slice(0, UG_CANDS);
       const cands = [...new Set([...top(power), ...top(score)])], sum = (f) => (ps) => ps.reduce((s, p) => s + f(p), 0);
-      // It starts from the threes found before and those already played on the first number that these Pokémon make,
-      // and the UG_SEEDS new threes of the candidates strongest by either measure
+      // It starts from the threes found before and those already played on the first sample run that these Pokémon
+      // make, and the UG_SEEDS new threes of the candidates strongest by either measure
       const seeds = [...new Set([...found, ...played.values()])].filter((x) => x.ps.every((p) => !taken.has(p.mon.uid)) && (found.includes(x) || x.by.has(ns[0])));
       const seen = new Set(seeds), all = ugThrees(cands).filter(ugCanGo);
       const byScore = [...all].sort((a, b) => sum(score)(b) - sum(score)(a)), byPower = [...all].sort((a, b) => sum(power)(b) - sum(power)(a));
@@ -3911,15 +4251,16 @@
   }
   async function ugFindTeams(st, job) {
     const pool = ugPool(st), themes = st.C.THEMES.map((x) => x.key), starts = ugStarts(st);
-    const out = { n0: st.n, day: st.day, ids: st.slots.map(ugSlotId).filter(Boolean), pool: pool.length, rows: [], plan: null };
+    const out = { day: st.day, ids: st.slots.map(ugSlotId).filter(Boolean), pool: pool.length, rows: [], plan: null };
     if (pool.length < 3) return out;
     // The simulations the tunnels and the order take, about, for the progress bar: each tunnel's two teams, then a
     // search again for each bay whose next tunnel is known
-    const one = UG_PICK + (starts.length - 1) * UG_NUMS, per = 2 * one;
+    const one = UG_PICK + (starts.length - 1) * UG_NUMS, per = 2 * one, seeds = ugSeeds(st.day);
     job.total = themes.length * per + ugBays(st).filter((b) => b.next).length * one;
+    job.memo = ugMemoOf(st.day);
     const searches = new Map();
     for (const [i, th] of themes.entries()) {
-      const { teams, pick, team } = await ugTunnel(th, pool, starts, st.n, job);
+      const { teams, pick, team } = await ugTunnel(th, pool, starts, seeds, job);
       out.rows.push({ th, teams });
       searches.set(th, { pick, team });
       job.done = Math.max(job.done, (i + 1) * per);
@@ -3932,18 +4273,18 @@
     if (ugJob || !st || !st.left) return;
     const job = ugJob = { done: 0, total: 1, stop: false };
     const beat = setInterval(() => render(), 500);
-    try { ugBest = await ugFindTeams(st, job); } catch { if (!job.stop) ugBest = { n0: st.n, day: st.day, rows: [], failed: true }; }
+    try { ugBest = await ugFindTeams(st, job); } catch { if (!job.stop) ugBest = { day: st.day, rows: [], failed: true }; }
     finally { clearInterval(beat); ugJob = null; render(true); }
   }
-  // ---- Dispatch order: which team each bay's known tunnel sends, on today's next numbers ----
-  // No expedition is known before it leaves, so every number is worth the same and no bay waits: the bays free now
-  // take the next numbers, those out take the numbers after in the order they come back. Each bay whose next tunnel is
-  // known sends that tunnel's first or second team, from its start floor, or (free now, so it goes either way) the
-  // best three the others leave. A number the plan leaves still goes later today from a bay come back with a team like
-  // most, so a team counts for what it brings on average beyond what most of these teams bring (ugWorth). The plan is
-  // the choice counting the most in all (of two alike, the one bringing more) with no Pokémon going twice, every free
-  // bay going and at most UG_HOLD numbers. A number no bay takes goes in between from a bay come back. A bay's tunnel
-  // after that is drawn as it leaves, so the order is worked out again then.
+  // ---- What to send: a team for each bay's known tunnel ----
+  // No expedition is known before it leaves (the server draws its seed then), so no run is worth more than another and
+  // no bay waits: each bay free now sends now, each bay out sends once back, and the runs after go as bays come back,
+  // to tunnels drawn as they leave. Each bay whose next tunnel is known sends that tunnel's first or second team, from
+  // its start floor, or (free now, so it goes either way) the best three the others leave. A run the plan leaves still
+  // goes later today from a bay come back with a team like most, so a team counts for what it brings on average beyond
+  // what most of these teams bring (ugWorth). The plan is the choice counting the most in all (of two alike, the one
+  // bringing more) with no Pokémon going twice, every free bay going and at most UG_HOLD bays, and no more than the
+  // runs left today.
   const UG_HOLD = 6;
   async function ugPlanBays(st, rows, searches, job) {
     const K = Math.min(st.left, UG_HOLD), teamsOf = (th) => rows.find((r) => r.th === th)?.teams || [];
@@ -3986,54 +4327,43 @@
       const key = (ms) => ms.map((m) => m.uid).sort().join('|'), k = b.teams.findIndex((t) => key(t.mons) === key(top.mons));
       Object.assign(x, { value: top.value, start: top.start, floors: top.floors, at: top.at }, k >= 0 ? { k, rest: null } : { k: null, rest: top.mons });
     }
-    const steps = Array.from({ length: K }, (_, p) => ({ n: st.n + p, bay: null }));
-    for (const [p, x] of chosen.entries()) {
+    // Free bays first, then those out in the order they come back
+    const steps = chosen.map((x) => {
       const b = bays[x.i];
-      steps[p] = { n: st.n + p, bay: b.bay, th: b.th, k: x.k, mons: x.k == null ? x.rest || null : b.teams[x.k].mons, start: x.start || 1, floors: x.floors || 0, at: x.at || [] };
-    }
+      return { bay: b.bay, th: b.th, k: x.k, mons: x.k == null ? x.rest || null : b.teams[x.k].mons, start: x.start || 1, floors: x.floors || 0, at: x.at || [] };
+    });
     return { steps };
   }
-  // The order's numbers still to come, numbered again from the next one. A bay's number leaves the order once the bay
-  // has gone since it was worked out (it holds an expedition it did not hold then, or its next tunnel is not the one
-  // planned), whatever number it went on: a bay sent out of turn leaves the other bays theirs. Each expedition since
-  // that took no planned bay's number takes the first number no bay takes.
+  // The plan's bays still to send, at most as many as the runs left today. A bay leaves the plan once it has gone since
+  // the plan was worked out (it holds an expedition it did not hold then, or its next tunnel is not the one planned);
+  // since says an expedition has left since, and so a bay has drawn a tunnel the plan does not know.
   function ugLive(st) {
-    const out = { steps: [], by: new Map(), more: 0 }, plan = ugBest?.plan;
+    const out = { steps: [], by: new Map(), more: 0, since: false }, plan = ugBest?.plan;
     if (!plan || ugBest.day !== st.day) return out;
     const had = new Set(ugBest.ids || []), next = new Map(ugBays(st).map((b) => [b.bay, b.next]));
+    out.since = st.slots.some((s) => !had.has(ugSlotId(s)));
     const gone = (x) => next.get(x.bay) !== x.th || st.slots.some((s) => s.bay === x.bay && !had.has(ugSlotId(s)));
-    let other = Math.max(0, st.n - ugBest.n0 - plan.steps.filter((x) => x.bay != null && gone(x)).length);
     for (const x of plan.steps) {
-      if (out.steps.length >= st.left) break;
-      if (x.bay != null ? gone(x) : other > 0 && other--) continue;
-      const y = { ...x, n: st.n + out.steps.length };
-      out.steps.push(y);
-      if (y.bay != null) out.by.set(y.bay, y);
+      if (out.steps.length >= st.left || gone(x)) continue;
+      out.steps.push(x);
+      out.by.set(x.bay, x);
     }
     out.more = Math.max(0, st.left - out.steps.length);
     return out;
   }
-  // The order's numbers still to come by bay
+  // The plan's bays still to send, by bay
   const ugPlanOf = (st) => ugLive(st).by;
-  // Whether a number's three can still go together: in the PC, not gone today or on a Candy Factory run, allowed in
-  // Sinnoh, kept apart by nothing (any three the order leaves always can)
+  // Whether a bay's three can still go together: in the PC, not gone today or on a Candy Factory run, allowed in
+  // Sinnoh, kept apart by nothing (any three the plan leaves always can)
   function ugStepOk(st, x) {
     if (!x.mons) return true;
     const G = NS.Game, candy = ugCandy(), mons = x.mons.map((m) => G.getMon(m.uid));
     const allowed = (m) => { try { return G.can(m, 'region', 'sinnoh') == null; } catch { return false; } };
     return !mons.some((m) => !m || st.used[m.uid] || candy.has(m.uid) || !allowed(m)) && ugCanGo(mons.map((mon) => ({ mon })));
   }
-  // The order's numbers that go now: from the next on, in turn, while each has a bay free now and its three can go
-  function ugGoNow(st, bays, live) {
-    const go = [];
-    for (const x of live.steps) {
-      const b = bays.find((y) => y.bay === x.bay);
-      if (live.by.get(x.bay) !== x || !b || (b.slot && !b.prog?.done) || !ugStepOk(st, x)) break;
-      go.push(x);
-    }
-    return go;
-  }
-  // ---- Apply: a number's team put in its bay, as the Underground screen's team picker does; never sent ----
+  // The plan's bays that send now: each free now (or back) whose three can still go, whatever the others do
+  const ugGoNow = (st, bays, live) => live.steps.filter((x) => { const b = bays.find((y) => y.bay === x.bay); return !!b && !(b.slot && !b.prog?.done) && ugStepOk(st, x); });
+  // ---- Apply: a bay's planned team put in it, as the Underground screen's team picker does; never sent ----
   // A bay's team lives in the save (S.eventTeams['under:<bay>']), a Pokémon in one bay's team at most. Only Apply goes
   // through Game.eventTeam, which makes the team in the save when missing; anything shown reads S.eventTeams. Its start
   // floor lives in that screen, which reads pc-ug-from as the game loads and keeps it in hand: so it is picked through
@@ -4052,9 +4382,9 @@
     const team = ugTeamOf(x.bay);
     return team.length === x.mons.length && x.mons.every((m) => team.includes(m.uid));
   }
-  // Puts a number's team in its bay when the bay is free or back and its three can still go together
-  function ugApply(n) {
-    const G = NS.Game, st = ugState(), x = st && ugLive(st).steps.find((y) => y.n === n && y.bay != null);
+  // Puts a bay's planned team in it when the bay is free or back and its three can still go together
+  function ugApply(bay) {
+    const G = NS.Game, st = ugState(), x = st && ugLive(st).by.get(bay);
     const b = x?.mons && ugBays(st).find((y) => y.bay === x.bay);
     if (!b || (b.slot && !b.prog?.done) || !ugStepOk(st, x)) return false;
     const uids = x.mons.map((m) => m.uid);
@@ -4074,21 +4404,42 @@
     try { NS.App.refresh(); } catch {}
     return true;
   }
-  // ---- Mining record: each team's deepest expedition ----
+  // ---- Mining record: every expedition by the game day it left on, and each team's deepest ----
   // An expedition counts once it is over (back, or recalled), by its id, with the floors the game credits it as it is
-  // collected (ugSettled): its Pokémon as a team (by their uids, in any order, for this trainer), with that team's
-  // deepest floor, the tunnel, start floor and day of that run, and how many times the team went. Collecting takes it
-  // out of its bay, so it is read on each look and once more just before the game's Collect button acts.
-  const UG_LOG_TEAMS = 40, UG_LOG_SEEN = 50;
+  // collected (ugSettled). It is kept as a run under the game day it left on (Underground.dayKey: days turn at midnight
+  // Paris time, as the day's expeditions do) with its Pokémon, floors, tunnel, start floor and time, the last
+  // UG_LOG_RUNS of them; and its Pokémon as a team (by their uids, in any order, for this trainer) keep that team's
+  // deepest floor, with the tunnel, start floor and day of that run, and how many times the team went. Collecting takes
+  // it out of its bay, so it is read on each look and once more just before the game's Collect button acts. A record
+  // from before runs were kept starts them from each team's deepest run.
+  const UG_LOG_TEAMS = 40, UG_LOG_SEEN = 50, UG_LOG_RUNS = 300;
+  // The game day of a time, '' while the game cannot tell
+  const ugDayOf = (ms) => { try { const d = NS.Underground.dayKey(ms); return typeof d === 'string' ? d : ''; } catch { return ''; } };
   function ugLogOf(v) {
     const ok = !!v && typeof v === 'object' && Array.isArray(v.teams) && Array.isArray(v.seen), int = (x, min) => Number.isInteger(x) && x >= min;
-    const teams = ok ? v.teams.filter((e) => e && typeof e.k === 'string' && Array.isArray(e.mons) && e.mons.length && e.mons.every((m) => m && int(m.id, 1)) && int(e.best, 0) && int(e.runs, 1)) : [];
-    return {
-      teams: teams.slice(0, UG_LOG_TEAMS).map((e) => ({ k: e.k, who: typeof e.who === 'string' ? e.who : '', mons: e.mons.slice(0, 3).map((m) => ({ id: m.id, s: m.s === true })), best: e.best, runs: e.runs, th: typeof e.th === 'string' ? e.th : '', from: int(e.from, 1) ? e.from : 1, at: Number.isFinite(e.at) ? e.at : 0 })),
+    const str = (x) => (typeof x === 'string' ? x : ''), monsOk = (ms) => Array.isArray(ms) && ms.length > 0 && ms.every((m) => m && int(m.id, 1));
+    const mons = (ms) => ms.slice(0, 3).map((m) => ({ id: m.id, s: m.s === true })), from = (x) => (int(x, 1) ? x : 1), at = (x) => (Number.isFinite(x) ? x : 0);
+    const teams = ok ? v.teams.filter((e) => e && typeof e.k === 'string' && monsOk(e.mons) && int(e.best, 0) && int(e.runs, 1)) : [];
+    const out = {
+      teams: teams.slice(0, UG_LOG_TEAMS).map((e) => ({ k: e.k, who: str(e.who), mons: mons(e.mons), best: e.best, runs: e.runs, th: str(e.th), from: from(e.from), at: at(e.at) })),
       seen: ok ? v.seen.filter((x) => typeof x === 'string').slice(-UG_LOG_SEEN) : [],
     };
+    // A run read before the game is up may have no day yet: ugLogDays asks again
+    const runs = !ok ? [] : Array.isArray(v.runs) ? v.runs.filter((r) => r && typeof r.k === 'string' && monsOk(r.mons) && int(r.floors, 0))
+      : out.teams.filter((e) => e.at > 0).sort((a, b) => a.at - b.at).map((e) => ({ d: ugDayOf(e.at), who: e.who, k: e.k, mons: e.mons, floors: e.best, th: e.th, from: e.from, at: e.at }));
+    out.runs = runs.slice(-UG_LOG_RUNS).map((r) => ({ d: str(r.d), who: str(r.who), k: r.k, mons: mons(r.mons), floors: r.floors, th: str(r.th), from: from(r.from), at: at(r.at) }));
+    return out;
   }
-  let ugLog = ugLogOf(store.get('ugLog', null));
+  let ugLog = ugLogOf(store.get('ugLog', null)), ugLogAt = null;
+  // A trainer's runs by the game day they left on, the latest day first, each day's deepest first
+  function ugLogDays(who) {
+    const by = new Map();
+    for (const r of ugLog.runs) {
+      const d = r.who === who && (r.d || ugDayOf(r.at));
+      if (d) by.set(d, [...(by.get(d) || []), r]);
+    }
+    return [...by].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, runs]) => ({ d, runs: runs.sort((a, b) => b.floors - a.floors || a.at - b.at) }));
+  }
   const ugSlotId = (s) => (s && (typeof s.id === 'string' || typeof s.id === 'number') ? String(s.id) : null);
   // How deep an expedition's result goes as Underground.collect checks it: its floors, within FLOORS and the floors it
   // has times for, cut at the first floor from its start one reached sooner after the one before than a wall allows
@@ -4134,13 +4485,15 @@
       if (!e) ugLog.teams.push((e = { k, who, mons: [], best: -1, runs: 0, th: '', from: 1, at: 0 }));
       e.mons = mons.map((m) => ({ id: m.id, s: !!m.shiny }));
       e.runs++;
-      if (floors > e.best) Object.assign(e, { best: floors, th: typeof s.theme === 'string' ? s.theme : '', from: Math.max(1, Math.floor(+s.from || 1)), at: Number.isFinite(+s.start) ? +s.start : 0 });
+      const run = { th: typeof s.theme === 'string' ? s.theme : '', from: Math.max(1, Math.floor(+s.from || 1)), at: Number.isFinite(+s.start) && +s.start > 0 ? +s.start : 0 };
+      if (floors > e.best) Object.assign(e, { best: floors, ...run });
+      ugLog.runs.push({ d: ugDayOf(run.at || undefined), who, k, mons: e.mons, floors, ...run });
       ugLog.seen.push(id);
       changed = true;
     }
     if (!changed) return;
     ugLog.teams.sort((a, b) => b.best - a.best);
-    ugLog = { teams: ugLog.teams.slice(0, UG_LOG_TEAMS), seen: ugLog.seen.slice(-UG_LOG_SEEN) };
+    ugLog = { teams: ugLog.teams.slice(0, UG_LOG_TEAMS), seen: ugLog.seen.slice(-UG_LOG_SEEN), runs: ugLog.runs.slice(-UG_LOG_RUNS) };
     store.set('ugLog', ugLog);
   }
 
@@ -4513,11 +4866,13 @@
   const btMon = (uid) => NS.Game.getMon(uid) || btAwayMons().find((m) => m?.uid === uid) || null;
   // The box for this fight, expeditions included, each with the game's matchup reckoning against its foes (the one its
   // Optimiser sorts by; on average for gyms and leagues), strongest first; of each kind its rules count once, the
-  // strongest kept, apart for those out. Of the box given (the gym planner's, trained), else of yours.
+  // strongest kept, apart for those out. Of the box given (the gym planner's, trained), else of yours. With cost (the
+  // gym planner's training each needs), of a kind's Pokémon within BT_NEAR of its strongest, the one needing least.
   const btParts = (m, foes) => {
     try { return foes.length === 1 ? NS.Adventure.counterParts(m, foes[0]) : { value: foes.reduce((s, x) => s + (+NS.Adventure.counterParts(m, x).value || 0), 0) / Math.max(1, foes.length) }; } catch { return {}; }
   };
-  async function btPool(f, foes, job, box = null) {
+  const BT_NEAR = 0.95;
+  async function btPool(f, foes, job, box = null, cost = null) {
     const G = NS.Game, kind = btElite(f) || f.kind === 'league' ? G.speciesOf : G.beingOf;
     const away = new Set(btAwayMons().map((m) => m?.uid)), uids = new Set(), out = [];
     let slice = Date.now();
@@ -4530,8 +4885,15 @@
       if (Date.now() - slice > 30) { await btYield(); slice = Date.now(); }
     }
     // Of each kind the strongest in the box and the strongest out, so one out never hides one that can fight now
-    const seen = new Set();
-    return out.sort((a, b) => b.value - a.value).filter((p) => { const k = kind(p.mon), key = k && k + (p.out ? '|out' : ''); return !key || (!seen.has(key) && !!seen.add(key)); });
+    const keyOf = (p) => { const k = kind(p.mon); return k && k + (p.out ? '|out' : ''); }, keep = new Map();
+    out.sort((a, b) => b.value - a.value);
+    for (const p of out) {
+      const key = keyOf(p), top = key && keep.get(key);
+      if (!key) continue;
+      if (!top) keep.set(key, { p, value: p.value });
+      else if (cost && p.value >= top.value - Math.abs(top.value) * (1 - BT_NEAR) && (cost.get(p.mon.uid) || 0) < (cost.get(top.p.mon.uid) || 0)) top.p = p;
+    }
+    return out.filter((p) => { const key = keyOf(p); return !key || keep.get(key).p === p; });
   }
   // The candidates a search swaps in: the n strongest here by the game's matchup reckoning (the pool's order) and the n
   // strongest by their stats as the game's battles reckon them in this fight. The game's own reckoning rates each
@@ -4570,13 +4932,16 @@
   // go in now. Last, the team in place and the best are played on 60 runs not used to pick, the chances shown; the best
   // must win more of them to be shown, or, when neither wins any, come closer. The gym planner gives a box of its own
   // (trained, box) to search with its own player (play, holding those and more), with no team in place weighed, and
-  // a cap of its own on the time the swaps may start in.
+  // a cap of its own on the time the swaps may start in; with the training each Pokémon needs (cost, uid to amount),
+  // of two doing as well the one needing less wins, swaps go on while a team winning every run needs any, and its
+  // own starts and candidates (yours at their levels) are tried too.
   async function btSearch(f, job, use = {}) {
     const G = NS.Game, A = NS.Adventure, base = use.play ? null : JSON.parse(JSON.stringify(G.S)), box = use.box || null;
     const when = btWhen(f);
     if (Number.isNaN(when)) return { shut: true, at: Date.now() };
     const { mons, play, score } = use.play || btPlayer(f, job, base, null, when);
-    const pool = await btPool(f, btFoes(f), job, box), size = Math.min(btSize(f), pool.length);
+    const cost = use.cost || null, costOf = (team) => (cost ? team.reduce((s, u) => s + (cost.get(u) || 0), 0) : 0);
+    const pool = await btPool(f, btFoes(f), job, box, cost), size = Math.min(btSize(f), pool.length);
     const now = btTeamNow(f).filter((u) => mons.has(u)), held = btHeld(f).filter((u) => mons.has(u));
     if (!size) return { none: true, at: Date.now() };
     // Filled up to a full team with the strongest that fit the rules, the given ones first while they fit; with home,
@@ -4592,9 +4957,10 @@
     // A team in place short of a full one is searched from filled up with the strongest that fit; as it is, it is only
     // weighed at the end
     const full = fill(now), starts = [];
-    for (const t of [...(full.length > now.length ? [] : [now]), full, fill(opt), fill([]), fill(now, true)]) if (t.length && !starts.some((s) => s.join() === t.join())) starts.push(t);
-    const candy = f.kind === 'candy', screen = candy ? BT_CANDY_SCREEN : BT_SCREEN, confirm = candy ? BT_CANDY_CONFIRM : BT_CONFIRM;
-    const cands = btCands(pool, candy ? BT_CANDY_CANDS : BT_CANDS, f), before = (x, y) => x.s > y.s || (x.s === y.s && outN(x.team) < outN(y.team));
+    for (const t of [...(use.starts || []).map((s) => fill(s.filter((u) => mons.has(u)))), ...(full.length > now.length ? [] : [now]), full, fill(opt), fill([]), fill(now, true)]) if (t.length && !starts.some((s) => s.join() === t.join())) starts.push(t);
+    const candy = f.kind === 'candy', screen = candy ? BT_CANDY_SCREEN : BT_SCREEN, confirm = candy ? BT_CANDY_CONFIRM : BT_CONFIRM, inPool = new Set(pool.map((p) => p.mon.uid));
+    const cands = [...new Set([...btCands(pool, candy ? BT_CANDY_CANDS : BT_CANDS, f), ...(use.cands || []).filter((u) => inPool.has(u))])];
+    const before = (x, y) => x.s > y.s || (x.s === y.s && (outN(x.team) < outN(y.team) || (outN(x.team) === outN(y.team) && costOf(x.team) < costOf(y.team))));
     // The runs this takes, about, for the progress shown: the starts, two rounds of swaps (one taking over, one finding
     // none better) and the final runs, each team's once; each round reckons again from its own swaps, as if one more
     // followed, and once none follows only the final runs are left
@@ -4602,7 +4968,7 @@
     const finals = (team) => new Set([team ? team.join() : null, ...(now.length ? [now.join()] : []), ...(now.length && full.length > now.length ? [full.join()] : [])]).size * nf;
     job.total = job.runs + round(starts.length) + 2 * round(size * Math.max(1, cands.length - size)) + finals(null);
     let best = await btTop(starts, score, before, screen, confirm);
-    for (let r = 0; r < BT_ROUNDS && !(best.s === 1 && !outN(best.team)) && Date.now() - t0 < (use.cap ?? BT_CAP); r++) {
+    for (let r = 0; r < BT_ROUNDS && !(best.s === 1 && !outN(best.team) && !costOf(best.team)) && Date.now() - t0 < (use.cap ?? BT_CAP); r++) {
       const next = [];
       for (let i = 0; i < best.team.length; i++) for (const u of cands) {
         const team = best.team.map((x, j) => (j === i ? u : x));
@@ -4723,13 +5089,17 @@
   let btHypoN = 0;
   const btHypo = (id) => ({ uid: `cc-plan-${++btHypoN}`, id, level: 1, xp: 0, caughtAt: Date.now(), shiny: false });
   // A gym planned: (a) the team in place and (b) the best team in the box at their levels, as for any fight (Apply puts
-  // (b) in); (c) the best team with the box trained to the gym's level cap (btTrain), searched on a player holding the
-  // trained box and the Pokémon you could add; then each of those in that team, taking the place that does best (or a
-  // free one), as a search's swaps do (btTop): the options of each gift with a choice before the gym, and of what you
-  // can get on the way (btGymSources), each trained to the cap, those whose species the trained box holds already left
-  // out, the BT_PLAN_TRY strongest by the game's matchup reckoning. Played on the runs (c) is shown on; the three
-  // adding the most runs won are recommended. With (c) winning all of them, none is: nothing more can help. The tries
-  // stop starting once BT_PLAN_MS have gone.
+  // (b) in); (c) the team with the box trained to the gym's level cap (btTrain) winning the most runs and, of those
+  // doing as well, needing the least training (the experience each lacks to the cap, Game.xpForNext, else the levels),
+  // (b) tried first, so the Pokémon you have raised carry it; searched on a player holding the trained box and the
+  // Pokémon you could add. Then each of those in that team, taking the place that does best (or a free one), as a
+  // search's swaps do (btTop): the options of each gift with a choice before the gym, and of what you can get on the
+  // way (btGymSources), each trained to the cap, those whose species the trained box holds already left out; those you
+  // can get now (nowOf) first, the BT_PLAN_TRY strongest by the game's matchup reckoning.
+  // Played on the runs (c) is shown on; of those adding runs won, three are recommended: those you can get now first,
+  // then by the runs they add in tenths, then the fewest battles a catch takes (how often it is met, times the one
+  // ball's chance; a gift, fossil or trade none). With (c) winning all of them, none is: nothing more can help. The
+  // tries stop starting once BT_PLAN_MS have gone.
   const BT_PLAN_TRY = 6, BT_PLAN_CAP = 12000, BT_PLAN_MS = 20000, BT_PLAN_SHOW = 3;
   async function btGymPlan(f, job) {
     const G = NS.Game, part = (k) => { job.part = [k, 3]; job.runs = 0; job.total = 0; };
@@ -4738,18 +5108,36 @@
     if (!res.best) return res;
     part(1);
     const base = JSON.parse(JSON.stringify(G.S)), copy = JSON.parse(JSON.stringify(G.S)), foes = btFoes(f);
-    const box = btTrain([...(base.mons || []), ...(base.under?.slots || []).flatMap((s) => (Array.isArray(s?.mons) ? s.mons : []))].filter(Boolean), f.cap, [], copy);
-    const has = new Set(box.map((m) => m.id)), gifts = btGymGifts(f), src = [...btGymSources(f)];
+    const orig = [...(base.mons || []), ...(base.under?.slots || []).flatMap((s) => (Array.isArray(s?.mons) ? s.mons : []))].filter(Boolean);
+    const box = btTrain(orig, f.cap, [], copy), xpOk = typeof G.xpForNext === 'function';
+    const lacks = (m) => {
+      const lv = +m.level || 1;
+      if (lv >= f.cap) return 0;
+      if (!xpOk) return f.cap - lv;
+      let xp = -(+m.xp || 0);
+      try { for (let L = lv; L < f.cap; L++) xp += +G.xpForNext(L, m) || 0; } catch {}
+      return Math.max(1, xp);
+    };
+    const cost = new Map(orig.map((m) => [m.uid, lacks(m)])), origOf = new Map(orig.map((m) => [m.uid, m]));
+    const has = new Set(box.map((m) => m.id)), gifts = btGymGifts(f), src = [...btGymSources(f)], reached = ADV()?.unlocked | 0;
     const hypos = btTrain([...gifts.flatMap((g) => g.choices), ...src.map(([id]) => id)].map(btHypo), f.cap, box, copy);
     const opts = gifts.map((g) => ({ ...g, options: g.choices.map((id) => ({ id, mon: hypos.shift() })) }));
+    // Can be got now: a chapter reached, and a spot on now, a fossil's item held, a trade's Pokémon to give had; and
+    // for a spot, the one ball's chance on it and the catches a battle gives
+    const nowOf = (how) => how.ch <= reached && (how.k === 'spot' ? !!how.s?.on : how.k === 'fossil' ? heldCount(how.item) > 0 : how.k === 'trade' ? (G.S.mons || []).some((m) => m?.id === how.give) : true);
+    const chanceOf = (c) => { try { return c.how.k === 'spot' ? catchChance(c.id, 1) || null : null; } catch { return null; } };
+    const rateOf = (c) => { if (c.how.k !== 'spot') return Infinity; try { return shownRate(c.how.s) * (c.chance || 1); } catch { return 0; } };
     const seen = new Set(), cands = src.map(([id, how]) => ({ id, how, mon: hypos.shift() }))
       .filter((c) => !has.has(c.mon.id) && btCan(f, c.mon) && !seen.has(c.mon.id) && seen.add(c.mon.id))
-      .map((c) => ({ ...c, value: +btParts(c.mon, foes).value || 0 })).sort((a, b) => b.value - a.value).slice(0, BT_PLAN_TRY);
+      .map((c) => { const x = { ...c, value: +btParts(c.mon, foes).value || 0, now: nowOf(c.how), chance: chanceOf(c) }; x.rate = rateOf(x); return x; })
+      .sort((a, b) => b.now - a.now || b.value - a.value).slice(0, BT_PLAN_TRY);
     const all = [...box, ...opts.flatMap((g) => g.options.map((o) => o.mon)), ...cands.map((c) => c.mon)], player = btPlayer(f, job, base, new Map(all.map((m) => [m.uid, m])));
-    const top = await btSearch(f, job, { box, play: player, cap: BT_PLAN_CAP });
+    const top = await btSearch(f, job, { box, play: player, cap: BT_PLAN_CAP, cost, starts: [res.best.uids], cands: res.best.uids });
     const out = { ...res, plan: true, cap: f.cap, at: Date.now() };
     if (!top.best) return out;
-    out.trained = { ...top.best, mons: top.best.uids.map((u) => player.mons.get(u)) };
+    // What each of the team needs to reach the cap, from the level it is at
+    const need = top.best.uids.map((u) => origOf.get(u)).filter((m) => m && (+m.level || 1) < f.cap).map((m) => ({ id: m.id, from: +m.level || 1 }));
+    out.trained = { ...top.best, mons: top.best.uids.map((u) => player.mons.get(u)), need };
     part(2);
     const T = top.best.uids, size = btSize(f), full = top.best.wins === top.best.n;
     const tries = [...opts.flatMap((g) => g.options), ...(full ? [] : cands)], per = Math.min(size, T.length + 1);
@@ -4762,10 +5150,11 @@
       const won = await btTop(teams, player.score, (a, b) => a.s > b.s, BT_SCREEN, BT_CONFIRM);
       x.res = await player.play.final(won.team, BT_FINAL);
     }
-    const gain = (x) => x.res.wins - top.best.wins;
+    const gain = (x) => x.res.wins - top.best.wins, tenths = (x) => Math.round((10 * gain(x)) / Math.max(1, x.res.n)), battles = (x) => (x.rate > 0 ? 1 / x.rate : Infinity);
     out.full = full;
-    out.catches = cands.filter((c) => c.res && gain(c) > 0).sort((a, b) => gain(b) - gain(a) || b.res.prog - a.res.prog).slice(0, BT_PLAN_SHOW)
-      .map((c) => ({ id: c.id, how: c.how, mon: c.mon, ...c.res, gain: gain(c) }));
+    out.catches = cands.filter((c) => c.res && gain(c) > 0)
+      .sort((a, b) => b.now - a.now || tenths(b) - tenths(a) || battles(a) - battles(b) || gain(b) - gain(a) || b.res.prog - a.res.prog).slice(0, BT_PLAN_SHOW)
+      .map((c) => ({ id: c.id, how: c.how, mon: c.mon, ...c.res, gain: gain(c), now: c.now, chance: c.chance }));
     out.gifts = opts.map((g) => {
       const options = g.options.filter((o) => o.res).map((o) => ({ id: o.id, mon: o.mon, ...o.res }));
       const top1 = options.reduce((a, o) => (!a || o.wins > a.wins || (o.wins === a.wins && o.prog > a.prog) ? o : a), null);
@@ -5275,11 +5664,11 @@
     if (off) return;
     off = true;
     cancelQueued();
-    clearTimeout(berryQueued); clearTimeout(catchQueued);
-    auto = qauto = itemAuto = stepAuto = shinyAuto = berryAuto = false;
+    clearTimeout(berryQueued); clearTimeout(catchQueued); pushCancel(); clearTimeout(pushTimer); pushTimer = null; pushJob = null;
+    auto = qauto = itemAuto = stepAuto = shinyAuto = berryAuto = pushAuto = false;
     landing = null; landHome = null;
     legacyRoamLock = null;
-    for (const key of ['auto', 'qauto', 'itemAuto', 'stepAuto', 'shinyAuto', 'berryAuto', 'roamLock', 'landHome']) store.del(key);
+    for (const key of ['auto', 'qauto', 'itemAuto', 'stepAuto', 'shinyAuto', 'berryAuto', 'pushAuto', 'roamLock', 'landHome']) store.del(key);
     try { if (!isOff()) localStorage.setItem('seal-pc-off', new Date().toISOString()); } catch {}
     try {
       if (NS && ADV() && ownsGameLock()) {
@@ -5750,7 +6139,7 @@
 #cc-panel .cc-pill.cc-shiny{background:rgba(255,182,72,.16);color:var(--shiny)}
 #cc-panel .cc-pill.cc-gold{background:rgba(246,196,69,.15);color:var(--acc)}
 #cc-panel .cc-pill.cc-bad{background:rgba(255,123,123,.14);color:var(--bad)}
-#cc-panel .cc-link{display:inline-flex;align-items:center;gap:4px;margin:-4px -6px;padding:4px 6px;border:0;border-radius:6px;background:none;color:var(--acc);font-size:12px;font-weight:600;cursor:pointer}
+#cc-panel .cc-link{display:inline-flex;align-items:center;gap:4px;margin:-4px -6px;padding:4px 6px;border:0;border-radius:6px;background:none;color:var(--acc);font-size:12px;font-weight:600;text-decoration:none;cursor:pointer}
 #cc-panel .cc-link:hover{background:rgba(246,196,69,.1)}
 #cc-panel .cc-link .cc-ico{width:14px;height:14px}
 #cc-panel .cc-prog{height:6px;border-radius:99px;background:var(--card2);overflow:hidden}
@@ -5969,6 +6358,16 @@
 #cc-panel .cc-cell.cc-top{border-color:rgba(246,196,69,.75);background:rgba(246,196,69,.1)}
 #cc-panel .cc-cell.cc-top>small{color:var(--acc)}
 #cc-panel .cc-cell.cc-stone{border-color:rgba(140,190,255,.5)}
+#cc-panel .cc-pstrip{display:flex;gap:2px;margin-top:6px}
+#cc-panel .cc-pcell{flex:1;height:26px;border-radius:4px;border:1px solid transparent;background:rgba(246,196,69,calc(.06 + .6 * var(--v,0)))}
+#cc-panel .cc-pcell.cc-top{border-color:var(--acc)}
+#cc-panel .cc-pbins{display:flex;gap:2px;margin-top:3px;font-size:11px;line-height:16px;text-align:center}
+#cc-panel .cc-pbins>span{border-top:2px solid var(--line2);color:var(--faint)}
+#cc-panel .cc-pbins>span.cc-pok{border-color:#56d27a;color:#56d27a}
+#cc-panel .cc-pact{display:flex;margin-bottom:6px}
+#cc-panel .cc-pact .cc-radd{flex:1}
+#cc-panel .cc-pkeeprow{margin-top:8px}
+#cc-panel .cc-num.cc-pkeep{width:84px}
 #cc-panel .cc-kv img{vertical-align:middle}
 #cc-panel .cc-bar{height:5px;margin-top:6px;border-radius:99px;background:var(--bg);overflow:hidden}
 #cc-panel .cc-bar>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#f6c445,#ffd978)}
@@ -6012,7 +6411,7 @@
 #cc-panel .cc-ugm{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
 #cc-panel .cc-ugredo{margin-bottom:8px}
 #cc-panel .cc-kv>span small{display:block;font-size:11px;color:var(--faint)}
-#cc-panel .cc-uga{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:start;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+#cc-panel .cc-uga{padding:8px 0;border-top:1px solid var(--line)}
 #cc-panel .cc-label+.cc-uga,#cc-panel .cc-ugh+.cc-uga{border-top:0}
 #cc-panel .cc-ugw{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12px}
 #cc-panel .cc-ugsub{margin-top:-4px;font-size:11px;color:var(--faint)}
@@ -6029,11 +6428,7 @@
 #cc-panel .cc-ugfoot{display:flex;align-items:center;gap:8px;min-width:0}
 #cc-panel .cc-ugfoot>.cc-radd,#cc-panel .cc-ugfoot>.cc-done{flex:none;margin-left:auto}
 #cc-panel .cc-ugfoot>.cc-radd{height:28px}
-#cc-panel .cc-ugwait{align-items:center;padding:6px 0;color:var(--dim)}
-#cc-panel .cc-ugno{font:20px/1 "Jersey 10",system-ui;color:var(--acc);white-space:nowrap}
-#cc-panel .cc-ugno small{margin-left:1px;font:12px system-ui}
-#cc-panel .cc-ugno.cc-ugnos{font-size:16px}
-#cc-panel .cc-ugwait .cc-ugno{color:var(--dim)}
+#cc-panel .cc-ugdays{margin:0 0 8px}
 #cc-panel .cc-done{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--good);white-space:nowrap}
 #cc-panel .cc-done .cc-ico{width:13px;height:13px}
 #cc-panel .cc-bt{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:var(--card2)}
@@ -6208,6 +6603,7 @@
   <div class="cc-poprow"><span data-t="setVer"></span><span><span data-ver></span><button type="button" class="cc-link" data-updnow></button></span></div>
   <div class="cc-poprow" data-updrow hidden><span></span><span><a class="cc-link" href="${INSTALL_URL}" target="_blank" rel="noopener" data-t="updGo"></a><a class="cc-link" target="_blank" rel="noopener" data-updnotes data-t="updNotes"></a></span></div>
   <div class="cc-poprow"><span data-t="setRisk"></span><span><button type="button" class="cc-link" data-riskshow data-t="riskShow"></button></span></div>
+  <div class="cc-poprow"><span data-t="setAuthor"></span><span><a class="cc-link" href="https://github.com/${REPO.split('/')[0]}" target="_blank" rel="noopener">${REPO.split('/')[0]}</a><a class="cc-link" href="https://github.com/${REPO}" target="_blank" rel="noopener" data-t="setStar"></a></span></div>
 </div>
 <div class="cc-tip" data-tip role="tooltip" hidden></div>
 <div class="cc-resize" aria-hidden="true"></div>`;
@@ -6346,6 +6742,16 @@
     dexInput('[data-dex-forms]', 'change', (el) => { dexForms = el.checked; });
     dexInput('[data-dex-q]', 'input', (el) => { dexQuery = el.value; });
 
+    // The coins the pusher's drops keep; an emptied box keeps what it had
+    body.addEventListener('change', (e) => {
+      const keep = e.target.closest?.('[data-push-keep]');
+      if (!keep) return;
+      if (keep.value !== '') setPushKeep(keep.value);
+      keep.value = pushKeep; render(true);
+    });
+    // The pusher's ×N button changes how fast its launcher sweeps: seen before the game's own handler
+    document.addEventListener('click', pushQtyClick, true);
+    cleanups.push(() => document.removeEventListener('click', pushQtyClick, true));
     body.addEventListener('click', (e) => {
       const go = e.target.closest('[data-goto]');
       if (go) { goTab(go.dataset.goto); return; }
@@ -6375,6 +6781,12 @@
       if (e.target.closest('[data-drops-reset]')) { try { resetDrops(); } catch {} render(true); return; }
       const uga = e.target.closest('[data-ug-apply]');
       if (uga) { ugApply(+uga.dataset.ugApply); render(true); return; }
+      const ugp = e.target.closest('[data-uglog-page]');
+      if (ugp) {
+        // The latest day shown, unset, follows a new day as it comes
+        const days = ugLogDays(trainerKey()), i = Math.max(0, days.findIndex((x) => x.d === ugLogAt)), j = Math.min(days.length - 1, Math.max(0, i + +ugp.dataset.uglogPage));
+        ugLogAt = j > 0 ? days[j].d : null; render(true); return;
+      }
       const ug = e.target.closest('[data-ug]');
       if (ug) { if (ug.dataset.ug === 'plan') ugFind(); else if (ugJob) ugJob.stop = true; render(true); return; }
       const btx = e.target.closest('[data-bt-all]');
@@ -6389,12 +6801,14 @@
       const btr = e.target.closest('[data-bt-reg]');
       if (btr) { btReg = btr.dataset.btReg; store.set('btReg', btReg); render(true); return; }
       const casino = e.target.closest('[data-casino]');
-      if (casino) { casinoView = oneOf(casino.dataset.casino, ['slots', 'pachi'], 'slots'); store.set('casinoView', casinoView); render(true); return; }
+      if (casino) { casinoView = oneOf(casino.dataset.casino, ['slots', 'pachi', 'push'], 'slots'); store.set('casinoView', casinoView); render(true); return; }
+      if (e.target.closest('[data-push-once]')) { pushOnce(); render(true); return; }
       const act = e.target.closest('[data-act]');
       if (act) {
         if (act.dataset.act === 'shauto') setShinyAuto(!shinyAuto);
         else if (act.dataset.act === 'shberry') setBerryAuto(!berryAuto);
         else if (act.dataset.act === 'shautopick') setShinyAutoPick(!shinyAutoPick);
+        else if (act.dataset.act === 'pushauto') { setPushAuto(!pushAuto); render(true); }
         return;
       }
       const rq = e.target.closest('[data-rq]');
@@ -7151,7 +7565,8 @@
           const auto = shinyAuto && heldCount(k) > 0, b = itemName(k);
           return `<img class="cc-bi${auto ? '' : ' cc-need'}" src="${esc(itemSrc(k))}" width="16" height="16" alt="" title="${esc(auto ? (on ? t.shCatchEat(b) : t.shDrawEat(b)) : `${t.shCatchBerry(b)} · ${eatWhen}`)}">`;
         }).join('');
-        const berry = o.ok ? '' : `<img class="cc-bi${o.eat ? '' : ' cc-need'}" src="${esc(itemSrc(o.berry))}" width="16" height="16" alt="" title="${esc(o.eat ? t.shCatchEat(itemName(o.berry)) : t.shCatchBerry(itemName(o.berry)))}">`;
+        const bn = o.berry ? itemName(o.berry) : '', btip = o.eat ? (on ? t.shCatchEat(bn) : t.shDrawEat(bn)) : o.lack ? t.shCatchLack(bn) : t.shCatchBerry(bn);
+        const berry = o.ok ? '' : `<img class="cc-bi${o.eat ? '' : ' cc-need'}" src="${esc(itemSrc(o.berry))}" width="16" height="16" alt="" title="${esc(btip)}">`;
         const owned = shinyOwned(o.id) ? `<span class="cc-shown" title="${esc(t.shOwned)}">${spark(true)}</span>` : '';
         return `<li class="cc-qi cc-ri${on ? ' cc-chosen' : ''}"><span class="cc-sp">${spr(o.id, 32, 28, true)}</span><span class="cc-qn"><b>${nameOf(o.id)}${o.target != null ? `<span class="cc-chip-n">${o.target + 1}</span>` : ''} <span class="cc-dim" title="${esc(t.shOptShareTip(rawName(o.id)))}">${t.shOptShare(pctText(o.p))}</span></b><small class="cc-wrap" title="${esc(full)}">${rank}${draws}${berry}${owned}${cue}${place}${o.places > 1 ? ` · ${nw(t.shMorePlaces(o.places - 1))}` : ''}</small></span><button class="cc-radd cc-pick${on ? ' cc-in' : ''}" type="button" data-shchoose="${on ? chosen : o.id}" data-shn="${wn}"${!on && o.draws ? ` data-shdraw="${esc(o.draws.join(','))}"` : ''} title="${label}">${ico(on ? 'x' : 'check')}<span>${label}</span></button></li>`;
       }).join('');
@@ -7194,8 +7609,8 @@
     return `<div class="cc-sec">${head}</div>` + switches + targets + seq + where;
   }
 
-  // Game Corner, read only: nothing here spins or launches. Slots: every bet's next 777 and BAR. Pachinko: the items the
-  // middle hole gives next.
+  // Game Corner. Slots: every bet's next 777 and BAR. Pachinko: the items the middle hole gives next. Neither spins nor
+  // launches. Coin pusher: where to drop, and drops through the game's own table when you ask for them.
   const num = (n) => Math.round(n).toLocaleString('en-US');
   // An amount from 10,000 up in three significant digits, a rounded 1,000 moving up a unit: 12.3K, 4.56M or 1.2B, and
   // in Chinese 1.23 万 or 4.56 亿
@@ -7248,16 +7663,47 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     return `<div class="cc-sec"><div class="cc-label"><span>${t.pcTop}</span><span class="cc-meta">${t.pcCounts(big(f.shots), big(f.boxes))}</span>${helpBtn('pachi')}</div>${top}</div>
 <div class="cc-sec"><div class="cc-label"><span>${t.pcNext(f.next.length)}</span></div><div class="cc-grid">${cells}</div></div>`;
   }
+  // The coin pusher: the best spot, what a medal there brings back on average, every spot as a strip over the bins,
+  // and the drops
+  function pushHTML() {
+    const t = T();
+    if (!pushOn()) return `<div class="cc-sec cc-empty">${t.puLocked}</div>`;
+    if (!pushCP()) return `<div class="cc-sec cc-empty">${t.unknown}</div>`;
+    const tb = pushTable(), a = tb && pushAdvice?.tb === tb ? pushAdvice : null, j = tb && pushJob?.tb === tb ? pushJob : null;
+    const pct = (v) => Math.round(Math.max(0, v) * 100), one = (v) => (Math.round(v * 10) / 10).toFixed(1);
+    const meta = j ? t.puBusy(pushProgress(j)) : a ? t.puAge(Math.max(0, Math.round((Date.now() - a.at) / 1000))) : '';
+    let body;
+    if (!tb) body = `<div class="cc-empty">${t.puClosed}</div>`;
+    else if (!a) {
+      const p = j ? pushProgress(j) : 0;
+      body = `<div class="cc-empty">${t.puBusy(p)}</div><div class="cc-bar"><i style="width:${p}%"></i></div>`;
+    } else {
+      const P = tb.P, b = a.best, top = Math.max(1e-9, ...a.cells.map((c) => c.score)), edge = (((P.R + 2) / P.W) * 100).toFixed(1);
+      const strip = a.cells.map((c) => `<span class="cc-pcell${c.best ? ' cc-top' : ''}" style="--v:${(Math.max(0, c.score) / top).toFixed(2)}" title="${esc(t.puCell(pct(c.pos), one(c.coins), pct(c.item)))}"></span>`).join('');
+      const bins = (P.BINS || []).map((x) => `<span style="flex:${+x.w || 1}"${x.k === 'lost' ? '' : ' class="cc-pok"'}>${x.k === 'lost' ? '✗' : '✓'}</span>`).join('');
+      body = `<div class="cc-kv"><span>${t.puBest}</span><b>${t.puBestAt(pct(b.pos))}</b></div>
+<div class="cc-kv"><span>${t.puBack}</span><b>${t.puBackV(one(b.coins), pct(b.coins / P.COIN))}</b></div>
+<div class="cc-kv"><span>${t.puItem}</span><b>${pct(b.item)}%</b></div>${b.score < 0.5 ? `<div class="cc-sub">${t.puNone}</div>` : ''}
+<div class="cc-sub">${t.puStrip}</div><div class="cc-pstrip" style="padding:0 ${edge}%">${strip}</div><div class="cc-pbins">${bins}</div>`;
+    }
+    const sync = tb && pushClock?.tb === tb && pushClock.lost ? `<div class="cc-sub cc-warn">${t.puSync}</div>` : '';
+    const why = pushNote && t.puWhy[pushNote.why], note = why ? `<div class="cc-sub">${pushNote.auto ? t.puStopped(why) : why}</div>` : '';
+    const once = `<div class="cc-pact"><button type="button" class="cc-radd" data-push-once${pushPend || !a ? ' disabled' : ''}>${pushPend ? t.puSoon : t.puOnce}</button></div>`;
+    const auto = `<button class="cc-tog${pushAuto ? ' cc-on' : ''}" type="button" data-act="pushauto" aria-pressed="${pushAuto}"><span>${t.puAuto}</span><span class="cc-switch"><i></i></span></button>`;
+    const keep = `<div class="cc-poprow cc-pkeeprow"><span title="${esc(t.puKeepTip)}">${t.puKeep}</span><span><input class="cc-num cc-pkeep" type="number" min="0" step="10" inputmode="numeric" data-push-keep value="${pushKeep}" title="${esc(t.puKeepTip)}"></span></div>`;
+    return `<div class="cc-sec"><div class="cc-label"><span>${t.csPush}</span><span class="cc-meta">${meta}</span>${helpBtn('push')}</div>${body}${sync}</div>
+<div class="cc-sec">${once}${auto}${keep}${note}${pushCount ? `<div class="cc-sub">${t.puDone(pushCount)}</div>` : ''}</div>`;
+  }
   function casinoHTML() {
     const t = T();
-    const seg = `<div class="cc-seg cc-wide cc-views">${[['slots', t.csSlots], ['pachi', t.csPachi]].map(([k, l]) => `<button type="button" data-casino="${k}"${k === casinoView ? ' class="cc-sel"' : ''}>${l}</button>`).join('')}</div>`;
+    const seg = `<div class="cc-seg cc-wide cc-views">${[['slots', t.csSlots], ['pachi', t.csPachi], ['push', t.csPush]].map(([k, l]) => `<button type="button" data-casino="${k}"${k === casinoView ? ' class="cc-sel"' : ''}>${l}</button>`).join('')}</div>`;
     let html;
-    try { html = casinoView === 'pachi' ? pachiHTML() : slotHTML(); } catch { html = `<div class="cc-sec cc-empty">${t.unknown}</div>`; }
+    try { html = casinoView === 'pachi' ? pachiHTML() : casinoView === 'push' ? pushHTML() : slotHTML(); } catch { html = `<div class="cc-sec cc-empty">${t.unknown}</div>`; }
     return seg + html;
   }
 
-  // Underground, read only: nothing here sends, recalls or collects. Today's bays, each tunnel's teams (worked out on
-  // request), what the coming expedition numbers bring, the expeditions out now, and the mining record.
+  // Underground, read only: nothing here sends, recalls or collects. Today's bays, each tunnel's teams and what each bay
+  // sends (worked out on request), the expeditions out now, and the mining record.
   const ugGeodeSrc = (i) => `assets/ui/underground/geode-${UG_GEODES[i]}.png`;
   const ugGeodeName = (i) => tr(UGC().LOOT.GEODES?.[i] || '');
   const ugThemeName = (key) => { const x = ugTheme(key); return x ? tr(x.name) : ''; };
@@ -7300,21 +7746,20 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     }).join('')}</div>`;
   }
   function ugTodayHTML(st) {
-    const t = T(), now = NS.Game.time(), name = (key) => (key ? ugThemeText(key) : t.ugUnknownTheme), plan = ugPlanOf(st);
-    // Times on the game's clock, which may run off the device's; a bay the order gives a number says which
+    const t = T(), now = NS.Game.time(), name = (key) => (key ? ugThemeText(key) : t.ugUnknownTheme);
+    // Times on the game's clock, which may run off the device's
     const rows = ugBays(st).map((b) => {
-      const to = plan.has(b.bay) ? t.ugFor(plan.get(b.bay).n) : '';
-      if (!b.slot) return `<div class="cc-kv"><span>${t.ugBay(b.bay + 1)} · ${name(b.next)}${to ? `<small>${to}</small>` : ''}</span><b class="cc-okc">${t.ugFree}</b></div>`;
+      if (!b.slot) return `<div class="cc-kv"><span>${t.ugBay(b.bay + 1)} · ${name(b.next)}</span><b class="cc-okc">${t.ugFree}</b></div>`;
       const state = b.prog?.done ? `<b class="cc-okc">${t.ugBack}</b>` : `<b>${t.ugFloor(b.prog?.floor ?? 0, +b.slot.res?.floors || 0)} · ${t.ugIn(ugHM(b.slot.end - now))}</b>`;
-      return `<div class="cc-kv"><span>${t.ugBay(b.bay + 1)} · ${name(b.slot.theme)}<small>${[t.ugThen(name(b.next)), to].filter(Boolean).join(' · ')}</small></span>${state}</div>`;
+      return `<div class="cc-kv"><span>${t.ugBay(b.bay + 1)} · ${name(b.slot.theme)}<small>${t.ugThen(name(b.next))}</small></span>${state}</div>`;
     }).join('');
-    return `<div class="cc-sec"><div class="cc-label"><span>${t.ugToday}</span><span class="cc-meta">${t.ugLeft(st.left, st.perDay)} · ${t.ugNextNo(st.n)}</span>${helpBtn('ugToday')}</div>${rows}</div>`;
+    return `<div class="cc-sec"><div class="cc-label"><span>${t.ugToday}</span><span class="cc-meta">${t.ugLeft(st.left, st.perDay)}</span>${helpBtn('ugToday')}</div>${rows}</div>`;
   }
-  // The order first, then each tunnel's first and second team from your whole PC, only to show how deep it can go there
-  // (tunnels share Pokémon; the order says what goes), the tunnels the order sends to first, marked with the bay and
-  // number: now, kept for later or once back. Depths are estimates: the average of the sample runs, each on hover. A
-  // Pokémon sent since, gone from the PC or on a Candy Factory run shows faded, and one gone on a Candy Factory run
-  // since asks to work it out again.
+  // What to send first, then each tunnel's first and second team from your whole PC, only to show how deep it can go
+  // there (tunnels share Pokémon; what to send says what goes), the tunnels a bay goes to next first, marked with the
+  // bay: now or once back. Depths are estimates: the average of the sample runs, each on hover. A Pokémon sent since,
+  // gone from the PC or on a Candy Factory run shows faded, and one gone on a Candy Factory run since asks to work it
+  // out again, as does a bay that has drawn a tunnel since while runs are left today.
   function ugTeamsHTML(st) {
     const t = T();
     const btn = ugJob ? `<button type="button" class="cc-radd" data-ug="stop">${t.ugStop}</button>`
@@ -7337,7 +7782,7 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
         const picked = new Set(steps.map((x) => x.k).filter((k) => k != null));
         const tags = here.map((b) => {
           const x = plan.get(b.bay), bay = t.ugBay(b.bay + 1);
-          return !x?.mons ? t.ugNextOf(bay) : go.includes(x) ? t.ugSendTo(bay, x.n) : b.slot && !b.prog?.done ? t.ugBackTo(bay, x.n) : t.ugKeepTo(bay, x.n);
+          return !x?.mons ? t.ugNextOf(bay) : go.includes(x) ? t.ugSendTo(bay) : b.slot && !b.prog?.done ? t.ugBackTo(bay) : t.ugNextOf(bay);
         }).join(' · ');
         const types = (ugTheme(r.th)?.types || []).map((k) => t.typeNames[k] || k).join(' / ');
         const lines = t.ugTeam.map((label, k) => {
@@ -7349,42 +7794,28 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
         }).join('');
         return `<div class="cc-ugs${steps.some((x) => go.includes(x)) ? ' cc-next' : ''}"><div class="cc-ugh"><b>${ugThemeTag(r.th)}</b><span>${esc(types)}</span>${tags ? `<em>${esc(tags)}</em>` : ''}</div>${lines}</div>`;
       }).join('');
-      const inRun = new Set(all.map((m) => m.uid).filter((u) => candy.has(u))).size;
-      body = (ugBest.day !== st.day || ugBest.n0 !== st.n ? `<div class="cc-ugn cc-ugy cc-ugredo">${t.ugTeamsStale}</div>` : '')
-        + (inRun ? `<div class="cc-ugn cc-ugy cc-ugredo">${t.ugCandyRedo(inRun)}</div>` : '') + ugPlanHTML(st, bays, live, go, twins) + rows;
+      const inRun = new Set(all.map((m) => m.uid).filter((u) => candy.has(u))).size, note = (s) => `<div class="cc-ugn cc-ugy cc-ugredo">${s}</div>`;
+      body = (ugBest.day !== st.day ? note(t.ugTeamsStale) : live.since && st.left ? note(t.ugReplan) : '')
+        + (inRun ? note(t.ugCandyRedo(inRun)) : '') + ugPlanHTML(st, bays, live, go, twins) + rows;
     }
     return `<div class="cc-sec"><div class="cc-label"><span>${t.ugPlan}</span>${helpBtn('ugPlan')}${btn}</div>${body}</div>`;
   }
-  // The order: today's next numbers (ugLive), each with the bay, team and start floor, how deep that team gets on
-  // average in the game's simulate and the geodes that brings on average (estimates both); those to send now marked so,
-  // and those a free bay is kept for marked to keep it. A number no bay takes (or whose bay went otherwise) waits for a
-  // bay gone before it, or one the order keeps for nothing; numbers in a row waiting alike are said once. A bay draws
-  // its next tunnel as it leaves, so the order is best worked out again after each one leaves.
+  // What to send (ugLive): each planned bay with its team and start floor, how deep that team gets on average in the
+  // game's simulate and the geodes that brings on average (estimates both), marked to send now or once back. The runs
+  // left today beyond these go to tunnels the bays draw as they leave, so they are worked out then.
   function ugPlanHTML(st, bays, live, go, twins) {
-    const t = T(), { steps, by } = live;
+    const t = T(), { steps } = live;
     if (!steps.length) return '';
-    const now = NS.Game.time(), name = (bay) => t.ugBay(bay + 1), kept = new Map([...by].map(([bay, x]) => [bay, x.n]));
-    const away = (bay) => { const b = bays.find((y) => y.bay === bay); return !!b?.slot && !b.prog?.done; };
-    const no = (a, z = a) => `<span class="cc-ugno${z > a ? ' cc-ugnos' : ''}">${lang === 'zh' ? `${a}${z > a ? `–${z}` : ''}<small>号</small>` : `#${a}${z > a ? `–${z}` : ''}`}</span>`;
-    const rows = [];
-    for (const x of steps) {
-      if (by.get(x.bay) === x) { rows.push(x); continue; }
-      const back = bays.filter((b) => !(kept.get(b.bay) > x.n)).map((b) => name(b.bay)), last = rows[rows.length - 1];
-      const wait = back.length && back.length < bays.length ? t.ugWaitFor(back.join(t.ugOr)) : t.ugWait;
-      if (last?.wait === wait && last.z === x.n - 1) last.z = x.n;
-      else rows.push({ wait, a: x.n, z: x.n });
-    }
-    const html = rows.map((x) => {
-      if (x.wait) return `<div class="cc-uga cc-ugwait">${no(x.a, x.z)}<span>${x.wait}</span></div>`;
-      const out = away(x.bay), b = bays.find((y) => y.bay === x.bay), bay = name(x.bay);
-      const head = `${bay} · ${ugThemeTag(x.th)}`;
-      const tag = go.includes(x) ? `<span class="cc-pill cc-gold" title="${esc(t.ugSendTo(bay, x.n))}">${t.ugNowTag}</span>`
-        : !out ? `<span class="cc-pill" title="${esc(t.ugKeepTo(bay, x.n))}">${t.ugKeepTag}</span>` : '';
+    const now = NS.Game.time();
+    const html = steps.map((x) => {
+      const b = bays.find((y) => y.bay === x.bay), out = !!b?.slot && !b.prog?.done, bay = t.ugBay(x.bay + 1), first = go.includes(x);
+      const tag = first ? `<span class="cc-pill cc-gold" title="${esc(t.ugSendTo(bay))}">${t.ugNowTag}</span>`
+        : out ? `<span class="cc-pill" title="${esc(t.ugBackTo(bay))}">${t.ugBackTag}</span>` : '';
       const sub = [x.k != null ? t.ugTeam[x.k] : x.mons ? t.ugRest : t.ugAny, out && t.ugIn(ugHM(b.slot.end - now)), x.mons && x.start > 1 && t.ugStart(x.start)].filter(Boolean).join(' · ');
       const [apply, note] = x.mons ? ugApplyHTML(st, x, out) : ['', ''];
       const team = x.mons ? `${ugTeamHTML(x.mons, twins)}<div class="cc-ugfoot">${ugExpectHTML(x.start, x.floors)}${apply}</div>${note}` : '';
       const deep = x.mons ? `<b class="cc-ugd" title="${esc(t.ugDeepTip(x.at || []))}">${t.ugDeep(x.floors)}</b>` : '';
-      return `<div class="cc-uga${go.includes(x) ? ' cc-ugnow' : ''}">${no(x.n)}<div class="cc-ugw"><div class="cc-ughd"><b>${head}</b>${tag}${deep}</div>${sub ? `<small class="cc-ugsub">${sub}</small>` : ''}${team}</div></div>`;
+      return `<div class="cc-uga${first ? ' cc-ugnow' : ''}"><div class="cc-ugw"><div class="cc-ughd"><b>${bay} · ${ugThemeTag(x.th)}</b>${tag}${deep}</div>${sub ? `<small class="cc-ugsub">${sub}</small>` : ''}${team}</div></div>`;
     }).join('');
     return `<div class="cc-ugs"><div class="cc-ugh"><b>${t.ugOrder}</b></div>${html}${live.more > 0 ? `<div class="cc-ugn">${t.ugMore(live.more)}</div>` : ''}</div>`;
   }
@@ -7398,29 +7829,37 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     const chips = [4, 3, 2, 1, 0].filter((i) => at[i] >= 0.05).map((i) => `<span class="cc-ugi" title="${esc(t.ugAvgTip(ugGeodeName(i)))}"><img src="${esc(ugGeodeSrc(i))}" alt=""><small>≈${at[i] < 10 ? at[i].toFixed(1) : Math.round(at[i])}</small></span>`);
     return chips.length ? `<div class="cc-ugl">${chips.join('')}</div>` : '';
   }
-  // A number's Apply and what to say under it: the button while its bay is free or back, its three can still go and it
-  // is not set as the order says (its team, and the start floor the game sends it from, with what to pick on the
-  // Underground screen when the team is in but that floor is not); a bay out waits for it to be back, and a three one
-  // of which went, is on a Candy Factory run or left the PC asks to work it out again
+  // A bay's Apply and what to say under it: the button while the bay is free or back, its three can still go and it is
+  // not set as planned (its team, and the start floor the game sends it from, with what to pick on the Underground
+  // screen when the team is in but that floor is not); a bay out waits for it to be back, and a three one of which
+  // went, is on a Candy Factory run or left the PC asks to work it out again
   function ugApplyHTML(st, x, away) {
     const t = T();
     if (away) return [`<button type="button" class="cc-radd" disabled title="${esc(t.ugApplyAway)}">${t.btApply}</button>`, ''];
     if (!ugStepOk(st, x)) return [`<button type="button" class="cc-radd" disabled title="${esc(t.ugApplyStale)}">${t.btApply}</button>`, `<div class="cc-ugn cc-ugy">${esc(t.ugApplyStale)}</div>`];
     const held = ugHolds(x), from = ugFromOf(st, x.bay) === x.start;
     const note = held && !from ? t.ugFromPick(x.start) : '';
-    return [held && from ? doneHTML(t.btApplied) : `<button type="button" class="cc-radd" data-ug-apply="${x.n}" title="${esc(t.ugApplyTip)}">${t.btApply}</button>`, note ? `<div class="cc-ugn cc-ugy">${esc(note)}</div>` : ''];
+    return [held && from ? doneHTML(t.btApplied) : `<button type="button" class="cc-radd" data-ug-apply="${x.bay}" title="${esc(t.ugApplyTip)}">${t.btApply}</button>`, note ? `<div class="cc-ugn cc-ugy">${esc(note)}</div>` : ''];
   }
   // A team's names, each kept whole when they wrap, marked when the teams hold several of its species
   const ugNames = (mons, twins) => mons.map((m) => { const tw = twins?.get(m.uid); return `<i${tw ? ` title="${esc(tw.tip)}"` : ''}>${nameOf(m.id)}${tw ? tw.mark : ''}</i>`; }).join(lang === 'zh' ? '、' : ', ');
-  // Each team's deepest expedition for this trainer, deepest first
+  // This trainer's expeditions on one game day (ugLogDays), the deepest first: the day ugLogAt holds, else the latest.
+  // Times are when each left.
   function ugLogHTML() {
-    const t = T(), who = trainerKey();
-    const day = (ms) => (ms > 0 ? new Date(ms).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { month: 'short', day: 'numeric' }) : '');
-    const rows = ugLog.teams.filter((e) => e.who === who).slice(0, 10).map((e) => {
-      const meta = [e.th && ugThemeText(e.th), e.from > 1 && t.ugStart(e.from), day(e.at), e.runs > 1 && t.ugRuns(e.runs)].filter(Boolean).join(' · ');
-      return `<div class="cc-ugtm cc-uglog"><span class="cc-ugsp">${e.mons.map((m) => `<span class="cc-pic">${spr(m.id, 30, 26, m.s)}${shinyBadge({ shiny: m.s })}</span>`).join('')}</span><b class="cc-ugd">${t.ugDeep(e.best, true)}</b><span class="cc-ugnm">${ugNames(e.mons)}</span>${meta ? `<small class="cc-ugst">${meta}</small>` : ''}</div>`;
+    const t = T(), days = ugLogDays(trainerKey()), loc = lang === 'zh' ? 'zh-CN' : 'en-US';
+    if (!days.length) return `<div class="cc-sec"><div class="cc-label"><span>${t.ugLog}</span></div><div class="cc-empty">${t.ugLogNone}</div></div>`;
+    const i = Math.max(0, days.findIndex((x) => x.d === ugLogAt)), { d, runs } = days[i];
+    let today = '';
+    try { today = NS.Underground.dayKey(); } catch {}
+    const [y, m, dd] = d.split('-').map(Number), year = y !== +today.slice(0, 4) ? 'numeric' : undefined;
+    const date = Number.isInteger(dd) ? new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString(loc, { year, month: 'short', day: 'numeric', timeZone: 'UTC' }) : d;
+    const pager = `<div class="cc-pages cc-ugdays"><button class="cc-radd" type="button" data-uglog-page="1"${i < days.length - 1 ? '' : ' disabled'} aria-label="${t.ugLogPrev}">${ico('left')}</button><span>${t.ugLogDay(date, d === today)}</span><button class="cc-radd" type="button" data-uglog-page="-1"${i ? '' : ' disabled'} aria-label="${t.ugLogNext}">${ico('right')}</button></div>`;
+    const time = (ms) => (ms > 0 ? new Date(ms).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '');
+    const rows = runs.map((e) => {
+      const meta = [e.th && ugThemeText(e.th), e.from > 1 && t.ugStart(e.from), time(e.at)].filter(Boolean).join(' · ');
+      return `<div class="cc-ugtm cc-uglog"><span class="cc-ugsp">${e.mons.map((m) => `<span class="cc-pic">${spr(m.id, 30, 26, m.s)}${shinyBadge({ shiny: m.s })}</span>`).join('')}</span><b class="cc-ugd">${t.ugDeep(e.floors, true)}</b><span class="cc-ugnm">${ugNames(e.mons)}</span>${meta ? `<small class="cc-ugst">${meta}</small>` : ''}</div>`;
     }).join('');
-    return `<div class="cc-sec"><div class="cc-label"><span>${t.ugLog}</span></div>${rows || `<div class="cc-empty">${t.ugLogNone}</div>`}</div>`;
+    return `<div class="cc-sec"><div class="cc-label"><span>${t.ugLog}</span><span class="cc-meta">${t.ugRuns(runs.length)}</span></div>${pager}${rows}</div>`;
   }
   // The expeditions out: where they are, and what is still to come (all of it once back), as the game settled it: the
   // floors its result holds as collecting checks them (ugTop)
@@ -7629,12 +8068,14 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     if (!r.trained) return '';
     const pics = (ms) => `<span class="cc-ugsp">${ms.filter(Boolean).map((m) => sprRank(m)).join('')}</span>`;
     const line = (label, x, mid, end = '') => `<span class="cc-btk"><span class="cc-btl">${label}</span>${btScoreHTML(f, x)}</span>${mid}<span class="cc-bte">${end}</span>`;
-    const how = (h) => (h.k === 'spot' ? spotText(h.s) : howMethodText(h));
+    const how = (c) => (c.how.k === 'spot' ? spotText(c.how.s) : howMethodText(c.how)) + (c.chance ? ` · ${t.btCatchRate(Math.round(100 * c.chance))}` : '');
+    const need = r.trained.need || [];
     let h = `<div class="cc-btg">${line(esc(t.btTrained(r.cap)), r.trained, pics(r.trained.mons))}</div>`;
+    h += `<div class="cc-btc">${esc(need.length ? t.btTrainNeed(need.map((x) => `${rawName(x.id)} ${x.from}→${r.cap}`)) : t.btTrainNone)}</div>`;
     if (r.full) h += `<div class="cc-btc">${t.btFullWin}</div>`;
     else if (r.catches?.length) {
       h += `<div class="cc-btc">${t.btCatchHead}</div><div class="cc-btg">${r.catches.map((c) => line(esc(c.mon.id === c.id ? rawName(c.id) : t.btEvolved(rawName(c.id), rawName(c.mon.id))), c,
-        `<span class="cc-btpick">${pics([c.mon])}<span class="cc-btc">${esc(how(c.how))}</span></span>`, `<b class="cc-okc">${esc(t.btGain(Math.round((100 * c.gain) / Math.max(1, c.n))))}</b>`)).join('')}</div>`;
+        `<span class="cc-btpick">${pics([c.mon])}<span class="cc-btc">${esc(how(c))}</span></span>`, `<b class="cc-okc">${esc(t.btGain(Math.round((100 * c.gain) / Math.max(1, c.n))))}</b>`)).join('')}</div>`;
     } else h += `<div class="cc-btc">${t.btCatchNone}</div>`;
     for (const g of r.gifts || []) {
       h += `<div class="cc-btc">${esc(t.btGiftHead(`${placeName(g.ch)} · ${tr(g.s.name)}`))}</div><div class="cc-btg">${g.options.map((o) => line(esc(o.mon.id === o.id ? rawName(o.id) : t.btEvolved(rawName(o.id), rawName(o.mon.id))), o, pics([o.mon]), o.id === g.best ? `<span class="cc-pill cc-good">${t.btBest}</span>` : '')).join('')}</div>`;
@@ -7802,13 +8243,14 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     if (off) return;
     if (isOff() || warned()) { shutDown(); return; }
     landing = null;
-    if (!ownsGameLock()) { cancelQueued(); render(force === true); return; }
+    if (!ownsGameLock()) { cancelQueued(); if (pushAuto || pushPend) pushFail('lock', pushPend?.kind || 'auto'); render(force === true); return; }
     status = '';
     if (NS && ADV() && NS.STORY?.CHAPTERS) {
       normQueue();
       try { trackPace(); } catch {}
       try { trackDrops(); } catch {}
       try { ugRecord(); } catch {}
+      try { pushTick(); } catch {}
       if (!document.hidden && !restoring && store.get(LOOP_KEY, null)) restoreLoops();
       if (!rulesAccepted || restoring) { render(force === true); return; }
       if (document.hidden) { render(force === true); return; }   // the game is paused; onHide hands over to its own loop

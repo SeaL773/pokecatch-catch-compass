@@ -46,11 +46,11 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 <tr>
 <td valign="top">
 <img src="docs/casino-en.png" width="100%" alt="Casino tab: a card per slot bet with its cost per spin, the spins to the next 777, BAR and small win, and how many spins your money covers">
-<p><b>Casino</b><br>The slot results of every bet ahead, and what the pachinko's middle hole gives next.</p>
+<p><b>Casino</b><br>The slot results of every bet ahead, what the pachinko's middle hole gives next, and where to drop on the Coin Pusher (open after the Kalos League), worked out on copies of the table. It can drop for you at the right moment: one medal on request, or Auto drop until your coins reach the amount you keep.</p>
 </td>
 <td valign="top">
-<img src="docs/mining-en.png" width="100%" alt="Mining tab: today's bay, then the sending order with expedition 44 from Bay 1 into the Volcanic tunnel, its team of three, about 108 floors and the average geodes">
-<p><b>Mining</b><br>Before departure, team and bay recommendations show estimated depths and loot. Once a team leaves, you can see the rewards the server drew. The mining record counts the floor actually reached when the run ends.</p>
+<img src="docs/mining-en.png" width="100%" alt="Mining tab: today's bay, then what to send: Bay 1 into the Tunnels now, its team of three, about floor 103 and the average geodes">
+<p><b>Mining</b><br>Before departure, a team for each bay's next tunnel, with estimated depths and loot. Once a team leaves, you can see the rewards the server drew. The mining record shows each game day's runs, by the floor actually reached when the run ends.</p>
 </td>
 <td valign="top">
 <img src="docs/battles-en.png" width="100%" alt="Battles tab: Brock already won 100% by the current team; against Lance the current team wins 0% and the best team from the PC 100%, with an Apply button">
@@ -98,8 +98,8 @@ Every move waits a random 1.5–4 seconds and uses the game's own controls. Berr
 
 ## Privacy
 
-- **No save edits of its own.** Changes go through the game's own controls (chapter switches, legendary zone entry, the chapter loop, tapping a berry) and the **Apply** buttons, which set a team the way the game's team pickers do.
-- **Advice only where it says so.** Casino never spins; Mining never sends, recalls or collects; fights are worked out on a copy of your save in the game's sandbox, and the copy is never saved or sent.
+- **No save edits of its own.** Changes go through the game's own controls (chapter switches, legendary zone entry, the chapter loop, tapping a berry, tapping the Coin Pusher table) and the **Apply** buttons, which set a team the way the game's team pickers do.
+- **Advice only where it says so.** Slots and pachinko never spin or launch, and the Coin Pusher drops only when you ask for one or turn on Auto drop; Mining never sends, recalls or collects; fights are worked out on a copy of your save in the game's sandbox, and the copy is never saved or sent.
 - **Own storage.** Settings and the queue live under `cc-*` keys, plus a few shared with Egg Stargazing.
 - **Network.** Only the game's own files, and a check for new releases on GitHub at most every 6 hours (turn it off in Settings). No analytics; `@grant none`.
 - **Checked builds only.** It runs only on the game build it has been checked against, and stays off after a game update until a compatible version is out.
@@ -115,6 +115,8 @@ Every move waits a random 1.5–4 seconds and uses the game's own controls. Berr
 ## License
 
 [MIT](LICENSE) © 2026 [SeaL773](https://github.com/SeaL773)
+
+You may use, modify, share or sell PokeCatch Tools. Every copy and every modified version must keep the copyright and license notice; please also credit the original author with a link to this repository. A star on GitHub is appreciated.
 
 ---
 

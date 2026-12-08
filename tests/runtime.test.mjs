@@ -2040,6 +2040,38 @@ test('shiny landing: a target whose one ball needs the capture berry is steered 
   assert.match(live.g.frames.at(-1), /异色333出现了/); assert.equal(live.g.timers.size, 1);
   live.g.fire(); assert.equal(live.clicks.length, 1); assert.deepEqual(live.g.calls, []);
 });
+test('shiny landing: of the capture berries that hold the one ball, steering eats the weakest one in the bag; with none there the row names the weakest and says so', () => {
+  const make = (held, rolls = [0.2, 0.9, 0.3, 0.1]) => {
+    const g = shinyGame(), eaten = [], have = { ...held };
+    g.rolls.catch = rolls;
+    g.ns.Game.DEX[333].captureRate = 255;   // 0.6 alone, 0.75 with a Razz Berry, 0.9 with a Golden one
+    Object.assign(g.ns.CONFIG.BUFF_BERRIES, { 'golden-razz': { family: 'capture', mult: 1.5 }, razz: { family: 'capture', mult: 1.25 } });
+    g.ns.Game.itemCount = (key) => have[key] || 0;
+    g.document.querySelector = (sel) => {
+      const k = /data-k="([^"]+)"/.exec(sel)?.[1];
+      return k && have[k] > 0 ? { click() { eaten.push(k); have[k]--; g.state.buffs.capture = { key: k, until: Date.now() + 3600000 }; } } : null;
+    };
+    return { g, eaten };
+  };
+  const hit = (g) => { const e = JSON.parse(g.run('JSON.stringify(landOdds({ type: "wild", species: [333] }, 2, 101).hits[0])')); return [e.berry, e.eat, !!e.lack]; };
+  // The one ball needs 0.9 ** 4 (0.66): a Razz Berry holds it, and is the one eaten while both are in the bag
+  const both = make({ razz: 1, 'golden-razz': 1 });
+  assert.deepEqual(hit(both.g), ['razz', true, false]);
+  both.g.run('tick()'); both.g.fire(); both.g.fire();
+  assert.deepEqual(both.eaten, ['razz']);
+  // Only a Golden one in the bag: that one
+  const golden = make({ 'golden-razz': 1 });
+  assert.deepEqual(hit(golden.g), ['golden-razz', true, false]);
+  golden.g.run('tick()'); golden.g.fire(); golden.g.fire();
+  assert.deepEqual(golden.eaten, ['golden-razz']);
+  // None: the weakest that would hold it is named as missing, and nothing is steered to
+  const none = make({});
+  assert.deepEqual(hit(none.g), ['razz', false, true]);
+  none.g.run('tick()'); assert.equal(none.g.timers.size, 0); assert.match(none.g.frames.at(-1), /出不了抓得到的目标/);
+  // A ball a Razz Berry does not hold (0.95 ** 4, 0.81) takes the Golden one
+  const hard = make({ razz: 1, 'golden-razz': 1 }, [0.2, 0.95, 0.3, 0.1]);
+  assert.deepEqual(hit(hard.g), ['golden-razz', true, false]);
+});
 // With an Enigma Berry working as battle 101 starts, its draws anywhere are 444, a species the save has not caught;
 // without, this run's step 2 is 1 and the forest is 333. Clicking the berry's cell in the bag eats one.
 function drawGame({ have = 1, stored = {} } = {}) {
@@ -2836,6 +2868,230 @@ test('pachinko: box prizes follow the box count, the shop\'s stones and its larg
   assert.equal(g.run('pachiPick(0.5)'), 'cheri-berry');
 });
 
+// ---------- Game Corner coin pusher ----------
+// A small stand-in for the game's CoinPusher (a page global), in its shape: a table steps by DT and a landed medal rides
+// on the plate (air). Rigged: a medal on the plate inside P.good pushes a coin into a scoring bin on the next step, one
+// inside P.prize a prize; nothing else moves. Every call records the table it ran on.
+const PUSH_DEF = { W: 272, D: 254, R: 7, ROWS: 8, STEP: 7, JIT: 2, COIN: 10, DT: 1 / 60, PERIOD: 2.4,
+  BINS: [{ k: 'lost', w: 30 }, { k: 'coin', w: 66 }, { k: 'lost', w: 80 }, { k: 'coin', w: 66 }, { k: 'lost', w: 30 }] };
+function pusherGame({ stored = {} } = {}) {
+  const calls = [], rafs = new Map(), ui = { gameAuto: false, coins: 500 };
+  let rafId = 0, live = null;
+  const inside = (x, r) => !!r && x >= r[0] && x <= r[1];
+  const CP = {
+    DEF: PUSH_DEF,
+    create(cfg = {}, seed = 1) {
+      calls.push(['create', null]);
+      let s = seed;
+      return { P: { ...PUSH_DEF, ...cfg }, t: 0, coins: [], air: [], out: [], wallUntil: -1, gauge: 0, seed, need: 100, rand: () => (s = (s * 16807) % 2147483647) / 2147483647 };
+    },
+    step(tb) {
+      calls.push(['step', tb]);
+      tb.t += tb.P.DT;
+      for (let i = tb.air.length - 1; i >= 0; i--) {
+        const x = tb.air[i].x;
+        if (inside(x, tb.P.good)) tb.out.push({ k: 'c', x, bin: 1, kind: 'coin', jetons: tb.P.COIN });
+        else if (inside(x, tb.P.prize)) tb.out.push({ k: 'it', item: 'gem', x, bin: 1, kind: 'coin', jetons: 0 });
+        else continue;
+        tb.air.splice(i, 1);
+      }
+    },
+    land(tb, p) { calls.push(['land', tb]); tb.air.push({ x: p.x, y: p.y, k: 'c', r: tb.P.R }); },
+    path(tb) { calls.push(['path', tb]); throw new Error('path'); },
+    drop(tb) { calls.push(['drop', tb]); throw new Error('drop'); },
+  };
+  const g = game({
+    stored: { 'cc-tab': '"slots"', 'cc-casinoView': '"push"', ...stored },
+    more: () => ({ CasinoPushOn: () => true }),
+    globals: {
+      window: { CoinPusher: CP },
+      requestAnimationFrame: (fn) => { rafs.set(++rafId, fn); return rafId; },
+      cancelAnimationFrame: (id) => rafs.delete(id),
+      PointerEvent: class { constructor(type, init) { Object.assign(this, init, { type }); } },
+    },
+  });
+  const board = { events: [], dispatchEvent(e) { this.events.push({ type: e.type, x: e.clientX, t: live.t }); return true; }, getBoundingClientRect: () => ({ left: 10, top: 20, width: 300, height: 338 }) };
+  const qty = { textContent: '×10' };
+  const screen = { dataset: { tab: 'push' }, querySelector: (sel) => ({
+    '.cs-ubox canvas:not(.cs-u3d)': board, '.cs-uqty': qty, '.cs-uauto': { getAttribute: (k) => (k === 'aria-pressed' ? String(ui.gameAuto) : null) },
+  })[sel] ?? null };
+  const els = { 'screen-casino': screen, 'cs-root': { hidden: false }, 'cc-panel': { classList: { contains: (c) => c === 'cc-open' } } };
+  g.document.getElementById = (id) => els[id] ?? null;
+  g.ns.App.current = 'casino';
+  g.ns.Screens.casino = { pushT: () => live };
+  g.ns.Game.itemCount = (id) => (id === 'coin' ? ui.coins : 0);
+  const p = {
+    g, CP, calls, ui, board, screen, qty,
+    get live() { return live; },
+    // The casino opens the pusher: the table comes from the save, at the time it held
+    open(t0 = 5, cfg = { good: [170, 215] }) {
+      g.state.casino = { push: { tb: { t: t0 } } };
+      g.run('pushSync()');
+      live = CP.create(cfg, 99);
+      Object.assign(live, { t: t0, yp: 12, coins: [{ x: 100, y: 200, k: 'c', r: 7, z: 0 }, { x: 150, y: 120, k: 'it', item: 'gem', g: 'fire.1', r: 7.2, z: 1 }], air: [{ x: 60, y: 9, k: 'c', r: 7, ride: true }] });
+      g.run('pushSync()');
+      return live;
+    },
+    advise: () => g.run('pushSync(); pushStart(pushTable()); while (!pushWork(1e9)); pushAdvice = pushFinish(pushJob); pushJob = null; pushAdvice'),
+    // Frames of the game: the table steps, then what waits for a frame runs
+    frame(n = 1) {
+      for (let i = 0; i < n; i++) {
+        live.t += PUSH_DEF.DT;
+        const due = [...rafs.values()]; rafs.clear();
+        for (const fn of due) fn();
+      }
+    },
+    clickQty: () => g.run('pushQtyClick({ target: { closest: (s) => s === "#screen-casino .cs-uqty" } })'),
+  };
+  return p;
+}
+// Where the game's launcher is at phase u: across the plate (from R + 2 to W - R - 2) and back
+const launcherAt = (u) => { u = ((u % 1) + 1) % 1; return 9 + 254 * (u < 0.5 ? 2 * u : 2 - 2 * u); };
+test('coin pusher: the advice runs on copies, never the live table, and finds the spot a rigged table pays at', () => {
+  const p = pusherGame();
+  const live = p.open();
+  let draws = 0;
+  const rand = live.rand;
+  live.rand = () => { draws++; return rand(); };
+  const before = JSON.stringify(live);
+  const a = p.advise();
+  assert.equal(JSON.stringify(live), before); assert.equal(draws, 0);
+  assert.ok(p.calls.some(([k]) => k === 'step') && p.calls.every(([, tb]) => tb !== live));
+  assert.ok(!p.calls.some(([k]) => k === 'path' || k === 'drop'));
+  // Medals landing on 170–215 pay a coin: aiming there lands inside most often, after 8 bounces of 7 either way
+  assert.ok(a.best.x > 178 && a.best.x < 208, `best ${a.best.x}`);
+  assert.ok(a.best.coins > 4 && a.best.coins < 10, `coins ${a.best.coins}`);
+  assert.equal(a.aims[0].coins, 0);
+  assert.ok(a.cells.filter((c) => c.best).length === 1 && a.cells.find((c) => c.best).pos > 0.6);
+  // A prize counts as 100 coins: a spot that pushes one out wins over one that pays coins
+  const q = pusherGame();
+  q.open(5, { good: [170, 215], prize: [30, 70] });
+  const b = q.advise();
+  assert.ok(b.best.x > 35 && b.best.x < 65 && b.best.item > 0.4 && b.best.coins === 0, `best ${b.best.x}`);
+  // Where no spot pushes anything off soon, the middle: the medal stays on the plate, and the edges feed the side holes
+  const z = pusherGame();
+  z.open(5, {});
+  const c = z.advise();
+  assert.ok(Math.abs(c.best.x - 136) < 5 && c.best.score === 0, `best ${c.best.x}`);
+});
+test('coin pusher: after a drop the advice is worked out again once the table holds still, on the table as it is now', () => {
+  const p = pusherGame();
+  const live = p.open();
+  // The panel's timers, the table running meanwhile
+  const run = (ms) => {
+    for (let left = ms; left > 0;) {
+      const next = [...p.g.timers.entries()][0];
+      if (!next) return;
+      p.g.timers.delete(next[0]);
+      live.t += next[1].ms / 1000; left -= next[1].ms;
+      next[1].fn();
+    }
+  };
+  p.g.run('pushTick()');
+  run(3000);
+  const first = p.g.run('pushAdvice');
+  assert.ok(first && first.best.x > 178 && first.best.x < 208);
+  // The game drops a medal and it lands; on this table now the left pays
+  live.gauge++;
+  live.air.push({ x: 120, y: 7.5, k: 'c', r: 7, ride: true });
+  live.P.good = [30, 70];
+  run(500);
+  assert.equal(p.g.run('pushAdvice'), first);   // not while the table may still be moving
+  run(3000);
+  const again = p.g.run('pushAdvice');
+  assert.notEqual(again, first);
+  assert.ok(again.best.x > 35 && again.best.x < 65 && again.t > first.t, `best ${again.best.x}`);
+  // Closed, nothing more is worked out
+  p.screen.dataset.tab = 'slots';
+  run(500);
+  assert.equal(p.g.timers.size, 0);
+});
+test('coin pusher: a drop as advised waits 1.5–4 s, then taps the table on the frame the launcher passes the best spot', () => {
+  const p = pusherGame();
+  p.open(5);
+  // The game's launcher: from the first frame (one step after the save's time) at 3.2 s a sweep; the player goes
+  // ×10 → ×50 at once and → ×100 a while later, which halves the sweep
+  const t0 = 5 + PUSH_DEF.DT;
+  p.frame(37);
+  const t1 = p.live.t;
+  p.clickQty(); p.qty.textContent = '×50';
+  p.frame(23);
+  const t2 = p.live.t;
+  p.clickQty(); p.qty.textContent = '×100';
+  const phase = (t) => (t1 - t0) / 3.2 + (Math.min(t, t2) - t1) / 3.2 + Math.max(0, t - t2) / 1.6;
+  const best = p.advise().best.x;
+  p.g.run('pushOnce()');
+  const wait = [...p.g.timers.values()];
+  assert.equal(wait.length, 1);
+  assert.ok(wait[0].ms >= 1500 && wait[0].ms <= 4000);
+  p.frame(5);
+  assert.equal(p.board.events.length, 0);
+  p.g.fire();
+  const from = p.live.t;
+  for (let i = 0; i < 400 && !p.board.events.length; i++) p.frame();
+  assert.deepEqual(p.board.events.map((e) => [e.type, e.x]), [['pointerdown', 160], ['pointerup', 160]]);
+  const at = p.board.events[0].t;
+  // Within a frame's move of the spot, on the launcher's first pass there
+  assert.ok(Math.abs(launcherAt(phase(at)) - best) <= 6, `aim ${launcherAt(phase(at))} vs ${best}`);
+  assert.ok(at - from <= 1.6 + 2 * PUSH_DEF.DT);
+  assert.equal(p.calls.filter(([, tb]) => tb === p.live).length, 0);
+  // While the game is still dropping a launch of ×N (a medal every 140 ms), the tap waits until half a second after
+  const r = pusherGame();
+  r.open(5); r.advise();
+  r.g.run('pushOnce()'); r.g.fire();
+  let last = 0;
+  for (let i = 0; i < 600 && !r.board.events.length; i++) {
+    if (i < 150 && i % 8 === 0) { r.live.gauge++; last = r.live.t + PUSH_DEF.DT; }
+    r.frame();
+  }
+  assert.equal(r.board.events.length, 2);
+  assert.ok(r.board.events[0].t - last >= 0.5 - 1e-9, `${r.board.events[0].t} after ${last}`);
+  // A table the script did not see made has an unknown launcher: no drop
+  const q = pusherGame();
+  q.g.state.casino = {};
+  q.open(5);
+  q.g.run('pushClock = null; pushBase = null; pushSync()');
+  q.advise();
+  q.g.run('pushOnce()');
+  assert.equal(q.g.timers.size, 0); assert.equal(q.g.run('pushNote.why'), 'sync');
+});
+for (const [name, change, why] of [
+  ['coins would go below what it keeps', (p) => { p.ui.coins = 109; }, 'keep'],
+  ['the pusher closes', (p) => { p.screen.dataset.tab = 'shop'; }, 'closed'],
+  ['the page goes to the background', (p) => { p.g.document.hidden = true; }, 'hidden'],
+  ['the game\'s own auto play is on', (p) => { p.ui.gameAuto = true; }, 'gameauto'],
+  ['the game lock is lost', (p) => { p.g.ns.TabLock.lost = true; }, 'lock'],
+]) test(`coin pusher: auto drop stops when ${name}, while waiting or aiming`, () => {
+  for (const stage of ['wait', 'aim']) {
+    const p = pusherGame({ stored: { 'cc-pushKeep': '100' } });
+    p.open(); p.advise();
+    p.g.run('setPushAuto(true)');
+    assert.equal(p.g.values.get('cc-pushAuto'), 'true'); assert.equal(p.g.timers.size, 1);
+    if (stage === 'aim') p.g.fire();
+    change(p);
+    if (stage === 'wait') p.g.fire(); else p.frame(400);
+    assert.equal(p.board.events.length, 0, stage);
+    assert.equal(p.g.run('pushAuto'), false); assert.equal(p.g.values.get('cc-pushAuto'), 'false');
+    assert.deepEqual({ ...p.g.run('pushNote') }, { why, auto: true });
+  }
+});
+test('coin pusher: auto drop needs the rules acknowledged, and each drop waits for advice from after the last one landed', () => {
+  const p = pusherGame({ stored: { 'cc-riskOk': null } });
+  p.open(); p.advise();
+  p.g.run('setPushAuto(true)');
+  assert.equal(p.g.timers.size, 0); assert.equal(p.g.run('pushAuto'), false); assert.equal(p.g.run('pushNote.why'), 'rules');
+  const q = pusherGame({ stored: { 'cc-pushKeep': '100' } });
+  q.open(); q.advise();
+  q.g.run('setPushAuto(true)'); q.g.fire();
+  for (let i = 0; i < 400 && !q.board.events.length; i++) q.frame();
+  assert.equal(q.board.events.length, 2);
+  q.g.run('pushAutoNext()');
+  assert.equal(q.g.timers.size, 0);   // the advice is from before that drop
+  q.frame(90); q.advise();
+  q.g.run('pushAutoNext()');
+  assert.equal(q.g.timers.size, 1); assert.equal(q.g.run('pushAuto'), true);
+});
+
 // ---------- Eggs ----------
 // The game's fixedRoll(key, n, slot): its cyrb53-style hash of `${since}:${id}|${key}|${n}|${slot}`, in [0, 1)
 function eggHash01(str) {
@@ -3105,8 +3361,8 @@ test("build check: any of the game's own bundles passes under the verified BUILD
 });
 // The Underground on a fake game, the game's simulate faked; every wall roll draws money or a geode of the given tier
 // alike. Each simulation yields a turn to the page in between.
-function ugGame({ simulate, geode = 0, mons = [], ug = {}, under = {}, dex = {}, stored = {}, holdsOne = () => false, mega = false }) {
-  const g = game({ stored, more: () => ({ Underground: { dayKey: () => 'd1', themeOf: (key) => ({ key }), arceusOut: () => false, progress: () => null, simulate, wallMs: (rank) => 45e3 * [1.8, 1.8, 1.2, 1][rank] }, ...(mega ? { Mega: { open: () => true } } : {}) }) });
+function ugGame({ simulate, geode = 0, mons = [], ug = {}, under = {}, dex = {}, stored = {}, holdsOne = () => false, mega = false, dayKey = () => 'd1' }) {
+  const g = game({ stored, more: () => ({ Underground: { dayKey, themeOf: (key) => ({ key }), arceusOut: () => false, progress: () => null, simulate, wallMs: (rank) => 45e3 * [1.8, 1.8, 1.2, 1][rank] }, ...(mega ? { Mega: { open: () => true } } : {}) }) });
   Object.assign(g.ns.Game, { statsOf: (mon) => ({ hp: mon.power }), can: () => null, holdsOne, DEX: dex, getMon: (uid) => g.state.mons.find((m) => m.uid === uid) || null });
   Object.assign(g.ns.CONFIG, { UNDERGROUND: {
     OPEN_BADGE: 'Forêt', PER_DAY: 2, PER_BOUGHT: [1, 1, 0], SLOTS: 1, SLOT_BUY: [150, 500, 1000], STEP_MS: 2800, GUARD_EVERY: 0, FLOORS: 1000, FLOOR_EXTRA: 0.83, WALL_SLOW: [1.8, 1.8, 1.2, 1],
@@ -3191,9 +3447,9 @@ test('underground average loot: LOOT_MULT adds draws by chance, and the Mega Geo
   assert.deepEqual(at(open), [4, 0, 0, 0, 4]);
   assert.equal(Math.round(open.run('ugExpect(1).legend[9]') * 100) / 100, 4);
 });
-// The order's steps as [number, bay, tunnel, team], a number no bay takes as [number, null]
-const ugSteps = (plan) => Array.from(plan.steps, (x) => (x.bay == null ? [x.n, null] : [x.n, x.bay, x.th, x.k]));
-test("underground order: free bays take the next numbers with their next tunnels' teams, no Pokémon sent twice, the most floors in all", async () => {
+// The plan's bays as [bay, tunnel, team]
+const ugSteps = (plan) => Array.from(plan.steps, (x) => [x.bay, x.th, x.k]);
+test("underground plan: each free bay sends a team for its next tunnel, no Pokémon sent twice, the most floors in all", async () => {
   // "star" goes deepest in both tunnels, so both first teams have it. Flooded's first brings the most; Volcanic's first
   // shares star with it and its second team (the x's) brings less than most, so Volcanic's bay sends the deepest three
   // the plan leaves there, v1, v2 and x1, which bring more than the x's.
@@ -3203,13 +3459,13 @@ test("underground order: free bays take the next numbers with their next tunnels
   const g = ugGame({ simulate: ugDepths(deep), ug: { THEMES: UG_TWO }, under: { extra: 1, next: { 0: 'volcanic', 1: 'flooded' } }, mons: Object.keys(deep).map((uid, i) => ugMon(uid, 100 - i)) });
   const out = await ugTeamsOf(g);
   assert.deepEqual(Array.from(out.rows, (r) => Array.from(r.teams, ugUids)), [[['star', 'v1', 'v2'], ['x1', 'x2', 'x3']], [['f1', 'f2', 'star'], ['v1', 'v2', 'x1']]]);
-  // No geode anywhere, so no number is worth waiting for: both bays go on the next two, the third waits for one back
-  assert.deepEqual(ugSteps(out.plan), [[0, 0, 'volcanic', null], [1, 1, 'flooded', 0], [2, null]]);
+  // No geode anywhere, so no run is worth waiting for: both bays send now
+  assert.deepEqual(ugSteps(out.plan), [[0, 'volcanic', null], [1, 'flooded', 0]]);
   assert.deepEqual([ugUids(out.plan.steps[0]), out.plan.steps[0].floors], [['v1', 'v2', 'x1'], 45]);
 });
-test("underground apply: a number's three go in its bay's team as the game's team picker keeps them, out of any other bay's, and not once one has gone", async () => {
-  // As in the test above: bay 1 sends Flooded's first team (f1, f2, star) on number 1, bay 0 the v's and x1 on number 0.
-  // Bay 0's team holds star and x3 as you left it, bay 1's x2.
+test("underground apply: a bay's three go in its team as the game's team picker keeps them, out of any other bay's, and not once one has gone", async () => {
+  // As in the test above: bay 1 sends Flooded's first team (f1, f2, star), bay 0 the v's and x1. Bay 0's team holds
+  // star and x3 as you left it, bay 1's x2.
   const deep = { star: { volcanic: 50, flooded: 50 } };
   for (const i of [1, 2]) Object.assign(deep, { [`v${i}`]: { volcanic: 20, flooded: 10 }, [`f${i}`]: { volcanic: 1, flooded: 20 } });
   for (const i of [1, 2, 3]) deep[`x${i}`] = { volcanic: 5, flooded: 5 };
@@ -3222,15 +3478,15 @@ test("underground apply: a number's three go in its bay's team as the game's tea
   assert.equal(g.run('ugApply(1)'), true);
   assert.deepEqual(teams(), { 'under:0': ['x3'], 'under:1': ['f1', 'f2', 'star'] });
   assert.deepEqual(g.calls, [['save']]);
-  assert.equal(g.run('ugHolds([...ugPlanOf(ugState()).values()].find((x) => x.n === 1))'), true);
-  // v1 has gone since the order was worked out: number 0's team is left as it is, and offered no more
+  assert.equal(g.run('ugHolds(ugPlanOf(ugState()).get(1))'), true);
+  // v1 has gone since the plan was worked out: bay 0's team is left as it is, and offered no more
   g.state.under.used = { v1: true };
   assert.equal(g.run('ugApply(0)'), false);
   assert.deepEqual(teams(), { 'under:0': ['x3'], 'under:1': ['f1', 'f2', 'star'] });
-  assert.equal(g.run('ugStepOk(ugState(), ugLive(ugState()).steps[0])'), false);
+  assert.equal(g.run('ugStepOk(ugState(), ugPlanOf(ugState()).get(0))'), false);
 });
-test("underground order: a bay sent out of turn leaves the other bay its number and Apply, never a gone Pokémon; reading never makes a bay's team", async () => {
-  // As below: bay 0 sends the s's to Volcanic on number 0, bay 1 the f's to Flooded on number 1
+test("underground plan: a bay sent before the other leaves it its team and Apply, never a gone Pokémon; reading never makes a bay's team", async () => {
+  // As below: bay 0 sends the s's to Volcanic, bay 1 the f's to Flooded, both now
   const deep = {};
   for (const i of [1, 2, 3]) Object.assign(deep, { [`s${i}`]: { volcanic: 12, flooded: 2, dark: 1 }, [`v${i}`]: { volcanic: 4, flooded: 1, dark: 1 }, [`f${i}`]: { volcanic: 1, flooded: 8, dark: 1 } });
   const g = ugGame({
@@ -3241,32 +3497,34 @@ test("underground order: a bay sent out of turn leaves the other bay its number 
   g.ns.Game.eventTeam = (key) => (g.state.eventTeams[key] ||= []);
   g.document.querySelector = () => null;
   const out = await ugTeamsOf(g);
-  assert.deepEqual(ugSteps(out.plan), [[0, 0, 'volcanic', 0], [1, 1, 'flooded', 0], [2, null], [3, null], [4, null]]);
-  const live = () => JSON.parse(g.run('JSON.stringify(ugLive(ugState()).steps.map((x) => [x.n, x.bay, x.bay == null ? null : x.th]))'));
-  const goNow = () => JSON.parse(g.run('(() => { const st = ugState(); return JSON.stringify(ugGoNow(st, ugBays(st), ugLive(st)).map((x) => [x.n, x.bay])); })()'));
+  assert.deepEqual(ugSteps(out.plan), [[0, 'volcanic', 0], [1, 'flooded', 0]]);
+  const live = () => JSON.parse(g.run('(() => { const x = ugLive(ugState()); return JSON.stringify([x.steps.map((y) => [y.bay, y.th]), x.more, x.since]); })()'));
+  const goNow = () => JSON.parse(g.run('(() => { const st = ugState(); return JSON.stringify(ugGoNow(st, ugBays(st), ugLive(st)).map((x) => x.bay)); })()'));
+  assert.deepEqual(live(), [[[0, 'volcanic'], [1, 'flooded']], 3, false]);
+  assert.deepEqual(goNow(), [0, 1]);
   assert.equal(g.run('ugHolds(ugLive(ugState()).steps[0])'), false);
   assert.deepEqual(Object.keys(g.state.eventTeams), []);
-  // Bay 1 goes first, on number 0, with s1 among its three: bay 0 keeps Volcanic, now number 1, but its three cannot go
+  // Bay 1 goes first, with s1 among its three: bay 0 keeps Volcanic, but its three cannot go
   const slot = (id, bay, theme) => ({ id, bay, theme, start: 0, end: 9e15, mons: [], res: { floors: 1 } });
-  Object.assign(g.state.under, { n: 1, sent: 1, used: { s1: 1, f1: 1, f2: 1 }, slots: [slot('e1', 1, 'flooded')], next: { 0: 'volcanic', 1: 'dark' } });
-  assert.deepEqual(live(), [[1, 0, 'volcanic'], [2, null, null], [3, null, null], [4, null, null]]);
-  assert.deepEqual(JSON.parse(g.run('JSON.stringify([...ugPlanOf(ugState())].map(([bay, x]) => [bay, x.n]))')), [[0, 1]]);
+  Object.assign(g.state.under, { sent: 1, used: { s1: 1, f1: 1, f2: 1 }, slots: [slot('e1', 1, 'flooded')], next: { 0: 'volcanic', 1: 'dark' } });
+  assert.deepEqual(live(), [[[0, 'volcanic']], 3, true]);
   assert.deepEqual(goNow(), []);
+  assert.equal(g.run('ugApply(0)'), false);
   assert.equal(g.run('ugApply(1)'), false);
   assert.deepEqual(Object.keys(g.state.eventTeams), []);
   // It went with the f's alone: bay 0's three go now, and Apply puts them in bay 0 alone
   g.state.under.used = { f1: 1, f2: 1, f3: 1 };
-  assert.deepEqual(goNow(), [[1, 0]]);
-  assert.equal(g.run('ugApply(0)'), false);
-  assert.equal(g.run('ugApply(1)'), true);
+  assert.deepEqual(goNow(), [0]);
+  assert.equal(g.run('ugApply(1)'), false);
+  assert.equal(g.run('ugApply(0)'), true);
   assert.deepEqual(Object.fromEntries(Object.entries(g.state.eventTeams).map(([key, list]) => [key, Array.from(list).sort()])), { 'under:0': ['s1', 's2', 's3'] });
-  // Bay 0 goes too: two numbers went on the bays planned, the rest wait for a bay back
-  Object.assign(g.state.under, { n: 2, sent: 2, slots: [slot('e1', 1, 'flooded'), slot('e2', 0, 'volcanic')], next: { 0: 'dark', 1: 'dark' } });
-  assert.deepEqual(live(), [[2, null, null], [3, null, null], [4, null, null]]);
+  // Bay 0 goes too: nothing planned is left, and the runs left go to the tunnels drawn since
+  Object.assign(g.state.under, { sent: 2, slots: [slot('e1', 1, 'flooded'), slot('e2', 0, 'volcanic')], next: { 0: 'dark', 1: 'dark' } });
+  assert.deepEqual(live(), [[], 3, true]);
 });
-test('underground order: no bay waits, as no expedition is known before it leaves: the free bays take the next numbers; a bay whose next tunnel changed is kept no more', async () => {
+test('underground plan: no bay waits, as no expedition is known before it leaves: each free bay sends now; a bay gone or whose next tunnel changed leaves the plan', async () => {
   // The s's get 36 floors deep in Volcanic (bay 0's next tunnel), the f's 24 in Flooded (bay 1's): each free bay sends
-  // its tunnel's first team on the next numbers, and the numbers after wait for a bay back.
+  // its tunnel's first team now
   const deep = {};
   for (const i of [1, 2, 3]) Object.assign(deep, { [`s${i}`]: { volcanic: 12, flooded: 2, dark: 1 }, [`v${i}`]: { volcanic: 4, flooded: 1, dark: 1 }, [`f${i}`]: { volcanic: 1, flooded: 8, dark: 1 } });
   const g = ugGame({
@@ -3274,28 +3532,29 @@ test('underground order: no bay waits, as no expedition is known before it leave
     ug: { THEMES: [...UG_TWO, { key: 'dark', name: 'Sombres', types: [] }], PER_DAY: 4 }, under: { extra: 1, next: { 0: 'volcanic', 1: 'flooded' } }, mons: Object.keys(deep).map((uid, i) => ugMon(uid, 100 - i)),
   });
   const out = await ugTeamsOf(g);
-  assert.deepEqual(ugSteps(out.plan), [[0, 0, 'volcanic', 0], [1, 1, 'flooded', 0], [2, null], [3, null], [4, null]]);
+  assert.deepEqual(ugSteps(out.plan), [[0, 'volcanic', 0], [1, 'flooded', 0]]);
   assert.deepEqual(ugUids(out.plan.steps[0]), ['s1', 's2', 's3']);
-  const kept = () => JSON.parse(g.run('JSON.stringify([...ugPlanOf(ugState())].map(([bay, x]) => [bay, x.n]))'));
-  // Number 0 has gone from bay 0 as planned, its next tunnel drawn: bay 1 is still kept for number 1
+  const kept = () => JSON.parse(g.run('JSON.stringify([...ugPlanOf(ugState()).keys()])'));
+  // Bay 0 has gone as planned, its next tunnel drawn: bay 1 is still planned
   const slot = (id, bay, theme) => ({ id, bay, theme, start: 0, end: 9e15, mons: [], res: { floors: 1 } });
-  Object.assign(g.state.under, { n: 1, sent: 1, slots: [slot('e1', 0, 'volcanic')], next: { 0: 'dark', 1: 'flooded' } });
-  assert.deepEqual(kept(), [[1, 1]]);
-  // Bay 1's next tunnel was drawn again before it went: it is kept no more
+  Object.assign(g.state.under, { sent: 1, slots: [slot('e1', 0, 'volcanic')], next: { 0: 'dark', 1: 'flooded' } });
+  assert.deepEqual(kept(), [1]);
+  // Bay 1's next tunnel was drawn again before it went: it leaves the plan
   Object.assign(g.state.under, { next: { 0: 'dark', 1: 'volcanic' } });
   assert.deepEqual(kept(), []);
 });
-test("underground order: a bay's team is the three going deepest on average over the sample runs, not on the next number alone", async () => {
-  // a3 shines on numbers 1 and 2 but less on number 0, where b1 does: on average over the three sample runs the a's go
+test("underground plan: a bay's team is the three going deepest on average over the sample runs, not on the first alone", async () => {
+  // a3 shines on samples 1 and 2 but less on sample 0, where b1 does: on average over the three sample runs the a's go
   // deepest, so the bay sends them too
   const deep = { a1: [30, 30, 30], a2: [30, 30, 30], a3: [10, 40, 40], b1: [25, 0, 0], c1: [5, 5, 5], c2: [5, 5, 5], c3: [5, 5, 5] };
-  const g = ugGame({ simulate: async (team, _theme, _start, n) => ({ floors: team.reduce((sum, m) => sum + deep[m.uid][n], 0) }),
+  const sample = (seed) => +String(seed).split('.').pop();
+  const g = ugGame({ simulate: async (team, _theme, _start, seed) => ({ floors: team.reduce((sum, m) => sum + deep[m.uid][sample(seed)], 0) }),
     under: { next: { 0: 'volcanic' } }, mons: Object.keys(deep).map((uid, i) => ugMon(uid, 100 - i)) });
   const out = await ugTeamsOf(g);
   assert.deepEqual(ugUids(out.rows[0].teams[0]), ['a1', 'a2', 'a3']);
   assert.deepEqual([ugUids(out.plan.steps[0]), out.plan.steps[0].floors], [['a1', 'a2', 'a3'], 90]);
 });
-test("underground order: a free bay whose tunnel's two teams both go from other bays sends the three going deepest there of the Pokémon the order leaves", async () => {
+test("underground plan: a free bay whose tunnel's two teams both go from other bays sends the three going deepest there of the Pokémon the plan leaves", async () => {
   // The s's then the v's lead every tunnel: two bays take them, so the third gets the deepest three left, the w's
   const deep = {};
   for (const i of [1, 2, 3]) Object.assign(deep, { [`s${i}`]: 10, [`v${i}`]: 5, [`w${i}`]: 3, [`z${i}`]: 1 });
@@ -3305,10 +3564,10 @@ test("underground order: a free bay whose tunnel's two teams both go from other 
     mons: Object.keys(deep).map((uid, i) => ugMon(uid, 100 - i)),
   });
   const out = await ugTeamsOf(g);
-  const sent = Array.from(out.plan.steps).filter((x) => x.bay != null).map((x) => [x.k, ugUids(x), x.floors]).sort((a, b) => b[2] - a[2]);
+  const sent = Array.from(out.plan.steps, (x) => [x.k, ugUids(x), x.floors]).sort((a, b) => b[2] - a[2]);
   assert.deepEqual(sent, [[0, ['s1', 's2', 's3'], 30], [1, ['v1', 'v2', 'v3'], 15], [null, ['w1', 'w2', 'w3'], 9]]);
 });
-test("underground order: a bay sends the best three the other bays leave when they beat its tunnel's second team", async () => {
+test("underground plan: a bay sends the best three the other bays leave when they beat its tunnel's second team", async () => {
   // "star" leads both tunnels. Volcanic's bay sends star, v1 and v2, so Flooded's first team (star, f1, f2) is gone and
   // its second (the x's) gets 15 floors where f1, f2 and x1 get 45.
   const deep = { star: { volcanic: 50, flooded: 50 } };
@@ -3320,10 +3579,10 @@ test("underground order: a bay sends the best three the other bays leave when th
     mons: Object.keys(deep).map((uid) => ugMon(uid, power[uid.replace(/\d/, '')])),
   });
   const out = await ugTeamsOf(g);
-  assert.deepEqual(ugSteps(out.plan), [[0, 0, 'volcanic', 0], [1, 1, 'flooded', null], [2, null]]);
+  assert.deepEqual(ugSteps(out.plan), [[0, 'volcanic', 0], [1, 'flooded', null]]);
   assert.deepEqual([ugUids(out.plan.steps[1]), out.plan.steps[1].floors], [['f1', 'f2', 'x1'], 45]);
 });
-test('underground order: the free bay takes the next number, then the bays out take the numbers after in the order they come back', async () => {
+test('underground plan: the free bay sends now, then the bays out once back, in the order they come back', async () => {
   // The s's then the v's lead every tunnel. Bay 1 is free, bay 2 is back before bay 0: bay 2 and bay 0 send the two
   // teams and bay 1, going now either way, the deepest three they leave, the w's.
   const deep = {};
@@ -3336,8 +3595,33 @@ test('underground order: the free bay takes the next number, then the bays out t
     mons: Object.keys(deep).map((uid, i) => ugMon(uid, 100 - i)),
   });
   const plan = (await ugTeamsOf(g)).plan;
-  assert.deepEqual(ugSteps(plan), [[0, 1, 'flooded', null], [1, 2, 'crystal', 0], [2, 0, 'volcanic', 1], [3, null]]);
+  assert.deepEqual(ugSteps(plan), [[1, 'flooded', null], [2, 'crystal', 0], [0, 'volcanic', 1]]);
   assert.deepEqual(ugUids(plan.steps[0]), ['w1', 'w2', 'w3']);
+});
+test('underground sample runs: the same all game day whatever number the game is on, each team played once a day until one of it changes', async () => {
+  const plays = [], deep = {};
+  for (const i of [1, 2, 3]) Object.assign(deep, { [`s${i}`]: 10, [`v${i}`]: 5 });
+  let day = 'd1';
+  const g = ugGame({
+    simulate: async (team, _theme, _start, seed) => { plays.push([team.map((m) => m.uid).sort().join(','), seed]); return { floors: team.reduce((sum, m) => sum + deep[m.uid], 0) }; },
+    dayKey: () => day, under: { next: { 0: 'volcanic' } }, mons: Object.keys(deep).map((uid, i) => ugMon(uid, 100 - i)),
+  });
+  const seedsOf = (list) => [...new Set(list.map(([, seed]) => seed))].sort();
+  await ugTeamsOf(g);
+  assert.deepEqual(seedsOf(plays), ['cc.d1.0', 'cc.d1.1', 'cc.d1.2']);
+  // An expedition has left since and the game is on another number: working it out again plays nothing new
+  let seen = plays.length;
+  Object.assign(g.state.under, { n: 1, sent: 1 });
+  await ugTeamsOf(g);
+  assert.equal(plays.length, seen);
+  // s1 has levelled up: only threes with it are played again
+  g.state.mons.find((m) => m.uid === 's1').level = 5;
+  await ugTeamsOf(g);
+  assert.ok(plays.length > seen && plays.slice(seen).every(([uids]) => uids.split(',').includes('s1')));
+  // A new game day: new sample runs
+  seen = plays.length; day = 'd2';
+  await ugTeamsOf(g);
+  assert.deepEqual(seedsOf(plays.slice(seen)), ['cc.d2.0', 'cc.d2.1', 'cc.d2.2']);
 });
 test('mining record: an expedition counts once it is over, with the floors the game credits as it is collected; a team keeps its deepest run whatever order its Pokémon went in; a malformed record starts over', () => {
   const g = ugGame({ simulate: async () => ({ floors: 0 }), stored: { 'cc-ugLog': '{"teams":5}' } });
@@ -3384,6 +3668,28 @@ test('mining record: an expedition counts once it is over, with the floors the g
   g.run('ugRecord()');
   assert.deepEqual(log().teams.map((e) => [e.k, e.best, e.runs]), [['a|b|c', 200, 3], ['a|b|d', 60, 1]]);
   assert.deepEqual(log().seen, ['e1', 'e2', 'e3', 'e4']);
+  assert.deepEqual(log().runs.map((r) => [r.d, r.k, r.floors, r.from]), [['d1', 'a|b|c', 190, 150], ['d1', 'a|b|c', 150, 1], ['d1', 'a|b|c', 200, 1], ['d1', 'a|b|d', 60, 1]]);
+});
+test('mining record: runs go under the game day they left on, the latest day first and each day deepest first; a record from before keeps its teams and starts the days from their deepest runs', () => {
+  // Game days turn at 10000 on this clock, now 20000. An older record holds two teams' deepest runs, one with no time.
+  const dayKey = (t = 20000) => (t < 10000 ? '2026-12-06' : '2026-12-07');
+  const old = { teams: [
+    { k: 'a|b|c', who: '', mons: [{ id: 289 }, { id: 445 }, { id: 149 }], best: 120, runs: 4, th: 'volcanic', from: 1, at: 5000 },
+    { k: 'x|y|z', who: '', mons: [{ id: 25 }, { id: 26 }, { id: 172 }], best: 30, runs: 1, th: '', from: 1, at: 0 },
+  ], seen: ['e0'] };
+  const g = ugGame({ simulate: async () => ({ floors: 0 }), dayKey, stored: { 'cc-ugLog': JSON.stringify(old) } });
+  g.ns.Underground.progress = (s) => ({ floor: s.res.floors, done: true });
+  const slot = (id, uids, floors, start) => ({ id, bay: 0, theme: 'flooded', from: 1, start, end: start + 1,
+    mons: uids.map((uid, i) => ({ uid, id: 10 + i, level: 50 })), res: { floors, at: Array.from({ length: floors }, (_, i) => (i + 1) * 20) } });
+  const days = () => JSON.parse(g.run('JSON.stringify(ugLogDays(trainerKey()).map((x) => [x.d, x.runs.map((r) => r.floors)]))'));
+  assert.deepEqual(days(), [['2026-12-06', [120]]]);
+  // e3 left before the day turned and came back after
+  g.state.under.slots = [slot('e1', ['p', 'q', 'r'], 40, 12000), slot('e2', ['p', 'q', 's'], 90, 15000), slot('e3', ['t', 'u', 'v'], 70, 9000)];
+  g.run('ugRecord()');
+  assert.deepEqual(days(), [['2026-12-07', [90, 40]], ['2026-12-06', [120, 70]]]);
+  const log = JSON.parse(g.values.get('cc-ugLog'));
+  assert.deepEqual(log.teams.map((e) => [e.k, e.best]), [['a|b|c', 120], ['p|q|s', 90], ['t|u|v', 70], ['p|q|r', 40], ['x|y|z', 30]]);
+  assert.deepEqual(log.seen, ['e0', 'e1', 'e2', 'e3']);
 });
 
 // Battles on a fake game: its team rules as the game has them (one of each Pokémon, Reshiram and Zekrom kept apart from
@@ -3638,8 +3944,8 @@ test('battles: while a game update waits, a fight played in the game\'s steps is
 // chapter 1; chapter 2 also has a gift of 60 or 61, a fixed encounter (81), a fossil revived (140), a town's trade
 // (70 for 82), an item found and an egg (172 or 173).
 const POW = { 11: 3, 31: 5, 32: 5, 50: 4, 60: 4 };
-function gymGame({ mons, need, chapter = 1, unlocked = 1, johto = false }) {
-  const strength = (m) => (POW[m?.id] ?? 1) * (+m?.level || 1);
+function gymGame({ mons, need, chapter = 1, unlocked = 1, johto = false, pow = POW }) {
+  const strength = (m) => (pow[m?.id] ?? 1) * (+m?.level || 1);
   const g = battleGame({ need, mons, globals: { setInterval: () => 0, clearInterval: () => {} } });
   const G = g.ns.Game, A = g.ns.Adventure, ST = g.ns.STORY;
   const route = (name, species) => ({ kind: 'route', name, bg: 'prairie', wild: 2, trainers: 0, species });
@@ -3718,6 +4024,18 @@ test('gym planner: the box trained to the cap evolves by level as the game would
   assert.ok(row.includes(g.run('T().btFullWin')));
   assert.ok(row.includes(g.run('T().btNoWin')), 'at current levels no team wins');
 });
+test('gym planner: of trained teams winning every run, the one your raised Pokémon carry with the least training is taken, with the levels it needs', async () => {
+  // One a team, against the 155 every run asks: 60 at level 38 (152 now, 4 × 40 = 160 at the cap of 40) and 31 at
+  // level 5 (25 now, 200 at the cap) both win at the cap; the one two levels short is taken over the stronger one
+  // 35 short, which is the team in place
+  const g = gymGame({ mons: [{ uid: 'b', id: 31, level: 5 }, { uid: 'a', id: 60, level: 38 }], need: () => 155 });
+  g.ns.CONFIG.TEAM_SIZE = 1; g.state.team = ['b'];
+  const r = await computeOf(g, 'gym:2');
+  assert.deepEqual([r.best.wins, r.trained.wins, r.trained.n, Array.from(r.trained.uids)], [0, 60, 60, ['a']]);
+  assert.deepEqual(JSON.parse(JSON.stringify(r.trained.need)), [{ id: 60, from: 38 }]);
+  const row = gymRowOf(g, 'gym:2');
+  assert.match(row, /需练级：[^<]*38→40/, 'the levels to gain');
+});
 test('gym planner: a catch on the way that wins more runs is recommended with where and how often it is met, and a gift\'s options are compared', async () => {
   // Odd runs ask 150, even ones 250: the trained pair (160) wins only the odd. Species 50 (4 × 40) from Route 1 wins
   // them all; of the rest only gift option 60 does as well, 61 adds nothing
@@ -3739,6 +4057,18 @@ test('gym planner: a catch on the way that wins more runs is recommended with wh
   assert.ok(row.includes(`+${Math.round((100 * (60 - r.trained.wins)) / 60)}%`), 'the runs it adds');
   assert.match(row, /礼物选择 · [^<]*Lab/);
   assert.match(row, /data-mon="60:40"[\s\S]*cc-pill cc-good">最佳/);
+});
+test('gym planner: a catch you can get now comes before one further on, even adding fewer runs, a spot with its catch rate', async () => {
+  // Runs ask 150, 250 and 300 in turn: the trained pair (160) wins a third. 50 from Route 1 (a chapter reached) at
+  // 2.5 × 40 makes 260, two thirds; 80 from Route 2 (not reached yet) at 6 × 40 wins them all, yet comes second
+  const g = gymGame({ mons: [{ uid: 'a', id: 10, level: 12 }, { uid: 'b', id: 30, level: 12 }], need: (seed) => [150, 250, 300][seed % 3], pow: { ...POW, 50: 2.5, 80: 6 } });
+  Object.assign(g.ns.CONFIG, { CAPTURE_BONUS: 1, CAPTURE_MAX: 1 });
+  g.ns.Game.DEX = { ...g.ns.Game.DEX, 50: { captureRate: 51 } };
+  const r = await computeOf(g, 'gym:2');
+  assert.equal(r.trained.wins, 20);
+  assert.deepEqual(Array.from(r.catches, (c) => [c.id, c.how.ch, c.now, c.wins]), [[50, 1, true, 40], [80, 2, false, 60]]);
+  assert.equal(r.catches[0].chance, 0.2);
+  assert.match(gymRowOf(g, 'gym:2'), /data-mon="50:40"[^]*?约 \d+ 场一遇 · 捕获率 20%/);
 });
 // The chapters ahead on the Chapter tab, as drawn (sprites stubbed to their species)
 const previewSource = source.slice(source.indexOf('  function previewHTML('), source.indexOf('  // The hunt tab: the run'));
