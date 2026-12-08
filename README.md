@@ -54,7 +54,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </td>
 <td valign="top">
 <img src="docs/battles-en.png" width="100%" alt="Battles tab: Brock already won 100% by the current team; against Lance the current team wins 0% and the best team from the PC 100%, with an Apply button">
-<p><b>Battles</b><br>Your chance in legendary zone, Elite, league, gym, event and Mega Raid fights, and the best team from your PC, applied in one click. A gym's chance covers its whole chapter, every wild battle and trainer on the way to the leader; a chapter with no gym is listed on its own, up to its boss. For the fights ahead it also shows your best team trained to the level cap and the catches and gift choices that help most.</p>
+<p><b>Battles</b><br>Your chance in legendary zone, Elite, league, gym, event and Mega Raid fights, and the best team from your PC, applied in one click. A gym's chance covers its whole chapter, every wild battle and trainer on the way to the leader; a chapter with no gym is listed on its own, up to its boss. For the fights ahead it also shows your current team's chance once trained to the level cap, the best team trained there, and the catches and gift choices that help most.</p>
 </td>
 </tr>
 </table>
