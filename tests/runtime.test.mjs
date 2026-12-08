@@ -972,6 +972,27 @@ test('queue Mega Stone: queued before the Kalos League, it waits, and is farmed 
   assert.equal(g.run('queuePlan(true).pick?.ch'), 1);
   assert.deepEqual(g.touched, []);
 });
+test('Mega Stones: a stone not found has a line of its own with the wins still to go for the kind shown, in its raid and where it drops, kept when the row is opened', () => {
+  const g = dexTab(stoneGame({ queued: false }));
+  // The drop count is 3: the 3rd roll gives Charizardite Y, the 7th the shiny X, the 10th the X (as the queue test's
+  // rolls); Lucarionite's raid drops its stone on the 2nd win from its count
+  const drops = { 5: [0.7, 0.5], 9: [0.2, 0.05], 12: [0.3, 0.9] };
+  g.ns.Game.fixedRoll = (key, n, k = 0) => (key === 'gem:charizardite' ? (k === 0 ? (drops[n] ? 0.005 : 0.5) : drops[n][k - 1])
+    : key === 'mraid:lucarionite' ? (k === 1 && n === 4 ? 0.5 : 1) : 0.9);
+  Object.assign(g.state.mega, { n: { charizardite: 3 }, r: { lucarionite: 3 }, s: {} });
+  const row = (key) => g.run('stoneHTML()').match(new RegExp(`<li [^>]*data-stone="${key}".*?</li>`))[0];
+  assert.match(row('charizardite-x'), /<\/small><small class="cc-wrap cc-wins">野生掉落还要赢 10 场<\/small><\/span>/);
+  // Found, or with neither way: no such line; Lucarionite's raid gives only the shiny stone
+  assert.doesNotMatch(row('gengarite'), /cc-wins/);
+  assert.doesNotMatch(row('lucarionite'), /cc-wins/);
+  g.run('stoneKind = "shiny"');
+  assert.match(row('charizardite-x'), /<small class="cc-wrap cc-wins">野生掉落还要赢 7 场<\/small>/);
+  assert.match(row('lucarionite'), /<small class="cc-wrap cc-wins">超级团体战还要赢 2 场<\/small>/);
+  // Opened, the line stays above every way
+  g.run('stoneOpen = "lucarionite"');
+  assert.match(row('lucarionite'), /<small class="cc-wrap cc-wins">超级团体战还要赢 2 场<\/small><\/span>.*<div class="cc-dexmore">/);
+  assert.deepEqual(g.touched, []);
+});
 test('Pokédex: Furfrou trims name each taste once in the panel language; Zygarde Cells count what is held now', () => {
   const g = dexGame();
   g.ns.CONFIG.FURFROU_TRIMS = { spe: { atk: 67601, spd: 67601, def: 67604 } };
@@ -3378,6 +3399,28 @@ test('eggs: berry charges double the rate only for the next bx eggs', () => {
   assert.equal(g.run('eggRateOf(2, 1)'), 1 / 8);
   assert.equal(g.run('eggRateOf(1, 0)'), 0.1);
   assert.equal(g.run('eggRateOf(0, 0)'), 1 / 512);
+});
+test('eggs: an egg only a Belue Berry makes shiny is told before any is fed; one fed once it is the next egg does it', () => {
+  // Egg 5 plain, egg 6 between the rate and twice it, egg 7 under the rate; no berry fed yet
+  const shinyRoll = { 6: 1.5 / 512, 7: 0.5 / 512 };
+  const g = eggGame([{ id: 132 }, { id: 6 }], { patch: (s) => { s.pension.bx = 0; } });
+  g.ns.Game.fixedRoll = (key, n, slot = 0) => (slot ? 0 : shinyRoll[n] ?? 0.5);
+  const view = () => g.run('eggView()');
+  let v = view();
+  assert.deepEqual(Array.from(v.upcoming.slice(0, 3), (e) => [e.k, e.shiny, e.berry]), [[5, false, false], [6, false, true], [7, true, false]]);
+  assert.deepEqual([v.nextBerry.k, v.nextBerry.toGo, v.nextBerry.species], [6, 2, 4]);
+  // A berry fed now goes to egg 5, the next one, so egg 6 still needs its own
+  g.state.pension.bx = 1;
+  v = view();
+  assert.deepEqual(Array.from(v.upcoming.slice(0, 2), (e) => [e.shiny, e.berry]), [[false, false], [false, true]]);
+  // Two reach it: shiny as things stand, and no egg ahead needs a berry
+  g.state.pension.bx = 2;
+  v = view();
+  assert.equal(v.upcoming[1].shiny, true); assert.equal(v.nextBerry, false);
+  // Egg 5 laid: egg 6 is the next one, and a berry fed now is its own
+  Object.assign(g.state.pension, { laid: 6, bx: 0 });
+  v = view();
+  assert.deepEqual([v.nextBerry.k, v.nextBerry.toGo], [6, 1]);
 });
 test('eggs: new quest parents change future parent slots and rates, not laid eggs or samples, and the save is untouched', () => {
   const g = eggGame([{ id: 132 }, { id: 6 }, { id: 442, shiny: true }], { linked: true, patch: (s) => {

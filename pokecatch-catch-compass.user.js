@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.7
+// @version      6.7.8
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.7';
+  const VERSION = '6.7.8';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -206,7 +206,7 @@
       raidOut: (n, k) => `${n}的超级团体战连输 ${k} 场，退出，这一小时不打`, raidLeave: (n) => `${n}的超级团体战没有要拿的了，退出`,
       secRaids: '章节超级团体战', raidShort: '团体战', raidOff: '超级进化开放并打败卡洛斯联盟后出现',
       raidNow: (at) => `进行中 · 到 ${at}`, raidNext: (at) => `下次 ${at}`, raidNone: '24 小时内不出现', raidLocked: (c) => `到达${c}后出现`, raidGone: '已结束（异色石已获得）',
-      raidFighting: '正在打', raidSkipped: (why) => `这一小时不打：${why}`, raidLeftK: (k, n) => `${k}还要赢 ${n} 场`, raidGotK: (k) => `${k}已获得`, raidNoK: (k) => `不掉${k}`,
+      raidFighting: '正在打', raidSkipped: (why) => `这一小时不打：${why}`, winsLeftK: (k, n) => `${k}还要赢 ${n} 场`, raidGotK: (k) => `${k}已获得`, raidNoK: (k) => `不掉${k}`,
       stoneKind: { normal: '普通石', shiny: '异色石' },
       dexAdd: '加入', dexAddBase: '加低阶', dexIn: '已加入', cardAdd: '加入队列', cardIn: '已在队列',
       dexScope: '图鉴范围', dexNational: '全国图鉴', dexCurrent: '当前地区', dexOpen: '已开放地区', dexLocked: '未开放', dexFilter: '收录状态',
@@ -325,7 +325,8 @@
       eggInc: '孵化器', eggIncEmpty: '孵化器为空', eggReady: '可孵化',
       eggNext: '下一颗', eggNoParent: '培育屋中没有可生蛋的宝可梦', eggFrom: (p) => `亲代 ${p}`, eggBerry: (n) => `靛莓果加成 ${n} 颗`,
       eggNextShiny: '下一只异色', eggAfterShiny: '再下一只异色', eggToGo: (n) => `还差 ${n} 颗`, eggNone: '暂无',
-      eggUpcoming: (n) => `接下来 ${n} 颗`, eggShinyCount: (n) => `异色 ${n}`,
+      eggUpcoming: (n) => `接下来 ${n} 颗`, eggShinyCount: (n) => `异色 ${n}`, eggBerryCount: (n) => `喂靛莓果 +${n}`,
+      eggBerryNext: '喂靛莓果才异色', eggBerryPill: '喂靛莓果', eggBerryNow: '现在去培育屋喂 1 颗靛莓果，这颗就是异色', eggBerryLater: '等它成为下一颗时，去培育屋喂 1 颗靛莓果',
       eggShiny: '异色', eggMaybe: '可能异色', eggPending: '待定',
       eggHatched: (n) => `累计孵化 ${n}`,
       eggLinked: '已绑定账号：异色由服务器判定，此处仅为本地预测',
@@ -395,14 +396,14 @@
         queue: '从上往下抓，拖左边的把手调整顺序。只去已解锁、现在就抓得到的地方。底部模式选「队列」开始。超级石在「超级石」页另外追。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
         dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。赠送、化石、交换等只列出来。点一行看全部获取途径。',
-        stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的有球（普通）或星（异色）标记；下面一行是怎么拿到，超级团体战那行带着还要赢几场，点一行看全部途径。\n野生掉落或章节超级团体战给的，可以加入追捕页的超级石列表；卡洛斯联盟前加入的，等打完联盟才开始。',
+        stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的有球（普通）或星（异色）标记；下面一行是怎么拿到，点一行看全部途径。\n还没拿到的，再下一行是这一种（普通或异色）在超级团体战和野生掉落各还要赢几场。胜场记在存档里，团体战这一小时打不完，下次出现接着算。\n野生掉落或章节超级团体战给的，可以加入追捕页的超级石列表；卡洛斯联盟前加入的，等打完联盟才开始。',
         stoneHunt: '打开「追捕超级石」后，列表里的超级石能拿时会暂停底部模式先去拿，拿到了或暂时拿不到，再回来接着做原来的事。从上往下拿，拖把手调整顺序。\n列表里有哪块的超级团体战正在进行，就先去打：用游戏自己的战斗引擎模拟（和对战页的「计算」一样），换上胜率最高的队伍；最高胜率低于设定值，或连输太多场，这一小时就不打了。没有团体战时，去现在掉得出的地方刷野生掉落。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头。',
-        raids: '每章一场，不定时出现，每次一小时，有的还要特定天气。Boss 有时是异色，打赢异色 Boss 才掉异色石。出现时间和还要赢几场都是从存档推算的。加入列表后，由「追捕超级石」去打。',
+        raids: '每章一场，不定时出现，每次一小时，有的还要特定天气。Boss 有时是异色，打赢异色 Boss 才掉异色石。出现时间和还要赢几场都是从存档推算的；胜场一直记在存档里，这一小时打不完，下次出现接着算。加入列表后，由「追捕超级石」去打。',
         shNext: '每场野生战斗都有编号，编号决定这一场是不是异色、球能不能抓住。战斗打到一半重开或换章，编号不算用掉。',
         shList: '亮星：异色。暗星：要标题旁那种果子生效才是异色。右边是这一场选定的宝可梦。',
         shTargets: '下一只异色快到时，排在前面的目标优先。下面还可以给某一场单独选一只。',
-        shOpts: '选定一只，这一场异色就只为它安排，之后再按目标来。\n「推荐」：异色目标、攻略推荐（奖牌上是攻略名次）和游戏标「稀有」的宝可梦。\n没写条件的现在就能落到；带时段、天气或潮汐图标的，要等到那个时候。\n「出现」后的百分比：这一场异色是这个形态的机会（每次重开重新抽）。列出的都抓得住。\n果子图标：要先吃这种果子，灰色表示不会替你吃。蕉香果、谜芝果改变出现哪只，不改变是不是异色。',
-        eggs: '根据存档推算孵化器里的蛋、下一颗蛋和下一颗异色蛋。',
+        shOpts: '选定一只，这一场异色就只为它安排，之后再按目标来。\n「推荐」：异色目标、攻略推荐（奖牌上是攻略名次）和游戏标「稀有」的宝可梦。\n没写条件的现在就能落到；带时段、天气或潮汐图标的，要等到那个时候。\n「出现」后的百分比：这一场异色是这个形态的机会（每次重开重新抽）。列出的都抓得住。\n果子图标：要先吃这种果子，灰色表示不会替你吃。樱子果、墨莓果、蕉香果、谜芝果改变出现哪只，不改变是不是异色；包里有的，才会列出吃了它才遇到的宝可梦。',
+        eggs: '根据存档推算孵化器里的蛋、下一颗蛋和下一颗异色蛋。\n「喂靛莓果才异色」是本来不异色、喂了靛莓果（异色率 ×2）就异色的蛋：每颗新蛋用掉一次靛莓果加成，所以等它成为下一颗时喂 1 颗就够。下面的格子里虚线框、带果子的也是。',
         slots: '数字是还要转几次。绿色：你的钱够转到那一次。小奖下面是那一转赢的代币。',
         pachi: '中间的洞有时会留住弹珠并给一件道具。第几颗给什么是定好的，这里列出接下来的奖品。',
         push: '在推币机的副本上模拟，不碰真正的台面。投下的硬币要先弹 8 次才落到推板上，所以这里给的是期望值：在每个位置投一枚，接下来约 10 秒推进得分格的代币，和推出奖品的概率。排名次时一件奖品按 100 代币算；差不多时偏向中间，因为靠边的硬币容易掉进两侧的洞。\n「按建议投一枚」和「自动投币」会先等 1.5–4 秒，再在投币口移到最佳位置的那一刻点一下台面，投一枚。',
@@ -459,7 +460,7 @@
       raidOut: (n, k) => `Lost ${k} Mega Raid fights in a row for the ${n}; leaving for this hour`, raidLeave: (n) => `Nothing left to get from the ${n} Mega Raid; leaving`,
       secRaids: 'Chapter Mega Raids', raidShort: 'Mega Raid', raidOff: 'They come up once Mega Evolution is open and the Kalos League won',
       raidNow: (at) => `Up now · until ${at}`, raidNext: (at) => `Next ${at}`, raidNone: 'Not in the next 24 hours', raidLocked: (c) => `Comes up once you reach ${c}`, raidGone: 'Over (shiny stone found)',
-      raidFighting: 'Fighting', raidSkipped: (why) => `Skipped this hour: ${why}`, raidLeftK: (k, n) => `${k}: ${n} more wins`, raidGotK: (k) => `${k}: found`, raidNoK: (k) => `${k}: never`,
+      raidFighting: 'Fighting', raidSkipped: (why) => `Skipped this hour: ${why}`, winsLeftK: (k, n) => `${k}: ${n} more wins`, raidGotK: (k) => `${k}: found`, raidNoK: (k) => `${k}: never`,
       stoneKind: { normal: 'Normal', shiny: 'Shiny' },
       dexAdd: 'Queue', dexAddBase: 'Queue base', dexIn: 'Queued', cardAdd: 'Add to queue', cardIn: 'In queue',
       dexScope: 'Pokédex scope', dexNational: 'National', dexCurrent: 'Current region', dexOpen: 'Opened regions', dexLocked: 'not open', dexFilter: 'Status',
@@ -578,7 +579,8 @@
       eggInc: 'Incubator', eggIncEmpty: 'Incubator is empty', eggReady: 'Ready',
       eggNext: 'Next egg', eggNoParent: 'Nothing here can breed', eggFrom: (p) => `from ${p}`, eggBerry: (n) => `Belue ×2: ${n} left`,
       eggNextShiny: 'Next shiny', eggAfterShiny: 'Shiny after that', eggToGo: (n) => `${n} to go`, eggNone: 'None soon',
-      eggUpcoming: (n) => `Next ${n}`, eggShinyCount: (n) => `${n} shiny`,
+      eggUpcoming: (n) => `Next ${n}`, eggShinyCount: (n) => `${n} shiny`, eggBerryCount: (n) => `+${n} with Belue`,
+      eggBerryNext: 'Shiny with a Belue Berry', eggBerryPill: 'Belue', eggBerryNow: 'Feed one Belue Berry at the daycare now and this egg is shiny', eggBerryLater: 'Once it is the next egg, feed one Belue Berry at the daycare',
       eggShiny: 'Shiny', eggMaybe: 'Shiny?', eggPending: 'Pending',
       eggHatched: (n) => `${n} hatched`,
       eggLinked: 'Linked account: the server decides shiny; marks here are local guesses',
@@ -648,14 +650,14 @@
         queue: 'Caught top to bottom; drag a row by its handle to reorder. It only goes where the Pokémon can be caught now. Set Auto to Queue to start. Mega Stones have their own hunt under Mega Stones.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
         dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. Gifts, fossils and trades are listed only. Click a row for every source.',
-        stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A ball (normal) or a sparkle (shiny) marks the ones found; the line below says how to get it, a Mega Raid’s with the wins still to go, and a click on a row shows every way.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s Mega Stones; added before the Kalos League, it starts once the League is won.',
+        stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A ball (normal) or a sparkle (shiny) marks the ones found; the line below says how to get it, and a click on a row shows every way.\nFor one not found yet, the next line has the wins still to go for that kind in its Mega Raid and where wild Pokémon drop it. Wins are kept in your save: a raid not finished within its hour goes on from there the next time it comes up.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s Mega Stones; added before the Kalos League, it starts once the League is won.',
         stoneHunt: 'With Hunt Mega Stones on, a stone in the list that can be had pauses Auto and is gone after; once it is found or out of reach for now, what was running goes on. Top to bottom; drag a row by its handle to reorder.\nA Mega Raid up now for any of them comes first: it is played out in the game’s own battle engine (as Work it out in Battles) and the best team put in; below the least win rate set here, or after too many losses in a row, it is left for the hour. With no raid up, the stone is farmed where it drops now.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops.',
-        raids: 'One per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. The times and wins to go are worked out from your save. Once added to the list, Hunt Mega Stones fights them.',
+        raids: 'One per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. The times and wins to go are worked out from your save; wins stay in your save, so what is not done within the hour goes on the next time it comes up. Once added to the list, Hunt Mega Stones fights them.',
         shNext: 'Every wild battle gets a number, and the number decides whether it is shiny and whether the ball holds. Leaving mid-battle doesn’t use the number up.',
         shList: 'Bright star: shiny. Dim star: shiny only with the berry named in the header working. On the right: the Pokémon picked for that battle.',
         shTargets: 'When a shiny is near, earlier targets go first. Below, you can also pick one for a single battle.',
-        shOpts: 'Pick one, and that shiny is steered for it alone; then your targets take over again.\nWorth it: your shiny targets, guide picks (the medal is the guide rank) and Pokémon the game ranks Rare.\nA row with no condition can be landed now; one with a time, weather or tide icon needs that condition first.\nThe chance after the name: how likely the shiny shows as that form (redrawn on each restart). Every row listed is caught.\nA berry icon means eat that berry first; greyed, it won’t be eaten for you. Nanab and Enigma Berries change which Pokémon appears, not whether it’s shiny.',
-        eggs: 'The eggs in the incubator, the next egg and the next shiny egg, worked out from your save.',
+        shOpts: 'Pick one, and that shiny is steered for it alone; then your targets take over again.\nWorth it: your shiny targets, guide picks (the medal is the guide rank) and Pokémon the game ranks Rare.\nA row with no condition can be landed now; one with a time, weather or tide icon needs that condition first.\nThe chance after the name: how likely the shiny shows as that form (redrawn on each restart). Every row listed is caught.\nA berry icon means eat that berry first; greyed, it won’t be eaten for you. Cheri, Bluk, Nanab and Enigma Berries change which Pokémon appears, not whether it’s shiny; a Pokémon only one of them brings is listed while that berry is in your bag.',
+        eggs: 'The eggs in the incubator, the next egg and the next shiny egg, worked out from your save.\nShiny with a Belue Berry is an egg that is not shiny as things stand but would be with a Belue Berry fed (shiny rate ×2). Each new egg uses up one Belue charge, so one berry fed once it is the next egg is enough. In the grid, such eggs have a dashed frame and the berry.',
         slots: 'Numbers are spins to go. Green: your money lasts that long. Under the small win: the coins that spin pays.',
         pachi: 'The middle hole sometimes keeps a ball and gives an item. What each kept ball gives is fixed, so the next prizes are listed here.',
         push: 'Worked out on a copy of the pusher; the real one is never touched. A dropped medal bounces 8 times before it lands on the pusher plate, so these are expected values: for a medal dropped at each spot, the coins pushed into the scoring bins over the next 10 seconds or so, and the chance to push out a prize. For the ranking a prize counts as 100 coins, and close calls lean to the middle: medals near the edges tend to end in the side holes.\n"Drop one as advised" and "Auto drop" wait 1.5–4 s, then tap the table once at the moment the launcher passes the best spot.',
@@ -4293,6 +4295,15 @@
     if (!p) return false;
     return st.roll(k) < (p.shiny ? EGG_PARENT : EGG_BASE) * (k - st.next < st.charges ? EGG_BERRY : 1);
   }
+  // Egg k shiny only with a Belue Berry on it: no charge fed so far reaches it (each egg laid takes one while any is
+  // left), and its roll falls between its rate and the doubled one. One berry fed while it is the next egg does it.
+  function eggBerryOnly(st, k) {
+    if (k - st.next < st.charges) return false;
+    const p = eggParentAt(st, k);
+    if (!p) return false;
+    const rate = p.shiny ? EGG_PARENT : EGG_BASE, r = st.roll(k);
+    return r >= rate && r < rate * EGG_BERRY;
+  }
   const eggRateOf = (sp, bx) => Math.max(sp ? (+sp === 2 ? EGG_PARENT : EGG_PARENT_OLD) : 0, EGG_BASE) * (bx ? EGG_BERRY : 1);
   // The local formula for an egg already laid (the game's own fallback when it does not ask the server).
   // An egg without a number (laid before numbered eggs) rolls on a hash the game does not expose: unknown.
@@ -4360,7 +4371,8 @@
   }
 
   // Plain data for the Eggs tab; null without a save. Shiny fields: true/false, or null when unknown
-  // (a linked egg the server has not settled, or predictions off because the server disagreed).
+  // (a linked egg the server has not settled, or predictions off because the server disagreed). berry: shiny only with
+  // a Belue Berry fed for it (eggBerryOnly).
   function eggView() {
     const st = eggRead();
     if (!st) return null;
@@ -4378,7 +4390,7 @@
           shiny, guess: shiny === null && !predOff ? eggFormulaShiny(st, e) : null,
         };
       }),
-      nextEgg: null, nextShiny: null, upcoming: [],
+      nextEgg: null, nextShiny: null, nextBerry: null, upcoming: [],
     };
     const p0 = eggParentAt(st, st.next);
     if (!p0) return view;
@@ -4386,12 +4398,14 @@
     view.nextEgg = { ...egg(st.next, p0), shiny: predOff ? null : eggWillBeShiny(st, st.next) };
     for (let i = 0; i < EGG_GRID; i++) {
       const k = st.next + i;
-      view.upcoming.push({ ...egg(k, eggParentAt(st, k)), shiny: predOff ? null : eggWillBeShiny(st, k) });
+      view.upcoming.push({ ...egg(k, eggParentAt(st, k)), shiny: predOff ? null : eggWillBeShiny(st, k), berry: !predOff && eggBerryOnly(st, k) });
     }
-    // false: no shiny within the search bound
+    // false: none within the search bound. The berry one may be the next egg itself.
     if (!predOff) {
       const ks = eggFindNext(st, (k) => eggWillBeShiny(st, k), 1, st.next + 1)[0];
       view.nextShiny = ks === undefined ? false : { ...egg(ks, eggParentAt(st, ks)), toGo: ks - st.next + 1 };
+      const kb = eggFindNext(st, (k) => eggBerryOnly(st, k), 1)[0];
+      view.nextBerry = kb === undefined ? false : { ...egg(kb, eggParentAt(st, kb)), toGo: kb - st.next + 1 };
     }
     return view;
   }
@@ -6782,7 +6796,7 @@
 #cc-panel .cc-own .cc-ico{width:14px;height:14px}
 #cc-panel .cc-gemsp{position:relative}
 #cc-panel .cc-gem{position:absolute;right:-9px;bottom:-9px;width:26px;height:26px;image-rendering:pixelated}
-#cc-panel .cc-dexrow.cc-open .cc-qn small{display:none}
+#cc-panel .cc-dexrow.cc-open .cc-qn small:not(.cc-wins){display:none}
 #cc-panel .cc-qx{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--faint);cursor:pointer}
 #cc-panel .cc-qx:hover{color:var(--bad);background:rgba(255,123,123,.1)}
 #cc-panel .cc-radd{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;padding:0 10px;border:1px solid var(--line2);border-radius:9px;background:var(--card);color:var(--text);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:border-color .15s,background .15s,color .15s,opacity .15s}
@@ -6876,6 +6890,8 @@
 #cc-panel .cc-cell img{max-width:none;max-height:none;flex:none}
 #cc-panel .cc-cell.cc-shiny{border-color:rgba(255,182,72,.7);background:rgba(255,182,72,.08)}
 #cc-panel .cc-cell>.cc-spark{position:absolute;top:2px;right:2px;width:10px;height:10px}
+#cc-panel .cc-cell.cc-berry{border:1px dashed rgba(140,170,255,.75);background:rgba(140,170,255,.07)}
+#cc-panel .cc-cell>.cc-eggb{position:absolute;top:1px;right:1px;width:14px;height:14px;image-rendering:pixelated}
 #cc-panel .cc-cell>small{position:absolute;left:4px;bottom:2px;font:11px/1 "Jersey 10",system-ui;color:var(--faint)}
 #cc-panel .cc-cell.cc-top{border-color:rgba(246,196,69,.75);background:rgba(246,196,69,.1)}
 #cc-panel .cc-cell.cc-top>small{color:var(--acc)}
@@ -8023,7 +8039,7 @@
         const gem = r.key, skip = raidSkipped(gem), here = zoneRun?.raid === gem && ownZone(ADV());
         const wins = ['normal', 'shiny'].filter((k) => raidGives(gem, k === 'shiny')).map((k) => {
           const shiny = k === 'shiny', n = raidLeft(gem, shiny);
-          return gemFound(gem, shiny) ? t.raidGotK(t.stoneKind[k]) : n != null ? t.raidLeftK(t.stoneKind[k], num(n)) : '';
+          return gemFound(gem, shiny) ? t.raidGotK(t.stoneKind[k]) : n != null ? t.winsLeftK(t.stoneKind[k], num(n)) : '';
         }).filter(Boolean);
         if (r.shiny) wins.unshift(t.raidNoK(t.stoneKind.normal));
         const adds = ['normal', 'shiny'].filter((k) => raidGives(gem, k === 'shiny') && !gemFound(gem, k === 'shiny')).map((k) => {
@@ -8179,21 +8195,23 @@
   const stoneList = () => stoneScopeList().filter(stoneKeep);
   function stoneRowHTML(s) {
     const t = T(), open = stoneOpen === s.key, name = tr(itemName(s.key)), shiny = stoneKind === 'shiny', have = stoneHave(s);
-    // The row shows the stone's name, so a line does not start with it again; a Mega Raid's line ends with the wins
-    // still to go for the kind shown
+    // The row shows the stone's name, so a line does not start with it again
     const text = (h) => {
-      const x = howText([h]), n = h.k === 'megaRaid' ? raidLeft(s.key, shiny) : null, left = n != null ? ` · ${t.qDropLeft(num(n))}` : '';
-      if (!x.startsWith(`${name} · `)) return x + left;
+      const x = howText([h]);
+      if (!x.startsWith(`${name} · `)) return x;
       const y = x.slice(name.length + 3);
-      return y.charAt(0).toUpperCase() + y.slice(1) + left;
+      return y.charAt(0).toUpperCase() + y.slice(1);
     };
     const ways = s.ways.map(text), use = s.all.find((h) => h.k === 'mega');
     const mark = have ? `<span class="cc-own" title="${esc(shiny ? t.stoneShiny : t.stoneGot)}">${shiny ? spark() : ico('ball')}</span>` : '';
     // Not found yet and one the stone hunt can go for: on its list, or a button that adds it
     const queued = !have && stoneQueued(s.key, shiny), can = queued || (!have && stoneCan(s.key, shiny));
     const add = can ? `<button class="cc-radd${queued ? ' cc-in' : ''}" type="button" data-stone-add="${esc(s.key)}" data-stone-shiny="${shiny ? 1 : 0}"${queued ? ' disabled' : ''}>${ico(queued ? 'check' : 'plus')}<span>${queued ? t.dexIn : t.dexAdd}</span></button>` : '';
+    // Not found yet: a line of its own with the wins still to go for the kind shown, in its chapter's Mega Raid and where
+    // wild Pokémon drop it; it stays when the row is opened
+    const wins = have ? [] : [['raid', raidLeft(s.key, shiny)], ['drop', dropLeft(s.key, shiny)]].filter(([, n]) => n != null).map(([k, n]) => t.winsLeftK(t.stoneWays[k], num(n)));
     const more = open ? `<div class="cc-dexmore">${[...(ways.length ? ways : [t.stoneNoWay]), ...(use ? [howText([use])] : [])].map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '';
-    return `<li class="cc-qi cc-ri cc-dexrow${open ? ' cc-open' : ''}" data-stone="${esc(s.key)}" aria-expanded="${open}"><span class="cc-sp cc-gemsp">${spr(s.mega, 32, 30, shiny)}<img class="cc-gem" src="${esc(itemSrc(s.key))}" alt=""></span><span class="cc-qn"><b>${esc(name)}${mark}</b><small>${esc(s.first ? text(s.first) : ways[0] || t.stoneNoWay)}</small></span>${add}${more}</li>`;
+    return `<li class="cc-qi cc-ri cc-dexrow${open ? ' cc-open' : ''}" data-stone="${esc(s.key)}" aria-expanded="${open}"><span class="cc-sp cc-gemsp">${spr(s.mega, 32, 30, shiny)}<img class="cc-gem" src="${esc(itemSrc(s.key))}" alt=""></span><span class="cc-qn"><b>${esc(name)}${mark}</b><small>${esc(s.first ? text(s.first) : ways[0] || t.stoneNoWay)}</small>${wins.length ? `<small class="cc-wrap cc-wins">${esc(wins.join(' · '))}</small>` : ''}</span>${add}${more}</li>`;
   }
   function stoneHTML() {
     const t = T();
@@ -8725,11 +8743,8 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     if (btZone(f)) {
       const when = () => { try { return esc(LZ.whenText(LZ.get(f.id)) || ''); } catch { return ''; } };
       icon = f.foe; name = nameOf(f.foe); shiny = f.tier === BT_CHROMA || !!f.shiny;
-      // A trainer's challenge (Lucario at the Tower of Mastery) names the trainer, as the game's own message does; a
-      // chapter's Mega Raid ends with the wins still to go for each stone it gives
-      const left = () => ['normal', 'shiny'].filter((k) => raidGives(f.mch, k === 'shiny') && !gemFound(f.mch, k === 'shiny'))
-        .map((k) => { const n = raidLeft(f.mch, k === 'shiny'); return n != null ? esc(t.raidLeftK(t.stoneKind[k], num(n))) : ''; }).filter(Boolean);
-      sub = f.kind === 'mch' ? [f.trainer ? t.btMchTrainer(esc(tr(f.trainer)), esc(chapterName(f.ch))) : t.btMch(esc(chapterName(f.ch))), f.shiny ? t.btShinyBoss : '', ...left()].filter(Boolean).join(' · ')
+      // A trainer's challenge (Lucario at the Tower of Mastery) names the trainer, as the game's own message does
+      sub = f.kind === 'mch' ? [f.trainer ? t.btMchTrainer(esc(tr(f.trainer)), esc(chapterName(f.ch))) : t.btMch(esc(chapterName(f.ch))), f.shiny ? t.btShinyBoss : ''].filter(Boolean).join(' · ')
         : f.kind === 'mraid' ? `${t.btMegaWeek} · ${tier()}`
         : f.kind === 'elite' ? tier() + (f.shut ? ` · ${when()}` : '') : f.state === 'open' ? t.btOpenNow : f.state === 'sealed' ? t.btSealed : when();
     } else if (f.kind === 'league') {
@@ -8928,12 +8943,19 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
       if (v.nextShiny) h += card(v.nextEgg.shiny ? t.eggAfterShiny : t.eggNextShiny, '',
         `<div class="cc-eggno"><b class="cc-big">#${v.nextShiny.k}</b></div><ol class="cc-q">${lays({ ...v.nextShiny, shiny: true })}</ol>`);
       else if (v.nextShiny === false) h += card(t.eggNextShiny, '', `<div class="cc-empty">${t.eggNone}</div>`);
+      // The next egg only a Belue Berry makes shiny, and when to feed it: now when it is the next egg, else once it is
+      if (v.nextBerry) {
+        const b = v.nextBerry, pill = `<span class="cc-pill cc-gold">${t.eggBerryPill}</span>`;
+        h += card(t.eggBerryNext, '', `<div class="cc-eggno"><b class="cc-big">#${b.k}</b></div><ol class="cc-q">${row(spr(b.species, 32, 28, true), nameOf(b.species), t.eggFrom(nameOf(b.parent)) + (b.toGo > 1 ? ` · ${t.eggToGo(b.toGo)}` : ''), pill)}</ol>`
+          + `<div class="cc-sub">${b.toGo > 1 ? t.eggBerryLater : t.eggBerryNow}</div>`);
+      }
+      const berryImg = `<img class="cc-eggb" src="${esc(itemSrc('belue-berry'))}" alt="">`;
       const cells = v.upcoming.map((e) => {
-        const tip = esc(`#${e.k} · ${rawName(e.parent)} → ${rawName(e.species)}`);
-        return `<span class="cc-cell${e.shiny ? ' cc-shiny' : ''}" title="${tip}">${spr(e.species, 28, 24, !!e.shiny)}${e.shiny ? spark() : ''}</span>`;
+        const tip = esc(`#${e.k} · ${rawName(e.parent)} → ${rawName(e.species)}${e.berry ? ` · ${t.eggBerryNext}` : ''}`);
+        return `<span class="cc-cell${e.shiny ? ' cc-shiny' : e.berry ? ' cc-berry' : ''}" title="${tip}">${spr(e.species, 28, 24, !!(e.shiny || e.berry))}${e.shiny ? spark() : e.berry ? berryImg : ''}</span>`;
       }).join('');
-      const shinies = v.upcoming.filter((e) => e.shiny).length;
-      h += card(t.eggUpcoming(v.upcoming.length), v.predOff ? '' : t.eggShinyCount(shinies), `<div class="cc-grid">${cells}</div>`);
+      const shinies = v.upcoming.filter((e) => e.shiny).length, berries = v.upcoming.filter((e) => e.berry).length;
+      h += card(t.eggUpcoming(v.upcoming.length), v.predOff ? '' : [t.eggShinyCount(shinies), berries ? t.eggBerryCount(berries) : ''].filter(Boolean).join(' · '), `<div class="cc-grid">${cells}</div>`);
     }
     return h;
   }

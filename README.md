@@ -46,11 +46,11 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 <tr>
 <td valign="top">
 <img src="docs/stones-en.png" width="100%" alt="Mega Stones view: a search, then region, status and way filters, the way set to wild drops, 16 listed; Venusaurite found, Charizardite X queued, the others with a Queue button">
-<p><b>Mega Stones</b><br>All 42 stones, normal or shiny at a switch, the ones you found marked, with every way to get each: wild drops, item spots, story gifts, the Underground, the Battle Tower, the daycare, raids and the Coin Pusher. Search and filter them by region, status and way, as the Pokémon. One that wild Pokémon drop or a chapter's Mega Raid gives can be added to the Hunt tab's Mega Stones; added before the Kalos League, it starts once the League is won.</p>
+<p><b>Mega Stones</b><br>All 42 stones, normal or shiny at a switch, the ones you found marked, with every way to get each: wild drops, item spots, story gifts, the Underground, the Battle Tower, the daycare, raids and the Coin Pusher. For one not found yet, the wins still to go in its Mega Raid and where it drops; wins stay in your save, so a raid goes on from there the next time it comes up. Search and filter them by region, status and way, as the Pokémon. One that wild Pokémon drop or a chapter's Mega Raid gives can be added to the Hunt tab's Mega Stones; added before the Kalos League, it starts once the League is won.</p>
 </td>
 <td valign="top">
 <img src="docs/shiny-en.png" width="100%" alt="Shiny tab: what shiny battle 2603 can catch, with the next shiny battles to choose from and a Pick button on Oddish, Geodude, Magikarp and Poliwag">
-<p><b>Shiny</b><br>The next wild shiny and what it can be. Pick one, and <b>Steer to shinies</b> lands the shiny on it, eating any berry it needs. Species whose shiny you own, or the shiny of a family member that evolves or breeds into it, are marked as owned.</p>
+<p><b>Shiny</b><br>The next wild shiny and what it can be, including what a Cheri, Bluk, Nanab or Enigma Berry in your bag would make it. Pick one, and <b>Steer to shinies</b> lands the shiny on it, eating any berry it needs. Species whose shiny you own, or the shiny of a family member that evolves or breeds into it, are marked as owned.</p>
 </td>
 <td valign="top">
 <img src="docs/casino-en.png" width="100%" alt="Casino tab, Slots: a card per bet with its cost per spin, the spins to the next 777, BAR and small win, and how many spins your money covers">
@@ -73,7 +73,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </tr>
 </table>
 
-Also in the panel: **Eggs** on the Shiny tab, the eggs in your incubator and the next ones the daycare lays. Each section's **?** explains it.
+Also in the panel: **Eggs** on the Shiny tab, the eggs in your incubator and the next ones the daycare lays, with the next egg a Belue Berry would make shiny and when to feed it. Each section's **?** explains it.
 
 ## Install
 
