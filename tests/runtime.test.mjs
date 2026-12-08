@@ -1473,78 +1473,6 @@ test('Pokédex: starter-dependent gifts keep their branches when the live gift g
   for (const id of [511, 513, 515]) assert.equal(g.run(`howOf(${id}).find(h => h.k === "gift").done`), true);
 });
 
-
-test('server tool warning: stops work now and reloads only after the notice grace period, once', () => {
-  for (const warn of [g => { g.state.toolWarn = { tool: 'X', banAt: '2030-01-01' }; }, g => { g.document.getElementById = id => (id === 'tool-warn' ? {} : null); }]) {
-    const g = game(); g.run('tick()'); assert.equal(g.timers.size, 1);
-    const pendingMove = [...g.timers.values()][0].fn;
-    warn(g); g.run('tick()');
-    assert.ok(g.values.has('seal-pc-off')); assert.deepEqual(g.calls, []);
-    assert.equal(g.timers.size, 1);
-    const delay = [...g.timers.values()][0].ms; assert.ok(delay >= 120000 && delay <= 300000);
-    pendingMove(); g.run('tick(); tick()');
-    assert.deepEqual(g.calls, []); assert.equal(g.timers.size, 1); assert.equal(g.run('canAutomate()'), false);
-    g.fire(); assert.deepEqual(g.calls, [['reload']]);
-    g.run('tick()'); assert.equal(g.timers.size, 0);
-  }
-});
-test('server tool warning: a queued move and background handoff stop before the next polling tick', () => {
-  for (const trigger of [g => { g.state.toolWarn = {}; }, g => { g.values.set('seal-pc-off', 'another helper'); }]) {
-    const g = game(); g.run('tick()'); trigger(g); g.fire();
-    assert.deepEqual(g.calls, []); assert.equal(g.run('off'), true);
-    const delay = [...g.timers.values()][0].ms; assert.ok(delay >= 120000 && delay <= 300000);
-    g.run('onHide()'); assert.deepEqual(g.adv.loops, [2]);
-    g.fire(); assert.deepEqual(g.calls, [['reload']]);
-    const hidden = game(); trigger(hidden); hidden.run('onHide()');
-    assert.deepEqual(hidden.adv.loops, [2]); assert.equal(hidden.run('off'), true);
-  }
-});
-test('server tool warning: a flag set by Egg Stargazing puts the loops back and reloads', () => {
-  const g = game(); g.run('tick(); onHide()'); assert.deepEqual(g.adv.loops, [0]);
-  g.values.set('seal-pc-off', '2026-01-01T00:00:00.000Z'); g.run('tick()');
-  assert.deepEqual(g.adv.loops, [2]); assert.equal(g.values.has('cc-loopsBackup'), false);
-  assert.equal(g.values.get('seal-pc-off'), '2026-01-01T00:00:00.000Z');
-  assert.equal(g.calls.some(c => c[0] === 'reload'), false);
-  g.fire(); assert.deepEqual(g.calls.at(-1), ['reload']);
-});
-test('server tool warning: failed persistent storage never starts a reload loop', () => {
-  const g = game();
-  g.run('localStorage.setItem = () => { throw new Error("quota"); }');
-  g.state.toolWarn = {}; g.run('tick()');
-  assert.equal(g.run('off'), true); assert.equal(g.values.has('seal-pc-off'), false);
-  g.fire(); assert.deepEqual(g.calls, []); assert.equal(g.timers.size, 0);
-});
-test('server tool warning: failed off-flag storage cannot retain saved automatic modes after the warning expires', () => {
-  const g = game({ queueMode: true, stored: { 'cc-auto': 'true', 'cc-itemAuto': 'true', 'cc-stepAuto': 'true', 'cc-roamLock': '641' } });
-  g.run('localStorage.setItem = () => { throw new Error("quota"); }');
-  g.state.toolWarn = {}; g.run('tick()');
-  assert.equal(g.run('autoMode()'), null);
-  for (const key of ['cc-auto', 'cc-qauto', 'cc-itemAuto', 'cc-stepAuto', 'cc-roamLock']) assert.equal(g.values.has(key), false);
-  const next = game({ stored: { 'cc-auto': 'false', 'cc-qauto': 'false', ...Object.fromEntries(g.values) } });
-  next.run('tick()');
-  assert.equal(next.run('autoMode()'), null); assert.deepEqual(next.calls, []); assert.equal(next.timers.size, 0);
-});
-test('server tool warning: missing or unreadable game lock never permits an automatic reload', () => {
-  for (const setup of ['NS = null', 'NS = { ...NS, TabLock: null }', 'NS.TabLock.mine = () => { throw new Error("lock"); }']) {
-    const g = game(); g.run(setup + '; shutDown()'); g.fire();
-    assert.deepEqual(g.calls, []); assert.equal(g.run('off'), true);
-  }
-});
-test('server tool warning: a displaced tab never reloads to take the active game lock', () => {
-  const g = game(); g.run('shutDown()');
-  g.run('NS = { ...NS, TabLock: { lost: true } }');
-  g.fire(); assert.deepEqual(g.calls, []); assert.equal(g.run('off'), true);
-});
-test('server tool warning: reuses the other helper notice deadline rather than choosing another delay', () => {
-  const g = game(), until = Date.now() + 180000;
-  let removed = false;
-  g.document.getElementById = id => id === 'seal-pc-off-notice' ? { dataset: { until: String(until) }, remove() { removed = true; } } : null;
-  g.run('shutDown()');
-  const delay = [...g.timers.values()][0].ms;
-  assert.ok(delay > 175000 && delay <= 180000); assert.equal(removed, false);
-  g.fire(); assert.equal(removed, true); assert.deepEqual(g.calls, [['reload']]);
-});
-
 function previewGame() {
   const g = game();
   Object.assign(g.ns.Game, { fixedRoll: () => .4, capFor: () => 0, isLegend: () => false, DEX: {}, PREVO: {} });
@@ -2130,11 +2058,6 @@ test('shiny landing: a target caught with the planned shiny leaves the targets, 
   assert.deepEqual(JSON.parse(g.values.get('cc-shinyPicks')), []); assert.match(g.run('notice'), /抓到了异色333/);
   assert.equal(g.timers.size, 0);
 });
-test('shiny landing: a server tool warning during the wait stops it with the other modes', () => {
-  const g = shinyGame(); g.run('tick()'); assert.equal(g.timers.size, 1);
-  g.values.set('seal-pc-off', new Date().toISOString()); g.fire();
-  assert.deepEqual(g.calls, []); assert.equal(g.values.has('cc-shinyAuto'), false); assert.equal(g.run('shinyAuto'), false);
-});
 test('back to the chapter: once steering lets go, a chapter switch, or steering on its own, goes back to the chapter it left, also after the game moved on; a move by hand or a switch turned off stays', () => {
   const setup = (stored = {}) => {
     const g = shinyGame({ stored });
@@ -2540,16 +2463,13 @@ test('background: a v2.7.0 loop backup is restored only while a single hunt loop
     assert.deepEqual(g.adv.loops, want); assert.equal(g.values.has('cc-loopsBackup'), false);
   }
 });
-test('background: ordinary and League loop keys survive both restoration and warning shutdown', async () => {
-  for (const warning of [false, true]) {
-    const g = game();
-    g.ns.STORY.CHAPTERS.push({ league: true, reg: 'kanto' }, { league: true, reg: 'johto' });
-    const loops = [2, 'L', 'L:johto']; g.adv.loops = [...loops];
-    g.run('onHide()'); assert.deepEqual(g.adv.loops, [0]);
-    if (warning) { g.state.toolWarn = {}; g.run('tick()'); }
-    else { const restored = g.run('restoreLoops()'); g.fire(); await restored; }
-    assert.deepEqual(g.adv.loops, loops); assert.equal(g.values.has('cc-loopsBackup'), false);
-  }
+test('background: ordinary and League loop keys survive restoration', async () => {
+  const g = game();
+  g.ns.STORY.CHAPTERS.push({ league: true, reg: 'kanto' }, { league: true, reg: 'johto' });
+  const loops = [2, 'L', 'L:johto']; g.adv.loops = [...loops];
+  g.run('onHide()'); assert.deepEqual(g.adv.loops, [0]);
+  const restored = g.run('restoreLoops()'); g.fire(); await restored;
+  assert.deepEqual(g.adv.loops, loops); assert.equal(g.values.has('cc-loopsBackup'), false);
 });
 test('background: a failed backup write leaves all user loops untouched', () => {
   const g = game(); g.adv.loops = [1, 2];
@@ -2582,13 +2502,6 @@ test('background: losing the game lock while waiting for catch-up preserves the 
   g.ns.TabLock.lost = true; g.fire(); await restored;
   assert.deepEqual(g.adv.loops, [0]); assert.deepEqual(g.calls, []);
   assert.equal(g.values.get('cc-loopsBackup'), backup); assert.equal(g.run('restoring'), false);
-});
-test('server tool warning: a displaced tab stops without changing loops or consuming the active tab backup', () => {
-  const g = game(); g.run('onHide()'); const backup = g.values.get('cc-loopsBackup'); g.calls.length = 0;
-  g.ns.TabLock.lost = true; g.state.toolWarn = {}; g.run('tick()');
-  assert.equal(g.run('off'), true); assert.equal(g.values.has('seal-pc-off'), true);
-  assert.deepEqual(g.adv.loops, [0]); assert.equal(g.values.get('cc-loopsBackup'), backup);
-  g.fire(); assert.deepEqual(g.calls, []);
 });
 test('stored settings: malformed values fall back instead of driving replays or markup', () => {
   const g = game({ stored: {

@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.5
+// @version      6.7.6
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,11 +125,12 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.5';
+  const VERSION = '6.7.6';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
-  // After a server tool warning the script stays off for good: no hook, no panel, no moves
-  if (isOff()) { offNotice(); return; }
+  // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
+  // so a flag left behind goes
+  try { localStorage.removeItem('seal-pc-off'); } catch {}
 
   // ---------- Read-only handle on the game's module table ----------
   // Forward freeze unchanged and retain the module table once. Keep the same callable
@@ -1538,7 +1539,7 @@
   // Adding takes the form the queue hunts (queueId) and sorts the queue by place. A form no wild battle gives (noHunt)
   // is left out, never swapped for a lower form, which evolves into the local form instead.
   function enqueue(ids) {
-    if (off || !NS || !ADV()) return 0;
+    if (!NS || !ADV()) return 0;
     let added = 0;
     for (const want of ids) {
       if (!Number.isInteger(want) || want <= 0 || noHunt(want)) continue;
@@ -1959,7 +1960,7 @@
   // Adding entries sorts the queue with the planner's own rate/overlap choice, then groups destinations: the current
   // region and chapter first. Entry regions and equal-destination order stay; unavailable sources go last in their region.
   function sortQueue() {
-    if (off || !NS || !ADV()) return;
+    if (!NS || !ADV()) return;
     normQueue();
     const groups = new Map(), done = [], here = curRegion(), curCh = ADV().chapter;
     for (const e of queue) {
@@ -2117,7 +2118,7 @@
   }
   // Queued under its Mega's id while not found
   function enqueueStone(gem) {
-    if (off || !NS || !ADV()) return false;
+    if (!NS || !ADV()) return false;
     const mega = (NS.MEGA_GEMS || []).find((g) => g.key === gem)?.mega;
     if (!Number.isInteger(mega) || gemFound(gem) || queue.some((e) => e.gem === gem)) return false;
     const reg = stoneReg(gem);
@@ -2314,8 +2315,6 @@
   // back to the chapter they left comes first
   const moveMode = () => (landing ? 'shiny' : homeDue() ? 'back' : autoMode());
   function canAutomate() {
-    if (off) return false;
-    if (isOff() || warned()) { shutDown(); return false; }
     if (!rulesAccepted) return false;
     const adv = ADV(), catchUp = NS?.CatchUp, mode = moveMode();
     if (!ownsGameLock() || !mode || !adv || document.hidden || restoring || catchUp?.held || catchUp?.pending || catchUp?.busy || adv.paused) return false;
@@ -3094,7 +3093,7 @@
     berryQueued = setTimeout(() => {
       berryQueued = null;
       try {
-        if (off || !ownsGameLock() || document.hidden || special(ADV())) return;
+        if (!ownsGameLock() || document.hidden || special(ADV())) return;
         const again = berryDue(), cell = again && berryCell(again.f.top[0]);
         if (!cell || again.n !== d.n || !again.now) return;
         berryRun = { n: d.n, tries: berryRun.n === d.n ? berryRun.tries + 1 : 1 };
@@ -3134,7 +3133,7 @@
     catchQueued = setTimeout(() => {
       catchQueued = null;
       try {
-        if (off || !shinyAuto || !ownsGameLock() || document.hidden || special(ADV())) return;
+        if (!shinyAuto || !ownsGameLock() || document.hidden || special(ADV())) return;
         const p = landPlan(), a = p && !p.far ? landAct(p) : null, again = a && a.kind !== 'none' ? catchDue(p, a.o) : null;
         const cell = again && again.now && again.n === due.n && berryCell(again.key);
         if (!cell) return;
@@ -3169,7 +3168,7 @@
     drawQueued = setTimeout(() => {
       drawQueued = null;
       try {
-        if (off || !shinyAuto || !ownsGameLock() || document.hidden || special(ADV())) return;
+        if (!shinyAuto || !ownsGameLock() || document.hidden || special(ADV())) return;
         const p = landPlan(), a = p && !p.far ? landAct(p) : null, again = a && a.kind !== 'none' ? drawDue(p) : null;
         const cell = again && again.now && same(again) && berryCell(again.key);
         if (!cell) return;
@@ -3742,7 +3741,6 @@
   const pushWanted = () => pushAuto || !!pushPend || (tab === 'slots' && casinoView === 'push' && !!document.getElementById('cc-panel')?.classList.contains('cc-open'));
   function pushPump() {
     clearTimeout(pushTimer); pushTimer = null;
-    if (off) return;
     try {
       pushSync();
       const tb = pushTable();
@@ -3771,7 +3769,6 @@
   const pushCoins = () => { try { return Math.max(0, +NS.Game.itemCount('coin') || 0); } catch { return 0; } };
   // Why a drop cannot go now, or ''
   function pushBlock(tb) {
-    if (off || isOff() || warned()) return 'off';
     if (!rulesAccepted) return 'rules';
     if (!ownsGameLock()) return 'lock';
     if (document.hidden) return 'hidden';
@@ -3790,7 +3787,6 @@
   // A drop that cannot go: the automatic ones stop
   function pushFail(why, kind) {
     pushCancel();
-    if (why === 'off') { shutDown(); return; }
     const auto = kind === 'auto' || pushAuto;
     if (pushAuto) { pushAuto = false; store.set('pushAuto', false); }
     pushNote = { why, auto };
@@ -5824,8 +5820,6 @@
   let notice = '', noticeAt = 0, toastEl = null, titleBefore = null;
   const catchBase = new Map();
   function checkCatch() {
-    if (off) return;
-    if (isOff() || warned()) { shutDown(); return; }
     if (!ownsGameLock()) return;
     const S = NS?.Game?.S;
     if (!S || !Array.isArray(S.mons) || !ADV()) return;
@@ -5925,8 +5919,6 @@
     return true;
   }
   function onHide() {
-    if (off) return;
-    if (isOff() || warned()) { shutDown(); return; }
     cancelQueued();
     if (!rulesAccepted || !NS || !ADV() || !ownsGameLock() || store.get(LOOP_KEY, null)) return;
     let ch = null;
@@ -5945,85 +5937,26 @@
   }
   let restoring = false;
   async function restoreLoops() {
-    if (restoring || off || !NS || !ADV() || !ownsGameLock()) return;
+    if (restoring || !NS || !ADV() || !ownsGameLock()) return;
     const backup = store.get(LOOP_KEY, null);
     if (!backup) return;
     restoring = true;
     try {
       await new Promise((r) => setTimeout(r, 1500));
       for (let i = 0; i < 1200; i++) {   // wait for the game's catch-up to finish first
-        if (document.hidden || off || !ownsGameLock()) return;
+        if (document.hidden || !ownsGameLock()) return;
         const C = NS.CatchUp;
         if (!C || !(C.held || C.pending || C.busy)) break;
         await new Promise((r) => setTimeout(r, 500));
       }
-      if (document.hidden || off || !ownsGameLock()) return;
+      if (document.hidden || !ownsGameLock()) return;
       const loops = loopList(Array.isArray(backup) ? backup : backup.loops);
       if (loops && backupFits(backup, ADV().loops || []) && !setLoops(loops)) return;
       store.del(LOOP_KEY);
     } catch {} finally { restoring = false; }
     tick(true);
   }
-  document.addEventListener('visibilitychange', () => { if (off) return; if (document.hidden) onHide(); else restoreLoops(); });
-
-  // ---------- Server tool warning ----------
-  // The server can send a warning that names a tool and sets a ban date. The game keeps it in the save
-  // (S.toolWarn) and shows a red banner (#tool-warn); what the server bases it on is not visible here. Once any
-  // such warning shows, PokeCatch Tools stops all work immediately, cancels the pending move, restores chapter
-  // loops and records seal-pc-off. Only a static notice remains for two to five minutes before reloading to remove
-  // the hook. Egg Stargazing reads the same flag. The random UI grace period never permits continued automation.
-  // Function declarations hoist: the startup check calls isOff before this section runs.
-  function isOff() { try { return localStorage.getItem('seal-pc-off') != null; } catch { return false; } }
-  function offNotice() {
-    console.warn('[PokeCatch Tools] Off for good after a server tool warning. Remove it in your userscript manager. / ' +
-      '收到服务器的违规插件警告后，PokeCatch 工具箱已永久停用，请在脚本管理器里删除它。');
-  }
-  const warned = () => { try { return !!NS?.Game?.S?.toolWarn || !!document.getElementById('tool-warn'); } catch { return false; } };
-  const cleanups = [];   // undo the panel, observers and timers; run newest first
-  let off = false;
-  function shutDown() {
-    if (off) return;
-    off = true;
-    cancelQueued();
-    clearTimeout(berryQueued); clearTimeout(catchQueued); pushCancel(); clearTimeout(pushTimer); pushTimer = null; pushJob = null;
-    auto = qauto = itemAuto = stepAuto = shinyAuto = berryAuto = pushAuto = false;
-    landing = null; landHome = null;
-    legacyRoamLock = null;
-    for (const key of ['auto', 'qauto', 'itemAuto', 'stepAuto', 'shinyAuto', 'berryAuto', 'pushAuto', 'roamLock', 'landHome']) store.del(key);
-    try { if (!isOff()) localStorage.setItem('seal-pc-off', new Date().toISOString()); } catch {}
-    try {
-      if (NS && ADV() && ownsGameLock()) {
-        const backup = store.get(LOOP_KEY, null), loops = backup && loopList(Array.isArray(backup) ? backup : backup.loops);
-        if (!loops || !backupFits(backup, ADV().loops || []) || setLoops(loops)) store.del(LOOP_KEY);
-      }
-    } catch {}
-    while (cleanups.length) { try { cleanups.pop()(); } catch {} }
-    offNotice();
-    const root = document.getElementById('app');
-    let notice = document.getElementById('seal-pc-off-notice');
-    const now = Date.now(), until = Number(notice?.dataset?.until);
-    const delay = Number.isFinite(until) && until >= now && until <= now + 300000 ? until - now : randInt(120000, 300000);
-    if (root && !notice) {
-      notice = document.createElement('div');
-      notice.id = 'seal-pc-off-notice';
-      notice.dataset.until = String(now + delay);
-      notice.setAttribute('role', 'status');
-      notice.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:10001;max-width:320px;padding:16px;border:1px solid #9aa3bb;border-radius:12px;background:#1c2030;color:#eef1f8;font:14px/1.5 system-ui';
-      notice.textContent = '收到服务器警告，插件已停用，不再自动操作。请在脚本管理器里卸载。提示将在 2–5 分钟后关闭；若 PokeCatch 工具箱正在运行，届时会刷新页面。 / Server warning: helpers disabled, no more automation. Uninstall them in your userscript manager. This notice closes in 2–5 minutes; PokeCatch Tools, if running, will then reload the page.';
-      root.append(notice);
-    }
-    if (!isOff()) {
-      const failed = '插件在当前页面已停止，但停用标记未能保存，不会自动刷新。请在脚本管理器里卸载；无法保证刷新后仍停用。 / Helpers stopped in this page, but the off flag could not be saved. No automatic reload. Uninstall them in your userscript manager; staying disabled after a reload cannot be guaranteed.';
-      console.warn('[PokeCatch Tools] ' + failed);
-      if (notice) notice.textContent = failed;
-    }
-    setTimeout(() => {
-      // Keep a storage-failure notice visible; without a flag a reload could restart the helper.
-      if (!isOff()) return;
-      notice?.remove();
-      if (ownsGameLock()) { try { location.reload(); } catch {} }
-    }, delay);
-  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) onHide(); else restoreLoops(); });
 
   // ---------- Game text in the panel's language (game v0.6.1) ----------
   // The panel's languages and the game's language packs they read
@@ -6944,7 +6877,6 @@
 <div class="cc-resize" aria-hidden="true"></div>`;
     root.append(btn, panel);
     hydrate(panel.querySelector('.cc-tabs'));
-    cleanups.push(() => { style.remove(); btn.remove(); panel.remove(); toastEl?.remove(); document.querySelectorAll('.dexcard .cc-dexadd').forEach((b) => b.remove()); });
     body = panel.querySelector('.cc-body');
     statEl = panel.querySelector('.cc-stat');
     qtop = panel.querySelector('.cc-qtop');
@@ -6982,7 +6914,6 @@
     };
     const toFront = () => { window.__pcZ = (window.__pcZ || 100000) + 1; panel.style.zIndex = window.__pcZ; };
     addEventListener('resize', keepOnScreen);
-    cleanups.push(() => removeEventListener('resize', keepOnScreen));
     panel.addEventListener('pointerdown', toFront);
     const setOpen = (on) => { panel.classList.toggle('cc-open', on); store.set('open', on); if (on) toFront(); render(true); keepOnScreen(); };
     // The button drags too: a press that moves 5px or more moves it instead of opening the panel
@@ -7039,12 +6970,10 @@
     const onKey = (e) => { if (e.key === 'Escape') { closeTip(); closePop(); } };
     document.addEventListener('pointerdown', outside, true);
     document.addEventListener('keydown', onKey);
-    cleanups.push(() => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', onKey); });
     // The game's Collect button takes an expedition out of its bay: the mining record reads the bays once more just
     // before the game's own handler (on the Underground screen's root) acts
     const onCollect = (e) => { if (e.target instanceof Element && e.target.closest('[data-ug-take]')) { try { ugRecord(); } catch {} } };
     document.addEventListener('click', onCollect, true);
-    cleanups.push(() => document.removeEventListener('click', onCollect, true));
     const goTab = (k) => { tab = k; store.set('tab', tab); shSearchOpen = false; closeTip(); body.scrollTop = 0; render(true); };
     panel.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => goTab(b.dataset.tab)));
     // The status chip opens what is running: the chapter, the queue, or steering on the shiny tab
@@ -7094,7 +7023,6 @@
     });
     // The pusher's ×N button changes how fast its launcher sweeps: seen before the game's own handler
     document.addEventListener('click', pushQtyClick, true);
-    cleanups.push(() => document.removeEventListener('click', pushQtyClick, true));
     body.addEventListener('click', (e) => {
       const go = e.target.closest('[data-goto]');
       if (go) { goTab(go.dataset.goto); return; }
@@ -7207,7 +7135,6 @@
     };
     applyHeight();
     phoneQ.addEventListener('change', applyHeight);
-    cleanups.push(() => phoneQ.removeEventListener('change', applyHeight));
     sizer.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || phoneQ.matches) return;
       // Pinned by its top, so the bottom edge follows the pointer
@@ -7442,7 +7369,6 @@
   function watchDex() {
     const observer = new MutationObserver(() => { if (!dexRaf) dexRaf = requestAnimationFrame(decorateDex); });
     observer.observe(document.body, { childList: true, subtree: true });
-    cleanups.push(() => { observer.disconnect(); cancelAnimationFrame(dexRaf); });
   }
 
   // ---------- Rendering ----------
@@ -8643,7 +8569,6 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
   }
   let lastHtml = '', lastRun = '', namesJob = null;
   function render(force) {
-    if (off) return;
     if (!panel) return;
     const t = T(), mode = autoMode();
     panel.setAttribute('aria-label', t.title);
@@ -8708,8 +8633,6 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
   }
 
   function tick(force) {
-    if (off) return;
-    if (isOff() || warned()) { shutDown(); return; }
     landing = null;
     if (!ownsGameLock()) { cancelQueued(); if (pushAuto || pushPend) pushFail('lock', pushPend?.kind || 'auto'); render(force === true); return; }
     status = '';
@@ -8748,8 +8671,8 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
       const root = document.getElementById('app');
       if (!root) return false;
       mountUI(root);
-      const timers = [setInterval(tick, 2000), setInterval(() => { if (NS && !off) checkCatch(); }, 700)];
-      cleanups.push(() => timers.forEach((t) => clearInterval(t)));
+      setInterval(tick, 2000);
+      setInterval(() => { if (NS) checkCatch(); }, 700);
       tick(true);
       return true;
     };

@@ -108,7 +108,7 @@ Every move waits a random 1.5–4 seconds and uses the game's own controls. Berr
 - **It can stand out.** Replaying much faster than by hand is visible, and the random waits do not hide automation. Steering restarts chapters many times around one battle.
 - **It can be seen.** The script's hook, panel and storage keys are visible to any code on the page.
 - **No guarantees.** What the server checks is not visible from the client. Nothing here guarantees against detection or penalties.
-- **Server warnings.** If the server sends a warning about a tool, the script stops at once, puts your chapter and League loops back, removes its panel and stays off in this browser from then on. Uninstall it in your manager.
+- **Server warnings.** The server can warn an account about a tool; the game then shows a red banner counting down to a ban. The script does not stop on its own: whether to keep using it is your call.
 
 ## Privacy
 
