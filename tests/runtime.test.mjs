@@ -3435,6 +3435,24 @@ test("underground teams: a team starts deeper when the start floor's bonus bring
   const [row] = (await ugTeamsOf(g)).rows;
   assert.deepEqual(Array.from(row.teams, (t) => [ugUids(t), t.start, t.floors]), [[['strong1', 'strong2', 'strong3'], 25, 32], [['weak1', 'weak2', 'weak3'], 1, 3]]);
 });
+test('underground teams: within 0.05 legendary geodes of as many, a team starts where its geodes are worth more; further apart, where it finds more legendary ones', async () => {
+  // Floors 1–24 roll money or a common geode alike, from floor 25 a legendary geode now and then (0.02 to 1 and 1) too;
+  // floor 25's start bonus makes each roll 1.5 draws. The a's get to floor 30 from either start: 0.06 legendary geodes
+  // from floor 1 against 0.09 from 25, but 15 common ones against 4.5, so floor 1. The b's get to 24 from floor 1 and to
+  // 34 from 25: 0.15 legendary geodes from 25 against none, though 12 common ones against 7.4, so floor 25.
+  const g = ugGame({
+    simulate: async (team, _theme, start) => {
+      const all = (k) => team.every((m) => m.uid.startsWith(k));
+      return { floors: all('a') ? 30 : all('b') ? (start > 1 ? 34 : 24) : (start > 1 ? start - 1 : 3) };
+    },
+    ug: { START_FLOORS: [25], START_BONUS: { 25: 1.5 } },
+    mons: [1, 2, 3].flatMap((i) => [ugMon(`a${i}`, 900), ugMon(`b${i}`, 300)]),
+  });
+  Object.assign(g.ns.CONFIG.UNDERGROUND.LOOT, { BANDS: [1, 25], FIGHT: [100, 100], MONEY: [100, 100], SHARDS: [1, 1], GUARD_SHARDS: [1, 1],
+    ITEMS: [{ id: 'money', kind: 'money', w: [1, 1] }, { id: 'geode0', kind: 'geode', tier: 0, w: [1, 1] }, { id: 'geode3', kind: 'geode', tier: 3, w: [0, 0.02] }] });
+  const [row] = (await ugTeamsOf(g)).rows;
+  assert.deepEqual(Array.from(row.teams, (t) => [ugUids(t), t.start, t.floors]), [[['a1', 'a2', 'a3'], 1, 30], [['b1', 'b2', 'b3'], 25, 34]]);
+});
 test('underground average loot: LOOT_MULT adds draws by chance, and the Mega Geode drops only while Mega Evolution is open', () => {
   // Each wall roll draws money or a geode alike, and again 20% of the time (LOOT_MULT 1.2): 0.6 geodes a floor
   const ug = { LOOT_MULT: 1.2 };

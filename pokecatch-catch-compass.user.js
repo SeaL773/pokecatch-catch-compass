@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.2.0
+// @version      6.2.1
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.2.0';
+  const VERSION = '6.2.1';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -382,7 +382,7 @@
         pachi: '中间的洞有时会留住弹珠并给一件道具。第几颗给什么是定好的，这里列出接下来的奖品。',
         push: '在推币机的副本上模拟，不碰真正的台面。投下的硬币要先弹 8 次才落到推板上，所以这里给的是期望值：在每个位置投一枚，接下来约 10 秒推进得分格的代币，和推出奖品的概率。排名次时一件奖品按 100 代币算；差不多时偏向中间，因为靠边的硬币容易掉进两侧的洞。\n「按建议投一枚」和「自动投币」会先等 1.5–4 秒，再在投币口移到最佳位置的那一刻点一下台面，投一枚。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。每个栏位只知道下一条通道（再下一条要等出发时随机抽）。',
-        ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均：层数和晶洞数都是估计（同一天固定几次模拟的平均）。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
+        ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均：层数和晶洞数都是估计（同一天固定几次模拟的平均）。\n出发层：在你开放的出发层里，选平均拿到传说和 Mega 晶洞最多的；相差不到 0.05 个时，选晶洞总价值（按开出的宝石算）高的。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
         battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「开荒」列出接下来的道馆：除了当前和最佳队伍，还算出练到等级上限（能进化就进化）后的最佳队伍，胜率一样时优先用已经练高的、要练的级最少，并写出要练几级；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔；「超级」标签里是本周传说超级团体战和现在开放的超级团体战。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
       },
     },
@@ -611,7 +611,7 @@
         pachi: 'The middle hole sometimes keeps a ball and gives an item. What each kept ball gives is fixed, so the next prizes are listed here.',
         push: 'Worked out on a copy of the pusher; the real one is never touched. A dropped medal bounces 8 times before it lands on the pusher plate, so these are expected values: for a medal dropped at each spot, the coins pushed into the scoring bins over the next 10 seconds or so, and the chance to push out a prize. For the ranking a prize counts as 100 coins, and close calls lean to the middle: medals near the edges tend to end in the side holes.\n"Drop one as advised" and "Auto drop" wait 1.5–4 s, then tap the table once at the moment the launcher passes the best spot.',
         ugToday: 'Expeditions refill at midnight Paris time, and each Pokémon can go once a day. Each bay only knows its next tunnel (the one after is drawn when it leaves).',
-        ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known: floors and geode counts are averages (estimates over the same few simulated runs all day).\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nRuns simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
+        ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known: floors and geode counts are averages (estimates over the same few simulated runs all day).\nStart floor: of those you have opened, the one bringing the most legendary and Mega geodes on average; within 0.05 of as many, the one whose geodes are worth more (by the gems they open into).\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nRuns simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
         battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC.\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nNext gyms lists the gyms ahead: besides the current and best teams, it works out the best team trained to the level cap (evolved where the game would), taking, of teams that do as well, the one your raised Pokémon carry with the least training, and lists the levels to gain. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower; the Mega tab, the week’s Legendary Mega Raid and the Mega Raids open now. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
       },
     },
@@ -4079,14 +4079,21 @@
     ugCache.map.set(start, e);
     return e;
   }
-  // What a run to a floor brings, on average: its legendary and Mega geodes before anything else, then its geodes, then
-  // (below any geode) the floors it clears, as the rest of the loot comes with depth
-  const UG_LEGEND = 1e12, UG_GEODE = 1e4;
-  function ugWorth(start, floors) {
-    if (floors < start) return 0;
+  // What a run to a floor brings, on average: its legendary and Mega geodes, the worth of all its geodes (ugGeodeW) and
+  // the floors it clears
+  function ugGain(start, floors) {
+    if (floors < start) return { legend: 0, geodes: 0, floors: 0 };
     const e = ugExpect(start), i = Math.min(floors, e.legend.length) - 1;
-    return e.legend[i] * UG_LEGEND + e.geodes[i] * UG_GEODE + floors - start + 1;
+    return { legend: e.legend[i], geodes: e.geodes[i], floors: floors - start + 1 };
   }
+  // A start floor brings more than another: more legendary and Mega geodes, but within UG_NEAR of as many, geodes worth
+  // more (a hair more of the first is not worth far fewer geodes), then more floors
+  const UG_NEAR = 0.05;
+  const ugMore = (a, b) => (Math.abs(a.legend - b.legend) >= UG_NEAR ? a.legend > b.legend : a.geodes !== b.geodes ? a.geodes > b.geodes : a.floors > b.floors);
+  // A team's worth to the bays' plan, which adds it up over the bays: its legendary and Mega geodes before anything
+  // else, then its geodes, then (below any geode) the floors it clears, as the rest of the loot comes with depth
+  const UG_LEGEND = 1e12, UG_GEODE = 1e4;
+  const ugValue = (g) => g.legend * UG_LEGEND + g.geodes * UG_GEODE + g.floors;
   // The loot of floors from..to added up as the game pays it out
   function ugTally(floors, to) {
     const sum = { money: 0, shards: 0, items: {}, geodes: [0, 0, 0, 0, 0], fossils: [], plates: [] };
@@ -4143,8 +4150,8 @@
   // over when it gets deeper. The second team is found the same way among the Pokémon left, so both can leave
   // together, and the bays' plan (ugPlanBays) searches the same way among the Pokémon its other picks leave. Each team
   // then starts from the floor you have opened that brings the most on average on those runs: legendary and Mega
-  // geodes, then geodes, then floors (ugWorth). A team's Pokémon go strongest first: the order hardly matters, as they
-  // fight one at a time.
+  // geodes, or within UG_NEAR of as many, the geodes' worth, then floors (ugMore). A team's Pokémon go strongest first:
+  // the order hardly matters, as they fight one at a time.
   const UG_CANDS = 10, UG_SEEDS = 12, UG_KEEP = 3, UG_ROUNDS = 3, UG_NUMS = 3;
   // The simulations a search takes, about, for the progress bar
   const UG_PICK = UG_SEEDS + 3 * UG_KEEP * (UG_NUMS - 1) + 2 * 3 * UG_CANDS;
@@ -4232,16 +4239,19 @@
     };
     // A three found, from the start floor you have opened bringing the most on average on those runs
     const team = async (x) => {
-      const mons = x.ps.map((p) => p.mon), worth = (s, at) => ugMean(at.map((r) => ugWorth(s, r)));
-      let best = { start: 1, at: x.at, value: worth(1, x.at) };
+      const mons = x.ps.map((p) => p.mon), gain = (s, at) => {
+        const all = at.map((r) => ugGain(s, r)), mean = (k) => ugMean(all.map((g) => g[k]));
+        return { legend: mean('legend'), geodes: mean('geodes'), floors: mean('floors') };
+      };
+      let best = { start: 1, at: x.at, gain: gain(1, x.at) };
       for (const s of starts.slice(1)) {
         const at = [];
         for (const n of nums) at.push(await ugSim(mons, th, s, n, job));
         if (at.every((r) => r < s)) break;   // it falls on the floor it starts on: deeper starts are no better
-        const value = worth(s, at);
-        if (value > best.value) best = { start: s, at, value };
+        const g = gain(s, at);
+        if (ugMore(g, best.gain)) best = { start: s, at, gain: g };
       }
-      return { mons, start: best.start, nums, at: best.at, floors: Math.round(ugMean(best.at)), value: best.value };
+      return { mons, start: best.start, nums, at: best.at, floors: Math.round(ugMean(best.at)), value: ugValue(best.gain) };
     };
     const first = await pick(new Set()), second = first && await pick(new Set(first.ps.map((p) => p.mon.uid)));
     const teams = [];
@@ -4282,7 +4292,7 @@
   // to tunnels drawn as they leave. Each bay whose next tunnel is known sends that tunnel's first or second team, from
   // its start floor, or (free now, so it goes either way) the best three the others leave. A run the plan leaves still
   // goes later today from a bay come back with a team like most, so a team counts for what it brings on average beyond
-  // what most of these teams bring (ugWorth). The plan is the choice counting the most in all (of two alike, the one
+  // what most of these teams bring (ugValue). The plan is the choice counting the most in all (of two alike, the one
   // bringing more) with no Pokémon going twice, every free bay going and at most UG_HOLD bays, and no more than the
   // runs left today.
   const UG_HOLD = 6;
