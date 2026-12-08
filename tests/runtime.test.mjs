@@ -3808,6 +3808,29 @@ test('battles: the best team keeps to the game\'s team rules: Reshiram or Zekrom
   assert.deepEqual(Array.from(cut.now.uids), ['mewtwo', 'f1', 'f2', 'f3']);
   assert.deepEqual(Array.from(cut.now.held), held);
 });
+test('battles: the copy of the save a team plays on keeps your Megas, so the game finds a Mega for each Mega Stone used and puts none back with a message on screen', async () => {
+  // Venusaurite used on the Mega Venusaur in the box (a Mega's id from 70000), too weak to be in any team kept
+  const g = battleGame({ need: () => 50, mons: [...fillers(), { uid: 'mv', id: 70003, power: 1 }], mods: () => ({ Mega: { byMega: { 70003: { key: 'venusaurite', mega: 70003 } } } }) });
+  g.state.mega = { g: { venusaurite: [0, 1] }, s: {} };
+  // As the game: on each save it is handed, a stone used that it finds no Mega for goes back, with a message
+  const back = [];
+  let seen = null;
+  const A = g.ns.Adventure, M = g.ns.Mega, { ensure, step } = A;
+  M.releasedBack = () => {
+    const S = g.ns.Game.S;
+    if (!S.mega || seen === S) return;
+    seen = S;
+    for (const [key, [, used]] of Object.entries(S.mega.g)) {
+      const mega = Object.values(M.byMega).find((x) => x.key === key).mega;
+      if (used > S.mons.filter((m) => m.id === mega).length) back.push(key);
+    }
+  };
+  Object.assign(A, { ensure: () => (M.releasedBack(), ensure()), step: () => (M.releasedBack(), step()) });
+  const r = await battleOf(g);
+  assert.equal(r.best.wins, 60);
+  assert.ok(!Array.from(r.best.uids).includes('mv'));
+  assert.deepEqual(back, []);
+});
 test('battles: the chances count the runs won past the fight\'s last step, the current team being the zone\'s own; Apply puts the best team in the zone\'s team and saves', async () => {
   // The zone's team (150 power) loses every run whose seed is a multiple of 4, which asks 200; the box's six strongest
   // (300) win them all

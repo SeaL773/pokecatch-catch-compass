@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.3.0
+// @version      6.3.1
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.3.0';
+  const VERSION = '6.3.1';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -5031,11 +5031,19 @@
     if (bar && !beats(top, bar)) top = bar;
     return { now: cur, best: top, pool: pool.length, at: Date.now(), when };
   }
+  // The Pokémon of a copy of the save (base) holding only a team: the team's (mons: uids to Pokémon), fresh, and your
+  // Megas besides. On each save it is handed the game counts the Mega Stones used against the Megas it finds there
+  // (Mega.releasedBack, from Adventure.ensure), and one it finds none for goes back in the bag, with a message on screen.
+  function btTeamMons(base, mons, team) {
+    const megas = NS.Mega?.byMega || {};
+    return [...team.map((u) => { const m = { ...mons.get(u) }; delete m.hp; delete m.status; return m; }),
+      ...(base.mons || []).filter((m) => m && megas[m.id] && !team.includes(m.uid))];
+  }
   // A fight played on runs: each team's runs at their seeds, kept, so a team played again on the same runs is not played
-  // again. Each team plays on a copy of the save (base) holding only it, its Pokémon as the box given holds them (mons:
-  // uids to Pokémon, the gym planner's trained ones), else as yours do. score weighs runs for a search (a loss counting
-  // half of how far it got); final plays the runs the chances are shown on: the runs won and how close the others come,
-  // for the Candy Factory the floor reached on average and at best.
+  // again. Each team plays on a copy of the save (base) holding only it (btTeamMons), its Pokémon as the box given holds
+  // them (mons: uids to Pokémon, the gym planner's trained ones), else as yours do. score weighs runs for a search (a
+  // loss counting half of how far it got); final plays the runs the chances are shown on: the runs won and how close the
+  // others come, for the Candy Factory the floor reached on average and at best.
   function btPlayer(f, job, base, mons = null, when = null) {
     mons ||= new Map([...(base.mons || []), ...(base.under?.slots || []).flatMap((s) => (Array.isArray(s?.mons) ? s.mons : []))].filter(Boolean).map((m) => [m.uid, m]));
     const runs = new Map();
@@ -5046,7 +5054,7 @@
       for (let i = from; i < from + n; i++) {
         if (rs[i]) continue;
         if (job.stop) throw new Error('stopped');
-        state ||= JSON.stringify({ ...base, mons: team.map((u) => { const m = { ...mons.get(u) }; delete m.hp; delete m.status; return m; }), team, road: null, muted: true,
+        state ||= JSON.stringify({ ...base, mons: btTeamMons(base, mons, team), team, road: null, muted: true,
           ...(f.kind === 'candy' ? { eventTeams: { [f.team]: team }, candy: { ...base.candy, run: null, played: null } } : { eventTeams: {} }) });
         rs[i] = (f.kind === 'candy' ? btCandyTrial : btTrial)(f, JSON.parse(state), i, when);
         job.runs++;
@@ -5338,7 +5346,7 @@
       for (let i = from; i < from + n; i++) {
         if (rs[i]) continue;
         if (job.stop) throw new Error('stopped');
-        state ||= JSON.stringify({ ...base, mons: t.mine.map((u) => { const m = { ...mons.get(u) }; delete m.hp; delete m.status; return m; }), team: [...t.mine], road: null, muted: true,
+        state ||= JSON.stringify({ ...base, mons: btTeamMons(base, mons, t.mine), team: [...t.mine], road: null, muted: true,
           eventTeams: { [f.team]: [...t.mine] }, raids: { ...base.raids, pick: { ...base.raids?.pick, [f.reg]: [...t.allies] } } });
         rs[i] = btRaidTrial(f, JSON.parse(state), i);
         if (!rs[i]) throw new Error('the raid would not start');
