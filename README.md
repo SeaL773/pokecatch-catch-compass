@@ -59,8 +59,8 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/pusher-en.png" width="100%" alt="Coin Pusher view: best spot 49% from the left, 2.7 coins back per medal on average, the average return by spot across the table, then Drop one as advised, Auto drop and Keep coins 5000">
-<p><b>Coin Pusher</b><br>Open after the Kalos League. Where to drop, worked out on copies of the table. It can drop for you at the right moment: one medal on request, or Auto drop until your coins reach the amount you keep.</p>
+<img src="docs/pusher-en.png" width="100%" alt="Coin Pusher view, scrolled to the prizes: on the table a Common Poison Gem sure to be won, then a Thunder Stone and a Common Water Gem being pushed, each with Set as goal; the next 12 prizes, the first in 90 medals, jackpots framed in gold; under Jackpots, Alakazite in 1,810 medals and a Dragon Scale, the 1st, each with Set as goal">
+<p><b>Coin Pusher</b><br>Open after the Kalos League. The game sets every prize ahead, so it lists the next ones, the jackpots among them and when Alakazite falls, and tells which prizes on the table are sure to be won or lost. In runs of the game's own pusher model, medals landing in the middle crowd every prize from the sky into the side holes; landing behind a prize still in play pushes it toward a paying bin instead and won most of them, for about a fifth of the medals' cost back instead of a third. Set a prize as the goal to push only it and stop Auto drop once it is won. It knows where each medal will land and drops for you right then: one medal on request, or Auto drop down to the coins you keep.</p>
 </td>
 <td valign="top">
 <img src="docs/mining-en.png" width="100%" alt="Mining tab: today's bay, then what to send: Bay 1 into the Tunnels now, its team of three, about floor 103 and the average geodes">

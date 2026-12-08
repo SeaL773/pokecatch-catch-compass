@@ -3037,48 +3037,65 @@ test('pachinko: box prizes follow the box count, the shop\'s stones and its larg
 });
 
 // ---------- Game Corner coin pusher ----------
-// A small stand-in for the game's CoinPusher (a page global), in its shape: a table steps by DT and a landed medal rides
-// on the plate (air). Rigged: a medal on the plate inside P.good pushes a coin into a scoring bin on the next step, one
-// inside P.prize a prize; nothing else moves. Every call records the table it ran on.
-const PUSH_DEF = { W: 272, D: 254, R: 7, ROWS: 8, STEP: 7, JIT: 2, COIN: 10, DT: 1 / 60, PERIOD: 2.4,
-  BINS: [{ k: 'lost', w: 30 }, { k: 'coin', w: 66 }, { k: 'lost', w: 80 }, { k: 'coin', w: 66 }, { k: 'lost', w: 30 }] };
+// A small stand-in for the game's CoinPusher (a page global), in its shape: a table's rand is the seed's rng; laying a
+// table out draws two a coin (FILL of them; one from a save is laid out with FILL 0); a drop's path draws two a bounce
+// row (the side, a jitter) off the walls, moves the gauge on and draws once more, every 4th drop bringing a shower of
+// two coins; a step moves the time on, has the medals riding the plate push one another apart along it and puts each
+// on the field 20 steps after it landed. Its bins, fences, sky and gems are the game's. pusherGame plays the game's
+// side of each frame: a tap on the table drops a medal from where the launcher is, which lands 46 frames later, a
+// shower's coins (two draws each) a few after; the table steps; the launcher sweeps from the table's second frame on
+// (the first only notes the time). Every model call the script makes records the table it ran on.
+const PUSH_DEF = {
+  W: 272, D: 254, R: 7, ROWS: 8, STEP: 7, COIN: 10, DT: 1 / 60, PERIOD: 2.4, FILL: 20,
+  BINS: [{ k: 'lost', w: 30 }, { k: 'coin', w: 66 }, { k: 'lost', w: 80 }, { k: 'coin', w: 66 }, { k: 'lost', w: 30 }],
+  FENCES: [[-6, 166, 44, 118, 4], [278, 166, 228, 118, 4], [30, 204, 30, 254, 3], [96, 204, 96, 254, 3], [176, 204, 176, 254, 3], [242, 204, 242, 254, 3]],
+  SKY: { every: 100, slots: [[0.3, 0], [0.4, 1], [0.5, 0], [0.6, 1], [0.7, 0]], megaSlot: 2, kinds: { gem: 0.55, stone: 0.3, evo: 0.15 } },
+  GEM_TIERS: [0.6, 0.28, 0.1, 0.02],
+  GEM_TYPES: ['normal', 'fire', 'water', 'grass', 'electric', 'ice', 'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'],
+};
+const standInRng = (seed) => { let s = (seed % 2147483646) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+// Where the game's launcher is at phase u: across the plate (from R + 2 to W - R - 2) and back
+const launcherAt = (u) => { u = ((u % 1) + 1) % 1; return 9 + 254 * (u < 0.5 ? 2 * u : 2 - 2 * u); };
 function pusherGame({ stored = {} } = {}) {
-  const calls = [], rafs = new Map(), ui = { gameAuto: false, coins: 500 };
-  let rafId = 0, live = null;
-  const inside = (x, r) => !!r && x >= r[0] && x <= r[1];
+  const calls = [], rafs = new Map(), ui = { gameAuto: false, coins: 500 }, drops = [], falling = [], shower = [];
+  let rafId = 0, live = null, f = 0, el = 0, began = false, taps = 0, ours = true, foreign = 0, nudge = null;
   const CP = {
     DEF: PUSH_DEF,
+    rng(seed) { calls.push(['rng', null]); return standInRng(seed); },
     create(cfg = {}, seed = 1) {
       calls.push(['create', null]);
-      let s = seed;
-      return { P: { ...PUSH_DEF, ...cfg }, t: 0, coins: [], air: [], out: [], wallUntil: -1, gauge: 0, seed, need: 100, rand: () => (s = (s * 16807) % 2147483647) / 2147483647 };
+      const P = { ...PUSH_DEF, ...cfg }, rand = standInRng(seed);
+      for (let i = 0; i < 2 * P.FILL; i++) rand();
+      return { P, t: 0, coins: [], air: [], out: [], wallUntil: -1, gauge: 0, seed, need: 100, rand };
+    },
+    path(tb, x) {
+      if (ours) calls.push(['path', tb]);
+      const P = tb.P;
+      for (let r = 0; r < P.ROWS; r++) {
+        x += (tb.rand() < 0.5 ? -P.STEP : P.STEP) + (tb.rand() - 0.5) * 0.6;
+        if (x < P.R) x = 2 * P.R - x; else if (x > P.W - P.R) x = 2 * (P.W - P.R) - x;
+      }
+      tb.gauge++;
+      tb.rand();
+      return { x, y: P.R + 0.5, rain: tb.gauge % 4 === 0 ? { n: 2 } : null };
     },
     step(tb) {
-      calls.push(['step', tb]);
+      if (ours) calls.push(['step', tb]);
       tb.t += tb.P.DT;
-      for (let i = tb.air.length - 1; i >= 0; i--) {
-        const x = tb.air[i].x;
-        if (inside(x, tb.P.good)) tb.out.push({ k: 'c', x, bin: 1, kind: 'coin', jetons: tb.P.COIN });
-        else if (inside(x, tb.P.prize)) tb.out.push({ k: 'it', item: 'gem', x, bin: 1, kind: 'coin', jetons: 0 });
-        else continue;
-        tb.air.splice(i, 1);
+      const A = tb.air;
+      for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
+        const p = A[i], q = A[j], gap = q.x - p.x, need = p.r + q.r;
+        if (Math.abs(gap) >= need || Math.abs(q.y - p.y) > 2) continue;
+        const push = ((need - Math.abs(gap)) / 2) * (gap < 0 ? -1 : 1);
+        p.x -= push; q.x += push;
       }
+      for (let i = A.length - 1; i >= 0; i--) if ((A[i].age = (A[i].age || 0) + 1) >= 20) { const o = A.splice(i, 1)[0]; o.y = 150; tb.coins.push(o); }
     },
-    land(tb, p) { calls.push(['land', tb]); tb.air.push({ x: p.x, y: p.y, k: 'c', r: tb.P.R }); },
-    path(tb) { calls.push(['path', tb]); throw new Error('path'); },
-    drop(tb) { calls.push(['drop', tb]); throw new Error('drop'); },
+    land(tb) { calls.push(['land', tb]); },
   };
-  const g = game({
-    stored: { 'cc-tab': '"slots"', 'cc-casinoView': '"push"', ...stored },
-    more: () => ({ CasinoPushOn: () => true }),
-    globals: {
-      window: { CoinPusher: CP },
-      requestAnimationFrame: (fn) => { rafs.set(++rafId, fn); return rafId; },
-      cancelAnimationFrame: (id) => rafs.delete(id),
-      PointerEvent: class { constructor(type, init) { Object.assign(this, init, { type }); } },
-    },
-  });
-  const board = { events: [], dispatchEvent(e) { this.events.push({ type: e.type, x: e.clientX, t: live.t }); return true; }, getBoundingClientRect: () => ({ left: 10, top: 20, width: 300, height: 338 }) };
+  const game = (fn) => { ours = false; try { return fn(); } finally { ours = true; } };
+  const g = game_({ stored, CP, rafs, ui, next: () => ++rafId });
+  const board = { events: [], dispatchEvent(e) { this.events.push({ type: e.type, x: e.clientX, t: live.t }); if (e.type === 'pointerdown') taps++; return true; }, getBoundingClientRect: () => ({ left: 10, top: 20, width: 300, height: 338 }) };
   const qty = { textContent: '×10' };
   const screen = { dataset: { tab: 'push' }, querySelector: (sel) => ({
     '.cs-ubox canvas:not(.cs-u3d)': board, '.cs-uqty': qty, '.cs-uauto': { getAttribute: (k) => (k === 'aria-pressed' ? String(ui.gameAuto) : null) },
@@ -3088,138 +3105,179 @@ function pusherGame({ stored = {} } = {}) {
   g.ns.App.current = 'casino';
   g.ns.Screens.casino = { pushT: () => live };
   g.ns.Game.itemCount = (id) => (id === 'coin' ? ui.coins : 0);
-  const p = {
-    g, CP, calls, ui, board, screen, qty,
+  // The game's side of a frame, then what waits for a frame runs. A nudged medal lands dx off its path, or with a
+  // prize riding beside where it lands, put there a few frames before.
+  function gameFrame() {
+    if (taps > 0) {
+      taps--;
+      const x0 = launcherAt(el), p = game(() => CP.path(live, x0)), drop = { t: live.t, x0, x: p.x };
+      drops.push(drop);
+      falling.push({ p, at: f + 46, nudge, drop }); nudge = null;
+      if (p.rain) for (let k = 0; k < p.rain.n; k++) shower.push(f + 50 + 3 * k);
+    }
+    f++;
+    for (const d of falling) if (d.nudge?.beside && d.at - f === 3) live.air.push({ x: d.p.x + 8, y: d.p.y, k: 'it', item: 'gem', r: 7 });
+    while (falling.length && falling[0].at <= f) {
+      const { p, nudge: n, drop } = falling.shift();
+      drop.medal = { x: p.x + (n?.dx || 0), y: p.y, k: 'c', r: 7 };
+      live.air.push(drop.medal);
+    }
+    while (shower.length && shower[0] <= f) { shower.shift(); game(() => live.coins.push({ x: 20 + 230 * live.rand(), y: 60 + 100 * live.rand(), k: 'c', r: 7, z: 0 })); }
+    game(() => CP.step(live));
+    if (began) el = (el + PUSH_DEF.DT / (/×100/.test(qty.textContent) ? 1.6 : 3.2)) % 1;
+    began = true;
+  }
+  return {
+    g, CP, calls, ui, board, screen, qty, drops,
     get live() { return live; },
-    // The casino opens the pusher: the table comes from the save, at the time it held
-    open(t0 = 5, cfg = { good: [170, 215] }) {
-      g.state.casino = { push: { tb: { t: t0 } } };
+    get foreign() { return foreign; },
+    // The casino opens the pusher: its table from the save (at the time the save held) or a new one. The click that
+    // opens it has the script watch the frames.
+    open(t0 = 5, { fromSave = true, seed = 99 } = {}) {
+      g.state.casino = { ...g.state.casino, push: fromSave ? { tb: { t: t0, gg: 0 } } : {} };
       g.run('pushSync()');
-      live = CP.create(cfg, 99);
-      Object.assign(live, { t: t0, yp: 12, coins: [{ x: 100, y: 200, k: 'c', r: 7, z: 0 }, { x: 150, y: 120, k: 'it', item: 'gem', g: 'fire.1', r: 7.2, z: 1 }], air: [{ x: 60, y: 9, k: 'c', r: 7, ride: true }] });
-      g.run('pushSync()');
+      live = CP.create(fromSave ? { FILL: 0 } : {}, seed);
+      Object.assign(live, { t: fromSave ? t0 : 0, yp: 12, coins: [{ x: 100, y: 200, k: 'c', r: 7, z: 0 }, { x: 60, y: 220, k: 'it', item: 'gem', g: 'fire.1', r: 7.2, z: 1 }], air: [{ x: 60, y: 9, k: 'c', r: 7 }] });
+      const rand = live.rand;
+      live.rand = () => { if (ours) foreign++; return rand(); };
+      g.run('pushWake()');
       return live;
     },
-    advise: () => g.run('pushSync(); pushStart(pushTable()); while (!pushWork(1e9)); pushAdvice = pushFinish(pushJob); pushJob = null; pushAdvice'),
-    // Frames of the game: the table steps, then what waits for a frame runs
     frame(n = 1) {
       for (let i = 0; i < n; i++) {
-        live.t += PUSH_DEF.DT;
+        gameFrame();
         const due = [...rafs.values()]; rafs.clear();
         for (const fn of due) fn();
       }
     },
-    clickQty: () => g.run('pushQtyClick({ target: { closest: (s) => s === "#screen-casino .cs-uqty" } })'),
+    launcher: () => launcherAt(el),
+    // The game drops a medal on the next frame (the player's own tap, a launch of ×N)
+    tap: () => { taps++; },
+    // The next medal to land: dx off its path, or beside a prize riding where it lands
+    nudge: (dx, beside = false) => { nudge = { dx, beside }; },
+    clickQty: () => g.run('pushClick({ target: { closest: (s) => s === "#screen-casino .cs-uqty" } })'),
   };
-  return p;
 }
-// Where the game's launcher is at phase u: across the plate (from R + 2 to W - R - 2) and back
-const launcherAt = (u) => { u = ((u % 1) + 1) % 1; return 9 + 254 * (u < 0.5 ? 2 * u : 2 - 2 * u); };
-test('coin pusher: the advice runs on copies, never the live table, and finds the spot a rigged table pays at', () => {
-  const p = pusherGame();
-  const live = p.open();
-  let draws = 0;
-  const rand = live.rand;
-  live.rand = () => { draws++; return rand(); };
-  const before = JSON.stringify(live);
-  const a = p.advise();
-  assert.equal(JSON.stringify(live), before); assert.equal(draws, 0);
-  assert.ok(p.calls.some(([k]) => k === 'step') && p.calls.every(([, tb]) => tb !== live));
-  assert.ok(!p.calls.some(([k]) => k === 'path' || k === 'drop'));
-  // Medals landing on 170–215 pay a coin: aiming there lands inside most often, after 8 bounces of 7 either way
-  assert.ok(a.best.x > 178 && a.best.x < 208, `best ${a.best.x}`);
-  assert.ok(a.best.coins > 4 && a.best.coins < 10, `coins ${a.best.coins}`);
-  assert.equal(a.aims[0].coins, 0);
-  assert.ok(a.cells.filter((c) => c.best).length === 1 && a.cells.find((c) => c.best).pos > 0.6);
-  // A prize counts as 100 coins: a spot that pushes one out wins over one that pays coins
-  const q = pusherGame();
-  q.open(5, { good: [170, 215], prize: [30, 70] });
-  const b = q.advise();
-  assert.ok(b.best.x > 35 && b.best.x < 65 && b.best.item > 0.4 && b.best.coins === 0, `best ${b.best.x}`);
-  // Where no spot pushes anything off soon, the middle: the medal stays on the plate, and the edges feed the side holes
-  const z = pusherGame();
-  z.open(5, {});
-  const c = z.advise();
-  assert.ok(Math.abs(c.best.x - 136) < 5 && c.best.score === 0, `best ${c.best.x}`);
-});
-test('coin pusher: after a drop the advice is worked out again once the table holds still, on the table as it is now', () => {
-  const p = pusherGame();
-  const live = p.open();
-  // The panel's timers, the table running meanwhile
-  const run = (ms) => {
-    for (let left = ms; left > 0;) {
-      const next = [...p.g.timers.entries()][0];
-      if (!next) return;
-      p.g.timers.delete(next[0]);
-      live.t += next[1].ms / 1000; left -= next[1].ms;
-      next[1].fn();
+function game_({ stored, CP, rafs, next }) {
+  return game({
+    stored: { 'cc-tab': '"slots"', 'cc-casinoView': '"push"', ...stored },
+    more: () => ({ CasinoPushOn: () => true }),
+    globals: {
+      window: { CoinPusher: CP },
+      requestAnimationFrame: (fn) => { const id = next(); rafs.set(id, fn); return id; },
+      cancelAnimationFrame: (id) => rafs.delete(id),
+      PointerEvent: class { constructor(type, init) { Object.assign(this, init, { type }); } },
+    },
+  });
+}
+test('coin pusher: follows the table\'s draws from its start, so it knows where each medal lands; the live table is only read', () => {
+  for (const fromSave of [true, false]) {
+    const p = pusherGame();
+    const live = p.open(5, { fromSave });
+    p.frame(30);
+    assert.equal(p.g.run('pushExact(pushTable())'), true);
+    for (let i = 0; i < 12; i++) {
+      p.frame(20 + 7 * i);
+      const x0 = p.launcher(), at = p.g.run(`pushLandAt(pushTable().P, ${x0})`);
+      p.tap(); p.frame();
+      assert.equal(p.drops.at(-1).x, at, `${fromSave} drop ${i}`);
     }
-  };
-  p.g.run('pushTick()');
-  run(3000);
-  const first = p.g.run('pushAdvice');
-  assert.ok(first && first.best.x > 178 && first.best.x < 208);
-  // The game drops a medal and it lands; on this table now the left pays
-  live.gauge++;
-  live.air.push({ x: 120, y: 7.5, k: 'c', r: 7, ride: true });
-  live.P.good = [30, 70];
-  run(500);
-  assert.equal(p.g.run('pushAdvice'), first);   // not while the table may still be moving
-  run(3000);
-  const again = p.g.run('pushAdvice');
-  assert.notEqual(again, first);
-  assert.ok(again.best.x > 35 && again.best.x < 65 && again.t > first.t, `best ${again.best.x}`);
-  // Closed, nothing more is worked out
-  p.screen.dataset.tab = 'slots';
-  run(500);
-  assert.equal(p.g.timers.size, 0);
+    p.frame(120);
+    // Showers came with every 4th drop; each landing fit, the first setting the launcher's phase
+    assert.equal(p.g.run('pushRng.ok && pushRng.fixed'), true);
+    assert.ok(p.g.run('pushRng.fits') >= 10, `fits ${p.g.run('pushRng.fits')}`);
+    const u = p.g.run('pushAimAt(pushTable().P, pushPhase(pushClock, pushTable().t))');
+    assert.ok(Math.abs(u - p.launcher()) < 1e-6, `${u} vs ${p.launcher()}`);
+    // The model ran on stand-ins only, never landing anything, and the table's own draws were the game's
+    assert.ok(p.calls.some(([k]) => k === 'path') && p.calls.some(([k]) => k === 'step') && p.calls.every(([, tb]) => tb !== live));
+    assert.ok(!p.calls.some(([k]) => k === 'land'));
+    assert.equal(p.foreign, 0);
+  }
+  // A table the game dropped on before the first look: its draws are unknown, the drops go by the launcher
+  const q = pusherGame();
+  q.open().gauge = 3;
+  q.frame();
+  assert.equal(q.g.run('pushExact(pushTable())'), false);
+  q.g.run('pushOnce()');
+  assert.equal(q.g.timers.size, 1);
 });
-test('coin pusher: a drop as advised waits 1.5–4 s, then taps the table on the frame the launcher passes the best spot', () => {
+test('coin pusher: a landing the riders push aside still fits; three running that fit nothing end the exact landings', () => {
   const p = pusherGame();
-  p.open(5);
-  // The game's launcher: from the first frame (one step after the save's time) at 3.2 s a sweep; the player goes
-  // ×10 → ×50 at once and → ×100 a while later, which halves the sweep
-  const t0 = 5 + PUSH_DEF.DT;
-  p.frame(37);
-  const t1 = p.live.t;
-  p.clickQty(); p.qty.textContent = '×50';
-  p.frame(23);
-  const t2 = p.live.t;
-  p.clickQty(); p.qty.textContent = '×100';
-  const phase = (t) => (t1 - t0) / 3.2 + (Math.min(t, t2) - t1) / 3.2 + Math.max(0, t - t2) / 1.6;
-  const best = p.advise().best.x;
-  p.g.run('pushOnce()');
-  const wait = [...p.g.timers.values()];
-  assert.equal(wait.length, 1);
-  assert.ok(wait[0].ms >= 1500 && wait[0].ms <= 4000);
-  p.frame(5);
-  assert.equal(p.board.events.length, 0);
-  p.g.fire();
-  const from = p.live.t;
-  for (let i = 0; i < 400 && !p.board.events.length; i++) p.frame();
-  assert.deepEqual(p.board.events.map((e) => [e.type, e.x]), [['pointerdown', 160], ['pointerup', 160]]);
-  const at = p.board.events[0].t;
-  // Within a frame's move of the spot, on the launcher's first pass there
-  assert.ok(Math.abs(launcherAt(phase(at)) - best) <= 6, `aim ${launcherAt(phase(at))} vs ${best}`);
-  assert.ok(at - from <= 1.6 + 2 * PUSH_DEF.DT);
-  assert.equal(p.calls.filter(([, tb]) => tb === p.live).length, 0);
+  p.open(); p.frame(30);
+  p.tap(); p.frame(60);
+  assert.equal(p.g.run('pushRng.fixed'), true); assert.equal(p.g.run('pushRng.fits'), 1);
+  // Beside a prize riding where it lands, the medal ends a few pixels off its path, as the replay has it
+  p.tap(); p.nudge(0, true); p.frame(60);
+  const pushed = p.drops.at(-1);
+  assert.ok(Math.abs(pushed.medal.x - pushed.x) > 1, `${pushed.medal.x} vs ${pushed.x}`);
+  assert.equal(p.g.run('pushRng.fits'), 2); assert.equal(p.g.run('pushRng.miss'), 0);
+  // Off its path for nothing the riders show: a miss, gone with the next fit
+  p.tap(); p.nudge(30); p.frame(60);
+  assert.equal(p.g.run('pushRng.miss'), 1);
+  p.tap(); p.frame(60);
+  assert.equal(p.g.run('pushRng.miss'), 0); assert.equal(p.g.run('pushExact(pushTable())'), true);
+  for (const dx of [30, -30]) { p.tap(); p.nudge(dx); p.frame(60); }
+  assert.equal(p.g.run('pushExact(pushTable())'), true);
+  p.tap(); p.nudge(30); p.frame(60);
+  assert.equal(p.g.run('pushExact(pushTable())'), false);
+});
+test('coin pusher: a drop as advised waits 1.5–4 s, then taps the table on the frame its medal lands in the middle', () => {
+  const p = pusherGame();
+  p.open(); p.frame(30);
+  for (let n = 0; n < 8; n++) {
+    p.g.run('pushOnce()');
+    const wait = [...p.g.timers.values()];
+    assert.equal(wait.length, 1);
+    assert.ok(wait[0].ms >= 1500 && wait[0].ms <= 4000);
+    p.frame(5);
+    assert.equal(p.board.events.length, 2 * n);
+    p.g.fire();
+    const from = p.live.t;
+    for (let i = 0; i < 400 && p.board.events.length === 2 * n; i++) p.frame();
+    assert.deepEqual(p.board.events.slice(2 * n).map((e) => [e.type, e.x]), [['pointerdown', 160], ['pointerup', 160]]);
+    assert.ok(p.board.events[2 * n].t - from <= 1.6 + 2 * PUSH_DEF.DT);
+    // Within a frame's move of the middle (half a step more before a landing has set the launcher's phase)
+    p.frame();
+    assert.ok(Math.abs(p.drops.at(-1).x - 136) <= 3, `lands ${p.drops.at(-1).x}`);
+    p.frame(60);
+  }
   // While the game is still dropping a launch of ×N (a medal every 140 ms), the tap waits until half a second after
   const r = pusherGame();
-  r.open(5); r.advise();
+  r.open(); r.frame(30);
   r.g.run('pushOnce()'); r.g.fire();
   let last = 0;
   for (let i = 0; i < 600 && !r.board.events.length; i++) {
-    if (i < 150 && i % 8 === 0) { r.live.gauge++; last = r.live.t + PUSH_DEF.DT; }
+    if (i < 150 && i % 8 === 0) { r.tap(); last = r.live.t + PUSH_DEF.DT; }
     r.frame();
   }
-  assert.equal(r.board.events.length, 2);
-  assert.ok(r.board.events[0].t - last >= 0.5 - 1e-9, `${r.board.events[0].t} after ${last}`);
+  assert.equal(r.board.events.filter((e) => e.type === 'pointerup').length, 1);
+  const mine = r.board.events.find((e) => e.type === 'pointerup');
+  assert.ok(mine.t - last >= 0.5 - 1e-9, `${mine.t} after ${last}`);
+  // Without the draws (a table with no seed), on the frame the launcher passes the middle: from the first frame (one
+  // step after the save's time) at 3.2 s a sweep, the player going ×10 → ×50 at once and → ×100 a while later, which
+  // halves the sweep
+  const s = pusherGame();
+  s.open();
+  s.live.seed = undefined;
+  s.g.run('pushRng = null; pushSync()');
+  const t0 = 5 + PUSH_DEF.DT;
+  s.frame(37);
+  const t1 = s.live.t;
+  s.clickQty(); s.qty.textContent = '×50';
+  s.frame(23);
+  const t2 = s.live.t;
+  s.clickQty(); s.qty.textContent = '×100';
+  const phase = (t) => (t1 - t0) / 3.2 + (Math.min(t, t2) - t1) / 3.2 + Math.max(0, t - t2) / 1.6;
+  assert.equal(s.g.run('pushExact(pushTable())'), false);
+  s.g.run('pushOnce()'); s.g.fire();
+  for (let i = 0; i < 400 && !s.board.events.length; i++) s.frame();
+  const at = s.board.events[0].t;
+  assert.ok(Math.abs(launcherAt(phase(at)) - 136) <= 6, `aim ${launcherAt(phase(at))}`);
   // A table the script did not see made has an unknown launcher: no drop
   const q = pusherGame();
   q.g.state.casino = {};
   q.open(5);
   q.g.run('pushClock = null; pushBase = null; pushSync()');
-  q.advise();
   q.g.run('pushOnce()');
   assert.equal(q.g.timers.size, 0); assert.equal(q.g.run('pushNote.why'), 'sync');
 });
@@ -3232,7 +3290,7 @@ for (const [name, change, why] of [
 ]) test(`coin pusher: auto drop stops when ${name}, while waiting or aiming`, () => {
   for (const stage of ['wait', 'aim']) {
     const p = pusherGame({ stored: { 'cc-pushKeep': '100' } });
-    p.open(); p.advise();
+    p.open();
     p.g.run('setPushAuto(true)');
     assert.equal(p.g.values.get('cc-pushAuto'), 'true'); assert.equal(p.g.timers.size, 1);
     if (stage === 'aim') p.g.fire();
@@ -3243,21 +3301,162 @@ for (const [name, change, why] of [
     assert.deepEqual({ ...p.g.run('pushNote') }, { why, auto: true });
   }
 });
-test('coin pusher: auto drop needs the rules acknowledged, and each drop waits for advice from after the last one landed', () => {
+test('coin pusher: auto drop needs the rules acknowledged, and each drop arms the next at once', () => {
   const p = pusherGame({ stored: { 'cc-riskOk': null } });
-  p.open(); p.advise();
+  p.open();
   p.g.run('setPushAuto(true)');
   assert.equal(p.g.timers.size, 0); assert.equal(p.g.run('pushAuto'), false); assert.equal(p.g.run('pushNote.why'), 'rules');
   const q = pusherGame({ stored: { 'cc-pushKeep': '100' } });
-  q.open(); q.advise();
-  q.g.run('setPushAuto(true)'); q.g.fire();
-  for (let i = 0; i < 400 && !q.board.events.length; i++) q.frame();
-  assert.equal(q.board.events.length, 2);
-  q.g.run('pushAutoNext()');
-  assert.equal(q.g.timers.size, 0);   // the advice is from before that drop
-  q.frame(90); q.advise();
-  q.g.run('pushAutoNext()');
-  assert.equal(q.g.timers.size, 1); assert.equal(q.g.run('pushAuto'), true);
+  q.open(); q.frame(30);
+  q.g.run('setPushAuto(true)');
+  for (let n = 1; n <= 6; n++) {
+    q.g.fire();
+    for (let i = 0; i < 400 && q.board.events.length < 2 * n; i++) q.frame();
+    assert.equal(q.board.events.length, 2 * n);
+    const wait = [...q.g.timers.values()];
+    assert.equal(wait.length, 1); assert.ok(wait[0].ms >= 1500 && wait[0].ms <= 4000);
+  }
+  q.frame();
+  assert.equal(q.drops.length, 6);
+  assert.ok(q.drops.every((d) => Math.abs(d.x - 136) <= 3), q.drops.map((d) => d.x.toFixed(1)).join(' '));
+  assert.equal(q.g.run('pushAuto'), true);
+});
+// The game's fixedRoll for the prizes from the sky: prize k's rolls by slot (kind, gem tier, gem type, which item),
+// else those of a Common Normal Gem
+const skyRolls = (rolls) => (key, n, slot) => (key === 'pushsky' ? (rolls[n] || [0.2, 0.1, 0, 0])[slot] : 0.5);
+test('coin pusher: medals push a prize not yet past the fences toward a paying lane, the goal\'s first, then a jackpot', () => {
+  const p = pusherGame();
+  const live = p.open(); p.frame(30);
+  const aim = () => p.g.run('pushSteer(pushTable()).x');
+  // The one prize is past the fences: the middle
+  assert.equal(aim(), 136);
+  // Riding the plate in the middle lane: 18 px to its far side from the nearest paying lane's middle (63); within
+  // 23 px of that middle, straight behind it; by the wall, from the wall's side (as far out as medals land)
+  const gem = { x: 100, y: 9, k: 'it', item: 'gem', g: 'water.0', r: 7.2 };
+  live.air.push(gem);
+  assert.equal(aim(), 118);
+  gem.x = 80; assert.equal(aim(), 80);
+  gem.x = 20; assert.equal(aim(), 9);
+  // Two of a kind: each drop goes behind the next in turn, frontmost first, 10 px off a lane instead of 18
+  gem.x = 100;
+  const gem2 = { x: 200, y: 30, k: 'it', item: 'gem', g: 'fire.0', r: 7.2 };
+  live.air.push(gem2);
+  assert.equal(aim(), 200);
+  p.g.run('pushTurn++'); assert.equal(aim(), 110);
+  p.g.run('pushTurn++'); assert.equal(aim(), 200);
+  live.air.splice(live.air.indexOf(gem2), 1);
+  // A jackpot goes first, though further back; the goal before it
+  live.air.push({ x: 230, y: 8, k: 'it', item: 'dragon-scale', r: 7.2 });
+  assert.equal(aim(), 230);
+  p.g.run('setPushGoal("gem-water:0")');
+  assert.equal(aim(), 118); assert.equal(p.g.values.get('cc-pushGoal'), '"gem-water:0"');
+  // The drop lands there
+  p.g.run('pushOnce()'); p.g.fire();
+  for (let i = 0; i < 400 && !p.board.events.length; i++) p.frame();
+  p.frame();
+  assert.ok(Math.abs(p.drops.at(-1).x - 118) <= 3, `lands ${p.drops.at(-1).x}`);
+  // Out of reach on the draws now (five rows stray left, then three right: 14 px left of where they start, so 249 at
+  // most): the closest spot a medal can reach while that still pushes the prize away from the wall, else the middle
+  p.g.run('pushRng.buf = [0.1, 0.5, 0.1, 0.5, 0.1, 0.5, 0.1, 0.5, 0.1, 0.5, 0.9, 0.5, 0.9, 0.5, 0.9, 0.5, 0.5]; pushLands = null');
+  const want = () => p.g.run('pushWant(pushTable())');
+  gem.x = 245; assert.equal(aim(), 263); assert.equal(want(), 249);
+  gem.x = 250; assert.equal(want(), 136);
+  gem.x = 200; assert.equal(want(), 200);
+  // Within reach, but only 2 px short of the spot (seven rows left, one right: 221 at most), so no frame comes within a
+  // frame's step of it: after a whole sweep the drop goes as close as it came, and auto drop does not stop on a miss
+  p.frame(60);
+  p.g.run('pushRng.buf = [0.1, 0.5, 0.1, 0.5, 0.1, 0.5, 0.1, 0.5, 0.1, 0.5, 0.1, 0.5, 0.1, 0.5, 0.9, 0.5, 0.5]; pushLands = null');
+  gem.x = 223; assert.equal(want(), 223);
+  const taps = p.board.events.length, from = p.live.t;
+  p.g.run('pushOnce()'); p.g.fire();
+  for (let i = 0; i < 800 && p.board.events.length === taps; i++) p.frame();
+  assert.equal(p.g.run('pushNote'), null);
+  assert.ok(p.board.events.length > taps && p.board.events.at(-1).t - from > 3.2, `tap at ${p.board.events.at(-1).t - from}`);
+  // Prizes off: the middle
+  p.g.run('setPushPrize(false)');
+  assert.equal(aim(), 136); assert.equal(p.g.values.get('cc-pushPrize'), 'false');
+});
+test('coin pusher: the prizes to come are the game\'s fixed rolls, with the medals until each and Alakazite\'s count', () => {
+  const p = pusherGame();
+  const live = p.open(); p.frame(30);
+  Object.assign(p.g.state.casino.push, { k: 7, mc: 1990 });
+  p.g.ns.Game.shopStones = () => ['fire-stone', 'water-stone'];
+  p.g.ns.Game.fixedRoll = skyRolls({ 7: [0.1, 0.95, 0.5, 0], 8: [0.7, 0, 0, 0.6], 9: [0.9, 0, 0, 0.4] });
+  live.gauge = 40;
+  const f = p.g.run('pushForecast()');
+  assert.deepEqual(Array.from(f.next.slice(0, 4), (e) => [e.id === 'gem' ? `gem-${e.type}:${e.tier}` : e.id, e.n, e.at, e.top]), [
+    ['gem-flying:2', 1, 60, true], ['water-stone', 2, 160, false], ['dragon-scale', 3, 260, true], ['gem-normal:0', 4, 360, false]]);
+  assert.equal(f.next.length, 12);
+  assert.deepEqual(Array.from(f.top, (e) => e.n), [1, 3]);
+  // Each medal that brings no prize counts toward Alakazite: 10 more; none while one is on the table
+  assert.deepEqual({ ...f.mega }, { id: 'alakazite', at: 10, shiny: false });
+  live.coins.push({ x: 140, y: 90, k: 'it', item: 'mega', g: 'alakazite', r: 7.2 });
+  assert.equal(p.g.run('pushForecast().mega'), null);
+  // On the table: sure once past the fences, by the bin below
+  const fates = p.g.run('pushForecast().items');
+  assert.deepEqual(Array.from(fates, (o) => [o.id, o.fate]), [['gem', 'win'], ['alakazite', null]]);
+  live.coins[1].x = 150;
+  assert.equal(p.g.run('pushForecast().items[0].fate'), 'lose');
+});
+test('coin pusher: a goal is pushed first and its next one shown; once the game counts it won, auto drop stops', () => {
+  const p = pusherGame({ stored: { 'cc-pushKeep': '100' } });
+  const live = p.open(); p.frame(30);
+  p.g.state.casino.push.k = 7;
+  p.g.state.casino.n = { items: { 'dragon-scale': 2 } };
+  p.g.ns.Game.fixedRoll = skyRolls({ 9: [0.9, 0, 0, 0.4] });
+  p.g.run('setPushGoal("dragon-scale")');
+  let goal = p.g.run('pushForecast().goal');
+  assert.deepEqual([goal.key, goal.n, goal.at, !!goal.on], ['dragon-scale', 3, 300, false]);
+  live.air.push({ x: 150, y: 9, k: 'it', item: 'dragon-scale', r: 7.2 }, { x: 60, y: 10, k: 'it', item: 'gem', g: 'dragon.3', r: 7.2 });
+  assert.equal(p.g.run('pushSteer(pushTable()).o.item'), 'dragon-scale');
+  goal = p.g.run('pushForecast().goal');
+  assert.equal(goal.on, true);
+  p.g.run('setPushAuto(true)'); p.g.fire();
+  for (let i = 0; i < 400 && !p.board.events.length; i++) p.frame();
+  assert.equal(p.board.events.length, 2); assert.equal(p.g.timers.size, 1);
+  p.g.state.casino.n.items['dragon-scale'] = 3;
+  p.g.run('pushTick()');
+  assert.equal(p.g.run('pushAuto'), false); assert.equal(p.g.run('pushGoal'), null); assert.equal(p.g.timers.size, 0);
+  assert.equal(p.g.values.get('cc-pushAuto'), 'false'); assert.equal(p.g.values.get('cc-pushGoal'), 'null');
+  assert.deepEqual({ ...p.g.run('pushNote') }, { why: 'goal', auto: true, key: 'dragon-scale' });
+});
+// The pusher's panel as the panel draws it (help buttons stubbed)
+const lineOf = (s) => source.slice(source.indexOf(s), source.indexOf('\n', source.indexOf(s)));
+const pushPanelSource = `${lineOf('  const esc = ')}\n${lineOf('  const itemSrc = ')}\n`
+  + source.slice(source.indexOf('  const num = (n) => Math.round(n)'), source.indexOf('\n  };\n', source.indexOf('  const big = (n) => {')) + 5)
+  + source.slice(source.indexOf('  // The coin pusher: where the next medal lands'), source.indexOf('  function casinoHTML('));
+test('coin pusher: the panel shows where the next medal lands, the prizes on the table and to come, and what it paid back', () => {
+  const p = pusherGame();
+  p.g.run(`const helpBtn = () => '';\n${pushPanelSource}`);
+  p.g.state.casino = { n: { push: { coins: 1200, paid: 12000, won: 4100 } } };
+  p.open(); p.frame(30);
+  let html = p.g.run('pushHTML()');
+  assert.match(html, /下一枚<\/span><b>落在正中间（返还代币最多）</);
+  assert.match(html, /落点<\/span><b>校准中：落下一枚就精确</);
+  assert.match(html, /累计<\/span><b>投 1,200 枚 · 返还 4,100 代币（34%）/);
+  assert.doesNotMatch(html, /本次|刷新页面|台面上的奖品/);
+  p.g.state.casino.n.push = { coins: 1210, paid: 12100, won: 4140 };
+  p.tap(); p.frame(60); p.tap(); p.frame(60);
+  html = p.g.run('pushHTML()');
+  assert.match(html, /精确（已核对 2 枚）/);
+  assert.match(html, /本次<\/span><b>投 10 枚 · 返还 40 代币（40%）/);
+  // With the game's rolls: frontmost first, the prize past the fences above a paying bin sure, the one riding the
+  // plate pushed and, not settled yet, one to set as the goal; the next ones with the medals until each, a jackpot to
+  // set as the goal
+  p.g.ns.Game.fixedRoll = skyRolls({ 0: [0.9, 0, 0, 0.4] });
+  p.live.air.push({ x: 100, y: 9, k: 'it', item: 'gem', g: 'water.3', r: 7.2 });
+  html = p.g.run('pushHTML()');
+  assert.match(html, /下一枚<\/span><b>落在水宝石（传说）后面，推它进奖励口</);
+  assert.match(html, /<b>火宝石（少见）<\/b><small><span class="cc-pill cc-good">肯定能拿到<\/span><\/small><\/span><\/div>.*<b>水宝石（传说）<\/b><small><span class="cc-pill cc-gold">正在推它<\/span><\/small><\/span><button type="button" class="cc-radd" data-push-goal="gem-water:3">设为目标/s);
+  assert.match(html, /下一件还要投 98 枚/);
+  assert.match(html, /<b>dragon-scale<\/b><small>第 1 件 · 还要投 98 枚<\/small><\/span><button type="button" class="cc-radd" data-push-goal="dragon-scale">设为目标/);
+  assert.match(html, /<b>alakazite<\/b><small>还要投 [\d,]+ 枚<\/small>/);
+  p.g.run('setPushGoal("dragon-scale")');
+  assert.match(p.g.run('pushHTML()'), /目标<\/div>.*<b>dragon-scale<\/b><small>第 1 件 · 还要投 98 枚 · 拿到后停止自动投币<\/small><\/span><button type="button" class="cc-radd cc-in" data-push-goal="">取消目标/s);
+  p.g.run('pushRng.ok = false');
+  assert.match(p.g.run('pushHTML()'), /落点<\/span><b>不精确<\/b>.*刷新页面后再打开推币机，落点就能算准/s);
+  p.screen.dataset.tab = 'slots';
+  assert.match(p.g.run('pushHTML()'), /在游戏城打开推币机/);
 });
 
 // ---------- Eggs ----------
