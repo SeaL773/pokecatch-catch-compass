@@ -4191,7 +4191,10 @@ test('gym planner: the box trained to the cap evolves by level as the game would
   assert.match(row, /title="30 Lv\.12 → 40"><i data-sp="30"><\/i><i class="cc-lvb cc-lvup">\+28<\/i>/);
   assert.ok(!row.includes(g.run('T().btCatchHead')) && !row.includes(g.run('T().btCatchNone')), 'nothing to catch when it wins every run');
   assert.ok(row.includes(g.run('T().btNoWin')), 'at current levels no team wins');
-  assert.ok(!row.includes('当前练到'), 'the team in place being the best trained, it has no row of its own');
+  const trained = row.slice(row.indexOf('cc-bthd">练到 Lv.40<'));
+  assert.ok(row.indexOf('cc-bthd">现在的等级<') < row.indexOf('cc-bthd">练到 Lv.40<'), 'levels now, then trained to the cap, each under its heading');
+  assert.deepEqual(Array.from(trained.matchAll(/class="cc-btl">([^<]*)</g), (m) => m[1]), ['当前'], 'the team in place being the best trained, it has one row there');
+  assert.ok(trained.includes('已是最佳'));
 });
 test('gym planner: of trained teams winning every run, the stronger at the cap is taken, though it needs more levels than one caught higher; of two as strong, the one needing least training, with the levels it needs', async () => {
   // One a team, against the 155 every run asks. 60 at level 38 (152 now, 4 × 40 = 160 at the cap of 40), the team in
@@ -4215,21 +4218,23 @@ test('gym planner: the trained team, when not the best now, has its own Apply, w
   const r = await computeOf(g, 'gym:2');
   assert.deepEqual([Array.from(r.now.uids), Array.from(r.best.uids), Array.from(r.trained.uids), r.trained.wins], [['a'], ['a'], ['b'], 60]);
   assert.deepEqual([r.atCap.a.wins, r.atCap.a.n, Array.from(r.atCap.a.mons, (m) => `${m.id}:${m.level}`)], [0, 60, ['60:40']]);
+  // A row of a section: the rows after its heading, up to the next row or heading
   const labels = () => Array.from(gymRowOf(g, 'gym:2').matchAll(/class="cc-btk"><span class="cc-btl">([^<]*)</g), (m) => m[1]);
-  const line = (label) => { const row = gymRowOf(g, 'gym:2'); return row.slice(row.indexOf(`cc-btl">${label}<`)).split(/<span class="cc-btk">|<\/div>/)[0]; };
+  const lineIn = (row, head, label) => { const part = row.slice(row.indexOf(`cc-bthd">${head}<`)); return part.slice(part.indexOf(`cc-btl">${label}<`)).split(/<span class="cc-btk">|<span class="cc-bthd">|<\/div>/)[0]; };
+  const line = (head, label) => lineIn(gymRowOf(g, 'gym:2'), head, label);
   // No team wins now, so there is no best to put in: the team in place, then at the cap it and the trained team
-  assert.deepEqual(labels(), ['对手', '当前', '当前练到 Lv.40', '练到 Lv.40']);
-  assert.ok(line('当前练到 Lv.40').includes('>0%</b>') && line('当前练到 Lv.40').includes('title="60 Lv.38 → 40"><i data-sp="60"></i><i class="cc-lvb cc-lvup">+2</i>'), 'the team in place at the cap, with the levels to gain');
-  assert.ok(!line('当前练到 Lv.40').includes('</button>'), 'nothing to apply: it is in place');
-  assert.ok(line('练到 Lv.40').includes('>应用</button>'), 'Apply beside the trained team');
+  assert.deepEqual(labels(), ['对手', '当前', '当前', '最佳']);
+  assert.ok(line('练到 Lv.40', '当前').includes('>0%</b>') && line('练到 Lv.40', '当前').includes('title="60 Lv.38 → 40"><i data-sp="60"></i><i class="cc-lvb cc-lvup">+2</i>'), 'the team in place at the cap, with the levels to gain');
+  assert.ok(!line('练到 Lv.40', '当前').includes('</button>'), 'nothing to apply: it is in place');
+  assert.ok(line('练到 Lv.40', '最佳').includes('>应用</button>'), 'Apply beside the trained team');
   assert.equal(g.run('btApply("gym:2", "trained")'), true);
   assert.deepEqual(Array.from(g.state.team), ['b']);
   assert.ok(g.calls.some(([c]) => c === 'save'), 'saved');
   const now = g.run('btRes["gym:2"].now');
   assert.deepEqual([Array.from(now.uids), now.wins, now.n], [['b'], 0, 60]);
-  assert.ok(line('练到 Lv.40').includes('已应用') && !line('练到 Lv.40').includes('</button>'), 'marked applied');
-  assert.deepEqual(labels(), ['对手', '当前', '当前练到 Lv.40', '练到 Lv.40'], 'the card keeps its rows');
-  assert.ok(line('当前练到 Lv.40').includes('>100%</b>') && line('当前练到 Lv.40').includes('data-sp="31"'), 'the team now in place at the cap');
+  assert.ok(line('练到 Lv.40', '最佳').includes('已应用') && !line('练到 Lv.40', '最佳').includes('</button>'), 'marked applied');
+  assert.deepEqual(labels(), ['对手', '当前', '当前', '最佳'], 'the card keeps its rows');
+  assert.ok(line('练到 Lv.40', '当前').includes('>100%</b>') && line('练到 Lv.40', '当前').includes('data-sp="31"'), 'the team now in place at the cap');
   // With a best now to put in (50 at level 39, 156 now, 160 at the cap, against 155), its Apply makes it the team in
   // place, the row then showing it at the cap
   const b2 = gymGame({ mons: [{ uid: 'a', id: 60, level: 38 }, { uid: 'c', id: 50, level: 39 }, { uid: 'b', id: 31, level: 5 }], need: () => 155 });
@@ -4237,8 +4242,27 @@ test('gym planner: the trained team, when not the best now, has its own Apply, w
   const r2 = await computeOf(b2, 'gym:2');
   assert.deepEqual([Array.from(r2.best.uids), r2.best.wins, Array.from(r2.trained.uids), Object.keys(r2.atCap).sort()], [['c'], 60, ['b'], ['a', 'c']]);
   assert.equal(b2.run('btApply("gym:2")'), true);
-  const after = gymRowOf(b2, 'gym:2'), held = after.slice(after.indexOf('cc-btl">当前练到 Lv.40<')).split(/<span class="cc-btk">|<\/div>/)[0];
+  const held = lineIn(gymRowOf(b2, 'gym:2'), '练到 Lv.40', '当前');
   assert.ok(held.includes('title="50 Lv.39 → 40"') && held.includes('>100%</b>'), 'the best put in, at the cap');
+});
+test('gym planner: the team in place trained stands for the trained team when it wins more of the runs shown, though the search took another', async () => {
+  // One a team: 60 at level 38, the team in place (160 at the cap of 40), and 31 at level 5 (158 at the cap, its stats
+  // there the higher). Both win every run the search weighs (150 asked), so it takes 31, the stronger by its stats; of
+  // the runs shown, the odd ask 159, which only 60 reaches
+  const make = (need) => {
+    const g = gymGame({ mons: [{ uid: 'a', id: 60, level: 38 }, { uid: 'b', id: 31, level: 5 }], need, pow: { ...POW, 31: 3.95 } });
+    g.ns.CONFIG.TEAM_SIZE = 1; g.state.team = ['a'];
+    const statsOf = g.ns.Game.statsOf;
+    g.ns.Game.statsOf = (m) => (m?.id === 31 ? { ...statsOf(m), hp: 1000 } : statsOf(m));
+    return g;
+  };
+  assert.deepEqual(Array.from((await computeOf(make(() => 150), 'gym:2')).trained.uids), ['b'], 'the search takes 31 when the runs shown agree');
+  const g = make((seed) => (seed >= 1000 && seed % 2 ? 159 : 150));
+  const r = await computeOf(g, 'gym:2');
+  assert.deepEqual([Array.from(r.trained.uids), r.trained.wins, r.trained.n], [['a'], 60, 60]);
+  const row = gymRowOf(g, 'gym:2'), trained = row.slice(row.indexOf('cc-bthd">练到 Lv.40<'));
+  assert.deepEqual(Array.from(trained.matchAll(/class="cc-btl">([^<]*)</g), (m) => m[1]), ['当前'], 'one row: the team in place');
+  assert.ok(trained.includes('>100%</b>') && trained.includes('已是最佳') && !trained.includes('</button>'));
 });
 test('gym planner: a catch on the way that wins more runs is recommended with where and how often it is met, and a gift\'s options are compared', async () => {
   // Odd runs ask 150, even ones 250: the trained pair (160) wins only the odd. Species 50 (4 × 40) from Route 1 wins
