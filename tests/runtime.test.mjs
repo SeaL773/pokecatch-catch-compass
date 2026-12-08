@@ -4483,13 +4483,35 @@ test('gym planner: a chapter with no gym is a fight of its own, from its start t
   const lab = gymRowOf(tb, 'gym:3');
   assert.match(lab, /<b>Team Lab<\/b>[^]*<i data-sp="150"><\/i><i class="cc-lvb">61<\/i>[^]*<i data-sp="151"><\/i><i class="cc-lvb">62<\/i>/);
   assert.ok(!lab.includes('Lysandre'));
-  // Cid's and Dee's chapters a League's: at Dee's, the run starts at Cid's
+  // Cid's and Dee's chapters a League's: at Dee's, both are listed, each run starting at Cid's
   const lg = gymGame({ mons, need: () => 150, chapter: 3, unlocked: 3 });
   const ST = lg.ns.STORY;
   for (const ch of [2, 3]) ST.CHAPTERS[ch].league = true;
   ST.leagueOf = (ch) => (ST.CHAPTERS[ch]?.league ? [2, 3] : null);
-  assert.deepEqual(list(lg), [['gym:3', 2, 50]]);
+  assert.deepEqual(list(lg), [['gym:2', 2, 40], ['gym:3', 2, 50]]);
   assert.ok(gymRowOf(lg, 'gym:3').includes('<b>Badge D</b><small>从Badge C打起 · 本章</small>'), 'the chapter, where its run starts, and that you are at it');
+});
+test('gym planner: reached and not beaten, a League lists its fights all and nothing past it, wherever a defeat sent the team; beaten, the next fights again', () => {
+  const g = gymGame({ mons: [{ uid: 'a', id: 10, level: 12 }], chapter: 2, unlocked: 2, johto: true });
+  const ST = g.ns.STORY;
+  for (const ch of [1, 2, 3]) ST.CHAPTERS[ch].league = true;
+  ST.leagueOf = (ch) => (ST.CHAPTERS[ch]?.league ? [1, 2, 3] : null);
+  const list = () => Array.from(g.run('btFights().filter((f) => f.kind === "gym").map((f) => [f.key, f.from, f.here])'), (x) => Array.from(x));
+  const league = [['gym:1', 1, false], ['gym:2', 1, false], ['gym:3', 1, false]];
+  const at = (ch) => league.map(([k, from, h], i) => [k, from, h || i + 1 === ch]);
+  // At its second fight, and at its first after a defeat at its third
+  assert.deepEqual(list(), at(2));
+  Object.assign(g.adv, { chapter: 1, unlocked: 3 });
+  assert.deepEqual(list(), at(1));
+  // Replaying a chapter before it: that chapter first
+  g.adv.chapter = 0;
+  assert.deepEqual(list(), [['gym:0', 0, true], ...league]);
+  // The League beaten, though the game keeps the furthest chapter at its last (as at the end of the story), and past it
+  Object.assign(g.adv, { chapter: 3, unlocked: 3 });
+  g.ns.Game.regionDone = (reg) => reg === 'unova';
+  assert.deepEqual(list(), [['gym:3', 1, true], ['gym:4', 4, false]]);
+  Object.assign(g.adv, { chapter: 4, unlocked: 4 });
+  assert.deepEqual(list(), [['gym:4', 4, true]]);
 });
 // The chapters ahead on the Chapter tab, as drawn (sprites stubbed to their species)
 const previewSource = source.slice(source.indexOf('  function previewHTML('), source.indexOf('  // The hunt tab: the run'));
