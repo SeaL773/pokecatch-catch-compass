@@ -296,6 +296,20 @@ test('steps: a new step applies to the run in progress, and a saved pair of swit
   const both = game({ stored: { 'cc-auto': 'true', 'cc-stepAuto': 'true' } });
   assert.equal(both.run('autoMode()'), 'steps'); assert.equal(both.run('auto'), false);
 });
+test('steps: in a League the set step counts across its rooms, as the run strip shows them, and the run starts again at its first room', () => {
+  // Chapters 0 to 2 a League, each room the Center, the two trainers the game planned and the member: at the second
+  // room's Center the run is at League step 5, the replay point (step 3 plus 2 extra)
+  const g = stepGame({ 'cc-picks': '[]' }), ST = g.ns.STORY;
+  const room = { steps: [{ kind: 'heal', name: 'Center' }, { kind: 'route', name: 'Hall' }, { kind: 'gym', name: 'Room', leader: 'X' }], league: true };
+  ST.CHAPTERS.splice(0, 3, room, room, room);
+  ST.leagueOf = (ch) => (ST.CHAPTERS[ch]?.league ? [0, 1, 2] : null);
+  Object.assign(g.adv, { chapter: 1, leaguePlan: { 0: ['a', 'b'], 1: ['c', 'd'], 2: ['e', 'f'] }, node: 0,
+    nodes: [{ type: 'heal', name: 'Center' }, { type: 'trainer', name: 'Hall' }, { type: 'trainer', name: 'Hall' }, { type: 'gym', name: 'Room' }] });
+  g.run('tick()');
+  assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /第 5 步之后重玩/);
+  g.adv.node = 1; g.run('tick()'); g.fire();
+  assert.deepEqual(g.calls, [['restart', 0]]);
+});
 test('day-only route and its phenomena are unavailable at night, without dropping conditions or how often they come', () => {
   const g = game(); g.phase('night');
   const spot = id => `spotIndex('unova').get(${id}).find(s=>s.ch===2)`;

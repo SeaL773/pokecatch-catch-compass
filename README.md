@@ -95,7 +95,7 @@ Automatic actions wait until you acknowledge the current rules, even if you enab
 | **Off** | No automatic chapter replays or queue hunting. The Shiny switches are independent. |
 | **Targets** | Replays the chapter once the run is past your last target's step, until a target is caught. |
 | **Items** | Replays the chapter after its last item step. |
-| **Step N** | Replays the chapter after step N. |
+| **Step N** | Replays the chapter after step N. In a League, steps count across the whole League and it starts again at the first room. |
 | **Queue** | Goes to the best chapter for the first Pokémon in your queue it can catch, replays until it is caught, then takes the next. A Mega Stone is farmed where it drops now, moving on when the time or weather changes. |
 
 On the **Shiny** tab, **Steer to shinies** moves you so the next wild shiny lands on a target or the Pokémon you picked for it, **Pick for me** picks one when you have not, and **Eat a Starf Berry when it's time** eats a shiny berry in time for the battles only it makes shiny.

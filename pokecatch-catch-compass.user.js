@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.3
+// @version      6.7.4
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.3';
+  const VERSION = '6.7.4';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -231,7 +231,7 @@
       howGift: (p) => `剧情赠送 · ${p}`, howEgg: (p) => `剧情赠蛋 · ${p}`, howFossil: (i, p) => `复活${i} · ${p}`,
       howDrop: (p, c) => `路线拾获的蛋 · ${p}${c ? ` · ${c}` : ''}`, howAfter: (b) => `获得${b}后`, howEggs: (n) => `培育屋孵化 ${n} 个蛋`,
       howTrade: (p, n) => `交换 · ${p} · 以${n}交换`, howCasino: (c, n) => `${c} · ${n} 代币`,
-      howLays: (n) => `培育屋：${n}产的蛋`, howFamily: (n) => `培育屋：${n}一族产的蛋`, howHatch: (n, w) => `培育屋孵化${n}的蛋 · 孵化时${w}`,
+      howLays: (n) => `培育屋：${n}产的蛋`, howFamily: (n) => `培育屋：${n}一族产的蛋`, howHatch: (n, w) => `培育屋孵化${n}的蛋 · 点孵化时培育屋公园${w}`,
       howHoney: '甜甜蜜树 · 每日更换地点', howDaily: '每日在不同地点出现', howPlate: (p) => `在阿尔宙斯详情页交予${p}`,
       howBoss: '世界 Boss · 每周五', howUnique: '特殊个体，仅限活动或赠送', howLater: (p) => `${p} · 章节未解锁`,
       howOnce: '仅一次', howChoice: (n) => `${n} 选 1，仅一次`, howRandom: (n) => `随机 ${n} 种之一，仅一次`, howDone: '已领取或使用，无法再次获得',
@@ -376,7 +376,7 @@
         route: '每格是一步：金框是目标，绿线是重玩点，星星是野生异色那一场，白框是当前这一步。点格子看这一步有什么。在联盟里，四天王和冠军的房间连成一条显示。',
         mons: '点一下设为目标，再点取消。绿点：还没抓到；变淡：已经有了。底部模式选「目标」，走过最后一个目标就重玩本章。',
         drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；道具也算买到的，超级石也算在内。',
-        auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩。\n队列：按追捕页的队列换章节去抓。\n重玩前多走几步，在右上角设置里调。',
+        auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的队列换章节去抓。\n重玩前多走几步，在右上角设置里调。',
         queue: '从上往下抓，拖左边的把手调整顺序。只去已解锁、现在就抓得到的地方。图鉴「超级石」里野生掉落的石头也能加入，会去现在掉得出的地方刷。底部模式选「队列」开始。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
         dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。赠送、化石、交换等只列出来。点一行看全部获取途径。',
@@ -468,7 +468,7 @@
       howGift: (p) => `Story gift · ${p}`, howEgg: (p) => `Story egg · ${p}`, howFossil: (i, p) => `Revive the ${i} · ${p}`,
       howDrop: (p, c) => `Egg found on a route · ${p}${c ? ` · ${c}` : ''}`, howAfter: (b) => `after ${b}`, howEggs: (n) => `hatch ${n} eggs at the daycare`,
       howTrade: (p, n) => `Trade · ${p} · for your ${n}`, howCasino: (c, n) => `${c} · ${n} coins`,
-      howLays: (n) => `Daycare: an egg laid by ${n}`, howFamily: (n) => `Daycare: an egg from the ${n} family`, howHatch: (n, w) => `Hatch a ${n} egg at the daycare · in ${w}`,
+      howLays: (n) => `Daycare: an egg laid by ${n}`, howFamily: (n) => `Daycare: an egg from the ${n} family`, howHatch: (n, w) => `Hatch a ${n} egg at the daycare · ${w} at the Day-Care Park when you tap to hatch`,
       howHoney: 'Honey trees · a different place each day', howDaily: 'Appears in a different place each day', howPlate: (p) => `Give an Arceus the ${p} from its page`,
       howBoss: 'World boss · every Friday', howUnique: 'Unique Pokémon from events or gifts only', howLater: (p) => `${p} · chapter not unlocked yet`,
       howOnce: 'Once only', howChoice: (n) => `Choose one of ${n}, once only`, howRandom: (n) => `One of ${n} at random, once only`, howDone: 'Already claimed or used; no repeat from this source',
@@ -613,7 +613,7 @@
         route: 'Each cell is a step: gold holds a target, the green line is where the run replays, the star is the wild shiny battle, and the white frame is where you are. Tap a cell to see what it holds. In a League, all of its rooms show as one route.',
         mons: 'Click to target a Pokémon, again to drop it. Green dot: not caught yet; faded: you have it. With Auto on Targets, the chapter replays after the last target.',
         drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; items include bought ones and Mega Stones.',
-        auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N.\nQueue: hunt the Hunt tab’s queue across chapters.\nExtra steps before a replay: Settings, top right.',
+        auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s queue across chapters.\nExtra steps before a replay: Settings, top right.',
         queue: 'Caught top to bottom; drag a row by its handle to reorder. It only goes where the Pokémon can be caught now. A Mega Stone wild Pokémon drop can be queued from the Pokédex’s Mega Stones too: it is farmed where it drops now. Set Auto to Queue to start.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
         dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. Gifts, fossils and trades are listed only. Click a row for every source.',
@@ -1461,7 +1461,7 @@
   }
   // In a League, the steps of its other members' rooms, before and after the one you are in, as the game's own
   // timeline shows them: each room's Pokémon Center, the trainers the game has planned there (leaguePlan) and the member,
-  // with the member's chapter (ch)
+  // with the member's chapter (ch); and its first room's chapter, where a defeat sends the team
   function leagueRooms(adv) {
     let chs = null;
     try { chs = NS.STORY.leagueOf(adv.chapter); } catch {}
@@ -1471,7 +1471,7 @@
       const steps = NS.STORY.CHAPTERS[ch]?.steps || [], heal = steps.find((s) => s.kind === 'heal'), route = steps.find((s) => s.kind === 'route'), gym = steps.find((s) => s.kind === 'gym');
       return [...(heal ? [{ type: 'heal', name: heal.name }] : []), ...(plan[ch] || []).map((sprite) => ({ type: 'trainer', name: route?.name, sprite })), ...(gym ? [{ type: 'gym', name: gym.name, gym, ch }] : [])];
     };
-    return { before: chs.filter((c) => c < adv.chapter).flatMap(room), after: chs.filter((c) => c > adv.chapter).flatMap(room) };
+    return { first: chs[0], before: chs.filter((c) => c < adv.chapter).flatMap(room), after: chs.filter((c) => c > adv.chapter).flatMap(room) };
   }
   // A run with no target at all replays right away; otherwise after the last target plus the extra steps
   const replayAt = (r) => (r.last < 0 ? -1 : r.last + r.extra);
@@ -2449,15 +2449,17 @@
       return true;
     });
   }
-  // Step replay: once the run passes the set step plus the extra steps, restart the chapter, targets or not
+  // Step replay: once the run passes the set step plus the extra steps, restart the chapter, targets or not. In a League
+  // the steps count across its rooms, as the run strip shows them, and the run starts again at its first room, where a
+  // defeat would send the team
   const stepReplayAt = (nodes) => stepAt - 1 + extraFor(nodes);
   function stepTick() {
     const adv = ADV();
     if (special(adv)) { cancelQueued(); status = T().special; return; }
     if (adv.paused) { cancelQueued(); status = T().gamePaused; return; }
-    const nodes = Array.isArray(adv.nodes) ? adv.nodes : [], ch = adv.chapter, after = stepReplayAt(nodes);
-    if (Math.max(0, adv.node | 0) <= after) { status = T().willReplay(after + 1); return; }
-    schedule('restart', ch, () => { const a = ADV(); return a.nodes === nodes && a.chapter === ch && Math.max(0, a.node | 0) > stepReplayAt(nodes); });
+    const nodes = Array.isArray(adv.nodes) ? adv.nodes : [], ch = adv.chapter, after = stepReplayAt(nodes), lg = leagueRooms(adv), off = lg ? lg.before.length : 0;
+    if (off + Math.max(0, adv.node | 0) <= after) { status = T().willReplay(after + 1); return; }
+    schedule('restart', lg ? lg.first : ch, () => { const a = ADV(); return a.nodes === nodes && a.chapter === ch && off + Math.max(0, a.node | 0) > stepReplayAt(nodes); });
   }
 
   function queueTick() {
@@ -7505,8 +7507,10 @@
   // the chapter tab its own. The run strip draws against these targets.
   function huntFocus() {
     const mode = autoMode();
-    // Item replay marks item steps; the Pokémon grid keeps showing the chapter targets
+    // Item replay marks item steps; the Pokémon grid keeps showing the chapter targets. Step replay goes by its step,
+    // the chapter targets still marked
     if (mode === 'items') return { kind: 'items', targets: picks, active: true };
+    if (mode === 'steps') return { kind: 'steps', targets: picks, active: true };
     if (mode === 'queue' || (!mode && tab === 'queue')) {
       const plan = queuePlan();
       return { kind: 'queue', targets: queueTargetsIn(plan, ADV().chapter), active: mode === 'queue', lead: mode === 'queue' ? plan.pick?.id ?? null : null };
@@ -7565,24 +7569,26 @@
     let indoor = false;
     try { indoor = !!NS.DAYTIME.indoorNode(r.nodes[r.cur]); } catch {}
     if (wKey) { const w = weatherInfo(wKey); conds += condIcon(w.key, w.name, w.icon); } else if (indoor) conds += condIcon('indoor', t.indoor, '');
-    const end = items ? (active && items.last >= 0 ? replayAt(items) : -2) : active && targetNow ? replayAt(r) : -2;
     const sh = shinyStep(adv), lg = leagueRooms(adv), off = lg ? lg.before.length : 0;
+    // The replay point, counted as the strip counts its steps: across a League, as a set step is too
+    const after = items ? (active && items.last >= 0 ? replayAt(items) : null) : active && targetNow ? replayAt(r) : null;
+    const end = kind === 'steps' ? stepReplayAt(r.nodes) : after == null ? -2 : off + after;
     const cells = r.nodes.map((n, i) => {
       const catchable = CATCH_TYPES.has(n.type) && r.pools[i].some((e) => e.on);
       const hit = items ? n.type === 'item' : r.hits[i].length > 0;
       // A phenomenon shows from the start of the run: wild (bright icon) or an item (faded icon)
       const ph = typeof n.phenom === 'string' && n.phenom ? n.phenom : null;
-      const cls = `cc-n${catchable ? ' cc-catch' : ''}${hit ? ' cc-hit' : ''}${i < r.cur ? ' cc-past' : ''}${i === r.cur ? ' cc-cur' : ''}${i === end ? ' cc-end' : ''}`;
+      const cls = `cc-n${catchable ? ' cc-catch' : ''}${hit ? ' cc-hit' : ''}${i < r.cur ? ' cc-past' : ''}${i === r.cur ? ' cc-cur' : ''}${off + i === end ? ' cc-end' : ''}`;
       // A free roamer is the node's only encounter, so its label already names any hit
       const roam = n.roamer && roamFree(n.roamer) ? ` · ${t.roamHere} · ${rawName(n.roamer)}` : '';
       const shiny = sh?.i === i ? ` · ${t.shShiny} #${sh.n}` : '';
-      const tip = `${off + i + 1} · ${lg && n.type === 'gym' ? chapterName(ch) : tr(n.name || '')} · ${t.types[n.type] || n.type}${ph ? ' · ' + (t.phKinds[ph] || ph) : ''}${roam}${hit && !roam && !items ? ' · ' + r.hits[i].map(targetName).join(', ') : ''}${shiny}${i === end ? ' · ' + t.replayAt : ''}`;
+      const tip = `${off + i + 1} · ${lg && n.type === 'gym' ? chapterName(ch) : tr(n.name || '')} · ${t.types[n.type] || n.type}${ph ? ' · ' + (t.phKinds[ph] || ph) : ''}${roam}${hit && !roam && !items ? ' · ' + r.hits[i].map(targetName).join(', ') : ''}${shiny}${off + i === end ? ' · ' + t.replayAt : ''}`;
       return `<span class="${cls}" title="${esc(tip)}">${stepIcon(n, ph)}${shiny ? spark() : ''}</span>`;
     });
     // In a League, the other members' rooms either side of this one, the steps counted across the League; a member's
     // step named after the member, as each room's is the same
     if (lg) {
-      const room = (n, at, cls) => `<span class="cc-n${cls}" title="${esc(`${at + 1} · ${n.ch != null ? chapterName(n.ch) : tr(n.name || '')} · ${t.types[n.type] || n.type}`)}">${stepIcon(n)}</span>`;
+      const room = (n, at, cls) => `<span class="cc-n${cls}${at === end ? ' cc-end' : ''}" title="${esc(`${at + 1} · ${n.ch != null ? chapterName(n.ch) : tr(n.name || '')} · ${t.types[n.type] || n.type}${at === end ? ' · ' + t.replayAt : ''}`)}">${stepIcon(n)}</span>`;
       cells.unshift(...lg.before.map((n, i) => room(n, i, ' cc-past')));
       cells.push(...lg.after.map((n, i) => room(n, off + r.nodes.length + i, '')));
     }
@@ -7592,10 +7598,11 @@
     const lead = focus.lead ?? solo;
     const leadAt = lead == null ? -1 : r.hits.reduce((a, h, i) => (h.includes(lead) ? i : a), -1);
     let sum;
-    if (items) {
+    if (kind === 'steps') sum = t.willReplay(end + 1);
+    else if (items) {
       const left = items.last - r.cur;
       sum = !itemRoutes(ch).length ? t.itemNoRoute : items.last < 0 ? t.itemNone : left < 0 ? t.itemDone
-        : `<b>${left === 0 ? t.itemHere : t.itemLast(off + items.last + 1, left)}</b>${end >= r.cur ? `<span class="cc-dim"> · ${t.replayAfter(off + Math.min(end, r.nodes.length - 1) + 1)}</span>` : ''}`;
+        : `<b>${left === 0 ? t.itemHere : t.itemLast(off + items.last + 1, left)}</b>${end >= off + r.cur ? `<span class="cc-dim"> · ${t.replayAfter(Math.min(end, off + r.nodes.length - 1) + 1)}</span>` : ''}`;
     } else if (!targets.size) sum = kind === 'queue' ? t.qNoneHere : tab === 'chapter' ? t.noPicks : t.noTargets;
     else if (!targetNow) sum = solo != null && isRoamer(solo) ? esc(roamAwayText(solo)) : t.noneChapter;
     else if (r.last < 0) sum = solo != null && isRoamer(solo) ? t.roamNotRun(nameOf(solo)) : onlyPhenom(species, targets) ? t.noPhenom : t.noneAhead;
@@ -7603,7 +7610,7 @@
     else {
       const named = leadAt >= r.cur, at = named ? leadAt : r.last, left = at - r.cur, name = named ? (queueGem(lead) ? esc(targetName(lead)) : nameOf(lead)) : null;
       sum = `<b>${left === 0 ? (name ? t.hereName(name) : t.lastHere) : name ? t.atName(name, off + at + 1, left) : t.last(off + at + 1, left)}</b>`;
-      if (end >= r.cur) sum += `<span class="cc-dim"> · ${t.replayAfter(off + Math.min(end, r.nodes.length - 1) + 1)}</span>`;
+      if (end >= off + r.cur) sum += `<span class="cc-dim"> · ${t.replayAfter(Math.min(end, off + r.nodes.length - 1) + 1)}</span>`;
     }
     // Rows of at most 15 steps, a multiple of 5 each, so a long chapter wraps and every row starts on a labelled step
     const len = cells.length, per = len <= 15 ? Math.max(1, len) : Math.ceil(len / Math.ceil(len / 15) / 5) * 5;
