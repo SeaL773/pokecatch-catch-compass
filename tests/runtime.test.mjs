@@ -4083,6 +4083,18 @@ test('battles: a swap winning the first runs by luck is not offered: the best sw
   assert.equal(res.best.wins, 45);
   assert.ok(res.best.uids.includes('reshiram'));
 });
+// A clock moving 20 s on at every look: a search's time cap is past as soon as it is looked at again
+const slowClock = () => { let t = Date.now(); return class extends Date { static now() { return (t += 20000); } }; };
+test('battles: swaps doing better at different places are tried together, so one round takes a team several swaps on', async () => {
+  // The game's matchup reckoning has it backwards here, so the search starts from the six weakest, and the clock lets one
+  // round of swaps start. 1, 2 or 3 in for any of them comes closer; only the three together win
+  const weak = Array.from({ length: 6 }, (_, i) => ({ uid: `w${i}`, id: 20 + i, power: 1 }));
+  const g = battleGame({ need: () => 80, mons: [...weak, ...[1, 2, 3].map((id) => ({ uid: `s${id}`, id, power: 30 }))], globals: { Date: slowClock() } });
+  g.ns.Adventure.counterParts = (m) => ({ value: -m.power, dot: 0, para: 0 });
+  const res = await battleOf(g);
+  assert.deepEqual([res.best.wins, res.best.n], [60, 60]);
+  assert.deepEqual(Array.from(res.best.uids).filter((u) => u.startsWith('s')).sort(), ['s1', 's2', 's3']);
+});
 test('battles: Pokémon out on an expedition count as the box\'s, under the game\'s rules; Apply waits until they are collected', async () => {
   // Every run asks 140 power. The Kyurem out on an expedition with five others gets there; the weaker one in the box does
   // not, and both Kyurems together, which the rules forbid, would
@@ -4205,9 +4217,9 @@ test('battles: while a game update waits, a fight played in the game\'s steps is
 // a gift of 60 or 61, a fixed encounter (81), a fossil revived (140), a town's trade (70 for 82), an item found and an
 // egg (172 or 173).
 const POW = { 11: 3, 31: 5, 32: 5, 50: 4, 60: 4 };
-function gymGame({ mons, need, chapter = 1, unlocked = 1, johto = false, pow = POW }) {
+function gymGame({ mons, need, chapter = 1, unlocked = 1, johto = false, pow = POW, globals = {} }) {
   const strength = (m) => (pow[m?.id] ?? 1) * (+m?.level || 1);
-  const g = battleGame({ need, mons, globals: { setInterval: () => 0, clearInterval: () => {} } });
+  const g = battleGame({ need, mons, globals: { setInterval: () => 0, clearInterval: () => {}, ...globals } });
   const G = g.ns.Game, A = g.ns.Adventure, ST = g.ns.STORY;
   const route = (name, species) => ({ kind: 'route', name, bg: 'prairie', wild: 2, trainers: 0, species });
   const gym = (leader, badge, team) => ({ kind: 'gym', name: `${leader} Gym`, bg: 'gym', leader, badge, team });
@@ -4334,6 +4346,17 @@ test('gym planner: of trained teams winning every run, the stronger at the cap i
   even.ns.CONFIG.TEAM_SIZE = 1; even.state.team = ['c'];
   assert.deepEqual(Array.from((await computeOf(even, 'gym:2')).trained.uids), ['a']);
   assert.match(gymRowOf(even, 'gym:2'), /title="60 Lv\.38 → 40"><i data-sp="60"><\/i><i class="cc-lvb cc-lvup">\+2<\/i>/);
+});
+test('gym planner: on a slow device the trained search goes on swapping while its best loses runs, so the first compute finds what another would', async () => {
+  // Three a team, against the 420 every run asks, the clock past the planner's time cap at every look. The game's
+  // matchup reckoning has it backwards, so the search starts from the team in place, 71, 72 and 73 (40 each at the cap
+  // of 40); only 50, 60 and 11 together win (160 + 160 + 120 at the cap), three swaps away
+  const mons = [[71, 40], [72, 40], [73, 40], [50, 20], [60, 20], [11, 20]].map(([id, level], i) => ({ uid: 'abcdef'[i], id, level }));
+  const g = gymGame({ mons, need: () => 420, globals: { Date: slowClock() } });
+  g.ns.CONFIG.TEAM_SIZE = 3; g.state.team = ['a', 'b', 'c'];
+  g.ns.Adventure.counterParts = (m) => ({ value: -(POW[m.id] ?? 1), dot: 0, para: 0 });
+  const r = await computeOf(g, 'gym:2');
+  assert.deepEqual([r.trained.wins, r.trained.n, Array.from(r.trained.uids).sort()], [60, 60, ['d', 'e', 'f']]);
 });
 test('gym planner: the trained team, when not the best now, has its own Apply, which puts it in to be trained; it is then the team in place, as it plays now; the team in place has its chance at the cap beside it', async () => {
   // One a team, against the 170 every run asks: 60 at level 38 (152 now, 160 at the cap of 40), the team in place,

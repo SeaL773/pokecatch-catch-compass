@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.0
+// @version      6.7.1
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.0';
+  const VERSION = '6.7.1';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -5154,26 +5154,30 @@
   }
   // Of some teams, the BT_KEEP doing best on the first runs played on more (from run 100 on, apart from those and from
   // the runs shown): the best there, as a search reckons it (measure plays a team on some runs, before tells whether
-  // one does better than another). A team doing well on a few runs by luck seldom keeps it up on more.
-  async function btTop(teams, measure, before, screen, confirm) {
+  // one does better than another). A team doing well on a few runs by luck seldom keeps it up on more. more, handed the
+  // teams as played on the first runs, gives teams to play there too.
+  async function btTop(teams, measure, before, screen, confirm, more = null) {
     const order = (a, b) => (before(a, b) ? -1 : before(b, a) ? 1 : 0), few = [];
     for (const team of teams) few.push({ team, ...(await measure(team, 0, screen)) });
+    if (more) for (const team of more([...few])) few.push({ team, ...(await measure(team, 0, screen)) });
     few.sort(order).splice(BT_KEEP);
     for (const [i, x] of few.entries()) few[i] = { team: x.team, ...(await measure(x.team, 100, confirm)) };
     return few.sort(order)[0] || null;
   }
   // The best team. The one in place (filled up with the strongest that fit when short of a full one), the game's
   // Optimiser pick, the strongest by matchup and the strongest in the box alone are played on a few runs, the best of
-  // them on more (btTop); then each place of the best takes each candidate (btCands), and the best of those takes over
-  // when it does better on those runs. Of two doing as well, the one with fewer Pokémon out on an expedition, so it can
-  // go in now. Last, the team in place and the best are played on 60 runs not used to pick, the chances shown; the best
-  // must win more of them to be shown, or, when neither wins any, come closer. The gym planner gives a box of its own
-  // (trained, box) to search with its own player (play, holding those and more), with no team in place weighed, and
-  // a cap of its own on the time the swaps may start in; with the training each Pokémon needs (cost, uid to amount),
-  // of two doing as well the one stronger by its stats in this fight wins (btStats: at the cap, so a raised Pokémon
-  // beats a fresh catch of a higher level but weaker kind, which falls behind past this gym), then the one needing less
-  // training; swaps go on while a team winning every run needs any, and its own starts and candidates (yours at their
-  // levels) are tried too.
+  // them on more (btTop); then each place of the best takes each candidate (btCands), the swaps doing better on the
+  // first runs at different places are made together too, and the best of those takes over when it does better on more
+  // runs. Of two doing as well, the one with fewer Pokémon out on an expedition, so it can go in now. Last, the team in
+  // place and the best are played on 60 runs not used to pick, the chances shown; the best must win more of them to be
+  // shown, or, when neither wins any, come closer. Rounds of swaps start within a cap on the time from the starts
+  // played, or with sure, while the best loses some runs, until none does better (BT_ROUNDS at most): so the best found
+  // does not hang on how fast the device is. The gym planner gives a box of its own (trained, box) to search with its
+  // own player (play, holding those and more), with no team in place weighed, and a cap of its own; with the training
+  // each Pokémon needs (cost, uid to amount), of two doing as well the one stronger by its stats in this fight wins
+  // (btStats: at the cap, so a raised Pokémon beats a fresh catch of a higher level but weaker kind, which falls behind
+  // past this gym), then the one needing less training; swaps go on while a team winning every run needs any, and its
+  // own starts and candidates (yours at their levels) are tried too.
   async function btSearch(f, job, use = {}) {
     const G = NS.Game, A = NS.Adventure, base = use.play ? null : JSON.parse(JSON.stringify(G.S)), box = use.box || null;
     const when = btWhen(f);
@@ -5205,18 +5209,32 @@
     // The runs this takes, about, for the progress shown: the starts, two rounds of swaps (one taking over, one finding
     // none better) and the final runs, each team's once; each round reckons again from its own swaps, as if one more
     // followed, and once none follows only the final runs are left
-    const nf = candy ? BT_CANDY_FINAL : BT_FINAL, round = (k) => k * screen + Math.min(BT_KEEP, k) * confirm, t0 = Date.now();
+    const nf = candy ? BT_CANDY_FINAL : BT_FINAL, round = (k) => k * screen + Math.min(BT_KEEP, k) * confirm;
     const finals = (team) => new Set([team ? team.join() : null, ...(now.length ? [now.join()] : []), ...(now.length && full.length > now.length ? [full.join()] : [])]).size * nf;
     job.total = job.runs + round(starts.length) + 2 * round(size * Math.max(1, cands.length - size)) + finals(null);
     let best = await btTop(starts, score, before, screen, confirm);
-    for (let r = 0; r < BT_ROUNDS && !(best.s === 1 && !outN(best.team) && !costOf(best.team)) && Date.now() - t0 < (use.cap ?? BT_CAP); r++) {
-      const next = [];
+    const t0 = Date.now();
+    for (let r = 0; r < BT_ROUNDS && !(best.s === 1 && !outN(best.team) && !costOf(best.team)) && ((use.sure && best.s < 1) || Date.now() - t0 < (use.cap ?? BT_CAP)); r++) {
+      const next = [], moves = [];
       for (let i = 0; i < best.team.length; i++) for (const u of cands) {
         const team = best.team.map((x, j) => (j === i ? u : x));
-        if (!best.team.includes(u) && btFits(f, team, box)) next.push(team);
+        if (!best.team.includes(u) && btFits(f, team, box)) { next.push(team); moves.push([i, u]); }
       }
+      // The swaps doing better than the best on the first runs made together, the best first, one a place: a team far
+      // from the best gets there in fewer rounds
+      const was = (await score(best.team, 0, screen)).s;
+      const more = (few) => {
+        const team = [...best.team], done = new Set(), out = [];
+        for (const k of [...few.keys()].filter((k) => few[k].s > was).sort((a, b) => few[b].s - few[a].s)) {
+          const [i, u] = moves[k], t = team.map((x, j) => (j === i ? u : x));
+          if (done.has(i) || team.includes(u) || !btFits(f, t, box)) continue;
+          team.splice(0, team.length, ...t); done.add(i);
+          if (done.size > 1) out.push([...team]);
+        }
+        return out;
+      };
       job.total = job.runs + round(next.length) * (r + 1 < BT_ROUNDS ? 2 : 1) + finals(null);
-      const won = await btTop(next, score, before, screen, confirm);
+      const won = await btTop(next, score, before, screen, confirm, more);
       if (!won || !before(won, best)) break;
       best = won;
     }
@@ -5385,7 +5403,7 @@
       .map((c) => { const x = { ...c, value: +btParts(c.mon, foes).value || 0, now: nowOf(c.how), chance: chanceOf(c) }; x.rate = rateOf(x); return x; })
       .sort((a, b) => b.now - a.now || b.value - a.value).slice(0, BT_PLAN_TRY);
     const all = [...box, ...opts.flatMap((g) => g.options.map((o) => o.mon)), ...cands.map((c) => c.mon)], player = btPlayer(f, job, base, new Map(all.map((m) => [m.uid, m])));
-    const top = await btSearch(f, job, { box, play: player, cap: BT_PLAN_CAP, cost, starts: [res.best.uids], cands: res.best.uids });
+    const top = await btSearch(f, job, { box, play: player, cap: BT_PLAN_CAP, sure: true, cost, starts: [res.best.uids], cands: res.best.uids });
     const out = { ...res, plan: true, cap: f.cap, at: Date.now() };
     if (!top.best) return out;
     // The team in place, and the best now when it wins some (Apply then offered for it), trained as well, by team: the
