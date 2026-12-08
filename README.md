@@ -16,7 +16,10 @@
 ![Violentmonkey](https://img.shields.io/badge/Violentmonkey-supported-45c4d9?style=flat-square)
 ![Automation](https://img.shields.io/badge/automation-opt--in-8b7be8?style=flat-square)
 [![Release](https://img.shields.io/github/v/release/SeaL773/pokecatch-tools?style=flat-square&color=4cc96a)](https://github.com/SeaL773/pokecatch-tools/releases)
+[![Stars](https://img.shields.io/github/stars/SeaL773/pokecatch-tools?style=flat-square&logo=github&color=f4c430)](https://github.com/SeaL773/pokecatch-tools/stargazers)
 [![License](https://img.shields.io/github/license/SeaL773/pokecatch-tools?style=flat-square&color=6b7594)](LICENSE)
+
+If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.com/SeaL773/pokecatch-tools). It helps other players find it.
 
 </div>
 
