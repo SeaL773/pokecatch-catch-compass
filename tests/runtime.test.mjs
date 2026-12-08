@@ -819,7 +819,7 @@ test('Mega Stones: every stone in its Pokémon\'s order, found ones ticked and t
   assert.match(g.run('stoneHTML()'), /<div class="cc-dexmore"><span>打倒野生的4或5或6[^<]*<\/span><span>剧情 · [^<]*2 选 1，仅一次 · 初始选择为4时 · 不符合当前初始选择<\/span><span>用charizardite-x让6超级进化（仅限 0 阶的6）<\/span><\/div>/);
   assert.deepEqual(g.touched, []); assert.equal(JSON.stringify(g.state), before);
 });
-test('Mega Stones: a way lists the stones it gives, that way under each name, the count with it, fifteen to a page', () => {
+test('Mega Stones: a way lists the stones it gives, that way under each name, fifteen to a page, the count staying the region\'s', () => {
   const g = dexTab(megaDexGame());
   const keys = () => JSON.parse(g.run('JSON.stringify(stoneList().map(s => s.key))'));
   g.run('stoneWay = "drop"'); assert.deepEqual(keys(), ['charizardite-x', 'blastoisinite']);
@@ -831,7 +831,7 @@ test('Mega Stones: a way lists the stones it gives, that way under each name, th
   const story = g.run('stoneHTML()');
   assert.deepEqual(keys(), ['venusaurite', 'charizardite-x', 'blastoisinite', 'tyranitarite']);
   assert.match(story, /data-stone="charizardite-x".*?<small>剧情 · [^<]*<\/small>/);
-  assert.match(story, /<span>已获得<b class="cc-count">0<small>\/4<\/small><\/b><\/span>/);
+  assert.match(story, /<span>已获得<b class="cc-count">2<small>\/11<\/small><\/b><\/span><span class="cc-meta">异色 1 · 共 4 块<\/span>/);
   assert.doesNotMatch(story, /data-stone-page/);
   // Twenty stones: fifteen, then five; a page past the end comes back to the last one
   g.run('NS.MEGA_GEMS.push(...Array.from({ length: 9 }, (_, i) => ({ key: "stone-" + i, mega: 80001 + i }))); stoneWay = "all"');
@@ -843,6 +843,33 @@ test('Mega Stones: a way lists the stones it gives, that way under each name, th
   const last = g.run('stoneHTML()');
   assert.equal(rows(last), 5); assert.equal(g.run('stonePage'), 1);
   assert.match(last, /data-stone-page="-1" aria-label.*第 2\/2 页.*data-stone-page="1" disabled/);
+  assert.deepEqual(g.touched, []);
+});
+test('Mega Stones: laid out as the Pokédex, a region takes its Pokémon\'s stones and sets the count; status and search narrow the list', () => {
+  const g = dexTab(megaDexGame());
+  const keys = () => JSON.parse(g.run('JSON.stringify(stoneList().map(s => s.key))'));
+  // Kanto, the chapter's region, holds Pokémon 1-151; open adds Johto; Hoenn is not open but can be looked at
+  g.run('stoneScope = "current"');
+  assert.deepEqual(keys(), ['venusaurite', 'charizardite-x', 'blastoisinite', 'alakazite', 'gengarite', 'kangaskhanite']);
+  assert.match(g.run('stoneHTML()'), /<span>已获得<b class="cc-count">1<small>\/6<\/small><\/b><\/span>(?!<span class="cc-meta">)/);
+  g.run('stoneScope = "open"'); assert.equal(keys().length, 9);
+  g.run('stoneScope = "hoenn"'); assert.deepEqual(keys(), ['lucarionite', 'audinite']);
+  // Found, not found, and the shiny stone apart
+  g.run('stoneScope = "national"; stoneFilter = "got"'); assert.deepEqual(keys(), ['gengarite', 'metagrossite']);
+  g.run('stoneFilter = "shiny"'); assert.deepEqual(keys(), ['lucarionite']);
+  g.run('stoneFilter = "noshiny"'); assert.equal(keys().length, 10);
+  g.run('stoneFilter = "missing"'); assert.equal(keys().length, 9);
+  assert.match(g.run('stoneHTML()'), /<span>已获得<b class="cc-count">2<small>\/11<\/small><\/b><\/span><span class="cc-meta">异色 1 · 共 9 块<\/span>/);
+  // A number finds its Pokémon's stones; text the key or the game's name of the stone, case and accents aside
+  g.run('stoneFilter = "all"; NS = { ...NS, ITEM_NAMES: { gengarite: "Ectoplasmite", alakazite: "Alakazamite" } }');
+  const find = (q) => { g.run(`stoneQuery = ${JSON.stringify(q)}`); return keys(); };
+  assert.deepEqual(find('#6'), ['charizardite-x']);
+  assert.deepEqual(find('94'), ['gengarite']);
+  assert.deepEqual(find('ECTOPLÀS'), ['gengarite']);
+  assert.deepEqual(find('kazam'), ['alakazite']);
+  assert.deepEqual(find('ite-x'), ['charizardite-x']);
+  assert.match(g.run('stoneHTML()'), /<span class="cc-meta">异色 1 · 共 1 块<\/span>/);
+  find('zzz'); assert.match(g.run('stoneHTML()'), /<div class="cc-empty">没有符合条件的超级石<\/div>/);
   assert.deepEqual(g.touched, []);
 });
 test('Mega Stones: a stone a wild Pokémon drops in an open region and not yet found is queued, once, under its Mega', () => {
@@ -905,12 +932,15 @@ test('queue Mega Stone: the wins left follow the game rolls from its count, and 
   assert.equal(g.run('dropLeft("charizardite-x")'), null); assert.equal(g.run('pendingQueue().length'), 0);
   assert.deepEqual(g.touched, []);
 });
-test('queue Mega Stone: none drops before the Kalos League, so none is queued, and one queued already waits', () => {
-  const g = stoneGame({ kalos: false });
+test('queue Mega Stone: queued before the Kalos League, it waits, and is farmed once the League is won', () => {
+  const g = dexTab(stoneGame({ kalos: false, queued: false }));
   g.phase('night');
-  assert.equal(g.run('enqueueStone("charizardite-x")'), false); assert.equal(g.run('dropSpots("charizardite-x", "kanto").length'), 0);
-  g.run('queue = [{ id: 70061, reg: "kanto", gem: "charizardite-x" }]');
-  assert.equal(g.run('queuePlan().pick'), null);
+  assert.match(g.run('stoneHTML()'), /data-stone-add="charizardite-x"><i data-ico="plus">/);
+  assert.equal(g.run('enqueueStone("charizardite-x")'), true);
+  assert.equal(g.run('dropSpots("charizardite-x", "kanto").length'), 0); assert.equal(g.run('queuePlan().pick'), null);
+  g.ns.Game.regionDone = (k) => k === 'kalos';
+  assert.equal(g.run('queuePlan().pick?.ch'), 1);
+  assert.deepEqual(g.touched, []);
 });
 test('Pokédex: Furfrou trims name each taste once in the panel language; Zygarde Cells count what is held now', () => {
   const g = dexGame();

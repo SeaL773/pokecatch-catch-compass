@@ -45,8 +45,8 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/stones-en.png" width="100%" alt="Mega Stones view filtered to wild drops: Found 2/16; Venusaurite found, Charizardite X queued, the others with a Queue button">
-<p><b>Mega Stones</b><br>All 42 stones, the ones you found and the shiny ones marked, with every way to get each: wild drops, item spots, story gifts, the Underground, the Battle Tower, the daycare, raids and the Coin Pusher. Filter them by way. A stone wild Pokémon drop can be queued: the queue farms it where it drops now and shows how many more wins it takes.</p>
+<img src="docs/stones-en.png" width="100%" alt="Mega Stones view: a search, then region, status and way filters, the way set to wild drops, 16 listed; Venusaurite found, Charizardite X queued, the others with a Queue button">
+<p><b>Mega Stones</b><br>All 42 stones, the ones you found and the shiny ones marked, with every way to get each: wild drops, item spots, story gifts, the Underground, the Battle Tower, the daycare, raids and the Coin Pusher. Search and filter them by region, status and way, as the Pokémon. A stone wild Pokémon drop can be queued: the queue farms it where it drops now and shows how many more wins it takes; queued before the Kalos League, it is farmed once the League is won.</p>
 </td>
 <td valign="top">
 <img src="docs/shiny-en.png" width="100%" alt="Shiny tab: what shiny battle 2603 can catch, with the next shiny battles to choose from and a Pick button on Oddish, Geodude, Magikarp and Poliwag">

@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.6.0
+// @version      6.7.0
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.6.0';
+  const VERSION = '6.7.0';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -198,7 +198,8 @@
       dexAll: '全部状态', dexMissing: '缺失', dexHeld: '已拥有', dexLost: '曾有现缺', dexNever: '从未收录', dexApart: '在另一台电脑',
       dexType: '属性', dexAllTypes: '全部属性', dexForms: '形态', dexFormsTip: '包含其他形态', dexSearch: '搜索名称或编号',
       dexReg: '已收录', dexHeldN: (n) => `已拥有 ${n}`, dexListed: (n) => `共 ${n} 种`, dexMons: '宝可梦', dexStones: '超级石',
-      stoneGot: '已获得', stoneShiny: '已获得异色石', stoneShinyN: (n) => `异色 ${n}`, stoneNoWay: '暂无已知途径', stoneWay: '获得途径', stoneNone: '没有这种途径的超级石',
+      stoneGot: '已获得', stoneShiny: '已获得异色石', stoneShinyN: (n) => `异色 ${n}`, stoneNoWay: '暂无已知途径', stoneWay: '获得途径', stoneNone: '没有符合条件的超级石',
+      stoneMissing: '未获得', stoneNoShiny: '未获得异色石', stoneListed: (n) => `共 ${n} 块`,
       stoneWays: { all: '全部途径', drop: '野生掉落', spot: '物品点', raid: '超级团体战', story: '剧情', under: '地下大洞穴', tower: '对战塔', nurse: '培育屋', push: '推币机' },
       dexVia: (n, how, own) => `由${n}进化（${how}）${own ? ` · 已有${own}` : ''}`,
       dexNone: '没有符合条件的宝可梦', dexNoRoute: '暂无捕捉来源，特殊途径见游戏图鉴',
@@ -379,7 +380,7 @@
         queue: '从上往下抓，拖左边的把手调整顺序。只去已解锁、现在就抓得到的地方。图鉴「超级石」里野生掉落的石头也能加入，会去现在掉得出的地方刷。底部模式选「队列」开始。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
         dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。赠送、化石、交换等只列出来。点一行看全部获取途径。',
-        stones: '游戏里的每块超级石，上面可以按获得途径筛选。拿到过的名字旁有球标记，拿到过异色石的有星标记；下面一行是怎么拿到，点一行看全部途径。野生掉落的可以加入队列。',
+        stones: '游戏里的每块超级石，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的名字旁有球标记，拿到过异色石的有星标记；下面一行是怎么拿到，点一行看全部途径。\n野生掉落的可以加入队列；卡洛斯联盟前加入的，等打完联盟才开始刷。',
         shNext: '每场野生战斗都有编号，编号决定这一场是不是异色、球能不能抓住。战斗打到一半重开或换章，编号不算用掉。',
         shList: '亮星：异色。暗星：要标题旁那种果子生效才是异色。右边是这一场选定的宝可梦。',
         shTargets: '下一只异色快到时，排在前面的目标优先。下面还可以给某一场单独选一只。',
@@ -434,7 +435,8 @@
       dexAll: 'All statuses', dexMissing: 'Missing', dexHeld: 'Owned', dexLost: 'No longer owned', dexNever: 'Never registered', dexApart: 'In your other PC',
       dexType: 'Type', dexAllTypes: 'All types', dexForms: 'Forms', dexFormsTip: 'List other forms too', dexSearch: 'Search a name or number',
       dexReg: 'Registered', dexHeldN: (n) => `${n} owned`, dexListed: (n) => `${n} listed`, dexMons: 'Pokémon', dexStones: 'Mega Stones',
-      stoneGot: 'Found', stoneShiny: 'Shiny stone found', stoneShinyN: (n) => `${n} shiny`, stoneNoWay: 'No known way yet', stoneWay: 'Way to get it', stoneNone: 'No Mega Stone comes this way',
+      stoneGot: 'Found', stoneShiny: 'Shiny stone found', stoneShinyN: (n) => `${n} shiny`, stoneNoWay: 'No known way yet', stoneWay: 'Way to get it', stoneNone: 'No Mega Stone matches',
+      stoneMissing: 'Not found', stoneNoShiny: 'Shiny stone not found', stoneListed: (n) => `${n} listed`,
       stoneWays: { all: 'All ways', drop: 'Wild drops', spot: 'Item spots', raid: 'Mega Raids', story: 'Story', under: 'Underground', tower: 'Battle Tower', nurse: 'Daycare', push: 'Coin Pusher' },
       dexVia: (n, how, own) => `Evolves from ${n} (${how})${own ? ` · own ${own}` : ''}`,
       dexNone: 'Nothing in this scope matches', dexNoRoute: 'No regular source in opened chapters; check the game Pokédex for special methods',
@@ -615,7 +617,7 @@
         queue: 'Caught top to bottom; drag a row by its handle to reorder. It only goes where the Pokémon can be caught now. A Mega Stone wild Pokémon drop can be queued from the Pokédex’s Mega Stones too: it is farmed where it drops now. Set Auto to Queue to start.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
         dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. Gifts, fossils and trades are listed only. Click a row for every source.',
-        stones: 'Every Mega Stone in the game, filtered by way above. A ball by the name once you found it, a sparkle once you found the shiny one; the line below says how to get it, and a click on a row shows every way. A stone wild Pokémon drop can be queued.',
+        stones: 'Every Mega Stone in the game, with a search and filters for region, status and way; the region is its Pokémon’s. A ball by the name once you found it, a sparkle once you found the shiny one; the line below says how to get it, and a click on a row shows every way.\nA stone wild Pokémon drop can be queued; queued before the Kalos League, it is farmed once the League is won.',
         shNext: 'Every wild battle gets a number, and the number decides whether it is shiny and whether the ball holds. Leaving mid-battle doesn’t use the number up.',
         shList: 'Bright star: shiny. Dim star: shiny only with the berry named in the header working. On the right: the Pokémon picked for that battle.',
         shTargets: 'When a shiny is near, earlier targets go first. Below, you can also pick one for a single battle.',
@@ -676,8 +678,10 @@
   let dropsOpen = store.get('dropsOpen', true) !== false;
   // The Pokédex view lives only in this page: the national Pokédex, every status
   let dexScope = 'national', dexFilter = 'all', dexQuery = '', dexType = 'all', dexForms = false, dexPage = 0, dexOpen = null;
-  // Its Pokémon or its Mega Stones, the stone row opened, and the stones' way shown and page, also only in this page
-  let dexView = oneOf(store.get('dexView', 'mons'), ['mons', 'stones'], 'mons'), stoneOpen = null, stoneWay = 'all', stonePage = 0;
+  // Its Pokémon or its Mega Stones; the stones keep their own scope, status, way, search, page and row opened, also only
+  // in this page
+  let dexView = oneOf(store.get('dexView', 'mons'), ['mons', 'stones'], 'mons');
+  let stoneScope = 'national', stoneFilter = 'all', stoneWay = 'all', stoneQuery = '', stonePage = 0, stoneOpen = null;
   // Species whose wild shiny the landing steers to, and its switch
   let shinyPicks = new Set(idList(store.get('shinyPicks', [])));
   let shinyAuto = store.get('shinyAuto', false) === true;
@@ -1578,11 +1582,12 @@
     try { base = NS.FORMS?.baseOf?.(id) ?? id; } catch {}
     return base === id && Number.isInteger(mon.num) && mon.num !== id ? mon.num : base;
   }
-  function dexRegions() {
+  // The regions a scope takes in: the Pokédex's, or the Mega Stones' own
+  function dexRegions(scope = dexScope) {
     const all = (NS.STORY.REGIONS || []).filter((r) => Array.isArray(r.dex));
-    if (dexScope === 'national') return all;
-    if (dexScope === 'open') return all.filter((r) => regionOpen(r.key));
-    const key = dexScope === 'current' ? curRegion() : dexScope;
+    if (scope === 'national') return all;
+    if (scope === 'open') return all.filter((r) => regionOpen(r.key));
+    const key = scope === 'current' ? curRegion() : scope;
     return all.filter((r) => r.key === key);
   }
   function dexSpecies() {
@@ -2013,15 +2018,17 @@
   // game reads them holding its own, and its family among the node's Pokémon
   const nodeHas = (node, key) => { try { return previewConditions(node).has(key); } catch { return false; } };
   const dropHere = (d, node, reg, pool) => node?.type === 'wild' && dropAt(d, node.name, reg) && (!d.when || nodeHas(node, d.when)) && pool.some((e) => e.on && d.fam.includes(e.id));
-  // Where a stone drops in one region, a spot for each chapter reached with route steps at the drop's places whose wild
-  // Pokémon hold its family (their names: at). On while the family is met there now under the drop's condition: the
-  // family's battles a run meets there (exp) and the battles played by the last such step (upto). Off, for the forecast,
-  // each step's needs and the condition (need: all of them) and the family's own conditions (any: one of them), and
-  // the conditions not met now (when). Worked out again when the minute, the day phase or the chapter changes.
+  // Where a stone would drop in one region, a spot for each chapter reached with route steps at the drop's places whose
+  // wild Pokémon hold its family (their names: at). On while the family is met there now under the drop's condition:
+  // the family's battles a run meets there (exp) and the battles played by the last such step (upto). Off, for the
+  // forecast, each step's needs and the condition (need: all of them) and the family's own conditions (any: one of
+  // them), and the conditions not met now (when). Worked out again when the minute, the day phase or the chapter
+  // changes. The queue farms them (dropSpots) only once stones drop at all.
   let dropCache = { stamp: '', map: new Map() };
-  function dropSpots(gem, reg) {
+  const dropSpots = (gem, reg) => (dropsOn() ? dropPlaces(gem, reg) : []);
+  function dropPlaces(gem, reg) {
     const d = dropOf(gem), adv = ADV();
-    if (!d || !dropsOn()) return [];
+    if (!d) return [];
     let phase = '';
     try { phase = NS.DAYTIME.phase().key; } catch {}
     const stamp = [adv.unlocked | 0, adv.chapter, phase, Math.floor(Date.now() / 60000)].join('|'), key = gem + '|' + reg;
@@ -2080,13 +2087,14 @@
     return out;
   }
   // Where a stone is farmed: of the open regions whose runs meet its family where it drops, the current one, else the
-  // one that meets it most per battle; null while none does, as for a species with no source in an open region
+  // one that meets it most per battle; null while none does, as for a species with no source in an open region. Before
+  // the Kalos League the stone can be queued already, and waits for it.
   function stoneReg(gem) {
     const here = curRegion();
     let best = null;
     for (const { key } of NS.STORY.REGIONS || []) {
       if (!key || !regionOpen(key)) continue;
-      const spots = dropSpots(gem, key);
+      const spots = dropPlaces(gem, key);
       if (!spots.length) continue;
       const rate = key === here ? Infinity : Math.max(...spots.map(shownRate));
       if (!best || rate > best.rate) best = { key, rate };
@@ -6861,7 +6869,7 @@
 <nav class="cc-tabs">${TABS.map(([k, label, src]) => `<button type="button" data-tab="${k}"><span class="cc-tabi">${pxi(src, 32)}</span><span data-t="${label}"></span></button>`).join('')}</nav>
 <div class="cc-risk" data-risk hidden><b data-t="riskTitle"></b><p data-t="riskText"></p><button type="button" class="cc-link" data-riskok data-t="riskOk"></button></div>
 <div class="cc-qtop" hidden><input class="cc-search" type="search" autocomplete="off"><div class="cc-sugs" hidden></div></div>
-<div class="cc-dextop" data-for="dex"><div class="cc-seg cc-wide cc-views"><button type="button" data-dexview="mons" data-t="dexMons"></button><button type="button" data-dexview="stones" data-t="dexStones"></button></div><div class="cc-dexbar"><input class="cc-search" type="search" autocomplete="off" data-dex-q><label class="cc-dexforms"><input type="checkbox" data-dex-forms>${ico('check')}<span data-t="dexForms"></span></label></div><div class="cc-dexbar"><select data-dex-scope></select><select data-dex-filter></select><select data-dex-type></select></div><div class="cc-dexbar" data-stonebar><select data-stone-way></select></div></div>
+<div class="cc-dextop" data-for="dex"><div class="cc-seg cc-wide cc-views"><button type="button" data-dexview="mons" data-t="dexMons"></button><button type="button" data-dexview="stones" data-t="dexStones"></button></div><div class="cc-dexbar"><input class="cc-search" type="search" autocomplete="off" data-dex-q><label class="cc-dexforms"><input type="checkbox" data-dex-forms>${ico('check')}<span data-t="dexForms"></span></label></div><div class="cc-dexbar"><select data-dex-scope></select><select data-dex-filter></select><select data-dex-type></select></div><div class="cc-dexbar" data-stonebar><input class="cc-search" type="search" autocomplete="off" data-stone-q></div><div class="cc-dexbar" data-stonebar><select data-stone-scope></select><select data-stone-filter></select><select data-stone-way></select></div></div>
 <div class="cc-body"></div>
 <div class="cc-foot">
   <div class="cc-modebar"><b data-t="autoLabel"></b><div class="cc-seg cc-mode" role="group">${MODES.map((m) => (m === 'steps'
@@ -7014,9 +7022,11 @@
     dexInput('[data-dex-type]', 'change', (el) => { dexType = el.value; });
     dexInput('[data-dex-forms]', 'change', (el) => { dexForms = el.checked; });
     dexInput('[data-dex-q]', 'input', (el) => { dexQuery = el.value; });
-    panel.querySelector('[data-stone-way]').addEventListener('change', (e) => {
-      stoneWay = oneOf(e.target.value, ['all', ...STONE_CATS.map(([k]) => k)], 'all'); stonePage = 0; stoneOpen = null; body.scrollTop = 0; render(true);
-    });
+    const stoneInput = (sel, type, set) => panel.querySelector(sel).addEventListener(type, (e) => { set(e.target); stonePage = 0; stoneOpen = null; body.scrollTop = 0; render(true); });
+    stoneInput('[data-stone-scope]', 'change', (el) => { stoneScope = el.value; });
+    stoneInput('[data-stone-filter]', 'change', (el) => { stoneFilter = el.value; });
+    stoneInput('[data-stone-way]', 'change', (el) => { stoneWay = el.value; });
+    stoneInput('[data-stone-q]', 'input', (el) => { stoneQuery = el.value; });
     panel.querySelectorAll('[data-dexview]').forEach((b) => b.addEventListener('click', () => {
       dexView = oneOf(b.dataset.dexview, ['mons', 'stones'], 'mons'); store.set('dexView', dexView); stoneOpen = null; body.scrollTop = 0; render(true);
     }));
@@ -7616,7 +7626,7 @@
       const wins = n != null ? ` · ${t.qDropLeft(num(n))}` : '', winsTip = n != null ? ` · ${t.qDropTip(num(n), d.fam.map((f) => rawName(f)).join(lang === 'zh' ? '或' : ' or '))}` : '';
       let line, cls = '', tip = regionName(e.reg);
       if (!regionOpen(e.reg)) { line = `<small>${esc(regionName(e.reg))}</small>`; tip = t.qRegionLocked(regionName(e.reg)); }
-      else if (gem && !dropsOn()) { line = `<small>${esc(t.qDropLocked)}</small>`; tip = t.qDropLocked; }
+      else if (gem && !dropsOn()) { line = `<small>${esc(t.qDropLocked)}</small>`; tip = t.qDropLocked + winsTip; }
       else if (!gem && zoneFor(id)) {
         // A legend zone: where it is and what the game says it waits for
         const z = zoneInfo(id), where = zoneName(z.zone);
@@ -7676,12 +7686,14 @@
   }
 
   function dexControls() {
-    const t = T(), regions = (NS?.STORY?.REGIONS || []).filter((r) => Array.isArray(r.dex));
-    if (!['national', 'current', 'open', ...regions.map((r) => r.key)].includes(dexScope)) dexScope = 'national';
+    const t = T(), regions = (NS?.STORY?.REGIONS || []).filter((r) => Array.isArray(r.dex)), scopes = ['national', 'current', 'open', ...regions.map((r) => r.key)];
+    if (!scopes.includes(dexScope)) dexScope = 'national';
+    if (!scopes.includes(stoneScope)) stoneScope = 'national';
     const types = Object.keys(NS?.TYPES || t.typeNames);
     if (dexType !== 'all' && !types.includes(dexType)) dexType = 'all';
-    setOptions(panel.querySelector('[data-dex-scope]'), [['national', t.dexNational], ['current', t.dexCurrent], ['open', t.dexOpen],
-      ...regions.map((r) => [r.key, regionName(r.key) + (ADV() && regionOpen(r.key) ? '' : ` · ${t.dexLocked}`)])], dexScope, t.dexScope);
+    const scopeList = [['national', t.dexNational], ['current', t.dexCurrent], ['open', t.dexOpen],
+      ...regions.map((r) => [r.key, regionName(r.key) + (ADV() && regionOpen(r.key) ? '' : ` · ${t.dexLocked}`)])];
+    setOptions(panel.querySelector('[data-dex-scope]'), scopeList, dexScope, t.dexScope);
     setOptions(panel.querySelector('[data-dex-filter]'), [['all', t.dexAll], ['missing', t.dexMissing], ['owned', t.dexHeld], ['lost', t.dexLost], ['never', t.dexNever]], dexFilter, t.dexFilter);
     setOptions(panel.querySelector('[data-dex-type]'), [['all', t.dexAllTypes], ...types.map((k) => [k, t.typeNames[k] || k])], dexType, t.dexType);
     const q = panel.querySelector('[data-dex-q]'), forms = panel.querySelector('[data-dex-forms]');
@@ -7689,8 +7701,13 @@
     if (document.activeElement !== q && q.value !== dexQuery) q.value = dexQuery;
     forms.checked = dexForms;
     forms.parentElement.title = t.dexFormsTip;
-    // The Mega Stones have no search or Pokédex filters: their own bar picks a way
+    // The Mega Stones' bars, laid out as the Pokémon's: a search, then region, status and way
+    setOptions(panel.querySelector('[data-stone-scope]'), scopeList, stoneScope, t.dexScope);
+    setOptions(panel.querySelector('[data-stone-filter]'), [['all', t.dexAll], ['missing', t.stoneMissing], ['got', t.stoneGot], ['noshiny', t.stoneNoShiny], ['shiny', t.stoneShiny]], stoneFilter, t.dexFilter);
     setOptions(panel.querySelector('[data-stone-way]'), [['all', t.stoneWays.all], ...STONE_CATS.map(([k]) => [k, t.stoneWays[k]])], stoneWay, t.stoneWay);
+    const sq = panel.querySelector('[data-stone-q]');
+    sq.placeholder = t.dexSearch;
+    if (document.activeElement !== sq && sq.value !== stoneQuery) sq.value = stoneQuery;
     panel.querySelectorAll('[data-dexview]').forEach((b) => b.classList.toggle('cc-sel', b.dataset.dexview === dexView));
     panel.querySelectorAll('.cc-dextop .cc-dexbar').forEach((el) => { el.hidden = el.hasAttribute('data-stonebar') !== (dexView === 'stones'); });
   }
@@ -7752,21 +7769,37 @@
   }
   // Back and forth through a list's pages, the buttons carrying the step in attr
   const pagerHTML = (at, pages, attr) => (pages > 1 ? `<div class="cc-pages"><button class="cc-radd" type="button" ${attr}="-1"${at ? '' : ' disabled'} aria-label="${T().dexPrev}">${ico('left')}</button><span>${T().dexPage(at + 1, pages)}</span><button class="cc-radd" type="button" ${attr}="1"${at < pages - 1 ? '' : ' disabled'} aria-label="${T().dexNext}">${ico('right')}</button></div>` : '');
-  // Every Mega Stone the game has (MEGA_GEMS) in its Pokémon's order, found or not (gemSum, the shiny one apart), with
-  // the ways kalosHow reads for its Mega: the one to go for first under the name, all of them in an opened row. The list
-  // takes the stones of one kind of way (STONE_CATS), a stone under each kind it has a way of with that way under its
-  // name, STONE_PAGE at a time. A stone a wild Pokémon drops, not found yet, can be queued.
+  // Every Mega Stone the game has (MEGA_GEMS) of the scope's regions (its Pokémon's, by Pokédex number), in its Pokémon's
+  // order, found or not (gemSum, the shiny one apart), with the ways kalosHow reads for its Mega: the one to go for first
+  // under the name, all of them in an opened row. As in the Pokédex, the count is the scope's and the status, the kind of
+  // way (STONE_CATS) and the search narrow the list; a stone is under each kind it has a way of, with that way under its
+  // name. STONE_PAGE at a time. A stone a wild Pokémon drops, not found yet, can be queued.
   const STONE_CATS = [['drop', ['megaDrop']], ['spot', ['megaSpot']], ['raid', ['megaRaid']], ['story', ['megaStory']],
     ['under', ['megaUnder', 'megaRank']], ['tower', ['megaTower']], ['nurse', ['megaNurse', 'megaHatch']], ['push', ['megaPush']]];
   const STONE_WAYS = new Set(STONE_CATS.flatMap(([, ks]) => ks)), STONE_PAGE = 15;
-  function stoneList() {
+  function stoneScopeList() {
     const rec = NS.Game.S?.mega || {}, kinds = stoneWay === 'all' ? STONE_WAYS : new Set(STONE_CATS.find(([k]) => k === stoneWay)?.[1] || []);
+    const ranges = stoneScope === 'national' ? null : dexRegions(stoneScope).map((r) => r.dex);
     const no = (id) => { let b = id; try { b = NS.FORMS?.baseOf?.(id) ?? id; } catch {} return NS.Game.DEX?.[b]?.num ?? b; };
     return (NS.MEGA_GEMS || []).filter((g) => typeof g?.key === 'string' && Number.isInteger(g.mega))
-      .map((g) => { const all = howOf(g.mega), ways = all.filter((h) => STONE_WAYS.has(h.k)); return { key: g.key, mega: g.mega, no: no(g.mega), got: gemSum(rec.g?.[g.key]) > 0, shiny: gemSum(rec.s?.[g.key]) > 0, all, ways, first: ways.find((h) => kinds.has(h.k)) || null }; })
-      .filter((s) => stoneWay === 'all' || s.first)
+      .map((g) => ({ key: g.key, mega: g.mega, no: no(g.mega) }))
+      .filter((s) => !ranges || ranges.some(([a, b]) => s.no >= a && s.no <= b))
+      .map((s) => { const all = howOf(s.mega), ways = all.filter((h) => STONE_WAYS.has(h.k)); return { ...s, got: gemSum(rec.g?.[s.key]) > 0, shiny: gemSum(rec.s?.[s.key]) > 0, all, ways, first: ways.find((h) => kinds.has(h.k)) || null }; })
       .sort((a, b) => a.no - b.no || a.mega - b.mega);
   }
+  // A number finds the stones of that Pokédex number; other text searches the stone's name and its Pokémon's in the
+  // panel's language, the game's and the keys, as the Pokédex search does
+  function stoneMatch(s) {
+    const q = stoneQuery.trim().replace(/^#/, '');
+    if (!q) return true;
+    if (/^\d+$/.test(q)) return +q === s.no;
+    const f = fold(q), names = [s.key, itemName(s.key), tr(itemName(s.key))];
+    try { names.push(rawName(s.mega), rawName(NS.FORMS?.baseOf?.(s.mega) ?? s.mega)); } catch {}
+    return names.some((x) => x && fold(x).includes(f));
+  }
+  const stoneKeep = (s) => (stoneWay === 'all' || !!s.first) && stoneMatch(s)
+    && (stoneFilter === 'missing' ? !s.got : stoneFilter === 'got' ? s.got : stoneFilter === 'noshiny' ? !s.shiny : stoneFilter === 'shiny' ? s.shiny : true);
+  const stoneList = () => stoneScopeList().filter(stoneKeep);
   function stoneRowHTML(s) {
     const t = T(), open = stoneOpen === s.key, name = tr(itemName(s.key));
     // The row shows the stone's name, so a line does not start with it again
@@ -7780,12 +7813,13 @@
     return `<li class="cc-qi cc-ri cc-dexrow${open ? ' cc-open' : ''}" data-stone="${esc(s.key)}" aria-expanded="${open}"><span class="cc-sp cc-gemsp">${spr(s.mega, 32, 30)}<img class="cc-gem" src="${esc(itemSrc(s.key))}" alt=""></span><span class="cc-qn"><b>${esc(name)}${mark}</b><small>${esc(s.first ? text(s.first) : ways[0] || t.stoneNoWay)}</small></span>${add}${more}</li>`;
   }
   function stoneHTML() {
-    const t = T(), list = stoneList();
+    const t = T();
     if (!(NS.MEGA_GEMS || []).length) return `<div class="cc-sec cc-empty">${t.unknown}</div>`;
-    const pages = Math.max(1, Math.ceil(list.length / STONE_PAGE));
+    const scope = stoneScopeList(), list = scope.filter(stoneKeep), pages = Math.max(1, Math.ceil(list.length / STONE_PAGE));
     stonePage = Math.min(stonePage, pages - 1);
-    const got = list.filter((s) => s.got).length, shiny = list.filter((s) => s.shiny).length, pct = list.length ? got / list.length * 100 : 0;
-    return `<div class="cc-sec cc-dexsum"><div class="cc-label"><span>${t.stoneGot}<b class="cc-count">${num(got)}<small>/${num(list.length)}</small></b></span>${shiny ? `<span class="cc-meta">${t.stoneShinyN(num(shiny))}</span>` : ''}${helpBtn('stones')}</div><div class="cc-prog"><i style="width:${pct.toFixed(1)}%"></i></div></div>
+    const got = scope.filter((s) => s.got).length, shiny = scope.filter((s) => s.shiny).length, pct = scope.length ? got / scope.length * 100 : 0;
+    const meta = [shiny && t.stoneShinyN(num(shiny)), list.length !== scope.length && t.stoneListed(num(list.length))].filter(Boolean).join(' · ');
+    return `<div class="cc-sec cc-dexsum"><div class="cc-label"><span>${t.stoneGot}<b class="cc-count">${num(got)}<small>/${num(scope.length)}</small></b></span>${meta ? `<span class="cc-meta">${meta}</span>` : ''}${helpBtn('stones')}</div><div class="cc-prog"><i style="width:${pct.toFixed(1)}%"></i></div></div>
 <div class="cc-sec"><ol class="cc-q">${list.slice(stonePage * STONE_PAGE, (stonePage + 1) * STONE_PAGE).map(stoneRowHTML).join('')}</ol>${list.length ? '' : `<div class="cc-empty">${t.stoneNone}</div>`}${pagerHTML(stonePage, pages, 'data-stone-page')}</div>`;
   }
 
