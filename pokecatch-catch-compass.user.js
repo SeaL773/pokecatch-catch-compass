@@ -2,9 +2,9 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.4.2
-// @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
-// @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
+// @version      6.5.0
+// @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next and where to drop on the Coin Pusher, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
+// @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测和推币机的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
 // @author       SeaL773
 // @copyright    2026, SeaL773 (https://github.com/SeaL773)
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.4.2';
+  const VERSION = '6.5.0';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // After a server tool warning the script stays off for good: no hook, no panel, no moves
@@ -194,7 +194,8 @@
       dexScope: '图鉴范围', dexNational: '全国图鉴', dexCurrent: '当前地区', dexOpen: '已开放地区', dexLocked: '未开放', dexFilter: '收录状态',
       dexAll: '全部状态', dexMissing: '缺失', dexHeld: '已拥有', dexLost: '曾有现缺', dexNever: '从未收录', dexApart: '在另一台电脑',
       dexType: '属性', dexAllTypes: '全部属性', dexForms: '形态', dexFormsTip: '包含其他形态', dexSearch: '搜索名称或编号',
-      dexOwned: '已拥有', dexListed: (n) => `共 ${n} 种`,
+      dexReg: '已收录', dexHeldN: (n) => `已拥有 ${n}`, dexListed: (n) => `共 ${n} 种`, dexMons: '宝可梦', dexStones: '超级石',
+      stoneGot: '已获得', stoneShiny: '已获得异色石', stoneShinyN: (n) => `异色 ${n}`, stoneNoWay: '暂无已知途径',
       dexVia: (n, how, own) => `由${n}进化（${how}）${own ? ` · 已有${own}` : ''}`,
       dexNone: '没有符合条件的宝可梦', dexNoRoute: '暂无捕捉来源，特殊途径见游戏图鉴',
       dexEvolve: (n) => `由${n}进化（手动）`,
@@ -239,6 +240,7 @@
       howMegaTower: (s, a, b, n) => `${s} · 对战塔：最高纪录到第 ${a} 层，第 ${b} 层得异色石${n ? ` · 目前第 ${n} 层` : ''}（卡洛斯联盟后）`,
       howMegaNurse: (s, n, k, a, b) => `${s} · 培育屋：${n}留在培育屋时孵化 ${k} 个蛋（异色${n}另计）· ${a}/${k} · 异色 ${b}/${k}（卡洛斯联盟后）`,
       howMegaHatch: (s, n) => `${s} · 培育屋：孵化一只${n}的蛋（异色的得异色石，卡洛斯联盟后）`,
+      howMegaPush: (s, n, k) => `${s} · 游戏城推币机：每投 ${k} 枚，顶上中间掉下一块，推进得分格就拿到（先给还没有的，都没有时 10% 是异色）· 已投 ${n}/${k}（卡洛斯联盟后）`,
       howMegaLegend: (n) => `传说超级团体战 · 卡洛斯联盟后每周二 · 拥有${n}，打过第 I 阶即获得`, howWeek: '本周就是它',
       howChroma: '异色：精英 V 之后的 ✦ 阶，再在团体战中捕获（每球 1%，仅一次）', howChromaMega: '异色：打完传说超级团体战的最后一阶后捕获（仅一次）',
       howCells: (a, n, k) => `收集基格尔德细胞：拥有${a}后，在卡洛斯打倒野生宝可梦有时掉落 · ${n}/${k}`,
@@ -372,7 +374,8 @@
         auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩。\n队列：按追捕页的队列换章节去抓。\n重玩前多走几步，在右上角设置里调。',
         queue: '从上往下抓，拖左边的把手调整顺序。只去已解锁、现在就抓得到的地方。底部模式选「队列」开始。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
-        dex: '缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。赠送、化石、交换等只列出来。点一行看全部获取途径。',
+        dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。赠送、化石、交换等只列出来。点一行看全部获取途径。',
+        stones: '游戏里的每块超级石。拿到过的名字旁有球标记，拿到过异色石的有星标记；下面一行是怎么拿到。点一行看全部途径。',
         shNext: '每场野生战斗都有编号，编号决定这一场是不是异色、球能不能抓住。战斗打到一半重开或换章，编号不算用掉。',
         shList: '亮星：异色。暗星：要标题旁那种果子生效才是异色。右边是这一场选定的宝可梦。',
         shTargets: '下一只异色快到时，排在前面的目标优先。下面还可以给某一场单独选一只。',
@@ -423,7 +426,8 @@
       dexScope: 'Pokédex scope', dexNational: 'National', dexCurrent: 'Current region', dexOpen: 'Opened regions', dexLocked: 'not open', dexFilter: 'Status',
       dexAll: 'All statuses', dexMissing: 'Missing', dexHeld: 'Owned', dexLost: 'No longer owned', dexNever: 'Never registered', dexApart: 'In your other PC',
       dexType: 'Type', dexAllTypes: 'All types', dexForms: 'Forms', dexFormsTip: 'List other forms too', dexSearch: 'Search a name or number',
-      dexOwned: 'Owned', dexListed: (n) => `${n} listed`,
+      dexReg: 'Registered', dexHeldN: (n) => `${n} owned`, dexListed: (n) => `${n} listed`, dexMons: 'Pokémon', dexStones: 'Mega Stones',
+      stoneGot: 'Found', stoneShiny: 'Shiny stone found', stoneShinyN: (n) => `${n} shiny`, stoneNoWay: 'No known way yet',
       dexVia: (n, how, own) => `Evolves from ${n} (${how})${own ? ` · own ${own}` : ''}`,
       dexNone: 'Nothing in this scope matches', dexNoRoute: 'No regular source in opened chapters; check the game Pokédex for special methods',
       dexEvolve: (n) => `Evolves from ${n} (by hand)`,
@@ -468,6 +472,7 @@
       howMegaTower: (s, a, b, n) => `${s} · Battle Tower: reach floor ${a}, floor ${b} for the shiny one${n ? ` · best so far: floor ${n}` : ''} (after the Kalos League)`,
       howMegaNurse: (s, n, k, a, b) => `${s} · Daycare: hatch ${k} eggs while a ${n} stays there (a shiny one counts apart) · ${a}/${k} · shiny ${b}/${k} (after the Kalos League)`,
       howMegaHatch: (s, n) => `${s} · Daycare: hatch a ${n} egg (a shiny one gives the shiny stone; after the Kalos League)`,
+      howMegaPush: (s, n, k) => `${s} · Coin Pusher: every ${k} medals, one falls from the top middle slot; push it into a scoring bin (the one you lack first; with neither, 10% shiny) · ${n}/${k} dropped (after the Kalos League)`,
       howMegaLegend: (n) => `Legendary Mega Raid · Tuesdays after the Kalos League · win tier I while owning ${n} to get it`, howWeek: 'this week’s boss',
       howChroma: 'Shiny: the ✦ tier after Elite V, then catch it in a raid (1 % per Ball, once)', howChromaMega: 'Shiny: caught at the end of its Legendary Mega Raid, after the last tier (once)',
       howCells: (a, n, k) => `Zygarde Cells: once you own ${a}, a wild Pokémon beaten in Kalos sometimes leaves one · ${n}/${k}`,
@@ -601,7 +606,8 @@
         auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N.\nQueue: hunt the Hunt tab’s queue across chapters.\nExtra steps before a replay: Settings, top right.',
         queue: 'Caught top to bottom; drag a row by its handle to reorder. It only goes where the Pokémon can be caught now. Set Auto to Queue to start.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
-        dex: 'Only missing species can be queued; one you get by levelling up queues its lower form. Gifts, fossils and trades are listed only. Click a row for every source.',
+        dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. Gifts, fossils and trades are listed only. Click a row for every source.',
+        stones: 'Every Mega Stone in the game. A ball by the name once you found it, a sparkle once you found the shiny one; the line below says how to get it. Click a row for every way.',
         shNext: 'Every wild battle gets a number, and the number decides whether it is shiny and whether the ball holds. Leaving mid-battle doesn’t use the number up.',
         shList: 'Bright star: shiny. Dim star: shiny only with the berry named in the header working. On the right: the Pokémon picked for that battle.',
         shTargets: 'When a shiny is near, earlier targets go first. Below, you can also pick one for a single battle.',
@@ -661,6 +667,8 @@
   let dropsOpen = store.get('dropsOpen', true) !== false;
   // The Pokédex view lives only in this page: the national Pokédex, every status
   let dexScope = 'national', dexFilter = 'all', dexQuery = '', dexType = 'all', dexForms = false, dexPage = 0, dexOpen = null;
+  // Its Pokémon or its Mega Stones, and the stone row opened
+  let dexView = oneOf(store.get('dexView', 'mons'), ['mons', 'stones'], 'mons'), stoneOpen = null;
   // Species whose wild shiny the landing steers to, and its switch
   let shinyPicks = new Set(idList(store.get('shinyPicks', [])));
   let shinyAuto = store.get('shinyAuto', false) === true;
@@ -766,6 +774,9 @@
   const VIVILLON = 666;
   // Mega.check and Mega.hatched hard-code the species whose hatched egg gives its stone
   const KANGASKHAN = 115;
+  // The Coin Pusher hard-codes its own Mega Stone prize: after every 2000 medals dropped (S.casino.push.mc) while that
+  // stone is not found both ways and none is in play, it falls from the top middle slot
+  const PUSH_MEGA = { gem: 'alakazite', every: 2000 };
   // The species with a female form (FORMS.LIST entries marked female) are drawn as the base species too; after the draw
   // a wild one is the female form on half of the battle numbers (FORMS.femaleHere, a fixed roll). Base id to female id.
   let femaleForms = null;
@@ -1606,15 +1617,16 @@
     try { name = rawName(mon.id); } catch {}
     return [name, mon.name, mon.key].some((s) => s && fold(s).includes(f));
   }
-  // The rows the scope, type, status and search keep; registered means the species was ever in the game's Pokédex, held
-  // that the game counts one owned, and owned that one is held where the queue hunts it (apart: only on the other side)
+  // The rows the scope, type, status and search keep; registered means the species was ever in the game's Pokédex (what
+  // its sidebar counts), held that the game counts one owned (what its Pokédex counts, and the status filter follows), and
+  // owned that one is held where the queue hunts it (apart: only on the other side, so the queue still hunts it)
   function dexList() {
     const S = NS.Game.S, rows = [];
     for (const mon of dexSpecies()) {
       const id = mon.id;
       if (dexType !== 'all' && !(mon.types || NS.Game.DEX?.[id]?.types || []).includes(dexType)) continue;
       const owned = ownedIn(id, queueReg), held = owned || inDex(id), registered = !!S.dex?.[id], lost = registered && !held, apart = held && !owned;
-      if (dexFilter === 'owned' ? !owned : dexFilter === 'missing' ? owned : dexFilter === 'lost' ? !lost : dexFilter === 'never' ? registered : false) continue;
+      if (dexFilter === 'owned' ? !held : dexFilter === 'missing' ? held : dexFilter === 'lost' ? !lost : dexFilter === 'never' ? registered : false) continue;
       if (dexMatch(mon)) rows.push({ id, mon, owned, registered, lost, apart });
     }
     return rows;
@@ -1724,6 +1736,9 @@
     const rank = (h) => h.done || h.blocked ? 2 : h.locked ? 1 : 0;
     return list.map(howState).sort((a, b) => rank(a) - rank(b));
   }
+  // A Mega Stone's [held, used] count in S.mega (g normal, s shiny): Mega.found counts one once it is ready or used, and
+  // the sum only grows
+  function gemSum(r) { return Array.isArray(r) ? Math.max(0, Math.floor(+r[0] || 0)) + Math.max(0, Math.floor(+r[1] || 0)) : 0; }
   // The ways v0.6.0 added, each read from the game's own data
   function kalosHow(id, base) {
     const out = [], C = NS.CONFIG || {}, G = NS.Game, LZm = LZ();
@@ -1750,9 +1765,8 @@
         }
         const gem = M.byMega?.[id]?.key || (NS.MEGA_GEMS || []).find((g) => g.mega === id)?.key;
         if (gem) {
-          // Mega.found: a stone counts once it is ready or used, the shiny one apart; no source gives one found again
-          const count = (shiny) => { const r = (shiny ? rec.s : rec.g)?.[gem]; return Array.isArray(r) ? Math.max(0, Math.floor(+r[0] || 0)) + Math.max(0, Math.floor(+r[1] || 0)) : 0; };
-          const found = (shiny) => count(shiny) > 0, both = found(false) && found(true);
+          // Mega.found, the shiny one apart; no source gives one found again
+          const found = (shiny) => gemSum((shiny ? rec.s : rec.g)?.[gem]) > 0, both = found(false) && found(true);
           const atOf = (at) => { const s = String(at), i = s.indexOf(':'); return i < 0 ? { reg: null, name: s } : { reg: s.slice(0, i), name: s.slice(i + 1) }; };
           out.push({ k: 'mega', base, gem });
           // Story gifts (a starter's branch of one too, and a calmed boss's reward), each once by its own key
@@ -1801,6 +1815,8 @@
           }
           if (base === KANGASKHAN) out.push({ k: 'megaHatch', gem, base, done: both, locked: !megaOn });
           if (C.UNDERGROUND?.MEGA_STONES?.KEYS?.includes(gem)) out.push({ k: 'megaUnder', gem, locked: !kalosDone() });
+          // The Coin Pusher's prize: the medals dropped toward the next one, as its counter has them
+          if (gem === PUSH_MEGA.gem) out.push({ k: 'megaPush', gem, have: Math.min(PUSH_MEGA.every, Math.max(0, Math.floor(+S.casino?.push?.mc || 0))), need: PUSH_MEGA.every, done: both, locked: !pushOn() });
           for (const r of NS.MegaChapters?.RAIDS || []) {
             if (r.key !== gem) continue;
             let ch = null;
@@ -1855,6 +1871,7 @@
       case 'megaTower': return t.howMegaTower(stone(), h.floor, h.shiny, h.top);
       case 'megaNurse': return t.howMegaNurse(stone(), name(h.base), h.need, h.have, h.shinyHave);
       case 'megaHatch': return t.howMegaHatch(stone(), name(h.base));
+      case 'megaPush': return t.howMegaPush(stone(), h.have, h.need);
       case 'megaRaid': {
         const where = [h.ch != null ? placeName(h.ch) : '', tr(h.place || '')].filter(Boolean).join(' · ');
         return h.trainer ? t.howMegaTrainer(where, sky(h.when), tr(h.trainer), name(h.mega), stone(), h.shiny, h.sure) : t.howMegaRaid(where, sky(h.when), stone());
@@ -3700,7 +3717,7 @@
     for (const [side, mark] of [['g', ''], ['s', '*']]) {
       const held = S.mega?.[side];
       for (const [key, v] of Object.entries(held && typeof held === 'object' ? held : {})) {
-        const n = Array.isArray(v) ? Math.max(0, Math.floor(+v[0] || 0)) + Math.max(0, Math.floor(+v[1] || 0)) : 0;
+        const n = gemSum(v);
         if (n > 0) out.megas[key + mark] = n;
       }
     }
@@ -6369,6 +6386,8 @@
 #cc-panel .cc-no{margin-right:4px;font-weight:500;color:var(--faint)}
 #cc-panel .cc-own{display:inline-flex;vertical-align:-2px;margin-left:5px;color:var(--good)}
 #cc-panel .cc-own .cc-ico{width:14px;height:14px}
+#cc-panel .cc-gemsp{position:relative}
+#cc-panel .cc-gem{position:absolute;right:-9px;bottom:-9px;width:26px;height:26px;image-rendering:pixelated}
 #cc-panel .cc-dexrow.cc-open .cc-qn small{display:none}
 #cc-panel .cc-qx{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--faint);cursor:pointer}
 #cc-panel .cc-qx:hover{color:var(--bad);background:rgba(255,123,123,.1)}
@@ -6700,7 +6719,7 @@
 <nav class="cc-tabs">${TABS.map(([k, label, src]) => `<button type="button" data-tab="${k}"><span class="cc-tabi">${pxi(src, 32)}</span><span data-t="${label}"></span></button>`).join('')}</nav>
 <div class="cc-risk" data-risk hidden><b data-t="riskTitle"></b><p data-t="riskText"></p><button type="button" class="cc-link" data-riskok data-t="riskOk"></button></div>
 <div class="cc-qtop" hidden><input class="cc-search" type="search" autocomplete="off"><div class="cc-sugs" hidden></div></div>
-<div class="cc-dextop" data-for="dex"><div class="cc-dexbar"><input class="cc-search" type="search" autocomplete="off" data-dex-q><label class="cc-dexforms"><input type="checkbox" data-dex-forms>${ico('check')}<span data-t="dexForms"></span></label></div><div class="cc-dexbar"><select data-dex-scope></select><select data-dex-filter></select><select data-dex-type></select></div></div>
+<div class="cc-dextop" data-for="dex"><div class="cc-seg cc-wide cc-views"><button type="button" data-dexview="mons" data-t="dexMons"></button><button type="button" data-dexview="stones" data-t="dexStones"></button></div><div class="cc-dexbar"><input class="cc-search" type="search" autocomplete="off" data-dex-q><label class="cc-dexforms"><input type="checkbox" data-dex-forms>${ico('check')}<span data-t="dexForms"></span></label></div><div class="cc-dexbar"><select data-dex-scope></select><select data-dex-filter></select><select data-dex-type></select></div></div>
 <div class="cc-body"></div>
 <div class="cc-foot">
   <div class="cc-modebar"><b data-t="autoLabel"></b><div class="cc-seg cc-mode" role="group">${MODES.map((m) => (m === 'steps'
@@ -6853,6 +6872,9 @@
     dexInput('[data-dex-type]', 'change', (el) => { dexType = el.value; });
     dexInput('[data-dex-forms]', 'change', (el) => { dexForms = el.checked; });
     dexInput('[data-dex-q]', 'input', (el) => { dexQuery = el.value; });
+    panel.querySelectorAll('[data-dexview]').forEach((b) => b.addEventListener('click', () => {
+      dexView = oneOf(b.dataset.dexview, ['mons', 'stones'], 'mons'); store.set('dexView', dexView); stoneOpen = null; body.scrollTop = 0; render(true);
+    }));
 
     // The coins the pusher's drops keep; an emptied box keeps what it had
     body.addEventListener('change', (e) => {
@@ -6876,6 +6898,8 @@
       if (card) { if (matchMedia(PHONE).matches) setOpen(false); openDexCard(+card.dataset.dexCard); return; }
       const row = e.target.closest('.cc-dexrow[data-dex-id]');
       if (row && !e.target.closest('button, .cc-dexmore')) { const id = +row.dataset.dexId; dexOpen = dexOpen === id ? null : id; render(true); return; }
+      const stone = e.target.closest('.cc-dexrow[data-stone]');
+      if (stone && !e.target.closest('.cc-dexmore')) { stoneOpen = stoneOpen === stone.dataset.stone ? null : stone.dataset.stone; render(true); return; }
       const view = e.target.closest('[data-shview]');
       if (view) { shinyView = oneOf(view.dataset.shview, ['wild', 'eggs'], 'wild'); store.set('shinyView', shinyView); shSearchOpen = false; body.scrollTop = 0; render(true); return; }
       if (e.target.closest('[data-shadd]')) { shSearchOpen = !shSearchOpen; render(true); if (shSearchOpen) searchEl.focus(); return; }
@@ -7507,6 +7531,9 @@
     if (document.activeElement !== q && q.value !== dexQuery) q.value = dexQuery;
     forms.checked = dexForms;
     forms.parentElement.title = t.dexFormsTip;
+    // The Mega Stones have no search or filters
+    panel.querySelectorAll('[data-dexview]').forEach((b) => b.classList.toggle('cc-sel', b.dataset.dexview === dexView));
+    panel.querySelectorAll('.cc-dextop .cc-dexbar').forEach((el) => { el.hidden = dexView === 'stones'; });
   }
   function setOptions(el, list, value, label) {
     const html = list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
@@ -7557,10 +7584,38 @@
     const page = rows.slice(dexPage * DEX_PAGE, (dexPage + 1) * DEX_PAGE);
     // Sources take a lookup each, so only this page's rows get theirs
     for (const r of page) Object.assign(r, dexSource(r.id, r.owned));
-    const scope = dexSpecies(), own = scope.filter((m) => ownedIn(m.id, queueReg)).length, pct = scope.length ? own / scope.length * 100 : 0;
+    // As the game counts them: registered, as its sidebar does, and held now, as its Pokédex does
+    const S = NS.Game.S, scope = dexSpecies(), reg = scope.filter((m) => S.dex?.[m.id]).length, held = scope.filter((m) => inDex(m.id)).length;
+    const pct = scope.length ? reg / scope.length * 100 : 0, meta = [t.dexHeldN(num(held)), rows.length !== scope.length && t.dexListed(num(rows.length))].filter(Boolean).join(' · ');
     const pager = pages > 1 ? `<div class="cc-pages"><button class="cc-radd" type="button" data-dex-page="-1"${dexPage ? '' : ' disabled'} aria-label="${t.dexPrev}">${ico('left')}</button><span>${t.dexPage(dexPage + 1, pages)}</span><button class="cc-radd" type="button" data-dex-page="1"${dexPage < pages - 1 ? '' : ' disabled'} aria-label="${t.dexNext}">${ico('right')}</button></div>` : '';
-    return `<div class="cc-sec cc-dexsum"><div class="cc-label"><span>${t.dexOwned}<b class="cc-count">${num(own)}<small>/${num(scope.length)}</small></b></span><span class="cc-meta">${t.dexListed(num(rows.length))}</span>${helpBtn('dex')}</div><div class="cc-prog"><i style="width:${pct.toFixed(1)}%"></i></div></div>
+    return `<div class="cc-sec cc-dexsum"><div class="cc-label"><span>${t.dexReg}<b class="cc-count">${num(reg)}<small>/${num(scope.length)}</small></b></span><span class="cc-meta">${meta}</span>${helpBtn('dex')}</div><div class="cc-prog"><i style="width:${pct.toFixed(1)}%"></i></div></div>
 <div class="cc-sec"><ol class="cc-q">${page.map(dexRowHTML).join('')}</ol>${rows.length ? '' : `<div class="cc-empty">${t.dexNone}</div>`}${pager}</div>`;
+  }
+  // Every Mega Stone the game has (MEGA_GEMS) in its Pokémon's order, found or not (gemSum, the shiny one apart), with
+  // the ways kalosHow reads for its Mega: the one to go for first under the name, all of them in an opened row
+  const STONE_WAYS = new Set(['megaStory', 'megaUnder', 'megaDrop', 'megaSpot', 'megaRank', 'megaTower', 'megaNurse', 'megaHatch', 'megaPush', 'megaRaid']);
+  function stoneList() {
+    const rec = NS.Game.S?.mega || {};
+    const no = (id) => { let b = id; try { b = NS.FORMS?.baseOf?.(id) ?? id; } catch {} return NS.Game.DEX?.[b]?.num ?? b; };
+    return (NS.MEGA_GEMS || []).filter((g) => typeof g?.key === 'string' && Number.isInteger(g.mega))
+      .map((g) => ({ key: g.key, mega: g.mega, no: no(g.mega), got: gemSum(rec.g?.[g.key]) > 0, shiny: gemSum(rec.s?.[g.key]) > 0 }))
+      .sort((a, b) => a.no - b.no || a.mega - b.mega);
+  }
+  function stoneRowHTML(s) {
+    const t = T(), open = stoneOpen === s.key, name = tr(itemName(s.key)), all = howOf(s.mega);
+    // The row shows the stone's name, so a line does not start with it again
+    const text = (h) => { const x = howText([h]); if (!x.startsWith(`${name} · `)) return x; const y = x.slice(name.length + 3); return y.charAt(0).toUpperCase() + y.slice(1); };
+    const ways = all.filter((h) => STONE_WAYS.has(h.k)).map(text), use = all.find((h) => h.k === 'mega');
+    const mark = (s.got ? `<span class="cc-own" title="${esc(t.stoneGot)}">${ico('ball')}</span>` : '') + (s.shiny ? `<span class="cc-own" title="${esc(t.stoneShiny)}">${spark()}</span>` : '');
+    const more = open ? `<div class="cc-dexmore">${[...(ways.length ? ways : [t.stoneNoWay]), ...(use ? [howText([use])] : [])].map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '';
+    return `<li class="cc-qi cc-ri cc-dexrow${open ? ' cc-open' : ''}" data-stone="${esc(s.key)}" aria-expanded="${open}"><span class="cc-sp cc-gemsp">${spr(s.mega, 32, 30)}<img class="cc-gem" src="${esc(itemSrc(s.key))}" alt=""></span><span class="cc-qn"><b>${esc(name)}${mark}</b><small>${esc(ways[0] || t.stoneNoWay)}</small></span>${more}</li>`;
+  }
+  function stoneHTML() {
+    const t = T(), list = stoneList();
+    if (!list.length) return `<div class="cc-sec cc-empty">${t.unknown}</div>`;
+    const got = list.filter((s) => s.got).length, shiny = list.filter((s) => s.shiny).length;
+    return `<div class="cc-sec cc-dexsum"><div class="cc-label"><span>${t.stoneGot}<b class="cc-count">${num(got)}<small>/${num(list.length)}</small></b></span>${shiny ? `<span class="cc-meta">${t.stoneShinyN(num(shiny))}</span>` : ''}${helpBtn('stones')}</div><div class="cc-prog"><i style="width:${(got / list.length * 100).toFixed(1)}%"></i></div></div>
+<div class="cc-sec"><ol class="cc-q">${list.map(stoneRowHTML).join('')}</ol></div>`;
   }
 
   // The shiny tab: wild shinies, or eggs
@@ -8373,7 +8428,7 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     let html;
     if (!NS) html = `<div class="cc-sec cc-empty">${document.readyState === 'complete' ? t.noHook : t.loading}</div>`;
     else if (!ADV() || !NS.STORY?.CHAPTERS) html = `<div class="cc-sec cc-empty">${t.loading}</div>`;
-    else html = tab === 'queue' ? huntHTML() : tab === 'dex' ? dexHTML() : tab === 'shiny' ? shinyTabHTML() : tab === 'slots' ? casinoHTML() : tab === 'mine' ? mineHTML() : tab === 'battle' ? battleHTML() : chapterHTML();
+    else html = tab === 'queue' ? huntHTML() : tab === 'dex' ? (dexView === 'stones' ? stoneHTML() : dexHTML()) : tab === 'shiny' ? shinyTabHTML() : tab === 'slots' ? casinoHTML() : tab === 'mine' ? mineHTML() : tab === 'battle' ? battleHTML() : chapterHTML();
     if (force || html !== lastHtml) { morph(body, html); lastHtml = html; hydrate(body); }
   }
 

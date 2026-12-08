@@ -39,14 +39,28 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 <p><b>Hunt</b><br>A catch queue that travels to the best chapter for each Pokémon and replays until it is caught. Roaming legendaries too.</p>
 </td>
 <td width="33%" valign="top">
-<img src="docs/shiny-en.png" width="100%" alt="Shiny tab: what shiny battle 2603 can catch, with the next shiny battles to choose from and a Pick button on Oddish, Geodude, Magikarp and Poliwag">
-<p><b>Shiny</b><br>The next wild shiny and what it can be. Pick one, and <b>Steer to shinies</b> lands the shiny on it, eating any berry it needs.</p>
+<img src="docs/dex-en.png" width="100%" alt="Dex tab filtered to Dragon types: Registered 40/721, 30 owned, 38 listed; Dratini and Dragonair no longer owned, each with a Queue button, Dragonite owned, and Kingdra with Queue base">
+<p><b>Dex</b><br>The whole Pokédex, counted as the game counts it: registered, and owned now. Every way to get each species, and one click to queue it or its base form.</p>
 </td>
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/casino-en.png" width="100%" alt="Casino tab: a card per slot bet with its cost per spin, the spins to the next 777, BAR and small win, and how many spins your money covers">
-<p><b>Casino</b><br>The slot results of every bet ahead, what the pachinko's middle hole gives next, and where to drop on the Coin Pusher (open after the Kalos League), worked out on copies of the table. It can drop for you at the right moment: one medal on request, or Auto drop until your coins reach the amount you keep.</p>
+<img src="docs/stones-en.png" width="100%" alt="Mega Stones view: Found 5/42, 1 shiny; Venusaurite found and opened, with its wild drop, the story gift and how its Mega is made">
+<p><b>Mega Stones</b><br>All 42 stones, the ones you found and the shiny ones marked, with every way to get each: wild drops, item spots, story gifts, the Underground, the Battle Tower, the daycare, raids and the Coin Pusher.</p>
+</td>
+<td valign="top">
+<img src="docs/shiny-en.png" width="100%" alt="Shiny tab: what shiny battle 2603 can catch, with the next shiny battles to choose from and a Pick button on Oddish, Geodude, Magikarp and Poliwag">
+<p><b>Shiny</b><br>The next wild shiny and what it can be. Pick one, and <b>Steer to shinies</b> lands the shiny on it, eating any berry it needs.</p>
+</td>
+<td valign="top">
+<img src="docs/casino-en.png" width="100%" alt="Casino tab, Slots: a card per bet with its cost per spin, the spins to the next 777, BAR and small win, and how many spins your money covers">
+<p><b>Casino</b><br>The slot results of every bet ahead, and what the pachinko's middle hole gives next.</p>
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="docs/pusher-en.png" width="100%" alt="Coin Pusher view: best spot 49% from the left, 2.7 coins back per medal on average, the average return by spot across the table, then Drop one as advised, Auto drop and Keep coins 5000">
+<p><b>Coin Pusher</b><br>Open after the Kalos League. Where to drop, worked out on copies of the table. It can drop for you at the right moment: one medal on request, or Auto drop until your coins reach the amount you keep.</p>
 </td>
 <td valign="top">
 <img src="docs/mining-en.png" width="100%" alt="Mining tab: today's bay, then what to send: Bay 1 into the Tunnels now, its team of three, about floor 103 and the average geodes">
@@ -59,7 +73,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </tr>
 </table>
 
-Also in the panel: **Dex**, the whole Pokédex with every way to get each species, and **Eggs** on the Shiny tab, the eggs in your incubator and the next ones the daycare lays. Each section's **?** explains it.
+Also in the panel: **Eggs** on the Shiny tab, the eggs in your incubator and the next ones the daycare lays. Each section's **?** explains it.
 
 ## Install
 

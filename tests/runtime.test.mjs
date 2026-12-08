@@ -699,25 +699,26 @@ test('Pokédex: a Mega is listed after its region, never hunted, with its stone 
   assert.deepEqual(Array.from(g.run('laterCache.stamp = ""; [laterIndex().has(500), laterIndex().has(501)]')), [false, true]);
 });
 // Shapes copied from the game's own tables (Mega.DROPS/SPOTS/RANK_GEMS/TOWER_GEM/NURSE, MegaChapters.RAIDS, the Kalos
-// story's starter-branched stone gift and a calmed boss's reward). Mega's, MegaRaid's and Tower's getters write the save.
+// story's starter-branched stone gift and a calmed boss's reward) and the Coin Pusher's Alakazite with its medal counter.
+// Mega's, MegaRaid's and Tower's getters write the save.
 function megaDexGame({ starter = 1, kalos = true } = {}) {
   const g = dexGame();
-  const megas = { 70031: 3, 70061: 6, 70091: 9, 70941: 94, 71151: 115, 71501: 150, 72481: 248, 72821: 282, 73761: 376, 74481: 448, 75311: 531 };
-  const gems = { 70031: 'venusaurite', 70061: 'charizardite-x', 70091: 'blastoisinite', 70941: 'gengarite', 71151: 'kangaskhanite', 72481: 'tyranitarite', 72821: 'gardevoirite', 73761: 'metagrossite', 74481: 'lucarionite', 75311: 'audinite' };
+  const megas = { 70031: 3, 70061: 6, 70091: 9, 70651: 65, 70941: 94, 71151: 115, 71501: 150, 72481: 248, 72821: 282, 73761: 376, 74481: 448, 75311: 531 };
+  const gems = { 70031: 'venusaurite', 70061: 'charizardite-x', 70091: 'blastoisinite', 70651: 'alakazite', 70941: 'gengarite', 71151: 'kangaskhanite', 72481: 'tyranitarite', 72821: 'gardevoirite', 73761: 'metagrossite', 74481: 'lucarionite', 75311: 'audinite' };
   for (const id of Object.keys(megas)) g.ns.Game.DEX[id] = {};
   Object.assign(g.ns.FORMS, { baseOf: id => megas[id] ?? id, isMega: id => id in megas });
   const touched = [], spy = name => () => { touched.push(name); throw new Error(`${name} writes the save`); };
   Object.assign(g.ns.Game, { regionDone: k => kalos && k === 'kalos' });
   g.adv.gifts = { 'starter-kanto-kalos': starter };
   g.state.mega = { g: { gengarite: [1, 0], metagrossite: [0, 1] }, s: { lucarionite: [0, 1] }, wait: { gengarite: 1 }, au: [37, 4] };
-  g.state.tower = { top: 120, best: { week: '2026-11-30', floor: 150 } };
+  g.state.tower = { top: 120, best: { week: '2026-11-30', floor: 150 } }; g.state.casino = { push: { mc: 750 } };
   const branches = { 4: { gift: { key: 'gem-kanto-kalos', items: ['charizardite-x', 'charizardite-y'] } }, 7: { gift: { key: 'gem-kanto-kalos', items: ['blastoisinite'] } } };
   g.ns.STORY.CHAPTERS[0].steps.push({ kind: 'gift', name: 'Labo Platane', gift: { key: 'starter-kanto-kalos', choices: [1, 4, 7] } });
   g.ns.STORY.CHAPTERS[1].steps.push(
     { kind: 'gift', name: 'Labo Platane', get gift() { return branches[g.adv.gifts['starter-kanto-kalos']]?.gift || { key: 'gem-kanto-kalos', items: ['venusaurite'] }; }, byStarter: { starter: 'starter-kanto-kalos', ...branches } },
     { kind: 'static', name: 'Route 18', id: 72481, once: 'mega-tyranitar', nocatch: true, reward: { key: 'gem-tyranitar', items: ['tyranitarite'] } });
   g.run('(x) => { NS = { ...NS, ...x }; }')({
-    MEGA_GEMS: Object.entries(gems).map(([mega, key]) => ({ key, mega: +mega })),
+    MEGA_GEMS: Object.entries(gems).map(([mega, key]) => ({ key, mega: +mega })), CasinoPushOn: () => kalos,
     Mega: {
       open: () => true, found: spy('Mega.found'), ready: spy('Mega.ready'), used: spy('Mega.used'), state: spy('Mega.state'), check: spy('Mega.check'),
       waitingAt: spy('Mega.waitingAt'), drop: spy('Mega.drop'), spot: spy('Mega.spot'), take: spy('Mega.take'), nurseCount: spy('Mega.nurseCount'),
@@ -736,7 +737,7 @@ function megaDexGame({ starter = 1, kalos = true } = {}) {
 test('Pokédex: every Mega Stone source comes from the game tables and the save as it stands, never through a getter that writes it', () => {
   const g = megaDexGame();
   const before = JSON.stringify(g.state);
-  const all = g.run('[70031, 70061, 70091, 70941, 71151, 71501, 72481, 72821, 73761, 74481, 75311].map(id => howText(howOf(id))).join("\\n")');
+  const all = g.run('[70031, 70061, 70091, 70651, 70941, 71151, 71501, 72481, 72821, 73761, 74481, 75311].map(id => howText(howOf(id))).join("\\n")');
   assert.deepEqual(g.touched, []); assert.equal(JSON.stringify(g.state), before);
   assert.doesNotMatch(all, /undefined|NaN|null/);
   // The starter's branch of the story gift, the default for a starter without one, a calmed boss's reward
@@ -762,12 +763,16 @@ test('Pokédex: every Mega Stone source comes from the game tables and the save 
   assert.deepEqual([tower.top, tower.done], [150, false]); assert.match(tower.text, /第 165 层，第 200 层得异色石 · 目前第 150 层/);
   assert.match(g.of(75311, 'megaNurse')[0].text, /531留在培育屋时孵化 100 个蛋.*37\/100 · 异色 4\/100/);
   assert.match(g.of(71151, 'megaHatch')[0].text, /孵化一只115的蛋/);
+  // The Coin Pusher's own prize, with the medals dropped toward the next one
+  const push = g.of(70651, 'megaPush')[0];
+  assert.deepEqual([push.have, push.need, push.done, push.locked], [750, 2000, false, false]);
+  assert.match(push.text, /^alakazite · 游戏城推币机：每投 2000 枚，顶上中间掉下一块，推进得分格就拿到.*· 已投 750\/2000（卡洛斯联盟后）$/);
   // Each source stops once both the normal and the shiny stone are found, as the game's own checks do
   g.state.mega = { g: { metagrossite: [1, 0] }, s: { metagrossite: [0, 1] } };
   assert.equal(g.of(73761, 'megaTower')[0].done, true); assert.equal(g.of(73761, 'megaTower')[0].locked, false);
   // Kalos's League not won: every after-League source waits; the weekly boss is still read, its getter never called
   const off = megaDexGame({ kalos: false });
-  for (const [id, k] of [[70061, 'megaDrop'], [70941, 'megaSpot'], [72821, 'megaRank'], [73761, 'megaTower'], [75311, 'megaNurse'], [74481, 'megaRaid'], [71501, 'megaLegend']]) assert.equal(off.of(id, k)[0].locked, true, k);
+  for (const [id, k] of [[70061, 'megaDrop'], [70941, 'megaSpot'], [72821, 'megaRank'], [73761, 'megaTower'], [75311, 'megaNurse'], [70651, 'megaPush'], [74481, 'megaRaid'], [71501, 'megaLegend']]) assert.equal(off.of(id, k)[0].locked, true, k);
   assert.deepEqual(off.of(71501, 'megaLegend').map(h => h.week), [true]); assert.equal(g.of(71501, 'megaLegend')[0].locked, false);
   assert.deepEqual([...g.touched, ...off.touched], []);
 });
@@ -783,6 +788,34 @@ test('Pokédex: a trainer Mega challenge without weather names the trainer, the 
   g.state.mega = { s: { lucarionite: [1, 0] } };
   assert.equal(g.of(74481, 'megaRaid')[0].done, true);
   assert.deepEqual(g.touched, []);
+});
+// The Pokédex tab as the panel draws it: its Pokémon and its Mega Stones (icons, sprites and Pokémon rows stubbed)
+const dexTabSource = source.slice(source.indexOf('  const esc = '), source.indexOf('\n', source.indexOf('  const esc = ')))
+  + '\n' + source.slice(source.indexOf('  function dexHTML('), source.indexOf('  // The shiny tab: wild shinies, or eggs'));
+function dexTab(g) {
+  g.run(`const num = (n) => String(n), ico = (k) => \`<i data-ico="\${k}"></i>\`, spark = () => '<i data-spark></i>', spr = (id) => \`<i data-sp="\${id}"></i>\`,
+    itemSrc = (k) => k, helpBtn = () => '', DEX_PAGE = 30, dexRowHTML = (r) => \`<li data-row="\${r.id}"></li>\`;\n${dexTabSource}`);
+  return g;
+}
+test('Mega Stones: every stone in its Pokémon\'s order, found ones ticked and the shiny one apart, with its ways read as the Pokédex reads them', () => {
+  const g = dexTab(megaDexGame()), before = JSON.stringify(g.state);
+  // Found once held or used (Gengarite held, Metagrossite used); Lucarionite only as the shiny stone
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(stoneList().map(s => [s.key, s.got, s.shiny]))')), [['venusaurite', false, false], ['charizardite-x', false, false],
+    ['blastoisinite', false, false], ['alakazite', false, false], ['gengarite', true, false], ['kangaskhanite', false, false], ['tyranitarite', false, false],
+    ['gardevoirite', false, false], ['metagrossite', true, false], ['lucarionite', false, true], ['audinite', false, false]]);
+  const html = g.run('stoneHTML()');
+  assert.match(html, /<span>已获得<b class="cc-count">2<small>\/11<\/small><\/b><\/span><span class="cc-meta">异色 1<\/span>/);
+  // The Coin Pusher's stone has no table of its own, yet its way is listed
+  assert.match(html, /data-stone="alakazite".*?<small>游戏城推币机：每投 2000 枚/);
+  // Under each name the way to go for first, without the stone's name again; a raid names the stone in its own words
+  assert.match(html, /data-stone="gengarite"[^>]*><span class="cc-sp cc-gemsp"><i data-sp="70941"><\/i><img class="cc-gem" src="gengarite" alt=""><\/span><span class="cc-qn"><b>gengarite<span class="cc-own" title="已获得"><i data-ico="ball"><\/i><\/span><\/b><small>Tour Pokémon的物品点 · 队伍中有94有时会发现/);
+  assert.match(html, /data-stone="lucarionite".*?<img class="cc-gem" src="lucarionite" alt=""><\/span><span class="cc-qn"><b>lucarionite<span class="cc-own" title="已获得异色石"><i data-spark><\/i><\/span><\/b><small>训练家挑战 · /);
+  // Charizardite X: its wild drop first, then the story gift that went to another starter, then how its Mega is made
+  assert.match(html, /data-stone="charizardite-x"[^>]*>.*?<small>打倒野生的4或5或6（Route 3 \/ Route 9），night时有 1% 几率掉落（卡洛斯联盟后）<\/small><\/span><\/li>/);
+  assert.doesNotMatch(html, /cc-dexmore/);
+  g.run('stoneOpen = "charizardite-x"');
+  assert.match(g.run('stoneHTML()'), /<div class="cc-dexmore"><span>打倒野生的4或5或6[^<]*<\/span><span>剧情 · [^<]*2 选 1，仅一次 · 初始选择为4时 · 不符合当前初始选择<\/span><span>用charizardite-x让6超级进化（仅限 0 阶的6）<\/span><\/div>/);
+  assert.deepEqual(g.touched, []); assert.equal(JSON.stringify(g.state), before);
 });
 test('Pokédex: Furfrou trims name each taste once in the panel language; Zygarde Cells count what is held now', () => {
   const g = dexGame();
@@ -873,6 +906,22 @@ test('Pokédex: during a separated expedition a species held only on the other s
   // Without an expedition every Pokémon counts
   g.state.link = null;
   assert.deepEqual(row(1), [[true, false, false, null]]);
+});
+test('Pokédex: its count is the game\'s, registered as its sidebar counts and held now as its Pokédex does, which the status filter follows', () => {
+  const g = dexTab(dexGame()), G = g.ns.Game;
+  const sum = () => Array.from(g.run('dexHTML()').match(/<span>(.*?)<b class="cc-count">(\d+)<small>\/(\d+)<\/small><\/b><\/span><span class="cc-meta">(.*?)<\/span>/).slice(1));
+  // Bulbasaur registered and gone, Ivysaur held: the list's size shows once a filter narrows it
+  assert.deepEqual(sum(), ['已收录', '2', '7', '已拥有 1']);
+  g.run('dexFilter = "missing"'); assert.deepEqual(sum(), ['已收录', '2', '7', '已拥有 1 · 共 6 种']);
+  // A separated expedition: those held only on the other side count as the game counts them (Ivysaur, caught in Kanto, too)
+  // and the queue still hunts one here
+  g.adv.chapter = 2; g.state.link = { from: 'kanto', to: 'johto', side: 'to' };
+  G.groupOf = (reg) => (reg === 'johto' ? 'to' : 'from');
+  G.collection = (reg) => g.state.mons.filter((m) => G.groupOf(m.reg) === G.groupOf(reg));
+  g.catchMon(333, 'kanto');
+  g.run('dexFilter = "all"'); assert.deepEqual(sum(), ['已收录', '3', '7', '已拥有 2']);
+  assert.deepEqual(JSON.parse(g.run('dexFilter = "owned"; JSON.stringify(dexEntries().map(r => [r.id, r.apart, r.add]))')), [[2, true, null], [333, true, 333]]);
+  assert.deepEqual(Array.from(g.run('dexFilter = "missing"; dexEntries().map(r => r.id)')), [1, 3, 7, 243, 387]);
 });
 // Caterpie (10) -> Metapod (11, Lv 7) -> Butterfree (12, Lv 10); Pichu (172) -> Pikachu (25) -> Raichu (26) need items.
 // Kanto's cave gives Caterpie, a rare wild Metapod and Pikachu; Pichu comes only from Johto.
