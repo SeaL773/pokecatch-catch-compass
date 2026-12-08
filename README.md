@@ -50,11 +50,11 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </td>
 <td valign="top">
 <img src="docs/mining-en.png" width="100%" alt="Mining tab: today's bay, then what to send: Bay 1 into the Tunnels now, its team of three, about floor 103 and the average geodes">
-<p><b>Mining</b><br>Before departure, a team for each bay's next tunnel, with estimated depths and loot. Once a team leaves, you can see the rewards the server drew. The mining record shows each game day's runs, by the floor actually reached when the run ends.</p>
+<p><b>Mining</b><br>Before departure, a team for each bay's next tunnel, with estimated depths and loot. Once a team leaves, you can see the rewards the server drew. The mining record lists each game day's runs with the floor actually reached and the geodes each brought back.</p>
 </td>
 <td valign="top">
-<img src="docs/battles-en.png" width="100%" alt="Battles tab: Brock already won 100% by the current team; against Lance the current team wins 0% and the best team from the PC 100%, with an Apply button">
-<p><b>Battles</b><br>Your chance in legendary zone, Elite, league, gym, event and Mega Raid fights, and the best team from your PC, applied in one click. A gym's chance covers its whole chapter, every wild battle and trainer on the way to the leader; a chapter with no gym is listed on its own, up to its boss. For the fights ahead it also shows your current team's chance once trained to the level cap, the best team trained there, and the catches and gift choices that help most.</p>
+<img src="docs/battles-en.png" width="100%" alt="Battles tab, Next gyms: against Team Flare, level cap 62, the current team wins 0% now and 52% once trained to 62; the best team trained to 62 wins 98%, each sprite marked with the levels it needs, with an Apply button. The Iceberg Badge comes next.">
+<p><b>Battles</b><br>Your chance in legendary zone, Elite, league, event and Mega Raid fights, and the best team from your PC, applied in one click. <b>Next gyms</b> plans the next three story fights (gyms, League members and the bosses of chapters with no gym), each over its whole chapter, every wild battle and trainer on the way included. It shows your team's chance now and once trained to the level cap, the best team trained there, and the catches and gift choices that help most.</p>
 </td>
 </tr>
 </table>
