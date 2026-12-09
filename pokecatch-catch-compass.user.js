@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.24
+// @version      6.7.25
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -53,7 +53,7 @@
   'use strict';
   // Start only when the game's main script is inserted under the verified BUILD, before it executes.
   // BUILD and URL are deployment identifiers, not a digest of the response bytes.
-  const BUILD = 'cf7808a773';
+  const BUILD = 'f4cf2d402b';
   // boot.js may use different same-origin bundle names under the same deployment identifier.
   const MAIN = /^\/bundle\/app\.[0-9a-f]{10}\.js$/;
   const GAME_ORIGIN = 'https://pokecatch-online.app';
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.24';
+  const VERSION = '6.7.25';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -267,7 +267,7 @@
       howMegaSpot: (s, p, team, w) => `${s} · ${p}的物品点 · 队伍中有${team}${w ? `，${w}时` : ''}有时会发现（卡洛斯联盟后）`, howMegaWaiting: (p) => `已发现，在${p}的物品点等你拾取`,
       howMegaRank: (s, n, r) => `${s} · 地下大洞穴：把一只${n}提升到 ${r} 阶（异色的得异色石，卡洛斯联盟后）`,
       howMegaTower: (s, a, b, n) => `${s} · 对战塔：最高纪录到第 ${a} 层，第 ${b} 层得异色石${n ? ` · 目前第 ${n} 层` : ''}（卡洛斯联盟后）`,
-      howMegaNurse: (s, n, k, a, b) => `${s} · 培育屋：${n}留在培育屋时孵化 ${k} 个蛋，拿到前它不下自己的蛋（异色${n}另计）· ${a}/${k} · 异色 ${b}/${k}（卡洛斯联盟后）`,
+      howMegaNurse: (s, n, k, a, b) => `${s} · 培育屋：${n}留在培育屋时孵化 ${k} 个蛋；拿到前，培育屋里有百变怪以外的亲代时，它不下自己的蛋（异色${n}另计）· ${a}/${k} · 异色 ${b}/${k}（卡洛斯联盟后）`,
       howMegaHatch: (s, n) => `${s} · 培育屋：孵化一只${n}的蛋（异色的得异色石，卡洛斯联盟后）`,
       howMegaPush: (s, n, k) => `${s} · 游戏城推币机：每投 ${k} 枚，顶上中间掉下一块，推进得分格就拿到（先给还没有的，都没有时 10% 是异色）· 已投 ${n}/${k}（卡洛斯联盟后）`,
       howMegaLegend: (n) => `传说超级团体战 · 卡洛斯联盟后每周二 · 拥有${n}，打过第 I 阶即获得`, howWeek: '本周就是它',
@@ -277,7 +277,7 @@
       howVivLocal: (n, list) => `你设备时区的花纹，野生遇到或由${n}进化时：${list}`, vivShare: (l, p) => `${l.join('、')} ${l.length > 1 ? '各 ' : ''}${p}`, vivBase: '花园花纹',
       howRaidForm: (n) => `异色团体战（活动页）· 当天首领是${n}时`,
       howTrim: (like, hate) => `多丽米亚的造型随口味变化 · 最喜欢的口味：${like} · 讨厌的口味：${hate}`,
-      howSpiky: (a, p) => `培育屋：${a}产下的皮丘蛋 · ${p}% 几率`, howHorde: '总是成群出现（一次 5 只）', howFlip: '升级后把它的卡片倒过来',
+      howSpiky: (a, p) => `培育屋：${a}产下的皮丘蛋 · ${p}% 几率 · 同色只能有一只，再孵出的转为经验`, howHorde: '总是成群出现（一次 5 只）', howFlip: '升级后把它的卡片倒过来',
       shNextLabel: '下一只野生异色', shToGo: (k) => `还要 ${k} 场`, shOn: (n) => `第 ${n} 场异色正在进行`, shNone: (k) => `之后 ${k} 场野生内没有异色`,
       shEta: (s) => `约 ${s}后`, shPace: (n) => `每小时 ${n} 场`,
       shHM: (h, m) => (h ? `${h} 小时 ${m} 分钟` : `${m} 分钟`),
@@ -416,7 +416,7 @@
         auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的队列换章节，抓里面的宝可梦、拿里面的超级石。\n重玩前多走几步，在右上角设置里调。',
         queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。新加入的插在按地点排序时它该在的位置，其余的保持你排好的顺序；「排序」按地点重排整个队列：你所在的地区和章节在前。底部模式选「队列」开始。抓到一只，那一项就完成了：之后它进化成别的、或者放生了，也不会再去抓；想再要一只，就重新加入。\n宝可梦去现在就抓得到、每场战斗遇到最多的地方，所有已解锁的地区一起比，随时间、天气重新比（新地区的联盟打通前，那个地区和其他地区分开算，但两边都没有的仍一起比）。暂时都抓不到时去推最新章节；你在的这一章开着游戏的循环时，就留在这一章。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的「队列最低胜率」，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落。\n传说区域开着时进去，游戏会一直重打到抓到，连输 5 轮就退出。区域自己的队伍里有现在上不了场的（在培育屋、地下大洞穴或交换中，或这个地区不让上）时，游戏一读到这支队伍就会把它们永久移出：所以队列先像对战页的「计算」一样，从能上场的宝可梦里找出这个区域的最佳队伍，胜率不低于「队列最低胜率」（对战页「传说」或「超级」里设）就换上它再进去，不然这一小时先不去。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
-        dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，有其他形态（Mega 除外）也算，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。已有它的低阶、它自己野外又遇不到的，没有加入按钮，进化那只就行。赠送、化石、交换等只列出来。点一行看全部获取途径。\n彩粉蝶每种花纹在图鉴里各占一格，勾选「形态」才全部列出，不勾时那一行是花园花纹。野生遇到和粉蝶蛹进化出的花纹看设备时区；进化抽到已有的花纹时，改为本时区的下一种，都有了才暂停。其他花纹只能交换获得。',
+        dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，有其他形态（Mega 除外）也算，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。已有它的低阶、它自己野外又遇不到的，没有加入按钮，进化那只就行。赠送、化石、交换等只列出来。点一行看全部获取途径。\n勾选「形态」会把其他形态也列出来，但它们不计入数量；超级进化开放、卡洛斯解锁后，Mega 排在本体后面，和游戏图鉴一样。\n彩粉蝶每种花纹在图鉴里各占一格，勾选「形态」才全部列出，不勾时那一行是花园花纹。野生遇到和粉蝶蛹进化出的花纹看设备时区；进化抽到已有的花纹时，改为本时区的下一种，都有了才暂停。其他花纹只能交换获得。',
         stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的，名字后面有绿色的球；下面一行是怎么拿到，点一行看全部途径。\n还没拿到的，再下一行是这一种（普通或异色）在超级团体战和野生掉落各还要赢几场，括号里是团体战什么时候出现。团体战每章一场，不定时出现，每次一小时，有的还要特定天气；Boss 有时是异色，打赢异色 Boss 才掉异色石。胜场记在存档里，这一小时打不完，下次出现接着算。\n野生掉落或章节超级团体战给的，可以加入追捕页的队列；卡洛斯联盟前加入的，等打完联盟才开始。\n拿到了还没用掉的（筛选「待使用」），再下一行是谁能用它，按游戏自己的规则：同色（升过阶的也行），不在培育屋、地下大洞穴或交换中。有能超级进化的，写等级最高的那只；只是暂时不在，写它在哪里；已经有这只超级宝可梦（同色），这块就用不上；一只都没有，写还需要哪一只：普通石可以把它（或它的低阶）加入队列，但已有这种宝可梦时队列不会再抓；异色石按「设为目标」，把这只宝可梦设为异色页的目标。',
         shNext: '每场野生战斗都有编号，编号决定这一场是不是异色、球能不能抓住。战斗打到一半重开或换章，编号不算用掉。',
         shList: '亮星：异色。暗星：要标题旁那种果子生效才是异色。右边是这一场选定的宝可梦。',
@@ -540,7 +540,7 @@
       howMegaSpot: (s, p, team, w) => `${s} · item spot of ${p} · sometimes found with ${team} in your team${w ? `, ${w} only` : ''} (after the Kalos League)`, howMegaWaiting: (p) => `found; waiting at the item spot of ${p}`,
       howMegaRank: (s, n, r) => `${s} · Underground: raise a ${n} to rank ${r} (a shiny one gives the shiny stone; after the Kalos League)`,
       howMegaTower: (s, a, b, n) => `${s} · Battle Tower: reach floor ${a}, floor ${b} for the shiny one${n ? ` · best so far: floor ${n}` : ''} (after the Kalos League)`,
-      howMegaNurse: (s, n, k, a, b) => `${s} · Daycare: hatch ${k} eggs while a ${n} stays there, laying none of its own until then (a shiny one counts apart) · ${a}/${k} · shiny ${b}/${k} (after the Kalos League)`,
+      howMegaNurse: (s, n, k, a, b) => `${s} · Daycare: hatch ${k} eggs while a ${n} stays there; until then it lays none of its own while a parent other than a Ditto is there (a shiny one counts apart) · ${a}/${k} · shiny ${b}/${k} (after the Kalos League)`,
       howMegaHatch: (s, n) => `${s} · Daycare: hatch a ${n} egg (a shiny one gives the shiny stone; after the Kalos League)`,
       howMegaPush: (s, n, k) => `${s} · Coin Pusher: every ${k} medals, one falls from the top middle slot; push it into a scoring bin (the one you lack first; with neither, 10% shiny) · ${n}/${k} dropped (after the Kalos League)`,
       howMegaLegend: (n) => `Legendary Mega Raid · Tuesdays after the Kalos League · win tier I while owning ${n} to get it`, howWeek: 'this week’s boss',
@@ -550,7 +550,7 @@
       howVivLocal: (n, list) => `Patterns of your device’s time zone, met wild or evolved from ${n}: ${list}`, vivShare: (l, p) => `${l.join(', ')} ${p}${l.length > 1 ? ' each' : ''}`, vivBase: 'Meadow Pattern',
       howRaidForm: (n) => `Shiny raid (Event tab) · on a day ${n} is the boss`,
       howTrim: (like, hate) => `Furfrou’s trim follows its tastes · favorite flavor: ${like} · disliked flavor: ${hate}`,
-      howSpiky: (a, p) => `Daycare: a Pichu egg laid by ${a} · ${p} % chance`, howHorde: 'Always comes as a Horde (5 at once)', howFlip: 'then turn its card upside down',
+      howSpiky: (a, p) => `Daycare: a Pichu egg laid by ${a} · ${p} % chance · one of each colour only; another hatches as XP`, howHorde: 'Always comes as a Horde (5 at once)', howFlip: 'then turn its card upside down',
       shNextLabel: 'Next wild shiny', shToGo: (k) => `${k} to go`, shOn: (n) => `Battle ${n}, a shiny, is on now`, shNone: (k) => `No shiny in the next ${k} wild battles`,
       shEta: (s) => `Due in about ${s}`, shPace: (n) => `${n} battles an hour`,
       shHM: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
@@ -689,7 +689,7 @@
         auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s queue across chapters, its Pokémon and Mega Stones alike.\nExtra steps before a replay: Settings, top right.',
         queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. A new entry goes where sorting by place would put it, the rest staying in your order; Sort reorders the whole queue by place, your region and chapter first. Set Auto to Queue to start. Once one is caught, its entry is done: if it evolves or is released later, the queue does not go for another; add it again for one.\nA Pokémon is hunted where it can be caught now and comes most often per battle, across every region you have unlocked, compared again as the time and weather change (until a new region’s League is won, that region and the rest count apart, except for one you hold on neither side). With nothing catchable for now, it pushes the newest chapter, unless the chapter you are in is set to loop in the game: then it stays there. Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the Queue min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now.\nA legendary zone is entered while it is open, and the game replays it until the catch; after five lost runs in a row the queue leaves. While the zone’s own team holds a Pokémon that can’t go in now (at the daycare, in the Underground or in a trade, or kept out of that region), the game would drop it from that team for good on reading it: so the queue first finds the zone’s best team among those that can go in, as Work it out in Battles does, and puts it in and goes in when it wins at least the Queue min. win rate (set in Battles › Legends or Mega); else the zone is left for the hour.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
-        dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, in any form but a Mega, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. One a lower form you hold evolves into, never met in the wild itself, has no Queue button: evolve that one. Gifts, fossils and trades are listed only. Click a row for every source.\nEach Vivillon pattern has its own Pokédex entry; tick Forms to list them all, otherwise its row is the Meadow Pattern. The patterns met wild or evolved from Spewpa depend on your device’s time zone; a Spewpa that draws a pattern you already own evolves into the next one of your zone, and waits only once you own them all. The others come by trade only.',
+        dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, in any form but a Mega, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. One a lower form you hold evolves into, never met in the wild itself, has no Queue button: evolve that one. Gifts, fossils and trades are listed only. Click a row for every source.\nForms lists the other forms too, which never count in the totals; once Mega Evolution is open and Kalos unlocked, each Mega sits right after its species, as in the game’s Pokédex.\nEach Vivillon pattern has its own Pokédex entry; tick Forms to list them all, otherwise its row is the Meadow Pattern. The patterns met wild or evolved from Spewpa depend on your device’s time zone; a Spewpa that draws a pattern you already own evolves into the next one of your zone, and waits only once you own them all. The others come by trade only.',
         stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A green ball after the name marks the ones found; the line below says how to get it, and a click on a row shows every way.\nFor one not found yet, the next line has the wins still to go for that kind in its Mega Raid and where wild Pokémon drop it, with when the raid comes up in brackets. There is one raid per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. Wins are kept in your save: a raid not finished within its hour goes on from there the next time it comes up.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s queue; added before the Kalos League, it starts once the League is won.\nFor one found and not used yet (the Unused status), the next line says who can take it, by the game’s own rules: its colour, ranked or not, not at the Daycare, out in the Underground or in a trade. Of those that can Mega Evolve now, the highest level; else one only away for now, and where; with that Mega of that colour owned already, the stone has no use; with none at all, the one still needed: for a normal stone it (or its lower form) can be queued, though not while you hold that species, which the queue counts as done; for a shiny stone, Target it makes that Pokémon a target on the Shiny tab.',
         shNext: 'Every wild battle gets a number, and the number decides whether it is shiny and whether the ball holds. Leaving mid-battle doesn’t use the number up.',
         shList: 'Bright star: shiny. Dim star: shiny only with the berry named in the header working. On the right: the Pokémon picked for that battle.',
@@ -1724,15 +1724,24 @@
     const key = scope === 'current' ? curRegion() : scope;
     return all.filter((r) => r.key === key);
   }
+  // The game's Pokédex lists each Mega right after its species once Mega Evolution is open and the Kalos region unlocked
+  // (v0.6.21); before that, with the other forms of a region at the end of Kalos
+  function dexMegasAfterBase() {
+    try {
+      const ST = NS.STORY, k = (ST.REGIONS || []).find((r) => r.key === 'kalos'), key = k?.lockKey || k?.key;
+      return !!NS.Mega?.open?.() && !!k && !(ST.firstChapterOf(key) > 0 && !ST.regionUnlocked(key, NS.Game.S.adv));
+    } catch { return false; }
+  }
   function dexSpecies() {
     const regions = dexRegions(), ranges = regions.map((r) => r.dex), forms = new Map(), regionForms = new Map(), out = [];
+    const megaAfter = dexForms && dexMegasAfterBase();
     for (const mon of NS.POKEDEX || []) {
       if (!Number.isInteger(mon?.id)) continue;
       const base = dexBase(mon);
       if (base === mon.id) continue;
       let reg = null;
       try { reg = NS.FORMS?.regionOf?.(mon.id) || null; } catch {}
-      if (reg) regionForms.set(reg, [...(regionForms.get(reg) || []), mon]);
+      if (reg && !(megaAfter && isMegaId(mon.id))) regionForms.set(reg, [...(regionForms.get(reg) || []), mon]);
       else forms.set(base, [...(forms.get(base) || []), mon]);
     }
     for (const mon of NS.POKEDEX || []) {
@@ -1895,7 +1904,8 @@
     if (id === 493 && C.WORLDBOSS) list.push({ k: 'boss' });
     const family = NS.Game.DEX?.[id]?.baby ? NS.EVOLUTIONS?.[id]?.[0]?.to : null;
     if (family) list.push({ k: 'family', from: family });
-    if ((NS.POKEDEX || []).find((m) => m.id === id)?.unique) list.push({ k: 'unique' });
+    // One of each colour only (PENSION.ONE_ONLY: the Spiky-eared Pichu, since v0.6.21) still comes from the Daycare
+    if ((NS.POKEDEX || []).find((m) => m.id === id)?.unique && !(C.PENSION?.ONE_ONLY || []).includes(id)) list.push({ k: 'unique' });
     // Evolving gives a Vivillon the pattern of your time zone, not the one the evolution table names: its own line says so
     const link = vivOf(id) ? null : evoLink(id);
     if (link) {
@@ -5125,8 +5135,13 @@
   // the Pokémon itself, its form included
   const eggRoot = (id) => { const prevo = NS.Game.PREVO || {}; let k = id; while (prevo[k]) k = prevo[k].from; return k; };
   // v0.6.2: once Mega Evolution and the Kalos League are open (dropsOn), an Audino whose Audinite of its kind (shiny or
-  // not) is not found watches the births instead of laying (Mega.nurseWaits, read from the save as gemFound does)
-  const eggNurseWaits = (m) => { const nurse = NS.Mega?.NURSE; return nurse != null && eggBase(m.id) === nurse && dropsOn() && !gemFound('audinite', !!m.shiny); };
+  // not) is not found watches the births instead of laying (Mega.nurseWaits, read from the save as gemFound does); since
+  // v0.6.21 only with another parent there: with Dittos alone it lays its own
+  const eggNurseWaits = (m) => {
+    const nurse = NS.Mega?.NURSE;
+    if (nurse == null || eggBase(m.id) !== nurse || !dropsOn() || gemFound('audinite', !!m.shiny)) return false;
+    return !eggArr(NS.Game.S.pension?.mons).every((x) => x?.mon === m || (m.uid != null && x?.mon?.uid === m.uid) || x?.mon?.id === EGG_DITTO);
+  };
   function eggCanLay(m, breeder, gifts) {
     if (m === breeder || m.noEgg) return false;
     const P = eggPension(), root = eggRoot(m.id);
@@ -5379,7 +5394,7 @@
   }
   // What a geode counts for: the shard price of the gem it opens into, a tier higher by chance as the game rolls it. A
   // plate the game already gave turns into its geode, so it counts as that geode. A Supreme Geode opens into a Supreme
-  // Gem (an Opal before v0.6.2): the counter's price for one.
+  // Gem (an Opal before v0.6.2), worth its GEM_PRICE, though the counter no longer offers one since v0.6.21.
   function ugGeodeW() {
     const U = UGC();
     return [0, 1, 2, 3, 4].map((t) => {
@@ -9143,11 +9158,13 @@
     const page = rows.slice(dexPage * DEX_PAGE, (dexPage + 1) * DEX_PAGE);
     // Sources take a lookup each, so only this page's rows get theirs
     for (const r of page) Object.assign(r, dexSource(r.id, r.owned));
-    // As the game counts them: registered, as its sidebar does, and held now, as its Pokédex does
-    const S = NS.Game.S, scope = dexSpecies(), reg = scope.filter((m) => S.dex?.[m.id]).length, held = scope.filter((m) => dexStateOf(m.id) === 'caught').length;
-    const pct = scope.length ? reg / scope.length * 100 : 0, meta = [t.dexHeldN(num(held)), rows.length !== scope.length && t.dexListed(num(rows.length))].filter(Boolean).join(' · ');
+    // As the game counts them, its species only, never a form: registered, as its sidebar does, and held now, as its
+    // Pokédex does
+    const S = NS.Game.S, scope = dexSpecies(), species = dexForms ? scope.filter((m) => dexBase(m) === m.id) : scope;
+    const reg = species.filter((m) => S.dex?.[m.id]).length, held = species.filter((m) => dexStateOf(m.id) === 'caught').length;
+    const pct = species.length ? reg / species.length * 100 : 0, meta = [t.dexHeldN(num(held)), rows.length !== scope.length && t.dexListed(num(rows.length))].filter(Boolean).join(' · ');
     const pager = pagerHTML(dexPage, pages, 'data-dex-page');
-    return `<div class="cc-sec cc-dexsum"><div class="cc-label"><span>${t.dexReg}<b class="cc-count">${num(reg)}<small>/${num(scope.length)}</small></b></span><span class="cc-meta">${meta}</span>${helpBtn('dex')}</div><div class="cc-prog"><i style="width:${pct.toFixed(1)}%"></i></div></div>
+    return `<div class="cc-sec cc-dexsum"><div class="cc-label"><span>${t.dexReg}<b class="cc-count">${num(reg)}<small>/${num(species.length)}</small></b></span><span class="cc-meta">${meta}</span>${helpBtn('dex')}</div><div class="cc-prog"><i style="width:${pct.toFixed(1)}%"></i></div></div>
 <div class="cc-sec"><ol class="cc-q">${page.map(dexRowHTML).join('')}</ol>${rows.length ? '' : `<div class="cc-empty">${t.dexNone}</div>`}${pager}</div>`;
   }
   // Back and forth through a list's pages, the buttons carrying the step in attr

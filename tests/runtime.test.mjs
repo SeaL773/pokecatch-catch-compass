@@ -780,6 +780,38 @@ test('Pokédex: a Mega is listed after its region, never hunted, with its stone 
   g.ns.STORY.CHAPTERS.push({ steps: [{ kind: 'static', name: 'Boss', id: 500, nocatch: true }, { kind: 'static', name: 'Lake', id: 501 }] });
   assert.deepEqual(Array.from(g.run('laterCache.stamp = ""; [laterIndex().has(500), laterIndex().has(501)]')), [false, true]);
 });
+test('Pokédex: since v0.6.21 a Mega sits right after its species once Mega Evolution is open and Kalos unlocked, as in the game; no form counts', () => {
+  const g = dexTab(dexGame());
+  g.ns.Game.DEX[70031] = {}; g.ns.Game.DEX[38701] = {};
+  Object.assign(g.ns.FORMS, { baseOf: (id) => ({ 70031: 3, 38701: 387 })[id] ?? id, regionOf: (id) => (id === 70031 ? 'kalos' : undefined), isMega: (id) => id === 70031 });
+  let kalos = false;
+  g.ns.STORY.REGIONS.push({ key: 'kalos', dex: [650, 721] });
+  Object.assign(g.ns.STORY, { firstChapterOf: (key) => (key === 'kalos' ? 40 : 0), regionUnlocked: (reg) => reg !== 'hoenn' && (reg !== 'kalos' || kalos) });
+  g.run(`NS = { ...NS, POKEDEX: Object.keys(NS.Game.DEX).map(id => ({ id: +id })), MEGA_GEMS: [{ key: 'venusaurite', mega: 70031 }], Mega: { open: () => false } }`);
+  g.state.dex[70031] = { regs: { kanto: true } };
+  const ids = () => Array.from(g.run('dexList().map(r => r.id)'));
+  const sum = () => Array.from(g.run('dexHTML()').match(/<b class="cc-count">(\d+)<small>\/(\d+)<\/small><\/b>/).slice(1));
+  g.run('dexForms = true');
+  assert.deepEqual(ids(), [1, 2, 3, 7, 243, 333, 387, 38701, 70031]);
+  g.run('NS = { ...NS, Mega: { open: () => true } }');
+  assert.deepEqual(ids(), [1, 2, 3, 7, 243, 333, 387, 38701, 70031]);
+  kalos = true;
+  assert.deepEqual(ids(), [1, 2, 3, 70031, 7, 243, 333, 387, 38701]);
+  // Bulbasaur and Ivysaur registered: the registered Mega and the forms listed are left out, as the game counts
+  assert.deepEqual(sum(), ['2', '7']);
+  g.run('dexForms = false');
+  assert.deepEqual(ids(), [1, 2, 3, 7, 243, 333, 387]);
+  assert.deepEqual(sum(), ['2', '7']);
+});
+test('Pokédex: since v0.6.21 the Spiky-eared Pichu (PENSION.ONE_ONLY) comes from the Daycare, one of each colour, not as an event-only Pokémon', () => {
+  const g = dexGame();
+  g.ns.Game.DEX[17201] = {}; g.ns.Game.DEX[490] = {};
+  g.ns.CONFIG.PENSION = { SPIKY_PICHU: { egg: 172, form: 17201, parents: [25, 26], rate: 0.01 }, ONE_ONLY: [17201] };
+  g.run('NS = { ...NS, POKEDEX: [...NS.POKEDEX, { id: 17201, unique: true }, { id: 490, unique: true }] }');
+  assert.deepEqual(Array.from(g.run('howOf(17201).map(h => h.k)')), ['spiky']);
+  assert.match(g.run('dexMethodText(howOf(17201)[0])'), /同色只能有一只，再孵出的转为经验/);
+  assert.deepEqual(Array.from(g.run('howOf(490).map(h => h.k)')), ['unique']);
+});
 // Shapes copied from the game's own tables (Mega.DROPS/SPOTS/RANK_GEMS/TOWER_GEM/NURSE, MegaChapters.RAIDS, the Kalos
 // story's starter-branched stone gift and a calmed boss's reward) and the Coin Pusher's Alakazite with its medal counter.
 // Mega's, MegaRaid's and Tower's getters write the save.
@@ -4158,7 +4190,7 @@ test('eggs: form eggs, LAYS and pre-evolutions follow the regions the trainer ha
   assert.equal(g.run('eggCanLay({ id: 150 }, null, {})'), false);
   assert.equal(g.run('eggCanLay({ id: 490 }, null, {})'), true);
 });
-test('eggs: an Audino waiting for its Audinite of its kind lays no eggs once Mega Evolution and the Kalos League are open', () => {
+test('eggs: an Audino waiting for its Audinite of its kind lays none beside a parent other than a Ditto once Mega Evolution and the Kalos League are open', () => {
   const g = eggGame([{ id: 132, uid: 'ditto' }, { id: 531, uid: 'audino' }, { id: 531, uid: 'shiny', shiny: true }, { id: 6, uid: 'charizard' }],
     { more: () => ({ Mega: { NURSE: 531, open: () => true } }) });
   const parents = () => Array.from(g.run('eggRead().parents'), (m) => m.uid);
@@ -4169,6 +4201,10 @@ test('eggs: an Audino waiting for its Audinite of its kind lays no eggs once Meg
   assert.deepEqual(parents(), ['charizard']);
   g.state.mega = { g: { audinite: [0, 1] }, s: {} };   // the normal one found, and already used
   assert.deepEqual(parents(), ['audino', 'charizard']);
+  // v0.6.21: an Audino whose stone is still to find lays its own with only a Ditto beside it
+  g.state.mega = { g: {}, s: {} };
+  g.state.pension.mons = g.state.pension.mons.filter((x) => ['ditto', 'audino'].includes(x.mon.uid));
+  assert.deepEqual(parents(), ['audino']);
 });
 test('eggs: Klefki, the Spiky-eared Pichu, Megas and Kalos legendaries never lay; Kalos forms and chains lay as the game does', () => {
   const g = eggGame([{ id: 132 }, { id: 707 }, { id: 17201 }, { id: 70061 }, { id: 716 }, { id: 721 }, { id: 26 }, { id: 67102 }, { id: 655 }]);
@@ -4339,14 +4375,14 @@ test('eggs: Egg Stargazing check records carry over; one cap, other trainers go 
 });
 test("build check: any of the game's own bundles passes under the verified BUILD; another build, origin, path, query or hash does not", () => {
   const check = source.slice(source.indexOf('  const BUILD ='), source.indexOf('  const warn ='));
-  const window = { BUILD: 'cf7808a773' };
+  const window = { BUILD: 'f4cf2d402b' };
   const verified = vm.runInNewContext(`(() => {\n${check}\nreturn verified; })()`, { window, location: { origin: 'https://pokecatch-online.app' }, URL });
   const ok = (href, script = true) => verified(new URL(href), script);
   const base = 'https://pokecatch-online.app/bundle/app.';
-  for (const h of ['04653a29e3', '5d38d857f1']) assert.equal(ok(`${base}${h}.js`), true);
-  assert.equal(ok(`${base}04653a29e3.js?r=cf7808a773`), true);
-  assert.equal(ok(`${base}04653a29e3.js?r=cf7808a773`, false), false);
-  assert.equal(ok(`${base}04653a29e3.js?r=d789542d2a`), false);
+  for (const h of ['8a5d825966', '04653a29e3']) assert.equal(ok(`${base}${h}.js`), true);
+  assert.equal(ok(`${base}8a5d825966.js?r=f4cf2d402b`), true);
+  assert.equal(ok(`${base}8a5d825966.js?r=f4cf2d402b`, false), false);
+  assert.equal(ok(`${base}8a5d825966.js?r=cf7808a773`), false);
   for (const href of [`${base}f203bbb4dc.js?r=x`, `${base}f203bbb4dc.js#x`, `${base}F203BBB4DC.js`, `${base}f203bbb4d.js`,
     'https://pokecatch-online.app/bundle/app.js', 'https://example.com/bundle/app.f203bbb4dc.js', 'https://pokecatch-online.app/assets/app.f203bbb4dc.js']) {
     assert.equal(ok(href), false, href);
