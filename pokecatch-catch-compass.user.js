@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.14
+// @version      6.7.15
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.14';
+  const VERSION = '6.7.15';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -218,7 +218,7 @@
       dexVia: (n, how, own) => `由${n}进化（${how}）${own ? ` · 已有${own}` : ''}`,
       dexNone: '没有符合条件的宝可梦', dexNoRoute: '暂无捕捉来源，特殊途径见游戏图鉴',
       dexEvolve: (n) => `由${n}进化（手动）`,
-      dexRoamDone: '已捕获，无法再次追捕', dexWait: '等待条件', qNoHunt: '野外遇不到', dexBerryOff: (b) => `${b}生效时遇不到，结束后恢复`,
+      dexRoamDone: '已捕获，无法再次追捕', dexWait: '等待条件', qNoHunt: '野外遇不到', qEvolveHeld: (n) => `进化已有的${n}`, dexBerryOff: (b) => `${b}生效时遇不到，结束后恢复`,
       dexPrev: '上一页', dexNext: '下一页', dexPage: (n, k) => `第 ${n}/${k} 页`, dexCard: '打开游戏图鉴卡片',
       typeNames: { normal: '一般', fire: '火', water: '水', grass: '草', electric: '电', ice: '冰', fighting: '格斗', poison: '毒', ground: '地面', flying: '飞行', psychic: '超能力', bug: '虫', rock: '岩石', ghost: '幽灵', dragon: '龙', dark: '恶', steel: '钢', fairy: '妖精' },
       megaNames: { M: '超级{name}', XY: '超级{name}{xy}', P: '原始{name}' },
@@ -405,7 +405,7 @@
         auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的队列换章节，抓里面的宝可梦、拿里面的超级石。\n重玩前多走几步，在右上角设置里调。',
         queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。底部模式选「队列」开始。\n宝可梦去现在就抓得到、每场战斗遇到最多的地方，所有已解锁的地区一起比（新地区的联盟打通前，那个地区和其他地区分开算）。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的最低胜率，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
-        dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。赠送、化石、交换等只列出来。点一行看全部获取途径。',
+        dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。已有它的低阶、它自己野外又遇不到的，没有加入按钮，进化那只就行。赠送、化石、交换等只列出来。点一行看全部获取途径。',
         stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的有球（普通）或星（异色）标记；下面一行是怎么拿到，点一行看全部途径。\n还没拿到的，再下一行是这一种（普通或异色）在超级团体战和野生掉落各还要赢几场，括号里是团体战什么时候出现。团体战每章一场，不定时出现，每次一小时，有的还要特定天气；Boss 有时是异色，打赢异色 Boss 才掉异色石。胜场记在存档里，这一小时打不完，下次出现接着算。\n野生掉落或章节超级团体战给的，可以加入追捕页的队列；卡洛斯联盟前加入的，等打完联盟才开始。',
         shNext: '每场野生战斗都有编号，编号决定这一场是不是异色、球能不能抓住。战斗打到一半重开或换章，编号不算用掉。',
         shList: '亮星：异色。暗星：要标题旁那种果子生效才是异色。右边是这一场选定的宝可梦。',
@@ -480,7 +480,7 @@
       dexVia: (n, how, own) => `Evolves from ${n} (${how})${own ? ` · own ${own}` : ''}`,
       dexNone: 'Nothing in this scope matches', dexNoRoute: 'No regular source in opened chapters; check the game Pokédex for special methods',
       dexEvolve: (n) => `Evolves from ${n} (by hand)`,
-      dexRoamDone: 'Roamer already caught; cannot hunt it again', dexWait: 'Waiting for conditions', qNoHunt: 'Never met in the wild', dexBerryOff: (b) => `Not while ${b} works; back once it ends`,
+      dexRoamDone: 'Roamer already caught; cannot hunt it again', dexWait: 'Waiting for conditions', qNoHunt: 'Never met in the wild', qEvolveHeld: (n) => `Evolve your ${n}`, dexBerryOff: (b) => `Not while ${b} works; back once it ends`,
       dexPrev: 'Previous', dexNext: 'Next', dexPage: (n, k) => `Page ${n}/${k}`, dexCard: 'Open the game’s Pokédex card',
       typeNames: { normal: 'Normal', fire: 'Fire', water: 'Water', grass: 'Grass', electric: 'Electric', ice: 'Ice', fighting: 'Fighting', poison: 'Poison', ground: 'Ground', flying: 'Flying', psychic: 'Psychic', bug: 'Bug', rock: 'Rock', ghost: 'Ghost', dragon: 'Dragon', dark: 'Dark', steel: 'Steel', fairy: 'Fairy' },
       megaNames: { M: 'Mega {name}', XY: 'Mega {name} {xy}', P: 'Primal {name}' },
@@ -667,7 +667,7 @@
         auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s queue across chapters, its Pokémon and Mega Stones alike.\nExtra steps before a replay: Settings, top right.',
         queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. Set Auto to Queue to start.\nA Pokémon is hunted where it can be caught now and comes most often per battle, across every region you have unlocked (until a new region’s League is won, that region and the rest count apart). Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
-        dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. Gifts, fossils and trades are listed only. Click a row for every source.',
+        dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. One a lower form you hold evolves into, never met in the wild itself, has no Queue button: evolve that one. Gifts, fossils and trades are listed only. Click a row for every source.',
         stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A ball (normal) or a sparkle (shiny) marks the ones found; the line below says how to get it, and a click on a row shows every way.\nFor one not found yet, the next line has the wins still to go for that kind in its Mega Raid and where wild Pokémon drop it, with when the raid comes up in brackets. There is one raid per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. Wins are kept in your save: a raid not finished within its hour goes on from there the next time it comes up.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s queue; added before the Kalos League, it starts once the League is won.',
         shNext: 'Every wild battle gets a number, and the number decides whether it is shiny and whether the ball holds. Leaving mid-battle doesn’t use the number up.',
         shList: 'Bright star: shiny. Dim star: shiny only with the berry named in the header working. On the right: the Pokémon picked for that battle.',
@@ -1607,12 +1607,13 @@
     return keys.flatMap((k) => spotIndex(k).get(id) || []);
   }
   // Adding takes the form the queue hunts (queueId) and sorts the queue by place. A form no wild battle gives (noHunt)
-  // is left out, never swapped for a lower form, which evolves into the local form instead.
+  // is left out, never swapped for a lower form, which evolves into the local form instead; so is one a lower form you
+  // hold evolves into, never met itself (evolveHeld).
   function enqueue(ids) {
     if (!NS || !ADV()) return 0;
     let added = 0;
     for (const want of ids) {
-      if (!Number.isInteger(want) || want <= 0 || noHunt(want)) continue;
+      if (!Number.isInteger(want) || want <= 0 || noHunt(want) || evolveHeld(want)) continue;
       const id = queueId(want);
       if (inQueue(id)) continue;
       queue.push({ id, reg: queueReg(id) }); added++;
@@ -1652,9 +1653,12 @@
     for (let link = evoLink(id), n = 0; link && n < 4; link = evoLink(link.from), n++) if (ownedIn(link.from, reg)) return link.from;
     return null;
   }
-  // The form the queue hunts for a species: the lower form the same rule reaches it from, or the species itself when it
-  // is held where the queue hunts it, a roamer or has no such lower form
-  const queueId = (id) => (isRoamer(id) || ownedIn(id, queueReg) ? id : evolvePlan(id, hasSource(id))?.from ?? id);
+  // The form the queue hunts for a species: the lower form the same rule reaches it from while you hold none of its
+  // lower forms, else the species itself (held where the queue hunts it, a roamer, or one a form you hold evolves into)
+  const queueId = (id) => (isRoamer(id) || ownedIn(id, queueReg) || ownedLower(id, queueReg(id)) != null ? id : evolvePlan(id, hasSource(id))?.from ?? id);
+  // A species a lower form you hold evolves into, with no wild source of its own: there is nothing to catch for it, so
+  // nothing to queue (evolve that one)
+  const evolveHeld = (id) => !isRoamer(id) && !zoneFor(id) && !ownedIn(id, queueReg) && !hasSource(id) && ownedLower(id, queueReg(id)) != null;
   // ---------- Pokédex (game v0.6.1) ----------
   // The national species in the game's regional Pokédex ranges, in its order. A form (Unown's letters, regional forms,
   // event Pokémon) belongs to its base species and is listed only with the forms switch; a form the game files under a
@@ -1747,8 +1751,11 @@
     const huntable = roam ? r.unlocked && !r.caught && regionOpen(reg) : zone ? regionOpen(reg) && !zone.spent : spots.length > 0;
     // The species to queue for this row: its lower form when you evolve it yourself, else itself when it has a source
     const plan = owned || roam || zone || fixed ? null : evolvePlan(id, huntable);
-    const add = owned ? null : plan ? plan.from : huntable ? id : null;
-    return { reg, huntable, plan, add, spot: best, zone, roamerCaught: !!r?.caught, queued: add != null && inQueue(add) };
+    // With a lower form held, only the species itself is hunted where it is met (queueId): without a source of its own
+    // there is nothing to queue
+    const held = plan ? ownedLower(id, reg) : null;
+    const add = owned ? null : plan && held == null ? plan.from : huntable ? id : null;
+    return { reg, huntable, plan, held, add, spot: best, zone, roamerCaught: !!r?.caught, queued: add != null && inQueue(add) };
   }
   function dexEntries() { return dexList().map((r) => Object.assign(r, dexSource(r.id, r.owned))); }
   // How the game hands out a Pokémon outside the wild, read from the tables its own Pokédex "where to find" list uses:
@@ -8263,13 +8270,14 @@
         if (hits.length >= 8) break;
       }
       // A shiny target is the species' best form; the row names it when that is a lower one. A form no wild battle gives
-      // (noHunt) cannot be added, here as in the Pokédex; a shiny target saved before stays removable.
+      // (noHunt) cannot be added, here as in the Pokédex, nor can a queue entry for one a form you hold evolves into,
+      // never met itself (evolveHeld); a shiny target saved before stays removable.
       const label = (id) => {
-        if (tab !== 'shiny') return inQueue(id) ? `${ico('check')}${T().dexIn}` : noHunt(id) ? T().qNoHunt : ownedIn(id, queueReg) ? T().dexHeld : inDex(id) ? T().dexApart : NS.Game.S.dex?.[id] ? T().dexLost : '';
+        if (tab !== 'shiny') return inQueue(id) ? `${ico('check')}${T().dexIn}` : noHunt(id) ? T().qNoHunt : ownedIn(id, queueReg) ? T().dexHeld : evolveHeld(id) ? esc(T().qEvolveHeld(rawName(ownedLower(id, queueReg(id))))) : inDex(id) ? T().dexApart : NS.Game.S.dex?.[id] ? T().dexLost : '';
         const form = shinyFormId(id);
         return (form !== id ? `→ ${esc(rawName(form))} ` : '') + (shinyPicks.has(form) ? ico('check') : noHunt(id) ? T().qNoHunt : shinyHeld(id) ? T().shOwned : '');
       };
-      const can = (id) => !noHunt(id) || (tab === 'shiny' && shinyPicks.has(id));
+      const can = (id) => (tab === 'shiny' ? !noHunt(id) || shinyPicks.has(id) : !noHunt(id) && !evolveHeld(id));
       sugEl.innerHTML = hits.map((id) => `<button class="cc-sug" type="button"${can(id) ? ` data-add="${id}"` : ' disabled'}><span class="cc-sp">${spr(id, 26, 22)}</span>${nameOf(id)}<small>${label(id)}</small></button>`).join('');
       sugEl.hidden = !hits.length;
       hydrate(sugEl);
@@ -8292,7 +8300,7 @@
   }
   function addToQueue(id) { enqueue([id]); tick(true); }
   // The game's Pokédex card adds or removes the form the queue hunts for its species; a Mega or a pattern only trades give
-  // has nothing to hunt
+  // has nothing to hunt, nor has a species a form you hold evolves into, never met itself, unless it is queued already
   function toggleQueue(id) {
     if (noHunt(id)) return;
     const q = queueId(id);
@@ -8326,7 +8334,7 @@
       const sum = card.querySelector('.dc-head .dc-sum');
       const id = dexIdOf(card);
       if (!sum || !id) return;
-      if (noHunt(id)) { sum.querySelector('.cc-dexadd')?.remove(); return; }
+      if (noHunt(id) || (evolveHeld(id) && !inQueue(id))) { sum.querySelector('.cc-dexadd')?.remove(); return; }
       let b = sum.querySelector('.cc-dexadd');
       if (!b) {
         b = document.createElement('button');
@@ -8755,7 +8763,7 @@
   // A row's source in one line: the lower form to evolve, its roaming or legend zone state, its best spot or another method
   function dexSourceText(r) {
     const t = T();
-    if (r.plan) { const own = ownedLower(r.id, r.reg); return t.dexVia(rawName(r.plan.from), evolveHow(r.plan.steps), own != null ? rawName(own) : ''); }
+    if (r.plan) return t.dexVia(rawName(r.plan.from), evolveHow(r.plan.steps), r.held != null ? rawName(r.held) : '');
     if (r.roamerCaught) return t.dexRoamDone;
     if (r.zone) return `${t.dexZone(zoneName(r.zone.zone))} · ${zoneStateText(r.zone, r.id)}`;
     if (r.spot) return spotText(r.spot);
@@ -8783,7 +8791,7 @@
   const DEX_PAGE = 30;
   function dexRowHTML(r) {
     const t = T(), open = dexOpen === r.id;
-    const add = r.add != null ? `<button class="cc-radd${r.queued ? ' cc-in' : ''}" type="button" data-dex-add="${r.add}"${r.queued ? ' disabled' : ''}>${ico(r.queued ? 'check' : 'plus')}<span>${r.queued ? t.dexIn : r.plan ? t.dexAddBase : t.dexAdd}</span></button>` : '';
+    const add = r.add != null ? `<button class="cc-radd${r.queued ? ' cc-in' : ''}" type="button" data-dex-add="${r.add}"${r.queued ? ' disabled' : ''}>${ico(r.queued ? 'check' : 'plus')}<span>${r.queued ? t.dexIn : r.add !== r.id ? t.dexAddBase : t.dexAdd}</span></button>` : '';
     const more = open ? `<div class="cc-dexmore">${dexMore(r).map((s) => `<span>${esc(s)}</span>`).join('')}<button class="cc-link" type="button" data-dex-card="${r.id}">${ico('open')}${t.dexCard}</button></div>` : '';
     const mark = r.owned ? `<span class="cc-own" title="${esc(t.dexHeld)}">${ico('ball')}</span>` : r.apart ? ` <span class="cc-pill">${t.dexApart}</span>` : r.lost ? ` <span class="cc-pill">${t.dexLost}</span>` : '';
     return `<li class="cc-qi cc-ri cc-dexrow${open ? ' cc-open' : ''}" data-dex-id="${r.id}" aria-expanded="${open}"><span class="cc-sp">${spr(r.id, 32, 30)}</span><span class="cc-qn"><b><span class="cc-no">#${dexBase(r.mon)}</span>${nameOf(r.mon.id)}${mark}</b><small>${esc(dexSourceText(r))}</small></span>${add}${more}</li>`;

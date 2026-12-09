@@ -1181,6 +1181,15 @@ test('queue: adding takes the lower form an entry evolves from, keeps catchable 
   assert.equal(g.run('enqueue([12])'), 1);
   assert.equal(g.run('queue.at(-1).id'), 12);
 });
+test('Pokédex: with a lower form held, a species never met in the wild has nothing to queue; one met is queued as itself', () => {
+  const g = evoGame(); g.catchMon(10, 'kanto');
+  // Caterpie is held: Butterfree only evolves from it, Metapod is also wild; nothing of Pikachu's line is held
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(dexEntries().map(r => [r.id, r.add]))')), [[11, 11], [12, null], [25, 25], [26, 25], [172, 172]]);
+  assert.equal(g.run('dexEntries().find(r => r.id === 12).held'), 10);
+  assert.equal(g.run('enqueue([12])'), 0);
+  assert.equal(g.run('enqueue([11, 26])'), 2);
+  assert.deepEqual(Array.from(g.run('queue.map(e => e.id)')), [11, 25]);
+});
 
 test('queue: names the waiting entry due next from the game weather forecast', () => {
   const g = game({ queueMode: true, stored: { 'cc-queue': JSON.stringify([{ id: 60, reg: 'unova' }]) } });
