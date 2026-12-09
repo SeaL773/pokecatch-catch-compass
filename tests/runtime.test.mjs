@@ -4304,14 +4304,14 @@ test('eggs: Egg Stargazing check records carry over; one cap, other trainers go 
 });
 test("build check: any of the game's own bundles passes under the verified BUILD; another build, origin, path, query or hash does not", () => {
   const check = source.slice(source.indexOf('  const BUILD ='), source.indexOf('  const warn ='));
-  const window = { BUILD: 'd789542d2a' };
+  const window = { BUILD: 'cf7808a773' };
   const verified = vm.runInNewContext(`(() => {\n${check}\nreturn verified; })()`, { window, location: { origin: 'https://pokecatch-online.app' }, URL });
   const ok = (href, script = true) => verified(new URL(href), script);
   const base = 'https://pokecatch-online.app/bundle/app.';
-  for (const h of ['5d38d857f1', 'd013573e60']) assert.equal(ok(`${base}${h}.js`), true);
-  assert.equal(ok(`${base}5d38d857f1.js?r=d789542d2a`), true);
-  assert.equal(ok(`${base}5d38d857f1.js?r=d789542d2a`, false), false);
-  assert.equal(ok(`${base}5d38d857f1.js?r=677608f987`), false);
+  for (const h of ['04653a29e3', '5d38d857f1']) assert.equal(ok(`${base}${h}.js`), true);
+  assert.equal(ok(`${base}04653a29e3.js?r=cf7808a773`), true);
+  assert.equal(ok(`${base}04653a29e3.js?r=cf7808a773`, false), false);
+  assert.equal(ok(`${base}04653a29e3.js?r=d789542d2a`), false);
   for (const href of [`${base}f203bbb4dc.js?r=x`, `${base}f203bbb4dc.js#x`, `${base}F203BBB4DC.js`, `${base}f203bbb4d.js`,
     'https://pokecatch-online.app/bundle/app.js', 'https://example.com/bundle/app.f203bbb4dc.js', 'https://pokecatch-online.app/assets/app.f203bbb4dc.js']) {
     assert.equal(ok(href), false, href);
