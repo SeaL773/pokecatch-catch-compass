@@ -874,11 +874,12 @@ test('Mega Stones: every stone in its Pokémon\'s order, the normal or the shiny
   assert.doesNotMatch(html, /cc-dexmore/);
   g.run('stoneOpen = "charizardite-x"');
   assert.match(g.run('stoneHTML()'), /<div class="cc-dexmore"><span>打倒野生的4或5或6[^<]*<\/span><span>剧情 · [^<]*2 选 1，仅一次 · 初始选择为4时 · 不符合当前初始选择<\/span><span>用charizardite-x让6超级进化（仅限 0 阶的6）<\/span><\/div>/);
-  // The shiny stones: their own count, the shiny sprites, the sparkle on the one found and none on the normal ones
+  // The shiny stones: their own count, the shiny sprites, the ball the Pokédex marks a held Pokémon with on the one found
+  // (a sparkle would read as the stone's colour) and none on the normal ones
   g.run('stoneOpen = null; stoneKind = "shiny"');
   const shiny = g.run('stoneHTML()');
   assert.match(shiny, /<span>已获得异色石<b class="cc-count">1<small>\/11<\/small><\/b><\/span><\/div>/);
-  assert.match(shiny, /data-stone="lucarionite"[^>]*><span class="cc-sp cc-gemsp"><i data-sp="74481" data-shiny><\/i>.*?<b>lucarionite<span class="cc-own" title="已获得异色石"><i data-spark><\/i><\/span><\/b>/);
+  assert.match(shiny, /data-stone="lucarionite"[^>]*><span class="cc-sp cc-gemsp"><i data-sp="74481" data-shiny><\/i>.*?<b>lucarionite<span class="cc-own" title="已获得异色石"><i data-ico="ball"><\/i><\/span><\/b>/);
   assert.match(shiny, /<b>gengarite<\/b>/);
   // A story stone is only ever the normal one: said under the shiny ones, not under the normal ones
   assert.match(shiny, /data-stone="tyranitarite".*?<small>剧情 · [^<]*打倒72481后获得 · 仅一次 · 只给普通石<\/small>/);
@@ -3127,6 +3128,30 @@ test('drops: a reload carries on, a counter the game started over counts from no
   h.state.mons[1].xp = 25;
   h.run('trackDrops()');
   assert.equal(h.run('dropGains().xp'), 130);
+});
+test('drops: items bought in the shop, the Battle Tower or the event shop are not counted; one of them dropping as it is bought still is', () => {
+  const g = game(), C = g.ns.CONFIG;
+  C.SHOP = [{ id: 'exp-candy-s', qty: true }, { id: 'fire-stone', price: 100000 }];
+  C.TOWER = { SHOP: [{ id: 'rare-candy', price: 100 }] };
+  C.EVENT_SHOP = [{ id: 'rare-candy', cost: 'shards', price: 30, amount: 3 }];
+  // An EXP Candy's price follows the shop region's economy
+  g.ns.Game.shopPrice = (e) => (e.id === 'exp-candy-s' ? 1200 : e.price);
+  Object.assign(g.state, { stats: { battles: 0, itemIn: {}, spent: {} }, tower: { bp: 500, bpOut: 0 }, events: { shards: 100 } });
+  g.run('trackDrops()');
+  // Ten EXP Candies S bought as a battle drops another and a Fire Stone
+  Object.assign(g.state.stats, { battles: 1, spent: { candy: 12000 }, itemIn: { 'exp-candy-s': 11, 'fire-stone': 1 } });
+  g.run('trackDrops()');
+  // A Rare Candy for Battle Points and three for event shards, then a Fire Stone bought
+  g.state.tower.bpOut = 100; g.state.events.shards = 70; g.state.stats.itemIn['rare-candy'] = 4;
+  g.run('trackDrops()');
+  g.state.stats.spent.shop = 100000; g.state.stats.itemIn['fire-stone'] = 2;
+  g.run('trackDrops()');
+  const items = (x) => Array.from(x.run('dropGains()').items, ([id, n]) => [id, n]);
+  assert.deepEqual(items(g), [['exp-candy-s', 1], ['fire-stone', 1]]);
+  // A reload carries on without them
+  const h = game({ stored: { 'cc-drops': g.values.get('cc-drops') } });
+  h.state.stats = g.state.stats;
+  assert.deepEqual(items(h), [['exp-candy-s', 1], ['fire-stone', 1]]);
 });
 test('drops: Mega Stones count by key, a shiny one apart, from what the game holds and has used', () => {
   const g = game();

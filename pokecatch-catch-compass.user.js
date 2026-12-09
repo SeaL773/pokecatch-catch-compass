@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.18
+// @version      6.7.19
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.18';
+  const VERSION = '6.7.19';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -404,12 +404,12 @@
       help: {
         route: '每格是一步：金框是目标，绿线是重玩点，星星是野生异色那一场，白框是当前这一步。点格子看这一步有什么。在联盟里，四天王和冠军的房间连成一条显示。',
         mons: '点一下设为目标，再点取消。绿点：还没抓到；变淡：已经有了。底部模式选「目标」，走过最后一个目标就重玩本章。',
-        drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；道具也算买到的，超级石也算在内。',
+        drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；超级石算在内，在商店、对战塔和活动商店买的道具不算。',
         auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的队列换章节，抓里面的宝可梦、拿里面的超级石。\n重玩前多走几步，在右上角设置里调。',
         queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。底部模式选「队列」开始。抓到一只，那一项就完成了：之后它进化成别的、或者放生了，也不会再去抓；想再要一只，就重新加入。\n宝可梦去现在就抓得到、每场战斗遇到最多的地方，所有已解锁的地区一起比，随时间、天气重新比（新地区的联盟打通前，那个地区和其他地区分开算，但两边都没有的仍一起比）。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的最低胜率，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落。\n传说区域开着时进去，游戏会一直重打到抓到，连输 5 轮就退出。区域自己的队伍里有现在上不了场的（在培育屋、地下大洞穴或交换中，或这个地区不让上）时先不去：游戏一读到这支队伍，就会把它们永久移出。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
         dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。已有它的低阶、它自己野外又遇不到的，没有加入按钮，进化那只就行。赠送、化石、交换等只列出来。点一行看全部获取途径。',
-        stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的有球（普通）或星（异色）标记；下面一行是怎么拿到，点一行看全部途径。\n还没拿到的，再下一行是这一种（普通或异色）在超级团体战和野生掉落各还要赢几场，括号里是团体战什么时候出现。团体战每章一场，不定时出现，每次一小时，有的还要特定天气；Boss 有时是异色，打赢异色 Boss 才掉异色石。胜场记在存档里，这一小时打不完，下次出现接着算。\n野生掉落或章节超级团体战给的，可以加入追捕页的队列；卡洛斯联盟前加入的，等打完联盟才开始。\n拿到了还没用掉的（筛选「待使用」），再下一行是谁能用它，按游戏自己的规则：同色、0 阶，不在培育屋、地下大洞穴或交换中。有能超级进化的，写等级最高的那只；只是暂时不在，写它在哪里；已经有这只超级宝可梦（同色），这块就用不上；一只都没有，写还需要哪一只：普通石可以把它（或它的低阶）加入队列，但已有这种宝可梦时队列不会再抓；异色石可以设为异色目标。',
+        stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的，名字后面有绿色的球；下面一行是怎么拿到，点一行看全部途径。\n还没拿到的，再下一行是这一种（普通或异色）在超级团体战和野生掉落各还要赢几场，括号里是团体战什么时候出现。团体战每章一场，不定时出现，每次一小时，有的还要特定天气；Boss 有时是异色，打赢异色 Boss 才掉异色石。胜场记在存档里，这一小时打不完，下次出现接着算。\n野生掉落或章节超级团体战给的，可以加入追捕页的队列；卡洛斯联盟前加入的，等打完联盟才开始。\n拿到了还没用掉的（筛选「待使用」），再下一行是谁能用它，按游戏自己的规则：同色、0 阶，不在培育屋、地下大洞穴或交换中。有能超级进化的，写等级最高的那只；只是暂时不在，写它在哪里；已经有这只超级宝可梦（同色），这块就用不上；一只都没有，写还需要哪一只：普通石可以把它（或它的低阶）加入队列，但已有这种宝可梦时队列不会再抓；异色石按「设为目标」，把这只宝可梦设为异色页的目标。',
         shNext: '每场野生战斗都有编号，编号决定这一场是不是异色、球能不能抓住。战斗打到一半重开或换章，编号不算用掉。',
         shList: '亮星：异色。暗星：要标题旁那种果子生效才是异色。右边是这一场选定的宝可梦。',
         shTargets: '下一只异色快到时，排在前面的目标优先。下面还可以给某一场单独选一只。',
@@ -669,12 +669,12 @@
       help: {
         route: 'Each cell is a step: gold holds a target, the green line is where the run replays, the star is the wild shiny battle, and the white frame is where you are. Tap a cell to see what it holds. In a League, all of its rooms show as one route.',
         mons: 'Click to target a Pokémon, again to drop it. Green dot: not caught yet; faded: you have it. With Auto on Targets, the chapter replays after the last target.',
-        drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; items include bought ones and Mega Stones.',
+        drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; Mega Stones count, items bought in the shop, the Battle Tower or the event shop do not.',
         auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s queue across chapters, its Pokémon and Mega Stones alike.\nExtra steps before a replay: Settings, top right.',
         queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. Set Auto to Queue to start. Once one is caught, its entry is done: if it evolves or is released later, the queue does not go for another; add it again for one.\nA Pokémon is hunted where it can be caught now and comes most often per battle, across every region you have unlocked, compared again as the time and weather change (until a new region’s League is won, that region and the rest count apart, except for one you hold on neither side). Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now.\nA legendary zone is entered while it is open, and the game replays it until the catch; after five lost runs in a row the queue leaves. While the zone’s own team holds a Pokémon that can’t go in now (at the daycare, in the Underground or in a trade, or kept out of that region), the queue stays out: once the game reads that team, it drops such Pokémon from it for good.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
         dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. One a lower form you hold evolves into, never met in the wild itself, has no Queue button: evolve that one. Gifts, fossils and trades are listed only. Click a row for every source.',
-        stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A ball (normal) or a sparkle (shiny) marks the ones found; the line below says how to get it, and a click on a row shows every way.\nFor one not found yet, the next line has the wins still to go for that kind in its Mega Raid and where wild Pokémon drop it, with when the raid comes up in brackets. There is one raid per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. Wins are kept in your save: a raid not finished within its hour goes on from there the next time it comes up.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s queue; added before the Kalos League, it starts once the League is won.\nFor one found and not used yet (the Unused status), the next line says who can take it, by the game’s own rules: its colour, rank 0, not at the Daycare, out in the Underground or in a trade. Of those that can Mega Evolve now, the highest level; else one only away for now, and where; with that Mega of that colour owned already, the stone has no use; with none at all, the one still needed: for a normal stone it (or its lower form) can be queued, though not while you hold that species, which the queue counts as done; for a shiny stone it can be set as a shiny target.',
+        stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A green ball after the name marks the ones found; the line below says how to get it, and a click on a row shows every way.\nFor one not found yet, the next line has the wins still to go for that kind in its Mega Raid and where wild Pokémon drop it, with when the raid comes up in brackets. There is one raid per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. Wins are kept in your save: a raid not finished within its hour goes on from there the next time it comes up.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s queue; added before the Kalos League, it starts once the League is won.\nFor one found and not used yet (the Unused status), the next line says who can take it, by the game’s own rules: its colour, rank 0, not at the Daycare, out in the Underground or in a trade. Of those that can Mega Evolve now, the highest level; else one only away for now, and where; with that Mega of that colour owned already, the stone has no use; with none at all, the one still needed: for a normal stone it (or its lower form) can be queued, though not while you hold that species, which the queue counts as done; for a shiny stone, Target it makes that Pokémon a target on the Shiny tab.',
         shNext: 'Every wild battle gets a number, and the number decides whether it is shiny and whether the ball holds. Leaving mid-battle doesn’t use the number up.',
         shList: 'Bright star: shiny. Dim star: shiny only with the berry named in the header working. On the right: the Pokémon picked for that battle.',
         shTargets: 'When a shiny is near, earlier targets go first. Below, you can also pick one for a single battle.',
@@ -4866,14 +4866,30 @@
 
   // ---------- Drop stats (game v0.6.1) ----------
   // What the game's own counters gained since this chapter started here, or since a reset: battles, catches, eggs
-  // hatched, prize money (Game.earn), coins, and every item into the bag, bought ones too. Mega Stones never reach the
-  // bag: the game keeps each one's [held, used] count in S.mega (g normal, s shiny), and their sum only grows. EXP has
-  // no counter: each team member's level and progress is read every tick, with xpForNext for the levels in between, so
-  // EXP lost at the level cap does not count. Kept in cc-drops: a reload carries on for the same trainer and chapter.
+  // hatched, prize money (Game.earn), coins, and every item into the bag but those bought (dropShops). Mega Stones never
+  // reach the bag: the game keeps each one's [held, used] count in S.mega (g normal, s shiny), and their sum only grows.
+  // EXP has no counter: each team member's level and progress is read every tick, with xpForNext for the levels in
+  // between, so EXP lost at the level cap does not count. Kept in cc-drops: a reload carries on for the same trainer and
+  // chapter.
   const DROP_COUNTS = ['battles', 'caught', 'hatched', 'earned', 'coinIn'];
   const dropsState = (v) => (v && typeof v === 'object' && typeof v.who === 'string' && Number.isFinite(v.at) && Number.isFinite(v.xp)
     && v.base && typeof v.base === 'object' && v.team && typeof v.team === 'object' ? v : null);
   let drops = dropsState(store.get('drops', null));
+  // A purchase is one call in the game: it takes the price and puts the item in the bag, counted in stats.itemIn as a
+  // drop is. The shop's price is counted in stats.spent (shop, or candy for EXP Candies), the Battle Tower's Battle
+  // Points in S.tower.bpOut; the event shop's shards have no such count, so those gone from S.events.shards stand for
+  // it. At each reading what a shop took since the last one (dropSeen) bought the items that came in with it: its
+  // costliest first, as many as both allow, so a drop of the same item in between stays a drop.
+  const dropShops = () => {
+    const C = NS.CONFIG || {}, G = NS.Game;
+    const each = (list, price) => (Array.isArray(list) ? list : []).map((e) => ({ id: e.id, price: price(e), n: +e.amount || 1 })).filter((e) => e.price > 0);
+    return [
+      [(S) => (+S.stats?.spent?.shop || 0) + (+S.stats?.spent?.candy || 0), each(C.SHOP, (e) => { try { return +G.shopPrice(e) || 0; } catch { return 0; } })],
+      [(S) => +S.tower?.bpOut || 0, each(C.TOWER?.SHOP, (e) => +e.price || 0)],
+      [(S) => -(+S.events?.shards || 0), each((C.EVENT_SHOP || []).filter((e) => e.cost === 'shards'), (e) => +e.price || 0)],
+    ];
+  };
+  let dropSeen = null;
   function dropCounts() {
     const S = NS.Game.S, st = S.stats || {}, out = { items: {}, megas: {} };
     for (const k of DROP_COUNTS) out[k] = Math.max(0, Math.floor(+st[k] || 0));
@@ -4898,6 +4914,7 @@
   function trackDrops() {
     const adv = ADV(), S = NS.Game.S, who = trainerKey(), before = JSON.stringify(drops);
     if (!drops || drops.who !== who || (!special(adv) && drops.ch !== adv.chapter)) {
+      dropSeen = null;
       // A fresh start waits until the game has played any time away, which belongs to before it
       const CU = NS.CatchUp, last = +S.lastTick;
       if (CU?.held || CU?.pending || CU?.busy || (last > 0 && NS.Game.time() - last > 60000)) {
@@ -4905,7 +4922,7 @@
         if (before !== 'null') store.del('drops');
         return;
       }
-      drops = { who, ch: special(adv) ? null : adv.chapter, at: Date.now(), base: dropCounts(), xp: 0, team: {} };
+      drops = { who, ch: special(adv) ? null : adv.chapter, at: Date.now(), base: dropCounts(), xp: 0, team: {}, bought: {} };
     }
     // A counter the game started over counts again from nought
     const now = dropCounts(), base = drops.base;
@@ -4913,6 +4930,21 @@
     for (const k of ['items', 'megas']) {
       if (!base[k] || typeof base[k] !== 'object') base[k] = { ...now[k] };
       for (const [id, n] of Object.entries(base[k])) if (!((now[k][id] || 0) >= n)) base[k][id] = 0;
+    }
+    // What each shop took since the last reading bought the items that came in with it (dropShops)
+    const shops = dropShops(), seen = dropSeen;
+    const bought = drops.bought && typeof drops.bought === 'object' ? drops.bought : (drops.bought = {});
+    dropSeen = { items: now.items, paid: shops.map(([paid]) => paid(S)) };
+    if (seen) {
+      const came = {};
+      for (const [id, n] of Object.entries(now.items)) if (n > (seen.items[id] || 0)) came[id] = n - (seen.items[id] || 0);
+      shops.forEach(([, list], i) => {
+        let left = dropSeen.paid[i] - seen.paid[i];
+        for (const e of list.filter((e) => came[e.id] >= e.n).sort((a, b) => b.price - a.price)) {
+          const k = Math.min(Math.floor(left / e.price), Math.floor(came[e.id] / e.n));
+          if (k > 0) { bought[e.id] = (bought[e.id] || 0) + k * e.n; came[e.id] -= k * e.n; left -= k * e.price; }
+        }
+      });
     }
     // A member that joins the team counts from its first reading
     const mons = new Map((S.mons || []).map((m) => [m.uid, m])), team = {};
@@ -4926,15 +4958,15 @@
     drops.team = team;
     if (JSON.stringify(drops) !== before) store.set('drops', drops);
   }
-  // What came in so far: the counts, the items and the Mega Stones ([key, shiny, n]) by how many came in, and the
-  // shinies caught or hatched since the start
+  // What came in so far: the counts, the items not bought and the Mega Stones ([key, shiny, n]) by how many came in, and
+  // the shinies caught or hatched since the start
   function dropGains() {
     if (!drops) return null;
     const now = dropCounts(), base = drops.base, out = { ms: Math.max(0, Date.now() - drops.at), xp: Math.round(drops.xp) };
     for (const k of DROP_COUNTS) out[k] = Math.max(0, now[k] - (base[k] || 0));
-    const gained = (k) => Object.entries(now[k]).map(([id, n]) => [id, n - (+base[k]?.[id] || 0)]).filter(([, n]) => n > 0)
+    const gained = (k, less) => Object.entries(now[k]).map(([id, n]) => [id, n - (+base[k]?.[id] || 0) - (+less?.[id] || 0)]).filter(([, n]) => n > 0)
       .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
-    out.items = gained('items');
+    out.items = gained('items', drops.bought);
     out.megas = gained('megas').map(([id, n]) => [id.replace(/\*$/, ''), id.endsWith('*'), n]);
     out.shiny = (NS.Game.S.mons || []).filter((m) => m.shiny && +m.caughtAt >= drops.at).length;
     return out;
@@ -7615,7 +7647,7 @@
 #cc-panel .cc-own .cc-ico{width:14px;height:14px}
 #cc-panel .cc-gemsp{position:relative}
 #cc-panel .cc-gem{position:absolute;right:-9px;bottom:-9px;width:26px;height:26px;image-rendering:pixelated}
-#cc-panel .cc-dexrow.cc-open .cc-qn small:not(.cc-wins){display:none}
+#cc-panel .cc-dexrow.cc-open .cc-qn small:not(.cc-wrap){display:none}
 #cc-panel .cc-qx{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--faint);cursor:pointer}
 #cc-panel .cc-qx:hover{color:var(--bad);background:rgba(255,123,123,.1)}
 #cc-panel .cc-radd{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;padding:0 10px;border:1px solid var(--line2);border-radius:9px;background:var(--card);color:var(--text);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:border-color .15s,background .15s,color .15s,opacity .15s}
@@ -9003,7 +9035,8 @@
       return y.charAt(0).toUpperCase() + y.slice(1);
     };
     const ways = s.ways.map(text), use = s.all.find((h) => h.k === 'mega');
-    const mark = have ? `<span class="cc-own" title="${esc(shiny ? t.stoneShiny : t.stoneGot)}">${shiny ? spark() : ico('ball')}</span>` : '';
+    // Found, in either view, takes the ball the Pokédex marks a Pokémon held with: a spark reads as the stone's colour
+    const mark = have ? `<span class="cc-own" title="${esc(shiny ? t.stoneShiny : t.stoneGot)}">${ico('ball')}</span>` : '';
     // Not found yet and one the queue can go for: in it, or a button that adds it
     const queued = !have && stoneQueued(s.key, shiny), can = queued || (!have && stoneCan(s.key, shiny));
     const add = can ? `<button class="cc-radd${queued ? ' cc-in' : ''}" type="button" data-stone-add="${esc(s.key)}" data-stone-shiny="${shiny ? 1 : 0}"${queued ? ' disabled' : ''}>${ico(queued ? 'check' : 'plus')}<span>${queued ? t.dexIn : t.dexAdd}</span></button>` : '';
