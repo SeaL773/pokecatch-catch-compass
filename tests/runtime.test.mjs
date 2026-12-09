@@ -256,6 +256,29 @@ test('items: runs without an item step replay right away, whatever the extra ran
   g.ns.STORY.CHAPTERS[1].steps[0].item = true; g.adv.chapter = 1; g.adv.nodes = [...g.adv.nodes];
   g.run('tick()'); g.fire(); assert.deepEqual(g.calls.at(-1), ['restart', 1]);
 });
+test('items: while a quest find is still to make, a run without its item step replays right away and one with it plays out; only bad luck alone pauses', () => {
+  // Chapter 0's route gives Axew's Broken Tusks, an item step with one on a run in ten, until ten are held or the nest is found
+  const g = itemGame();
+  g.ns.STORY.CHAPTERS[0].steps[0].questFind = { item: 'axew-fang', p: 0.1, upTo: 10, until: 'axew-nest' };
+  g.state.items = { 'axew-fang': 3 };
+  // This run's two item steps hold no tusk: replayed right away
+  g.run('tick()'); assert.equal(g.timers.size, 1); g.fire(); assert.deepEqual(g.calls, [['restart', 0]]);
+  // A tusk on step 4: played out as any run with items, to step 6
+  const tusk = (nodes) => nodes.map((n, i) => (i === 3 ? { ...n, find: { item: 'axew-fang', upTo: 10, until: 'axew-nest' } } : n));
+  g.adv.nodes = tusk(g.adv.nodes);
+  g.run('tick()'); assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /第 6 步之后重玩/);
+  // Ten held, or the nest found: every run with items is played out again
+  g.adv.nodes = g.adv.nodes.map(({ find, ...n }) => n);
+  for (const done of [() => { g.state.items['axew-fang'] = 10; }, () => { g.state.items['axew-fang'] = 3; g.adv.gifts = { 'axew-nest': 1 }; }]) {
+    done(); g.run('tick()'); assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /第 6 步之后重玩/);
+  }
+  // Missing it is luck, not a fault: 44 runs in a row without one (a 1% streak at one in ten) pause it, naming it
+  const p = itemGame();
+  p.ns.STORY.CHAPTERS[0].steps[0].questFind = { item: 'axew-fang', p: 0.1, upTo: 10, until: 'axew-nest' };
+  for (let i = 1; i < 44; i++) { p.run('tick()'); p.fire(); assert.equal(p.calls.length, i); }
+  p.run('tick()'); p.fire(); assert.equal(p.calls.length, 43);
+  p.run('tick()'); assert.equal(p.timers.size, 0); assert.match(p.frames.at(-1), /连续 44 轮都没有axew-fang，已暂停自动重玩/);
+});
 test('items: no replay or background handoff where no route can hold an item step now', () => {
   for (const setup of [
     g => { g.adv.chapter = 1; },
@@ -1092,7 +1115,7 @@ function stoneGame({ queued = true, ...opts } = {}) {
 test('queue Mega Stone: farmed by night where its family is met most, even with auto capture off; the day sends the queue on', () => {
   const g = stoneGame();
   assert.equal(g.run('queuePlan(true).pick'), null);
-  assert.equal(g.run('[...dropSpots("charizardite-x", "kanto")].map(s => s.ch + ":" + s.on + ":" + [...s.when].join()).join(" ")'), '0:false:night 1:false:night');
+  assert.equal(g.run('[...stoneSpots("charizardite-x", "kanto")].map(s => s.ch + ":" + s.on + ":" + [...s.when].join()).join(" ")'), '0:false:night 1:false:night');
   g.phase('night'); g.adv.capture.on = false;
   assert.equal(g.run('JSON.stringify(queuePlan(true).pick)'), JSON.stringify({ id: 70061, reg: 'kanto', ch: 1, ph: null, zone: null, chance: 1, gem: 'charizardite-x' }));
   // A stone is not the Pokémon queue's
@@ -1131,9 +1154,26 @@ test('queue Mega Stone: queued before the Kalos League, it waits, and is farmed 
   g.phase('night');
   assert.match(g.run('stoneHTML()'), /data-stone-add="charizardite-x" data-stone-shiny="0"><i data-ico="plus">/);
   assert.equal(g.run('enqueueStone("charizardite-x")'), true);
-  assert.equal(g.run('dropSpots("charizardite-x", "kanto").length'), 0); assert.equal(g.run('queuePlan(true).pick'), null);
+  assert.equal(g.run('stoneSpots("charizardite-x", "kanto").length'), 0); assert.equal(g.run('queuePlan(true).pick'), null);
   g.ns.Game.regionDone = (k) => k === 'kalos';
   assert.equal(g.run('queuePlan(true).pick?.ch'), 1);
+  assert.deepEqual(g.touched, []);
+});
+test('queue Mega Stone: one that drops anywhere is farmed where its family comes most often, in another open region too', () => {
+  const g = stoneGame({ queued: false });
+  // Tyranitarite drops wherever its family is met: Larvitar on chapter 0's Route 18 (Kanto, here) one battle in a hundred,
+  // Pupitar on chapter 2's Route 15 (Johto) four in a hundred
+  g.run('NS.Mega.DROPS.push({ gem: "tyranitarite", fam: [246, 247, 248], rate: 0.03 })');
+  g.ns.STORY.CHAPTERS[0].steps.unshift({ kind: 'route', name: 'Route 18', bg: 'grass', wild: 2 });
+  g.ns.STORY.CHAPTERS[2].steps.unshift({ kind: 'route', name: 'Route 15', bg: 'grass', wild: 2 });
+  const pool = g.ns.Adventure.zonePool;
+  g.ns.Adventure.zonePool = (node, ...rest) => (node.name === 'Route 18' ? [{ id: 246, on: true, pct: 0.01 }, { id: 16, on: true, pct: 0.99 }]
+    : node.name === 'Route 15' ? [{ id: 247, on: true, pct: 0.04 }, { id: 16, on: true, pct: 0.96 }] : pool(node, ...rest));
+  // Every region on one side, as once each League has joined its PC to the one before
+  g.ns.Game.groupOf = () => 'all';
+  assert.equal(g.run('enqueueStone("tyranitarite")'), true);
+  assert.equal(g.run('queue.at(-1).reg'), 'kanto');
+  assert.equal(g.run('queuePlan(true).pick?.ch'), 2);
   assert.deepEqual(g.touched, []);
 });
 test('Mega Stones: a stone not found has a line of its own with the wins still to go for the kind shown, in its raid and where it drops, kept when the row is opened', () => {
