@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.26
+// @version      6.7.27
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.26';
+  const VERSION = '6.7.27';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -298,6 +298,7 @@
       shAuto: '异色定位', shAutoTip: (a) => `异色定位：下一只异色还有 ${a} 场以内时，换到能让它落在目标上的章节，在合适的时候重开（需打开游戏的自动捕捉）。要吃果子才抓得住或才出现时，到时替你吃一颗。`,
       shAutoPick: '自动选定', shAutoPickTip: (a) => `自动选定：下一只异色还有 ${a} 场以内、你没选、目标也落不到时，从「推荐」里选攻略名次最高、抓得住的那只（不选要吃樱子果、墨莓果、蕉香果或谜芝果的）。可以改选或取消。`,
       shCanBe: (n) => `第 ${n} 场可捕获`, shCanBeNone: (n) => `第 ${n} 场在可安排的范围内无可捕获的宝可梦`, shWhenBerry: (b) => `（需${b}）`,
+      shNoneWhy: (n, k, more) => ({ none: `异色定位能去的章节里，第 ${n} 场都不是异色。`, late: `第 ${n} 场太近，重开也赶不上。`, ball: `第 ${n} 场投球抓不住：能安排到的宝可梦这一场都抓不住，吃捕获果子也不行。` })[k] + (more ? '可以点上面别的场次看看。' : ''),
       shOptWorth: (k) => `推荐 ${k}`, shOptAll: (k) => `全部 ${k}`, shOptNoWorth: (k) => `本场没有目标或推荐的宝可梦；「全部」中有 ${k} 种`,
       shOptRec: (k, to) => `攻略推荐第 ${k} 名${to ? `，进化为${to}` : ''}`,
       shOptMega: (to, m) => `${to ? `进化为${to}后` : ''}可超级进化：${m}`,
@@ -572,6 +573,7 @@
       shAuto: 'Steer to shinies', shAutoTip: (a) => `Steer to shinies: when the next shiny is within ${a} wild battles, moves to a chapter where it lands on a target and restarts at the right moment (the game's auto capture must be on). When a berry is needed to catch it or make it appear, eats one in time.`,
       shAutoPick: 'Pick for me', shAutoPickTip: (a) => `Pick for me: when the next shiny is within ${a} wild battles, has no pick and lands on no target, picks the top-ranked one in Worth it that can be caught (never one needing a Cheri, Bluk, Nanab or Enigma Berry). Change or cancel it anytime.`,
       shCanBe: (n) => `What battle ${n} can catch`, shCanBeNone: (n) => `Battle ${n} catches nothing anywhere still in reach`, shWhenBerry: (b) => ` (with a ${b})`,
+      shNoneWhy: (n, k, more) => ({ none: `No chapter steering can go to makes battle ${n} a shiny.`, late: `Battle ${n} is too close for a restart to reach.`, ball: `The one ball misses at battle ${n}: nothing steering can put there would be caught, capture berries included.` })[k] + (more ? ' Try another battle above.' : ''),
       shOptWorth: (k) => `Worth it ${k}`, shOptAll: (k) => `All ${k}`, shOptNoWorth: (k) => `No target or guide pick at this battle; All has ${k}`,
       shOptRec: (k, to) => `Guide rank ${k}${to ? `, evolves into ${to}` : ''}`,
       shOptMega: (to, m) => (to ? `Mega Evolves once evolved into ${to}: ${m}` : `Mega Evolves: ${m}`),
@@ -3904,6 +3906,9 @@
       || b.ok - a.ok || b.p - a.p || a.id - b.id);
     return { rows, opts, ahead, worth: worth.length, all: lines.length, pick };
   }
+  // Why battle n catches nothing where steering can put it, from shinyRows' options: no place makes it shiny ('none'), a
+  // restart reaches none in time ('late'), or the one ball misses whatever it can be there, capture berries included ('ball')
+  const shinyNoneWhy = (r) => (!r.opts.length ? 'none' : r.opts.some((o) => o.reach) ? 'ball' : 'late');
   // Why battle n lands a target nowhere, over the places steering uses: a route gives it (or will once a berry ruling it
   // out ends), but n is another Pokémon there ('draw') or no shiny in its region ('rate'); every chapter giving it holds
   // a free roamer ('roam'); or no route gives it now ('none')
@@ -9367,7 +9372,7 @@
       const turns = [ln, ...[...more.values()].filter((x) => x.n > ln.n).sort((a, b) => a.n - b.n)].slice(0, SHINY_TURNS);
       const sel = turns.find((x) => x.n === shinyOptN) || turns[0];
       const wn = sel.n, chosen = choiceFor(wn), d = wn - wildAfterMove();
-      let r = { rows: [], opts: [], ahead: [], worth: 0, all: 0, pick: null };
+      let r = { rows: [], opts: [], ahead: [], worth: 0, all: 0, pick: null, failed: true };
       try { r = shinyRows(wn, sel.mult, shinyOptAll, true); } catch {}
       const pages = Math.ceil(r.rows.length / SHINY_REC);
       shinyOptPage = Math.max(0, Math.min(shinyOptPage, pages - 1));
@@ -9435,7 +9440,9 @@
       const turnTip = (x) => { const a = shinyElsewhere(x.n, x.mult); return [x.berry ? t.shOnlyBerry(itemName(x.berry)) : '', a ? t.shOnlyIn(a.map(regionName)) : ''].filter(Boolean).join(' · '); };
       const turnSeg = turns.length > 1 ? `<div class="cc-seg cc-wide cc-turns">${turns.map((x) => `<button type="button" data-shopt-n="${x.n}"${x === sel ? ' class="cc-sel"' : ''} title="${esc(turnTip(x))}">#${x.n}${x.berry ? `<img src="${esc(itemSrc(x.berry))}" width="14" height="14" alt="">` : ''}${choiceFor(x.n) ? ico('check') : ''}</button>`).join('')}</div>` : '';
       const seg = r.all ? `<div class="cc-seg cc-wide">${[[false, t.shOptWorth(r.worth)], [true, t.shOptAll(r.all)]].map(([v, l]) => `<button type="button" data-shopt-view="${v ? 'all' : 'worth'}"${v === shinyOptAll ? ' class="cc-sel"' : ''}>${l}</button>`).join('')}</div>` : '';
-      const opts = r.rows.length ? `<ol class="cc-q">${rows}</ol>${pager}` : r.all ? `<div class="cc-empty">${t.shOptNoWorth(r.all)}</div>` : '';
+      // Nothing to list says why, pointing to the other battles above when there are any
+      const none = r.all || r.failed ? '' : `<div class="cc-empty">${esc(t.shNoneWhy(wn, shinyNoneWhy(r), turns.length > 1))}</div>`;
+      const opts = r.rows.length ? `<ol class="cc-q">${rows}</ol>${pager}` : r.all ? `<div class="cc-empty">${t.shOptNoWorth(r.all)}</div>` : none;
       where = `<div class="cc-sec"><div class="cc-label cc-wrapl"><span>${label}</span>${helpBtn('shOpts', t.help.shOpts + '\n' + t.shRecSrc)}</div>${turnSeg}${seg}${pick}${missLine}${opts ? `<div class="cc-optlist">${opts}</div>` : ''}</div>`;
     }
     return `<div class="cc-sec">${head}</div>` + switches + targets + seq + where;

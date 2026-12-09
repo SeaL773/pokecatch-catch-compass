@@ -2684,6 +2684,16 @@ test('shiny pick: a line that Mega Evolves, as caught or once evolved, is worth 
   g.ns.Game.tierOf = (id) => ({ key: id === 333 ? 'rare' : 'common' });
   assert.deepEqual(rows(), [[333, true, false], [1, false, true]]);
 });
+test('shiny pick: a battle that catches nothing says why: the one ball missing whatever steering can put there, or no place making it shiny', () => {
+  // Every throw at 101 misses: nothing is caught there, and no capture berry would hold
+  const g = shinyGame();
+  g.rolls.catch = [0.99, 0.99, 0.99, 0.99];
+  assert.equal(g.run('shinyRows(101, 1, true).all'), 0);
+  assert.equal(g.run('shinyNoneWhy(shinyRows(101, 1, true))'), 'ball');
+  // Battle 101 a shiny nowhere steering goes
+  const plain = shinyGame({ shiny: [] });
+  assert.equal(plain.run('shinyNoneWhy(shinyRows(101, 1, true))'), 'none');
+});
 // The game's clock as the look ahead moves it: the real clock stays at t0, setClock moves what Game.now(), the time of day
 // and the weather read. Counted in hours from the next whole hour: night from hour 2 to 10 (the cave gives 41 then, 1
 // otherwise) and rain in the forest for hours 0 and 1 (60 then, 333 otherwise); day before and after.
