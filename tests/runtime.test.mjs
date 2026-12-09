@@ -2752,6 +2752,32 @@ test('shiny pick: a line that Mega Evolves, as caught or once evolved, is worth 
   g.ns.Game.tierOf = (id) => ({ key: id === 333 ? 'rare' : 'common' });
   assert.deepEqual(rows(), [[333, true, false], [1, false, true]]);
 });
+test('shiny pick: a line the wild rarely gives, or a special form, is worth catching after the Rare ones and before those that Mega Evolve', () => {
+  const g = shinyGame({ stored: { 'cc-shinyPicks': '[]' } });
+  // The cave meets 1, 4, 5001 (a form of 5), 5002 (a female 5) and 6001 (a pattern of 6, drawn as 6); the forest meets 333
+  Object.assign(g.ns.Game.DEX, Object.fromEntries([4, 5001, 5002, 6001].map((id) => [id, { captureRate: 255, types: ['water'] }])));
+  g.ns.FORMS.baseOf = (id) => ({ 5001: 5, 5002: 5, 6001: 6, 70333: 333 })[id] ?? id;
+  g.ns.FORMS.LIST = [{ id: 5001, base: 5 }, { id: 5002, base: 5, female: true }, { id: 6001, base: 6 }];
+  g.run('previewWild = (node) => ({ kind: "guess", level: 5, entries: (node.species?.[0] ?? 1) === 1 ? [{ id: 1, p: 0.6 }, { id: 4, p: 0.2 }, { id: 5001, p: 0.1 }, { id: 5002, p: 0.05 }, { id: 6001, p: 0.05 }] : [{ id: node.species[0], p: 1 }] })');
+  g.run('shinyRecs = () => []');
+  const rows = () => JSON.parse(g.run('JSON.stringify(shinyRows(101, 1, false).rows.map((r) => [r.id, r.rare, r.scarce == null ? null : Math.round(r.scarce * 10) / 10, r.form, !!r.mega]))'));
+  // With no encounter tables to tell, only the forms count, a female's looks not one
+  assert.deepEqual(rows(), [[5001, false, null, 5, false], [6001, false, null, 6, false]]);
+  // 4 is 1 of the cave's 99 by day and 3 of 100 at night, the night table laid over the base one; the quest table, where
+  // it is all there is, and the level range count for nothing. 5001 goes by its own share, 5002 and 6001 by their
+  // species': 5 is common, 6 is 2 in 100
+  g.run("NS = { ...NS, HABITATS: { 'Cave|x:cave': { base: { 1: 60, 4: 1, 5001: 38 }, night: { 1: 59, 4: 3 }, 'quest:nest': { 4: 1 }, lv: [5, 8] }, 'Forest|x:forest': { base: { 333: 60, 5: 38, 6: 2 } } } }");
+  assert.deepEqual(rows(), [[6001, false, 2, 6, false], [4, false, 3, null, false], [5001, false, null, 5, false]]);
+  // A female 7 the tables never name, 7 neither, goes by the stage 7 evolves from: 1, common
+  g.ns.Game.PREVO = { 7: { from: 1, level: 20 } };
+  g.ns.FORMS.baseOf = (id) => ({ 5001: 5, 5002: 5, 6001: 6, 7001: 7, 70333: 333 })[id] ?? id;
+  g.ns.Game.DEX[7001] = { captureRate: 255, types: ['water'] };
+  assert.equal(g.run('scarceShare(7001)'), null);
+  // A Rare one comes first, one that Mega Evolves last
+  g.ns.Game.tierOf = (id) => ({ key: id === 1 ? 'rare' : 'common' });
+  g.run("NS = { ...NS, MEGA_GEMS: [{ key: 'x-ite', mega: 70333 }] }");
+  assert.deepEqual(rows(), [[1, true, null, null, false], [6001, false, 2, 6, false], [4, false, 3, null, false], [5001, false, null, 5, false], [333, false, null, null, true]]);
+});
 test('shiny pick: a battle that catches nothing says why: the one ball missing whatever steering can put there, or no place making it shiny', () => {
   // Every throw at 101 misses: nothing is caught there, and no capture berry would hold
   const g = shinyGame();
