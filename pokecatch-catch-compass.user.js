@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.28
+// @version      6.7.29
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.28';
+  const VERSION = '6.7.29';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -181,7 +181,7 @@
       itemLast: (s, n) => `最后道具点在第 ${s} 步，还剩 ${n} 步`, itemHere: '本步即最后道具点',
       itemNone: '本轮没有道具点', itemDone: '本轮道具点已取完', itemNoRoute: '本章路线没有道具点，不会自动重玩',
       itemPaused: (n) => `连续 ${n} 轮都没有道具点，已暂停自动重玩`,
-      itemQuestNone: (x) => `本轮没有${x}`, itemQuestPaused: (n, x) => `连续 ${n} 轮都没有${x}，已暂停自动重玩`, findHave: (x, n, need) => `${x}（已有 ${n}/${need}）`,
+      itemWantNone: (x) => `本轮没有能出${x}的道具点`, itemWantPaused: (n, x) => `连续 ${n} 轮都没有能出${x}的道具点，已暂停自动重玩`, findHave: (x, n, need) => `${x}（已有 ${n}/${need}）`, lootMay: (x) => `可能出${x}`, lootEgg: (x) => `${x}的蛋`,
       types: { wild: '野生', static: '定点', trainer: '训练家', item: '道具', heal: '回复', gym: '道馆', berry: '树果', gift: '礼物', riddle: '碑文' },
       qSearch: '搜索宝可梦加入队列', secQueue: '队列', qEmpty: '队列为空', qCaught: '队列里的都拿到了', qToDex: '去图鉴添加',
       qSort: '排序', qSortTip: '按地点重排整个队列：你所在的地区和章节在前',
@@ -416,7 +416,7 @@
         route: '每格是一步：金框是目标，绿线是重玩点，星星是野生异色那一场，白框是当前这一步。点格子看这一步有什么。在联盟里，四天王和冠军的房间连成一条显示。',
         mons: '点一下设为目标，再点取消。绿点：还没抓到；变淡：已经有了。底部模式选「目标」，走过最后一个目标就重玩本章。',
         drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；超级石算在内，在商店、对战塔和活动商店买的道具不算。',
-        auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩；本章还有任务道具没集齐时（比如吹寄洞穴的断牙），这一轮没有它就直接重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的队列换章节，抓里面的宝可梦、拿里面的超级石。\n重玩前多走几步，在右上角设置里调。',
+        auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。本章还有特殊道具可拿、条件也满足时（比如吹寄洞穴的断牙、天冠山的金刚宝珠），只等能出它的道具点：这一轮没有就直接重玩，走过它就重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的队列换章节，抓里面的宝可梦、拿里面的超级石。\n重玩前多走几步，在右上角设置里调。',
         queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。新加入的插在按地点排序时它该在的位置，其余的保持你排好的顺序；「排序」按地点重排整个队列：你所在的地区和章节在前。底部模式选「队列」开始。抓到一只，那一项就完成了：之后它进化成别的、或者放生了，也不会再去抓；想再要一只，就重新加入。\n宝可梦去现在就抓得到、每场战斗遇到最多的地方，所有已解锁的地区一起比，随时间、天气重新比（新地区的联盟打通前，那个地区和其他地区分开算，但两边都没有的仍一起比）。暂时都抓不到时去推最新章节；你在的这一章开着游戏的循环时，就留在这一章。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的「队列最低胜率」，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落。\n传说区域开着时进去，游戏会一直重打到抓到，连输 5 轮就退出。区域自己的队伍里有现在上不了场的（在培育屋、地下大洞穴或交换中，或这个地区不让上）时，游戏一读到这支队伍就会把它们永久移出：所以队列先像对战页的「计算」一样，从能上场的宝可梦里找出这个区域的最佳队伍，胜率不低于「队列最低胜率」（对战页「传说」或「超级」里设）就换上它再进去，不然这一小时先不去。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
         dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，有其他形态（Mega 除外）也算，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。已有它的低阶、它自己野外又遇不到的，没有加入按钮，进化那只就行。赠送、化石、交换等只列出来。点一行看全部获取途径。\n勾选「形态」会把其他形态也列出来，但它们不计入数量；超级进化开放、卡洛斯解锁后，Mega 排在本体后面，和游戏图鉴一样。\n彩粉蝶每种花纹在图鉴里各占一格，勾选「形态」才全部列出，不勾时那一行是花园花纹。野生遇到和粉蝶蛹进化出的花纹看设备时区；进化抽到已有的花纹时，改为本时区的下一种，都有了才暂停。其他花纹只能交换获得。',
@@ -457,7 +457,7 @@
       itemLast: (s, n) => `Last item step at step ${s}, ${n} to go`, itemHere: 'This is the last item step',
       itemNone: 'No item step on this run', itemDone: 'This run’s item steps are done', itemNoRoute: 'No route here has item steps, so it does not replay',
       itemPaused: (n) => `${n} runs in a row had no item step, so auto replay is paused`,
-      itemQuestNone: (x) => `No ${x} on this run`, itemQuestPaused: (n, x) => `${n} runs in a row had no ${x}, so auto replay is paused`, findHave: (x, n, need) => `${x} (${n}/${need} held)`,
+      itemWantNone: (x) => `No item step on this run can give ${x}`, itemWantPaused: (n, x) => `${n} runs in a row had no item step that can give ${x}, so auto replay is paused`, findHave: (x, n, need) => `${x} (${n}/${need} held)`, lootMay: (x) => `may give ${x}`, lootEgg: (x) => `${x} Egg`,
       types: { wild: 'Wild', static: 'Static', trainer: 'Trainer', item: 'Item', heal: 'Heal', gym: 'Gym', berry: 'Berry tree', gift: 'Gift', riddle: 'Inscription' },
       qSearch: 'Search a Pokémon to queue', secQueue: 'Queue', qEmpty: 'The queue is empty', qCaught: 'Everything in the queue is caught or found', qToDex: 'Add from the Pokédex',
       qSort: 'Sort', qSortTip: 'Reorder the whole queue by place: your region and chapter first',
@@ -692,7 +692,7 @@
         route: 'Each cell is a step: gold holds a target, the green line is where the run replays, the star is the wild shiny battle, and the white frame is where you are. Tap a cell to see what it holds. In a League, all of its rooms show as one route.',
         mons: 'Click to target a Pokémon, again to drop it. Green dot: not caught yet; faded: you have it. With Auto on Targets, the chapter replays after the last target.',
         drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; Mega Stones count, items bought in the shop, the Battle Tower or the event shop do not.',
-        auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items; while the chapter has a quest item still to collect (such as the Broken Tusks in Mistralton Cave), a run without one replays right away.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s queue across chapters, its Pokémon and Mega Stones alike.\nExtra steps before a replay: Settings, top right.',
+        auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items. While the chapter still has a special item to get with its conditions met (such as the Broken Tusks in Mistralton Cave or the Adamant Orb), only the item steps that can give it count: a run without one replays right away, and one with it replays once past it.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s queue across chapters, its Pokémon and Mega Stones alike.\nExtra steps before a replay: Settings, top right.',
         queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. A new entry goes where sorting by place would put it, the rest staying in your order; Sort reorders the whole queue by place, your region and chapter first. Set Auto to Queue to start. Once one is caught, its entry is done: if it evolves or is released later, the queue does not go for another; add it again for one.\nA Pokémon is hunted where it can be caught now and comes most often per battle, across every region you have unlocked, compared again as the time and weather change (until a new region’s League is won, that region and the rest count apart, except for one you hold on neither side). With nothing catchable for now, it pushes the newest chapter, unless the chapter you are in is set to loop in the game: then it stays there. Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the Queue min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now.\nA legendary zone is entered while it is open, and the game replays it until the catch; after five lost runs in a row the queue leaves. While the zone’s own team holds a Pokémon that can’t go in now (at the daycare, in the Underground or in a trade, or kept out of that region), the game would drop it from that team for good on reading it: so the queue first finds the zone’s best team among those that can go in, as Work it out in Battles does, and puts it in and goes in when it wins at least the Queue min. win rate (set in Battles › Legends or Mega); else the zone is left for the hour.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
         dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, in any form but a Mega, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. One a lower form you hold evolves into, never met in the wild itself, has no Queue button: evolve that one. Gifts, fossils and trades are listed only. Click a row for every source.\nForms lists the other forms too, which never count in the totals; once Mega Evolution is open and Kalos unlocked, each Mega sits right after its species, as in the game’s Pokédex.\nEach Vivillon pattern has its own Pokédex entry; tick Forms to list them all, otherwise its row is the Meadow Pattern. The patterns met wild or evolved from Spewpa depend on your device’s time zone; a Spewpa that draws a pattern you already own evolves into the next one of your zone, and waits only once you own them all. The others come by trade only.',
@@ -1576,23 +1576,59 @@
   // Runs in a row without a target before giving up for a while. A phenomenon is rare by nature; a fixed encounter that a
   // run holds only by chance gets enough runs that bad luck alone trips this 1% of the time.
   const emptyLimit = (phenomOnly, chance = 1) => (phenomOnly ? PH_EMPTY_RUNS : chance < 1 ? Math.max(5, Math.ceil(Math.log(0.01) / Math.log(1 - chance))) : 5);
-  // A chapter's quest finds still to make, as the game's run builder checks them (a route step's questFind: Axew's Broken
-  // Tusks in Mistralton Cave): fewer than upTo held (S.items) and what they lead to (until) not found. A run gets an
-  // item step giving one only a share p of the time.
-  function questFinds(ch) {
-    const gifts = ADV()?.gifts || {}, items = NS.Game.S?.items || {};
-    return (NS.STORY.CHAPTERS[ch]?.steps || []).map((s) => s?.questFind).filter((q) => q?.item && !gifts[q.until] && (+items[q.item] || 0) < (+q.upTo || 0));
+  // A chapter's special items still to get from item steps, by the game's rules, each with its route step and the share
+  // of runs built now that hold an item step able to give it (chance). A quest find (a route step's questFind: Axew's
+  // Broken Tusks in Mistralton Cave) gets its own item step in a share p of the runs, while fewer than upTo are held and
+  // what they lead to (until) is not found. A route's loot (the Deep Sea Tooth, the Adamant Orb, Manaphy's Egg…) is
+  // rolled, once each, as one of its item steps is taken, while its conditions hold (lootOk); the route gets one in
+  // ITEM_EVENT_CHANCE of the runs, in every run while a sure one waits.
+  function itemWants(ch) {
+    const adv = ADV() || {}, gifts = adv.gifts || {}, items = NS.Game.S?.items || {}, chance = +NS.CONFIG?.ITEM_EVENT_CHANCE || 0.7, out = [];
+    for (const s of itemRoutes(ch)) {
+      const q = s.questFind;
+      if (q?.item && !gifts[q.until] && (+items[q.item] || 0) < (+q.upTo || 0)) out.push({ step: s.name, quest: q, chance: +q.p || 0 });
+      const loot = s.item ? Object.entries(s.loot || {}).filter(([k, v]) => !gifts[k] && lootOk(k, v, s, ch)) : [];
+      if (loot.length) out.push({ step: s.name, loot, chance: loot.some(([, v]) => v?.sure) ? 1 : chance });
+    }
+    return out;
+  }
+  // A loot's conditions as the game checks them when the item step is taken (Adventure's Ye), read off the save: held
+  // (in the PC or team, the daycare or the Underground), on the road team, a badge, the step's weather, daytime, eggs
+  // hatched since that badge, fewer than upTo held, what it leads to (until) not found. The game marks where the hatching
+  // count starts (questFrom) on first asking it, so a loot not marked yet has none hatched.
+  function lootOk(key, v, step, ch) {
+    if (typeof v === 'number') return true;
+    if (!v || typeof v !== 'object') return false;
+    const S = NS.Game.S || {}, adv = ADV() || {}, arr = (x) => (Array.isArray(x) ? x : []);
+    const mon = (u) => arr(S.mons).find((m) => m?.uid === u);
+    const held = (id) => [...arr(S.mons), ...arr(S.pension?.mons).map((x) => x?.mon), ...arr(S.under?.slots).flatMap((x) => arr(x?.mons))].some((m) => m?.id === id);
+    const road = arr(S.road).filter(mon), team = (road.length ? road : arr(S.team)).map((u) => mon(u)?.id);
+    let night = false;
+    try { night = NS.DAYTIME.phase().key === 'night'; } catch {}
+    const from = adv.questFrom?.[key];
+    return (!v.upTo || (+S.items?.[key] || 0) < v.upTo) && (!v.until || !adv.gifts?.[v.until])
+      && (!v.owns || v.owns.every(held)) && (!v.badge || arr(adv.badges).includes(v.badge))
+      && (!v.skies || v.skies.includes(weatherAt(step, ch))) && (!v.team || v.team.every((id) => team.includes(id)))
+      && (!v.day || !night) && (!v.eggs || (from != null && (+S.stats?.hatched || 0) - from >= v.eggs));
   }
   // Item steps on the current run: route items, town events, one-time finds and item phenomena. Like a target, the last
-  // one is followed by the extra steps before the replay. While the chapter has a quest find to make, a run without its
-  // item step counts as one without any (missing), so it is replayed right away.
+  // one is followed by the extra steps before the replay. While the chapter has special items still to get (itemWants),
+  // only the item steps that can give one count (wanted): a quest find's own, or one of the route's that rolls its loot
+  // (named after the route); a run without one is a run without any (missing), replayed right away.
   function itemRun() {
-    const adv = ADV(), nodes = Array.isArray(adv.nodes) ? adv.nodes : [], quest = questFinds(adv.chapter);
-    const missing = quest.length > 0 && !nodes.some((n) => n?.type === 'item' && quest.some((q) => q.item === n.find?.item));
+    const adv = ADV(), nodes = Array.isArray(adv.nodes) ? adv.nodes : [], wants = itemWants(adv.chapter);
+    const wanted = (n) => n?.type === 'item' && (!wants.length || wants.some((w) => (w.quest ? n.find?.item === w.quest.item : !n.find && n.name === w.step)));
     let last = -1;
-    if (!missing) nodes.forEach((n, i) => { if (n?.type === 'item') last = i; });
-    return { ch: adv.chapter, nodes, cur: Math.max(0, adv.node | 0), last, extra: extraFor(nodes), quest, missing };
+    nodes.forEach((n, i) => { if (wanted(n)) last = i; });
+    return { ch: adv.chapter, nodes, cur: Math.max(0, adv.node | 0), last, extra: extraFor(nodes), wants, wanted, missing: wants.length > 0 && last < 0 };
   }
+  // The set item a step finds, a quest find's with how many of those it takes are held
+  const findText = (f) => { const name = tr(itemName(f.item)); return f.upTo ? T().findHave(name, +NS.Game.S?.items?.[f.item] || 0, f.upTo) : name; };
+  // A loot's name, an egg's after the species it holds (egg:ID), and with its chance on taking the item step
+  const lootName = (k) => (String(k).startsWith('egg:') ? T().lootEgg(rawName(+String(k).slice(4))) : tr(itemName(k)));
+  const lootText = ([k, v]) => `${lootName(k)} ${Math.round((typeof v === 'number' ? v : +v?.p || 0) * 1000) / 10}%`;
+  // A chapter's special items still to get, by name: a quest find's with how many are held
+  const wantText = (wants) => wants.flatMap((w) => (w.quest ? [findText(w.quest)] : w.loot.map(([k]) => lootName(k)))).join(' / ');
 
   // ---------- Queue planning ----------
   // Queue entries are { id, reg }: the species and its hunting destination, not an ownership boundary. A Mega Stone a
@@ -2658,10 +2694,10 @@
   let frontWait = null;
   // Runs in a row without an item step, counted per chapter. A chapter reaching here has item routes, so this only
   // trips when the game stops placing item steps there; another chapter or toggling the switch starts afresh. A run
-  // misses a quest find's item step by chance, so those trip it only as often as bad luck alone would (emptyLimit).
+  // misses the item steps that give a special item by chance, so those trip it only as often as bad luck alone would.
   const ITEM_EMPTY_RUNS = 10;
   let itemEmpty = null;
-  const itemLimit = (r) => (r.missing ? emptyLimit(false, 1 - r.quest.reduce((s, q) => s * (1 - (+q.p || 0)), 1)) : ITEM_EMPTY_RUNS);
+  const itemLimit = (r) => (r.missing ? emptyLimit(false, 1 - r.wants.reduce((s, w) => s * (1 - w.chance), 1)) : ITEM_EMPTY_RUNS);
   const itemPaused = (ch) => itemEmpty?.ch === ch && itemEmpty.count >= itemEmpty.limit;
   // The queue takes over from chapter replays, which follow targets, item steps or a set step
   const autoMode = () => (qauto ? 'queue' : itemAuto ? 'items' : stepAuto ? 'steps' : auto ? 'chapter' : null);
@@ -2804,17 +2840,17 @@
     if (adv.paused) { cancelQueued(); status = T().gamePaused; return; }
     const r = itemRun();
     if (!itemRoutes(r.ch).length) { cancelQueued(); status = T().itemNoRoute; return; }
-    if (itemPaused(r.ch)) { status = itemEmpty.quest ? T().itemQuestPaused(itemEmpty.limit, itemEmpty.quest) : T().itemPaused(itemEmpty.limit); return; }
+    if (itemPaused(r.ch)) { status = itemEmpty.want ? T().itemWantPaused(itemEmpty.limit, itemEmpty.want) : T().itemPaused(itemEmpty.limit); return; }
     const after = replayAt(r);
     if (r.cur <= after) { status = T().willReplay(after + 1); return; }
     const { nodes, ch } = r;
     schedule('restart', ch, () => {
       const rr = itemRun();
       if (rr.nodes !== nodes || rr.ch !== ch || rr.cur <= replayAt(rr)) return false;
-      if (itemEmpty?.ch !== ch) itemEmpty = { ch, count: 0, limit: ITEM_EMPTY_RUNS, quest: null };
+      if (itemEmpty?.ch !== ch) itemEmpty = { ch, count: 0, limit: ITEM_EMPTY_RUNS, want: null };
       if (rr.last >= 0) itemEmpty.count = 0;
       else {
-        Object.assign(itemEmpty, { limit: itemLimit(rr), quest: rr.missing ? rr.quest.map((q) => tr(itemName(q.item))).join(' / ') : null });
+        Object.assign(itemEmpty, { limit: itemLimit(rr), want: rr.missing ? wantText(rr.wants) : null });
         if (++itemEmpty.count >= itemEmpty.limit) return false;
       }
       return true;
@@ -3133,7 +3169,9 @@
   // (under wide). So the list reaches the same battle wherever you are, and moving to a region whose complete Pokédex
   // doubles its rate never drops the later shinies, or the picks made for them. A scan carries on as the save moves, and
   // starts over when a number is handed back or for another trainer; one is kept for each pair of rates.
-  const SHINY_LIST = 3, SHINY_TURNS = 6;   // the shinies every opened region gives listed; the most shinies offered to pick for
+  // The list reaches the SHINY_LIST-th shiny every opened region gives, so it always has that many to show; it shows that
+  // many, and as many are offered to pick for, in a fixed grid of three across
+  const SHINY_LIST = 6;
   const shinyRuns = new Map();
   function shinyAhead(w, base, wide, floor = base) {
     if (!(floor > 0) || !Number.isInteger(w)) return [];
@@ -7917,6 +7955,8 @@
 #cc-panel .cc-seg.cc-turns{flex-wrap:wrap}
 #cc-panel .cc-seg.cc-turns button{flex:1 0 auto;padding:0 8px}
 #cc-panel .cc-seg.cc-turns .cc-ico{width:13px;height:13px;stroke-width:3}
+#cc-panel .cc-seg.cc-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#cc-panel .cc-seg.cc-grid3 button{padding:0 6px}
 #cc-panel .cc-seg+.cc-seg{margin-top:6px}
 #cc-panel .cc-views button{height:32px}
 #cc-panel .cc-dexbar .cc-seg{flex:none;padding:2px}
@@ -8759,11 +8799,11 @@
   }
 
   // ---------- Rendering ----------
-  // A spot's place: a fixed encounter's step, or the steps a stone drops at when the chapter is not named after them
+  // A spot's place: a fixed encounter's step, or the steps a stone drops at; a lone one named like the chapter is left out
   const spotWhere = (s) => {
     if (s.st) return `${placeName(s.ch)} · ${tr(s.st.name)} · ${T().types.static}`;
-    const at = (s.at || []).map((n) => tr(n)).filter((n) => n !== chapterName(s.ch));
-    return placeName(s.ch) + (at.length ? ' · ' + at.join(' / ') : '');
+    const at = (s.at || []).map((n) => tr(n)), shown = at.length === 1 && at[0] === chapterName(s.ch) ? [] : at;
+    return placeName(s.ch) + (shown.length ? ' · ' + shown.join(' / ') : '');
   };
   // What a fixed encounter still waits for: items, registrations or an earlier story event
   const reqText = (req) => req.map((q) => (q.item ? T().reqItem(itemName(q.item), q.have, q.need)
@@ -8887,8 +8927,6 @@
     if (n.type === 'item' && n.find?.item) return `<img class="cc-si" src="${esc(itemSrc(n.find.item))}" alt="">`;
     return STEP_PX[n.type] ? `<img class="cc-si" src="${STEP_PX[n.type]}" alt="">` : '<i class="cc-dot"></i>';
   };
-  // The set item a step finds, a quest find's with how many of those it takes are held
-  const findText = (f) => { const name = tr(itemName(f.item)); return f.upTo ? T().findHave(name, +NS.Game.S?.items?.[f.item] || 0, f.upTo) : name; };
 
   // The run: where you are, its steps with the targets, the wild shiny and the replay point, and one line on the hunt
   function runCard(species, focus) {
@@ -8912,14 +8950,16 @@
     const end = kind === 'steps' ? stepReplayAt(r.nodes) : after == null ? -2 : off + after;
     const cells = r.nodes.map((n, i) => {
       const catchable = CATCH_TYPES.has(n.type) && r.pools[i].some((e) => e.on);
-      const hit = items ? n.type === 'item' : r.hits[i].length > 0;
+      const hit = items ? items.wanted(n) : r.hits[i].length > 0;
       // A phenomenon shows from the start of the run: wild (bright icon) or an item (faded icon)
       const ph = typeof n.phenom === 'string' && n.phenom ? n.phenom : null;
       const cls = `cc-n${catchable ? ' cc-catch' : ''}${hit ? ' cc-hit' : ''}${i < r.cur ? ' cc-past' : ''}${i === r.cur ? ' cc-cur' : ''}${off + i === end ? ' cc-end' : ''}`;
       // A free roamer is the node's only encounter, so its label already names any hit
       const roam = n.roamer && roamFree(n.roamer) ? ` · ${t.roamHere} · ${rawName(n.roamer)}` : '';
       const shiny = sh?.i === i ? ` · ${t.shShiny} #${sh.n}` : '';
-      const find = n.type === 'item' && n.find?.item ? ' · ' + findText(n.find) : '';
+      // On an item step, the set item it finds, else the special items it may give, with their chances
+      const loot = items && n.type === 'item' && !n.find ? items.wants.filter((w) => w.loot && w.step === n.name).flatMap((w) => w.loot) : [];
+      const find = n.type === 'item' && n.find?.item ? ' · ' + findText(n.find) : loot.length ? ' · ' + t.lootMay(loot.map(lootText).join(' / ')) : '';
       const tip = `${off + i + 1} · ${lg && n.type === 'gym' ? chapterName(ch) : tr(n.name || '')} · ${t.types[n.type] || n.type}${find}${ph ? ' · ' + (t.phKinds[ph] || ph) : ''}${roam}${hit && !roam && !items ? ' · ' + r.hits[i].map(targetName).join(', ') : ''}${shiny}${off + i === end ? ' · ' + t.replayAt : ''}`;
       return `<span class="${cls}" title="${esc(tip)}">${stepIcon(n, ph)}${shiny ? spark() : ''}</span>`;
     });
@@ -8939,7 +8979,7 @@
     if (kind === 'steps') sum = t.willReplay(end + 1);
     else if (items) {
       const left = items.last - r.cur;
-      sum = !itemRoutes(ch).length ? t.itemNoRoute : items.missing ? esc(t.itemQuestNone(items.quest.map(findText).join(' / '))) : items.last < 0 ? t.itemNone : left < 0 ? t.itemDone
+      sum = !itemRoutes(ch).length ? t.itemNoRoute : items.missing ? esc(t.itemWantNone(wantText(items.wants))) : items.last < 0 ? t.itemNone : left < 0 ? t.itemDone
         : `<b>${left === 0 ? t.itemHere : t.itemLast(off + items.last + 1, left)}</b>${end >= off + r.cur ? `<span class="cc-dim"> · ${t.replayAfter(Math.min(end, off + r.nodes.length - 1) + 1)}</span>` : ''}`;
     } else if (!targets.size) sum = kind === 'queue' ? t.qNoneHere : tab === 'chapter' ? t.noPicks : t.noTargets;
     else if (!targetNow) sum = solo != null && isRoamer(solo) ? esc(roamAwayText(solo)) : t.noneChapter;
@@ -9095,10 +9135,10 @@
         const on = spots.filter((r) => r.on).sort((a, b) => spotRate(b) - spotRate(a));
         if (mine && !pick.raid) {
           const sp = spots.find((r) => r.ch === pick.ch), where = sp ? spotWhere(sp) : placeName(pick.ch);
-          lines.push(`<small class="cc-wrap cc-hunt">${ico('play')}${esc(where + wins)}</small>`); tips.push(t.qFarmActive(where) + winsTip); active = true;
+          lines.push(`<small class="cc-wrap cc-hunt">${ico('play')}${esc(where + wins)}</small>`); tips.push(t.qFarmActive(where) + rateText(sp) + winsTip); active = true;
         } else if (on.length) {
           const where = spotWhere(on[0]);
-          lines.push(`<small class="cc-wrap cc-ok">${esc(where + wins)}</small>`); tips.push(t.qFarmNow(where) + winsTip);
+          lines.push(`<small class="cc-wrap cc-ok">${esc(where + wins)}</small>`); tips.push(t.qFarmNow(where) + rateText(on[0]) + winsTip);
         } else {
           const next = entryNext(e, spots), sp = next?.spot || spots[0], where = spotWhere(sp), at = next ? fmtAt(next.at) : '', need = offNeed(sp);
           lines.push(`<small class="cc-wrap">${condIcons(sp.when)}${esc(where)}${at ? ` · ${esc(at)}` : ''}${esc(wins)}</small>`);
@@ -9359,8 +9399,9 @@
     const tog = (act, on, label) => `<button class="cc-tog${on ? ' cc-on' : ''}" type="button" data-act="${act}" aria-pressed="${on}"><span>${label}</span><span class="cc-switch"><i></i></span></button>`;
     let steer = tog('shauto', shinyAuto, t.shAuto) + (shinyAuto && catchState ? sub(EAT[catchState.k](esc(itemName(catchState.key)), catchState.n)) : '')
       + (shinyAuto && drawState ? sub(EAT[drawState.k](esc(itemName(drawState.key)), drawState.n)) : '') + tog('shautopick', shinyAutoPick, t.shAutoPick);
-    // The list for the region you are in, with the shinies only another opened region gives up to its last row
-    const list = shinyList(f);
+    // The list for the region you are in, with the shinies only another opened region gives up to its last row: the first
+    // SHINY_LIST of them
+    const list = shinyList(f).slice(0, SHINY_LIST);
     let seq = '';
     if (list.length) {
       const tip = (h) => {
@@ -9396,7 +9437,7 @@
     if (ln) {
       const bm = f.top ? +f.top[1].mult || 1 : 1, more = new Map();
       for (const h of [...f.ahead, ...f.away]) if (h.plain || have > 0) more.set(h.n, h.plain ? { n: h.n, mult: 1, berry: null } : { n: h.n, mult: bm, berry: f.top[0] });
-      const turns = [ln, ...[...more.values()].filter((x) => x.n > ln.n).sort((a, b) => a.n - b.n)].slice(0, SHINY_TURNS);
+      const turns = [ln, ...[...more.values()].filter((x) => x.n > ln.n).sort((a, b) => a.n - b.n)].slice(0, SHINY_LIST);
       const sel = turns.find((x) => x.n === shinyOptN) || turns[0];
       const wn = sel.n, chosen = choiceFor(wn), d = wn - wildAfterMove();
       let r = { rows: [], opts: [], ahead: [], worth: 0, all: 0, pick: null, failed: true };
@@ -9465,7 +9506,7 @@
       const awayAt = shinyElsewhere(wn, sel.mult);
       const label = (r.all ? t.shCanBe(wn) : t.shCanBeNone(wn)) + (sel.berry ? t.shWhenBerry(esc(itemName(sel.berry))) : '') + (awayAt ? esc(t.shWhenAway(awayAt.map(regionName))) : '');
       const turnTip = (x) => { const a = shinyElsewhere(x.n, x.mult); return [x.berry ? t.shOnlyBerry(itemName(x.berry)) : '', a ? t.shOnlyIn(a.map(regionName)) : ''].filter(Boolean).join(' · '); };
-      const turnSeg = turns.length > 1 ? `<div class="cc-seg cc-wide cc-turns">${turns.map((x) => `<button type="button" data-shopt-n="${x.n}"${x === sel ? ' class="cc-sel"' : ''} title="${esc(turnTip(x))}">#${x.n}${x.berry ? `<img src="${esc(itemSrc(x.berry))}" width="14" height="14" alt="">` : ''}${choiceFor(x.n) ? ico('check') : ''}</button>`).join('')}</div>` : '';
+      const turnSeg = turns.length > 1 ? `<div class="cc-seg cc-wide cc-turns cc-grid3">${turns.map((x) => `<button type="button" data-shopt-n="${x.n}"${x === sel ? ' class="cc-sel"' : ''} title="${esc(turnTip(x))}">#${x.n}${x.berry ? `<img src="${esc(itemSrc(x.berry))}" width="14" height="14" alt="">` : ''}${choiceFor(x.n) ? ico('check') : ''}</button>`).join('')}</div>` : '';
       const seg = r.all ? `<div class="cc-seg cc-wide">${[[false, t.shOptWorth(r.worth)], [true, t.shOptAll(r.all)]].map(([v, l]) => `<button type="button" data-shopt-view="${v ? 'all' : 'worth'}"${v === shinyOptAll ? ' class="cc-sel"' : ''}>${l}</button>`).join('')}</div>` : '';
       // Nothing to list says why, pointing to the other battles above when there are any
       const none = r.all || r.failed ? '' : `<div class="cc-empty">${esc(t.shNoneWhy(wn, shinyNoneWhy(r), turns.length > 1))}</div>`;

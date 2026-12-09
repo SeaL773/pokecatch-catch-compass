@@ -256,18 +256,18 @@ test('items: runs without an item step replay right away, whatever the extra ran
   g.ns.STORY.CHAPTERS[1].steps[0].item = true; g.adv.chapter = 1; g.adv.nodes = [...g.adv.nodes];
   g.run('tick()'); g.fire(); assert.deepEqual(g.calls.at(-1), ['restart', 1]);
 });
-test('items: while a quest find is still to make, a run without its item step replays right away and one with it plays out; only bad luck alone pauses', () => {
+test('items: while a quest find is still to make, a run without its item step replays right away and one with it replays after it; only bad luck alone pauses', () => {
   // Chapter 0's route gives Axew's Broken Tusks, an item step with one on a run in ten, until ten are held or the nest is found
   const g = itemGame();
   g.ns.STORY.CHAPTERS[0].steps[0].questFind = { item: 'axew-fang', p: 0.1, upTo: 10, until: 'axew-nest' };
   g.state.items = { 'axew-fang': 3 };
   // This run's two item steps hold no tusk: replayed right away
   g.run('tick()'); assert.equal(g.timers.size, 1); g.fire(); assert.deepEqual(g.calls, [['restart', 0]]);
-  // A tusk on step 4: played out as any run with items, to step 6
-  const tusk = (nodes) => nodes.map((n, i) => (i === 3 ? { ...n, find: { item: 'axew-fang', upTo: 10, until: 'axew-nest' } } : n));
+  // A tusk on step 2: replayed after it, without waiting for the item step on step 4
+  const tusk = (nodes) => nodes.map((n, i) => (i === 1 ? { ...n, find: { item: 'axew-fang', upTo: 10, until: 'axew-nest' } } : n));
   g.adv.nodes = tusk(g.adv.nodes);
-  g.run('tick()'); assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /第 6 步之后重玩/);
-  // Ten held, or the nest found: every run with items is played out again
+  g.run('tick()'); assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /第 4 步之后重玩/);
+  // Ten held, or the nest found: every item step counts again
   g.adv.nodes = g.adv.nodes.map(({ find, ...n }) => n);
   for (const done of [() => { g.state.items['axew-fang'] = 10; }, () => { g.state.items['axew-fang'] = 3; g.adv.gifts = { 'axew-nest': 1 }; }]) {
     done(); g.run('tick()'); assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /第 6 步之后重玩/);
@@ -277,7 +277,35 @@ test('items: while a quest find is still to make, a run without its item step re
   p.ns.STORY.CHAPTERS[0].steps[0].questFind = { item: 'axew-fang', p: 0.1, upTo: 10, until: 'axew-nest' };
   for (let i = 1; i < 44; i++) { p.run('tick()'); p.fire(); assert.equal(p.calls.length, i); }
   p.run('tick()'); p.fire(); assert.equal(p.calls.length, 43);
-  p.run('tick()'); assert.equal(p.timers.size, 0); assert.match(p.frames.at(-1), /连续 44 轮都没有axew-fang，已暂停自动重玩/);
+  p.run('tick()'); assert.equal(p.timers.size, 0); assert.match(p.frames.at(-1), /连续 44 轮都没有能出axew-fang（已有 0\/10）的道具点，已暂停自动重玩/);
+});
+test('items: a route loot still to get, its conditions met, counts only the item steps that roll it; the panel never marks where a hatching count starts', () => {
+  // Chapter 0's Cave rolls an Adamant Orb, once, as one of its item steps is taken while Uxie is held; Meadow has item steps too
+  const g = itemGame();
+  g.ns.STORY.CHAPTERS[0].steps[0].loot = { 'adamant-orb': { p: 0.05, owns: [480] } };
+  g.ns.STORY.CHAPTERS[0].steps.push({ kind: 'route', name: 'Meadow', bg: 'grass', wild: 1, item: true });
+  const meadow = (...at) => g.adv.nodes.map((n, i) => ({ ...n, name: at.includes(i) ? 'Meadow' : 'Cave' }));
+  g.adv.nodes = meadow(3);
+  // Uxie not held: no orb can drop, so every item step counts, the last on step 4
+  g.run('tick()'); assert.match(g.frames.at(-1), /第 6 步之后重玩/);
+  // Uxie at the daycare: only Cave's item step on step 2 counts; the orb is shown with its chance
+  g.state.pension = { mons: [{ mon: { uid: 'x', id: 480 } }] };
+  g.run('tick()'); assert.match(g.frames.at(-1), /第 4 步之后重玩/);
+  assert.equal(g.run("itemRun().wants.map((w) => w.loot.map(lootText).join(' / ')).join()"), 'adamant-orb 5%');
+  // A run whose item steps are all Meadow's replays right away
+  g.adv.nodes = meadow(1, 3); g.run('tick()');
+  assert.equal(g.timers.size, 1); g.fire(); assert.deepEqual(g.calls, [['restart', 0]]);
+  // Found once: every item step counts again
+  g.adv.gifts = { 'adamant-orb': true }; g.adv.nodes = meadow(3); g.run('tick()'); assert.match(g.frames.at(-1), /第 6 步之后重玩/);
+  // Manaphy's Egg waits for 20 eggs hatched since a badge. The game marks where that count starts the first time it asks;
+  // the panel only reads it
+  const e = itemGame();
+  e.ns.STORY.CHAPTERS[0].steps[0].loot = { 'egg:490': { p: 1, badge: 'B', eggs: 20 } };
+  e.ns.STORY.CHAPTERS[0].steps.push({ kind: 'route', name: 'Meadow', bg: 'grass', wild: 1, item: true });
+  e.adv.nodes = e.adv.nodes.map((n, i) => (i === 3 ? { ...n, name: 'Meadow' } : n));
+  e.adv.badges = ['B']; e.state.stats = { hatched: 25 };
+  e.run('tick()'); assert.match(e.frames.at(-1), /第 6 步之后重玩/); assert.equal(e.adv.questFrom, undefined);
+  e.adv.questFrom = { 'egg:490': 5 }; e.run('tick()'); assert.match(e.frames.at(-1), /第 4 步之后重玩/);
 });
 test('items: no replay or background handoff where no route can hold an item step now', () => {
   for (const setup of [
@@ -2243,19 +2271,19 @@ test("shiny: battles shiny only in another region are marked over the whole list
   g.ns.Game.fixedRoll = (key, n) => (key === 'wild' ? ({ 101: 0.015, 102: 0.015, 103: 0.015, 104: 0.015, 130: 0.001 })[n] ?? 0.9 : key === 'wildcatch' ? 0.1 : 0.4);
   assert.deepEqual(Array.from(g.run('shinyForecast()').away, (h) => h.n), [101, 102, 103, 104]);
 });
-test('shiny list: runs to the third shiny at the base rate, carries on as the save moves, starts over on a handback', () => {
+test('shiny list: runs to the sixth shiny at the base rate, carries on as the save moves, starts over on a handback', () => {
   const g = shinyGame({ shiny: [] }), rolls = [];
-  const plan = { 102: 0.005, 104: 0.015, 107: 0.005, 109: 0.005, 111: 0.015, 115: 0.005 };
+  const plan = { 102: 0.005, 104: 0.015, 107: 0.005, 109: 0.005, 111: 0.015, 115: 0.005, 118: 0.005, 120: 0.005, 122: 0.015, 125: 0.005 };
   g.ns.Game.fixedRoll = (key, n) => (key === 'wild' ? (rolls.push(n), plan[n] ?? 0.9) : 0.4);
   const ahead = () => Array.from(g.run('shinyAhead(wildNext(), 0.01, 0.02)'), (h) => (h.plain ? h.n : -h.n));
-  assert.deepEqual(ahead(), [102, -104, 107, 109]);
-  assert.equal(rolls.length, 10);   // 100 to 109
+  assert.deepEqual(ahead(), [102, -104, 107, 109, -111, 115, 118, 120]);
+  assert.equal(rolls.length, 21);   // 100 to 120
   g.state.wildN = 105;
-  assert.deepEqual(ahead(), [107, 109, -111, 115]);
-  assert.equal(rolls.length, 16);   // only 110 to 115 are new
+  assert.deepEqual(ahead(), [107, 109, -111, 115, 118, 120, -122, 125]);
+  assert.equal(rolls.length, 26);   // only 121 to 125 are new
   g.state.wildN = 104;
-  assert.deepEqual(ahead(), [-104, 107, 109, -111, 115]);
-  assert.equal(rolls.length, 28);   // 104 to 115 again
+  assert.deepEqual(ahead(), [-104, 107, 109, -111, 115, 118, 120, -122, 125]);
+  assert.equal(rolls.length, 48);   // 104 to 125 again
 });
 test('shiny recommendations: the guide order, the wild form whose one ball lands most often, the lower on a tie, none whose shiny is held', () => {
   const g = shinyGame();

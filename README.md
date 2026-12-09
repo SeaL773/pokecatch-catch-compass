@@ -96,7 +96,7 @@ Automatic actions wait until you acknowledge the current rules, even if you enab
 | --- | --- |
 | **Off** | No automatic chapter replays or queue hunting. The Shiny switches are independent. |
 | **Targets** | Replays the chapter once the run is past your last target's step, until a target is caught. |
-| **Items** | Replays the chapter after its last item step. While the chapter has a quest item still to collect, such as the Broken Tusks in Mistralton Cave, a run without one replays right away. |
+| **Items** | Replays the chapter after its last item step. While the chapter still has a special item to get with its conditions met, such as the Broken Tusks in Mistralton Cave or the Adamant Orb, only the item steps that can give it count: a run without one replays right away, and one with it replays once past it. |
 | **Step N** | Replays the chapter after step N. In a League, steps count across the whole League and it starts again at the first room. |
 | **Queue** | Goes to the best chapter for the first Pokémon or Mega Stone in your queue it can get now, replays until it is caught or found, then takes the next. |
 
