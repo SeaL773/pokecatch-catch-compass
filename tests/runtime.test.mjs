@@ -527,21 +527,36 @@ test('queue: a Pokémon found only in another open region is queued for that reg
   assert.equal(g.run('queueReg(1)'), 'kanto');
   assert.equal(g.run('queueReg(4242)'), 'kanto');
 });
-test('queue: a Pokémon met in several open regions is hunted where it comes most often, there only on its side while a new region is apart', () => {
+test('queue: a Pokémon met in several open regions is hunted where it comes most often; while a new region is apart, only on its side when held on the other', () => {
   // 7 comes at 0.05 in johto's chapter 2, the current one, and at 0.5 in kanto's chapter 0
-  const g = regionGame([{ id: 7, reg: 'johto' }]), G = g.ns.Game;
-  g.ns.Adventure.zonePool = (node) => Object.entries(node.rates || {}).map(([id, pct]) => ({ id: +id, on: true, pct }));
-  g.ns.STORY.CHAPTERS[0].steps = [{ kind: 'route', name: 'A', bg: 'grass', wild: 2, rates: { 7: 0.5 } }];
-  g.ns.STORY.CHAPTERS[1].steps = [];
-  g.ns.STORY.CHAPTERS[2].steps = [{ kind: 'route', name: 'C', bg: 'grass', wild: 2, rates: { 7: 0.05 } }];
-  G.groupOf = () => 'all';
+  const setup = () => {
+    const g = regionGame([{ id: 7, reg: 'johto' }]);
+    g.ns.Adventure.zonePool = (node) => Object.entries(node.rates || {}).map(([id, pct]) => ({ id: +id, on: true, pct }));
+    g.ns.STORY.CHAPTERS[0].steps = [{ kind: 'route', name: 'A', bg: 'grass', wild: 2, rates: { 7: 0.5 } }];
+    g.ns.STORY.CHAPTERS[1].steps = [];
+    g.ns.STORY.CHAPTERS[2].steps = [{ kind: 'route', name: 'C', bg: 'grass', wild: 2, rates: { 7: 0.05 } }];
+    return g;
+  };
+  // Until johto's league joins the PCs, what each side holds counts apart
+  const apart = (g) => {
+    const G = g.ns.Game;
+    g.state.link = { to: 'johto' };
+    G.groupOf = (reg) => (reg === 'johto' ? 'to' : 'from');
+    G.collection = (reg) => g.state.mons.filter((m) => G.groupOf(m.reg) === G.groupOf(reg));
+  };
+  let g = setup();
+  g.ns.Game.groupOf = () => 'all';
   assert.equal(g.run('queueReg(7)'), 'johto');
   assert.equal(g.run('queuePlan().pick.ch'), 0);
   assert.equal(g.run('dexSource(7, false).spot.ch'), 0);
-  // Until johto's league joins the PCs, what kanto gives waits on the other side
-  g.state.link = { to: 'johto' };
-  G.groupOf = (reg) => (reg === 'johto' ? 'to' : 'from');
-  G.collection = (reg) => g.state.mons.filter((m) => G.groupOf(m.reg) === G.groupOf(reg));
+  // Held on neither side, one from either will do: still hunted where it comes most often, and a catch there ends it
+  apart(g);
+  assert.equal(g.run('queuePlan().pick.ch'), 0);
+  assert.equal(g.run('dexSource(7, false).spot.ch'), 0);
+  g.catchMon(7, 'kanto'); g.run('sideHeld.at = 0');
+  assert.equal(g.run('pendingQueue().length'), 0);
+  // Held only on the other side, it is hunted for this one: what kanto gives waits there
+  g = setup(); apart(g); g.catchMon(7, 'kanto');
   assert.equal(g.run('queuePlan().pick.ch'), 2);
 });
 test('queue roamer: hunted in its own region from another one', () => {
@@ -4354,7 +4369,7 @@ test("underground plan: a bay's team is the three going deepest on average over 
   assert.deepEqual(ugUids(out.rows[0].teams[0]), ['a1', 'a2', 'a3']);
   assert.deepEqual([ugUids(out.plan.steps[0]), out.plan.steps[0].floors], [['a1', 'a2', 'a3'], 90]);
 });
-test("underground teams: of threes close on the search's 3 sample runs, the deepest over all 12 is the team", async () => {
+test("underground teams: of threes close on the search's 3 sample runs, the deepest over more of them is the team", async () => {
   // With x, the a's go 45 floors on the first three runs and 10 on the nine after, the b's 40 on every run; any other
   // three 5. Five Pokémon make ten threes, all played on the first run.
   const sample = (seed) => +String(seed).split('.').pop();
