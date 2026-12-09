@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.13
+// @version      6.7.14
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.13';
+  const VERSION = '6.7.14';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -316,7 +316,7 @@
       csPush: '推币机', puLocked: '打败卡洛斯联盟后开放推币机。', puClosed: '在游戏城打开推币机，就能在这里投币。',
       puNext1: '下一枚', puMid: '落在正中间（返还代币最多）', puPushIt: (n) => `落在${n}后面，推它进奖励口`, puLand: '落点', puExact: '精确', puCal: '校准中：落下一枚就精确', puRough: '不精确', puRecover: '重新校准中', puHit: (p, h, n) => `${p}%（${n} 枚里 ${h} 枚）`,
       puReload: '刷新页面后再打开推币机，落点就能算准。', puAll: '累计', puNow: '本次', puBack: (n, c, p) => `投 ${n} 枚 · 返还 ${c} 代币（${p}%）`,
-      puAuto: '自动投币', puAutoTip: '台面上有奖品时，硬币落在奖品后面把它推进奖励口（先推目标，再推大奖）；没有奖品就落在正中间',
+      puAuto: '自动投币', puAutoTip: '台面上有奖品时，硬币落在奖品后面把它推进奖励口（先推目标，再推大奖；算出来推不进去的不推）；没有可推的奖品就落在正中间',
       puQty: '每轮投币', puQtyTip: '自动投币每轮投几枚：按一下换一档，和游戏的 ×N 按钮一样',
       puKeep: '保留代币', puKeepTip: '代币少于这个数就不再投',
       puSync: '投币口的位置没对上：刷新页面后再打开推币机。', puStopped: (why) => `自动投币已停止：${why}`,
@@ -328,6 +328,7 @@
       puGoal: '目标', puGoals: '目标', puGoalSet: '设为目标', puGoalClear: '取消目标', puGoalStop: '拿到后停止自动投币', puGoalsStop: '轮流推，全部拿到后停止自动投币', puGoalNone: '接下来没有这件奖品',
       puOdds: '算概率', puOddsWait: '等待台面上的投币和奖励落定…', puOddsSync: '需要先对准投币口并跟上台面的随机数。', puOddsRun: (n, m) => `模拟中 ${n}/${m}`, puStale: '台面已变，结果仅供参考',
       puEstimate: (n, cap, secs, paid, back, net) => `模拟 ${n} 次，每次投到这些奖品都定下来（最多 ${cap} 枚或 ${secs} 秒）· 平均花 ${paid} 代币，返还 ${back}，净支出 ${net}`, puChance: (p) => `推进去约 ${p}%`,
+      puChanceIdle: (p) => `不推它时约 ${p}%`, puHopeless: '推进去约 0%，不推它了',
       puUnsettled: (n) => `${n} 次到限额还有奖品没定，没定的不算拿到`,
       puGem: (type, tier) => `${type}宝石（${['常见', '少见', '稀有', '传说'][tier] || ''}）`,
       eggNoSave: '尚未读取存档',
@@ -350,7 +351,7 @@
       ugTeamsStale: '已经过了一天，重新计算一下。', ugCandyRedo: (n) => `有 ${n} 只宝可梦在这之后进了糖果工厂，派不出去；重新计算。`, ugPlanFail: '计算失败，请重试。',
       ugNoneLeft: '今天的次数用完了。', ugNoTeam: '可派的宝可梦不足 3 只。',
       ugTeam: ['一队', '二队'], ugNoTeam2: '剩下的宝可梦不足 3 只',
-      ugDeep: (f, exact) => (exact ? `${f} 层` : `约 ${f} 层`), ugDeepTip: (list) => `估计：${list.length} 次模拟分别到第 ${list.join('、')} 层`,
+      ugDeep: (f, exact) => (exact ? `${f} 层` : `约 ${f} 层`), ugDeepTip: (list) => (list.length ? `估计：${list.length} 次模拟的平均，最浅第 ${Math.min(...list)} 层，最深第 ${Math.max(...list)} 层` : '估计'),
       ugAvgTip: (g) => `${g}：平均数量（估计）`,
       ugNextOf: (b) => `${b}的下一条`, ugSendTo: (b) => `${b}现在派`, ugStart: (f) => `${f} 层出发`,
       ugBackTo: (b) => `${b}回来后派`,
@@ -402,7 +403,7 @@
         mons: '点一下设为目标，再点取消。绿点：还没抓到；变淡：已经有了。底部模式选「目标」，走过最后一个目标就重玩本章。',
         drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；道具也算买到的，超级石也算在内。',
         auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的队列换章节，抓里面的宝可梦、拿里面的超级石。\n重玩前多走几步，在右上角设置里调。',
-        queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。底部模式选「队列」开始。\n宝可梦去现在就抓得到的地方。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的最低胜率，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头。',
+        queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。底部模式选「队列」开始。\n宝可梦去现在就抓得到、每场战斗遇到最多的地方，所有已解锁的地区一起比（新地区的联盟打通前，那个地区和其他地区分开算）。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的最低胜率，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
         dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。赠送、化石、交换等只列出来。点一行看全部获取途径。',
         stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的有球（普通）或星（异色）标记；下面一行是怎么拿到，点一行看全部途径。\n还没拿到的，再下一行是这一种（普通或异色）在超级团体战和野生掉落各还要赢几场，括号里是团体战什么时候出现。团体战每章一场，不定时出现，每次一小时，有的还要特定天气；Boss 有时是异色，打赢异色 Boss 才掉异色石。胜场记在存档里，这一小时打不完，下次出现接着算。\n野生掉落或章节超级团体战给的，可以加入追捕页的队列；卡洛斯联盟前加入的，等打完联盟才开始。',
@@ -413,9 +414,9 @@
         eggs: '根据存档推算孵化器里的蛋、下一颗蛋和下一颗异色蛋。\n「喂靛莓果才异色」是本来不异色、喂了靛莓果（异色率 ×2）就异色的蛋：每颗新蛋用掉一次靛莓果加成，所以等它成为下一颗时喂 1 颗就够。下面的格子里虚线框、带果子的也是。',
         slots: '数字是还要转几次。绿色：你的钱够转到那一次。小奖下面是那一转赢的代币。',
         pachi: '中间的洞有时会留住弹珠并给一件道具。第几颗给什么是定好的，这里列出接下来的奖品。',
-        push: '每投 100 枚，把计量条投满的那一枚会让天上掉下一件奖品。第几件是什么、从哪里掉，都由游戏自己的固定随机数定好，所以「接下来的奖品」能列出之后每一件和还要投多少枚，金色的是大奖：稀有和传说宝石、进化道具。胡地进化石另算：除了投满计量条的那一枚，每投一枚计一次，满 2000 次就从正中间掉下；没拿到会回到展示柜，重新计数。\n奖品先落在推板上，被推下来后一路往前，从前沿掉进奖励口才算拿到。越过隔板起点后就换不了道：在奖励口那一路的「肯定能拿到」，在中间或两边的「拿不到了」，在那之前都「还没定」。\n用游戏自己的推币模型模拟：硬币一直落在正中间，会把推板上的奖品挤到墙边、掉进侧洞，982 件一件没拿到。所以「自动投币」时，硬币落在还没定的奖品后面：奖品在奖励口那一路，就落在它正后方；不在，就落在它远离奖励口的那一侧（只推它时偏 18 px，轮流推时偏 10 px），把它往奖励口挤。台面上只有一件时，模拟里 30 件拿到 28 件；有好几件时轮流推，约 7 成能拿到。这期间每枚只返还约两成代币。设了目标就只推目标，否则先推大奖。这一枚怎么弹都落不到那里时，落在能落到的最近处；那样会把奖品往反方向推时，就落在正中间。没有可推的奖品时也落在正中间：落点在正中间左右 7% 以内，每枚约返还 3.5 代币（三分之一），越往两边越少，贴边不到 1 代币。\n「设为目标」：台面上还没定的奖品和接下来的大奖都能设，可以设好几个。之后只推目标：同一种有好几件时推最前面那件，几个目标轮流推。游戏记下拿到一个就划掉一个，全部拿到后自动投币停止。台面上有还没定的奖品时，「算概率」在本机复制这张台模拟几次（不花代币）：按现在的目标和每轮枚数一直投，直到这些奖品都定下来，看每一件推进奖励口的比例，以及平均花掉、返还多少代币。模拟次数少，结果只是大概；到限额还没定的不算拿到。\n硬币下落时弹 8 次，往哪边弹由这张台自己的随机数决定。推币机一打开就开始跟着这些随机数，之后每一枚落在哪里都能提前算准；第一枚落下后，投币口的位置也校准到分毫不差。「自动投币」一轮投「每轮投币」那么多枚（按一下换一档，和游戏的 ×N 一样）：每轮先等 1.5–4 秒，再逐枚在硬币正好会落在该落位置的那一刻点一下台面，每枚之前都看一下保留代币。没跟上时（比如脚本加载前已经投过币），改在投币口经过那里时投，落点会偏一些。每轮枚数只影响快慢：枚数多，停顿少、投得快；每枚的落点和返还都一样。游戏自己的 ×N 只管它的「发射」一次投几枚、两枚隔多久（×1 隔 0.26 秒，×100 隔 0.035 秒），×100 时投币口还会移动快一倍；脚本投的两枚之间也至少隔这么久。每枚都是 10 代币，没有倍率。\n「落点」后面的百分比和条：最近 20 枚能核对的落点里，和算出来的完全一样的占多少；绿色 90% 以上，黄色 60% 以上，红色更低。连续 3 枚对不上就是跟丢了：之后用接下来的落点自动找回（「重新校准中」），连续两枚都对上就回到「精确」，不用刷新。投币口的位置也丢了时（「不精确」），才要刷新页面后再打开推币机。\n「累计」和「本次」是游戏自己记的投币数和返还的代币。',
+        push: '每投 100 枚，把计量条投满的那一枚会让天上掉下一件奖品。第几件是什么、从哪里掉，都由游戏自己的固定随机数定好，所以「接下来的奖品」能列出之后每一件和还要投多少枚，金色的是大奖：稀有和传说宝石、进化道具。胡地进化石另算：除了投满计量条的那一枚，每投一枚计一次，满 2000 次就从正中间掉下；没拿到会回到展示柜，重新计数。\n奖品先落在推板上，被推下来后一路往前，从前沿掉进奖励口才算拿到。越过隔板起点后就换不了道：在奖励口那一路的「肯定能拿到」，在中间或两边的「拿不到了」，在那之前都「还没定」。\n用游戏自己的推币模型模拟：硬币一直落在正中间，会把推板上的奖品挤到墙边、掉进侧洞，982 件一件没拿到。所以「自动投币」时，硬币落在还没定的奖品后面：奖品在奖励口那一路，就落在它正后方；不在，就落在它远离奖励口的那一侧（只推它时偏 18 px，轮流推时偏 10 px），把它往奖励口挤。台面上只有一件时，模拟里 30 件拿到 28 件；有好几件时轮流推，约 7 成能拿到。这期间每枚只返还约两成代币。设了目标就只推目标，否则先推大奖。这一枚怎么弹都落不到那里时，落在能落到的最近处；那样会把奖品往反方向推时，就落在正中间。没有可推的奖品时也落在正中间：落点在正中间左右 7% 以内，每枚约返还 3.5 代币（三分之一），越往两边越少，贴边不到 1 代币。\n「设为目标」：台面上还没定的奖品和接下来的大奖都能设，可以设好几个。之后只推目标：同一种有好几件时推最前面那件，几个目标轮流推。游戏记下拿到一个就划掉一个，全部拿到后自动投币停止。台面上有还没定的奖品时，「算概率」在本机复制这张台模拟几次（不花代币）：按现在的目标和每轮枚数一直投，直到这些奖品都定下来，看每一件推进奖励口的比例，以及平均花掉、返还多少代币。模拟次数少，结果只是大概；到限额还没定的不算拿到。每次模拟都推了它、却一次也没推进去的奖品（约 0%），自动投币就不再推它，改推别的或落在正中间，直到它被挤开 20 px 以上或重新算概率；模拟里没推过的奖品，显示的是不推它时的概率。改了目标，已经算好的结果仍然保留，只标为仅供参考。\n硬币下落时弹 8 次，往哪边弹由这张台自己的随机数决定。推币机一打开就开始跟着这些随机数，之后每一枚落在哪里都能提前算准；第一枚落下后，投币口的位置也校准到分毫不差。「自动投币」一轮投「每轮投币」那么多枚（按一下换一档，和游戏的 ×N 一样）：每轮先等 1.5–4 秒，再逐枚在硬币正好会落在该落位置的那一刻点一下台面，每枚之前都看一下保留代币。没跟上时（比如脚本加载前已经投过币），改在投币口经过那里时投，落点会偏一些。每轮枚数只影响快慢：枚数多，停顿少、投得快；每枚的落点和返还都一样。游戏自己的 ×N 只管它的「发射」一次投几枚、两枚隔多久（×1 隔 0.26 秒，×100 隔 0.035 秒），×100 时投币口还会移动快一倍；脚本投的两枚之间也至少隔这么久。每枚都是 10 代币，没有倍率。\n「落点」后面的百分比和条：最近 20 枚能核对的落点里，和算出来的完全一样的占多少；绿色 90% 以上，黄色 60% 以上，红色更低。连续 3 枚对不上就是跟丢了：之后用接下来的落点自动找回（「重新校准中」），连续两枚都对上就回到「精确」，不用刷新。投币口的位置也丢了时（「不精确」），才要刷新页面后再打开推币机。\n「累计」和「本次」是游戏自己记的投币数和返还的代币。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。每个栏位只知道下一条通道（再下一条要等出发时随机抽）。',
-        ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。只试能力值前 10 和「能力×属性」前 10 的宝可梦：同种里等级和各项能力都不比另一只强的不试，按属性挑的不到最强者六成能力的也不试。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均：层数和晶洞数都是估计（同一天固定几次模拟的平均）。\n出发层：在你开放的出发层里，选平均拿到传说和 Mega 晶洞最多的；相差不到 0.05 个时，选晶洞总价值（按开出的宝石算）高的。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
+        ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。只试能力值前 10 和「能力×属性」前 10 的宝可梦：同种里等级和各项能力都不比另一只强的不试，按属性挑的不到最强者六成能力的也不试。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均。一次探险的层数能差 20 层以上，只比 3 次模拟常会选错：所以先用 3 次模拟找，再把最深的 4 队各模拟 12 次，选平均最深的。层数和晶洞数都是这 12 次的平均，同一天的模拟固定不变。\n出发层：在你开放的出发层里，选平均拿到传说和 Mega 晶洞最多的；相差不到 0.05 个时，选晶洞总价值（按开出的宝石算）高的。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
         battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍（都打不过就不列）。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。\n「开荒」列出剧情里接下来的三关：道馆、联盟成员，以及没有道馆的章节的首领；打到联盟后，固定列出联盟的全部关卡，直到打通联盟。卡片分两段：「现在的等级」是当前和最佳队伍现在的胜率；「练到 Lv.N」是练到等级上限（能进化就进化）后的胜率，「当前」是当前队伍练上去，「最佳」是练上去最好的队伍：胜率一样时先选练到上限后能力值高的（刚抓的高等级宝可梦不会因为少练几级就顶掉练好的主力），再选要练的少的；当前队伍练上去赢得更多时就是它。头像上的「+数字」是还要练几级，这支队伍也能「应用」换上去练；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。胜率按整章算：从章节开头打到馆主或首领（联盟从第一位打起），路上的野生宝可梦和训练家都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。等级上限是游戏在这一章时的上限。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔。「超级」标签里是本周传说超级团体战，和已到达章节的超级团体战（附出现时间；没在进行的，按它下次出现的时间模拟）；队列去打章节团体战前也会这样模拟，最佳队伍的胜率低于这里设的「团体战最低胜率」就不去。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
       },
     },
@@ -577,7 +578,7 @@
       csPush: 'Coin Pusher', puLocked: 'The Coin Pusher opens once you beat the Kalos League.', puClosed: 'Open the Coin Pusher in the Game Corner to drop from here.',
       puNext1: 'Next medal', puMid: 'lands in the middle (most coins back)', puPushIt: (n) => `lands behind ${n}, pushing it to a paying bin`, puLand: 'Landing', puExact: 'exact', puCal: 'calibrating: exact once a medal lands', puRough: 'not exact', puRecover: 'recalibrating', puHit: (p, h, n) => `${p}% (${h} of ${n})`,
       puReload: 'Reload the page, then open the Coin Pusher, to make it exact.', puAll: 'All time', puNow: 'This session', puBack: (n, c, p) => `${n} dropped · ${c} coins back (${p}%)`,
-      puAuto: 'Auto drop', puAutoTip: 'With prizes on the table, medals land behind one to push it into a paying bin (goals first, then jackpots); with none, in the middle',
+      puAuto: 'Auto drop', puAutoTip: 'With prizes on the table, medals land behind one to push it into a paying bin (goals first, then jackpots; none the odds found hopeless); with none to push, in the middle',
       puQty: 'Medals per round', puQtyTip: 'How many medals each round of Auto drop takes: press to change, like the game\'s ×N button',
       puKeep: 'Keep coins', puKeepTip: 'No drop that would take your coins below this',
       puSync: 'The launcher position is out of sync: reload the page, then open the Coin Pusher.', puStopped: (why) => `Auto drop stopped: ${why}`,
@@ -589,6 +590,7 @@
       puGoal: 'Goal', puGoals: 'Goals', puGoalSet: 'Set as goal', puGoalClear: 'Clear goal', puGoalStop: 'Auto drop stops once it is won', puGoalsStop: 'Pushed in turn; Auto drop stops once all are won', puGoalNone: 'Not among the prizes to come',
       puOdds: 'Work out odds', puOddsWait: 'Waiting for falling medals and bonuses to land…', puOddsSync: 'The launcher and table draws must be in sync first.', puOddsRun: (n, m) => `Simulating ${n}/${m}`, puStale: 'The table has changed; this estimate is out of date',
       puEstimate: (n, cap, secs, paid, back, net) => `${n} runs, each till these prizes are settled (up to ${cap} medals or ${secs} s) · mean ${paid} coins spent, ${back} back, ${net} net cost`, puChance: (p) => `about ${p}% won`,
+      puChanceIdle: (p) => `about ${p}% won unpushed`, puHopeless: 'about 0% won, left alone',
       puUnsettled: (n) => `${n} hit the limit with a prize not settled, counted as not won`,
       puGem: (type, tier) => `${['Common', 'Uncommon', 'Rare', 'Legendary'][tier] || ''} ${type} Gem`,
       eggNoSave: 'No save yet',
@@ -611,7 +613,7 @@
       ugTeamsStale: 'A new day began since: work it out again.', ugCandyRedo: (n) => `${n} of these went on a Candy Factory run since and cannot go; work it out again.`, ugPlanFail: 'Could not work it out; try again.',
       ugNoneLeft: 'No expeditions left today.', ugNoTeam: 'Fewer than 3 Pokémon can go.',
       ugTeam: ['Team 1', 'Team 2'], ugNoTeam2: 'Fewer than 3 others can go',
-      ugDeep: (f, exact) => (exact ? `floor ${f}` : `~floor ${f}`), ugDeepTip: (list) => `Estimate: ${list.length} simulated runs reached floors ${list.join(', ')}`,
+      ugDeep: (f, exact) => (exact ? `floor ${f}` : `~floor ${f}`), ugDeepTip: (list) => (list.length ? `Estimate: the mean of ${list.length} simulated runs, from floor ${Math.min(...list)} to ${Math.max(...list)}` : 'Estimate'),
       ugAvgTip: (g) => `${g}: average count (estimate)`,
       ugNextOf: (b) => `${b} next`, ugSendTo: (b) => `${b}: send now`, ugStart: (f) => `from floor ${f}`,
       ugBackTo: (b) => `${b}: once back`,
@@ -663,7 +665,7 @@
         mons: 'Click to target a Pokémon, again to drop it. Green dot: not caught yet; faded: you have it. With Auto on Targets, the chapter replays after the last target.',
         drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; items include bought ones and Mega Stones.',
         auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s queue across chapters, its Pokémon and Mega Stones alike.\nExtra steps before a replay: Settings, top right.',
-        queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. Set Auto to Queue to start.\nA Pokémon is hunted where it can be caught now. Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops.',
+        queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. Set Auto to Queue to start.\nA Pokémon is hunted where it can be caught now and comes most often per battle, across every region you have unlocked (until a new region’s League is won, that region and the rest count apart). Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
         dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. Gifts, fossils and trades are listed only. Click a row for every source.',
         stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A ball (normal) or a sparkle (shiny) marks the ones found; the line below says how to get it, and a click on a row shows every way.\nFor one not found yet, the next line has the wins still to go for that kind in its Mega Raid and where wild Pokémon drop it, with when the raid comes up in brackets. There is one raid per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. Wins are kept in your save: a raid not finished within its hour goes on from there the next time it comes up.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s queue; added before the Kalos League, it starts once the League is won.',
@@ -674,9 +676,9 @@
         eggs: 'The eggs in the incubator, the next egg and the next shiny egg, worked out from your save.\nShiny with a Belue Berry is an egg that is not shiny as things stand but would be with a Belue Berry fed (shiny rate ×2). Each new egg uses up one Belue charge, so one berry fed once it is the next egg is enough. In the grid, such eggs have a dashed frame and the berry.',
         slots: 'Numbers are spins to go. Green: your money lasts that long. Under the small win: the coins that spin pays.',
         pachi: 'The middle hole sometimes keeps a ball and gives an item. What each kept ball gives is fixed, so the next prizes are listed here.',
-        push: 'Every 100 medals, the one that fills the gauge brings a prize down from the sky. Which prize comes and where it falls is set ahead by the game\'s own fixed random numbers, so Prizes to come lists each next one and the medals until it; the gold ones are jackpots: rare and legendary gems and evolution items. Alakazite counts apart: every medal counts once, except one that fills the gauge, and at 2,000 it falls from the middle; lost, it goes back to its case and the count starts over.\nA prize lands on the plate, is pushed off it, then moves forward until it drops off the front: into a paying bin, it is won. Past the start of the fences it cannot change lanes, so one in a paying lane is Sure to be won, one in the middle or at a side is Lost, and before that it is Not settled yet.\nIn runs of the game\'s own pusher model, medals that always land in the middle crowd the prizes on the plate to a wall and into a side hole: none of 982 was won. So Auto drop lands medals behind a prize not settled yet: straight behind it in a paying lane, else to its side away from the lane (18 px when it is pushed alone, 10 px in turn), crowding it toward the lane. With one prize on the table, 28 of 30 were won; with several, pushed in turn, about 7 in 10. Meanwhile medals bring back only about a fifth of their cost. With goals, only the goals are pushed; else jackpots first. When no bounces can bring a medal there, it lands as close as one can, or in the middle if that would push the prize the wrong way. With no prize to push, medals land in the middle too: hundreds landing within 7% of it brought back about 3.5 coins each, a third of their cost; further out it falls, to under 1 coin by the walls.\nSet as goal, on a prize on the table not settled yet or a jackpot to come, as many as you like: only goals are pushed from then on, the frontmost of each kind, several in turn. Each one the game counts won is crossed off; once all are, Auto drop stops. With prizes on the table not settled yet, Work out odds plays a copy of the table a few times on your device, spending no coins: dropping with the current goals and medals per round till those prizes are settled, the share of runs that bring each one to a paying bin, and the coins spent and back on average. With so few runs it is a rough figure; a prize not settled at the limit does not count as won.\nA dropped medal bounces 8 times, each way set by the table\'s own random numbers. Followed from when the pusher opens, they tell exactly where each medal will land; once the first medal lands, the launcher\'s position is exact too. Auto drop goes in rounds of Medals per round (press to change, like the game\'s ×N): each round waits 1.5–4 s, then taps the table for each medal on the frame whose medal lands on its spot, checking the coins you keep before each. Without the draws (medals dropped before the script loaded, say) the tap goes as the launcher passes that spot, and the landing strays a little. Medals per round only sets the pace: more per round, fewer waits; each medal lands and pays the same. The game\'s own ×N only sets how many medals its Launch drops and how far apart (0.26 s at ×1 down to 0.035 s at ×100), and at ×100 the launcher sweeps twice as fast; the script\'s medals keep at least that gap too. Every medal costs 10 coins, with no multiplier.\nThe share after Landing, with its bar: of the last 20 landings that could be checked, how many fell exactly where worked out; green from 90%, yellow from 60%, red below. Three misses in a row lose the draws: the next landings find them again on their own ("recalibrating"), and two fits in a row make it exact again, with no reload. Only when the launcher\'s position is lost too ("not exact") reload the page, then open the Coin Pusher.\n"All time" and "This session" are the game\'s own count of medals dropped and coins won.',
+        push: 'Every 100 medals, the one that fills the gauge brings a prize down from the sky. Which prize comes and where it falls is set ahead by the game\'s own fixed random numbers, so Prizes to come lists each next one and the medals until it; the gold ones are jackpots: rare and legendary gems and evolution items. Alakazite counts apart: every medal counts once, except one that fills the gauge, and at 2,000 it falls from the middle; lost, it goes back to its case and the count starts over.\nA prize lands on the plate, is pushed off it, then moves forward until it drops off the front: into a paying bin, it is won. Past the start of the fences it cannot change lanes, so one in a paying lane is Sure to be won, one in the middle or at a side is Lost, and before that it is Not settled yet.\nIn runs of the game\'s own pusher model, medals that always land in the middle crowd the prizes on the plate to a wall and into a side hole: none of 982 was won. So Auto drop lands medals behind a prize not settled yet: straight behind it in a paying lane, else to its side away from the lane (18 px when it is pushed alone, 10 px in turn), crowding it toward the lane. With one prize on the table, 28 of 30 were won; with several, pushed in turn, about 7 in 10. Meanwhile medals bring back only about a fifth of their cost. With goals, only the goals are pushed; else jackpots first. When no bounces can bring a medal there, it lands as close as one can, or in the middle if that would push the prize the wrong way. With no prize to push, medals land in the middle too: hundreds landing within 7% of it brought back about 3.5 coins each, a third of their cost; further out it falls, to under 1 coin by the walls.\nSet as goal, on a prize on the table not settled yet or a jackpot to come, as many as you like: only goals are pushed from then on, the frontmost of each kind, several in turn. Each one the game counts won is crossed off; once all are, Auto drop stops. With prizes on the table not settled yet, Work out odds plays a copy of the table a few times on your device, spending no coins: dropping with the current goals and medals per round till those prizes are settled, the share of runs that bring each one to a paying bin, and the coins spent and back on average. With so few runs it is a rough figure; a prize not settled at the limit does not count as won. A prize every run pushed but none got in (about 0%) is left alone by Auto drop, which pushes another or drops in the middle, until it is moved 20 px or more or the odds are worked out again; for a prize no run pushed, the odds shown are those of leaving it alone. Changing goals keeps the odds already worked out, marked out of date.\nA dropped medal bounces 8 times, each way set by the table\'s own random numbers. Followed from when the pusher opens, they tell exactly where each medal will land; once the first medal lands, the launcher\'s position is exact too. Auto drop goes in rounds of Medals per round (press to change, like the game\'s ×N): each round waits 1.5–4 s, then taps the table for each medal on the frame whose medal lands on its spot, checking the coins you keep before each. Without the draws (medals dropped before the script loaded, say) the tap goes as the launcher passes that spot, and the landing strays a little. Medals per round only sets the pace: more per round, fewer waits; each medal lands and pays the same. The game\'s own ×N only sets how many medals its Launch drops and how far apart (0.26 s at ×1 down to 0.035 s at ×100), and at ×100 the launcher sweeps twice as fast; the script\'s medals keep at least that gap too. Every medal costs 10 coins, with no multiplier.\nThe share after Landing, with its bar: of the last 20 landings that could be checked, how many fell exactly where worked out; green from 90%, yellow from 60%, red below. Three misses in a row lose the draws: the next landings find them again on their own ("recalibrating"), and two fits in a row make it exact again, with no reload. Only when the launcher\'s position is lost too ("not exact") reload the page, then open the Coin Pusher.\n"All time" and "This session" are the game\'s own count of medals dropped and coins won.',
         ugToday: 'Expeditions refill at midnight Paris time, and each Pokémon can go once a day. Each bay only knows its next tunnel (the one after is drawn when it leaves).',
-        ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. It tries only the 10 strongest by stats and the 10 strongest by stats and types, leaving out any that another of its kind matches or beats in level and every stat, and, of those picked for their types, any under 60% of the strongest’s stats. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known: floors and geode counts are averages (estimates over the same few simulated runs all day).\nStart floor: of those you have opened, the one bringing the most legendary and Mega geodes on average; within 0.05 of as many, the one whose geodes are worth more (by the gems they open into).\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nRuns simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
+        ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. It tries only the 10 strongest by stats and the 10 strongest by stats and types, leaving out any that another of its kind matches or beats in level and every stat, and, of those picked for their types, any under 60% of the strongest’s stats. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known, only averages. One run can swing by 20 floors or more, so comparing teams on 3 simulated runs alone often picks wrong: the search uses 3, then plays the 4 deepest teams 12 times each and keeps the deepest on average. Floors and geode counts are averages of those 12 runs, the same all day.\nStart floor: of those you have opened, the one bringing the most legendary and Mega geodes on average; within 0.05 of as many, the one whose geodes are worth more (by the gems they open into).\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nRuns simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
         battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC (none when no team wins).\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points.\nNext gyms lists the next three fights of the story: gyms, League members and the bosses of chapters with no gym. Once you reach a League, it lists all of the League’s fights until you beat it. Its card has two parts: Levels now, the current and best teams as they are; and Trained to Lv.N, the chances at the level cap (evolved where the game would). There Current is your current team once trained, and Best the best team trained, taking, of teams that do as well, the one with the higher stats at the cap (so a fresh catch of a higher level never pushes out a stronger Pokémon you have raised just by needing fewer levels), then the one needing the least training; your current team is the best when it wins more. Each sprite is marked with the levels it still needs (+N); Apply puts that team in too, to train it. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A chance covers the whole chapter: from its start to the leader or boss (a League from its first member), winning every wild battle and trainer on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start. The level cap is the game’s while you are in that chapter.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower. The Mega tab holds the week’s Legendary Mega Raid and the Mega Raids of the chapters reached, with when each is up; one not up now is simulated as at its next hour. The queue simulates a chapter’s raid the same way before it goes in, and skips it when its best team wins less often than the Mega Raid min. win rate set there. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
       },
     },
@@ -1575,7 +1577,8 @@
   const stoneQueued = (gem, shiny) => queue.some((e) => e.gem === gem && !!e.shiny === shiny);
   // The stone a queued Mega id stands for
   const queueGem = (id) => queue.find((e) => e.id === id && e.gem)?.gem || null;
-  // Prefer the current region when it has a source; otherwise use the best open-region source.
+  // The region an entry is filed under, whose side it is caught for (ownedIn): the current region when it has a source,
+  // else the open region where it comes most often. It is hunted in every open region on that side (huntSpots).
   // A roamer and a legend zone's Pokémon always belong to their own region.
   function queueReg(id) {
     if (isRoamer(id)) return roamInfo(id).regions[0] || curRegion();
@@ -1594,6 +1597,14 @@
       }
     } catch {}
     return best?.key || here;
+  }
+  // Where a species is hunted for an entry of a region: in every open region on its side, so the queue goes wherever it
+  // comes most often (pickSpot). The sides are the game's (groupOf): all regions are one, except that until a new
+  // region's league joins its PC to the one before (S.link), that region is kept apart from the rest.
+  function huntSpots(id, reg) {
+    const side = (k) => { try { return NS.Game.groupOf(k); } catch { return null; } }, mine = side(reg);
+    const keys = [reg, ...(NS.STORY.REGIONS || []).map((r) => r?.key).filter((k) => k && k !== reg && regionOpen(k) && side(k) === mine)];
+    return keys.flatMap((k) => spotIndex(k).get(id) || []);
   }
   // Adding takes the form the queue hunts (queueId) and sorts the queue by place. A form no wild battle gives (noHunt)
   // is left out, never swapped for a lower form, which evolves into the local form instead.
@@ -1617,7 +1628,7 @@
   // The lowest form of a species' line, which every stage of it shares, and how many evolutions a species is from it
   const lineBase = (id) => { let b = id; for (let l = evoLink(b), k = 0; l && k < 4; l = evoLink(l.from), k++) b = l.from; return b; };
   const lineDepth = (id) => { let k = 0; for (let l = evoLink(id); l && k < 4; l = evoLink(l.from)) k++; return k; };
-  const hasSource = (id) => { const reg = queueReg(id); return regionOpen(reg) && !!spotIndex(reg).get(id)?.length; };
+  const hasSource = (id) => { const reg = queueReg(id); return regionOpen(reg) && huntSpots(id, reg).length > 0; };
   function evolvePlan(id, direct) {
     const steps = [];
     let best = null, items = 0;
@@ -1730,7 +1741,7 @@
   function dexSource(id, owned) {
     const reg = queueReg(id), roam = isRoamer(id), r = roam ? roamInfo(id) : null, zone = roam ? null : zoneInfo(id);
     const fixed = noHunt(id);
-    const spots = fixed || !regionOpen(reg) ? [] : roam ? roamSpots(id) : spotIndex(reg).get(id) || [];
+    const spots = fixed || !regionOpen(reg) ? [] : roam ? roamSpots(id) : huntSpots(id, reg);
     const best = spots.reduce((a, b) => !a || spotRate(b) > spotRate(a) || (spotRate(b) === spotRate(a) && shownRate(b) > shownRate(a)) ? b : a, null);
     // A legend zone's Pokémon waits in the queue until the game opens its zone
     const huntable = roam ? r.unlocked && !r.caught && regionOpen(reg) : zone ? regionOpen(reg) && !zone.spent : spots.length > 0;
@@ -1988,8 +1999,8 @@
   }
   const pendingQueue = () => queue.filter((e) => !isDone(e));
   const qKey = (e) => (e.gem ? `${e.gem}${e.shiny ? '*' : ''}:${e.reg}` : e.id + ':' + e.reg);
-  // An entry's spots: where a Mega Stone drops, where a roamer is, where a species is met
-  const entrySpots = (e) => (!regionOpen(e.reg) ? [] : e.gem ? dropSpots(e.gem, e.reg) : isRoamer(e.id) ? roamSpots(e.id) : spotIndex(e.reg).get(e.id) || []);
+  // An entry's spots: where a Mega Stone drops, where a roamer is, where a species is met (huntSpots)
+  const entrySpots = (e) => (!regionOpen(e.reg) ? [] : e.gem ? dropSpots(e.gem, e.reg) : isRoamer(e.id) ? roamSpots(e.id) : huntSpots(e.id, e.reg));
   // An entry's name, and a target's: a Mega Stone by its own, the shiny one marked
   const qName = (e) => (e.gem ? (e.shiny ? T().stoneShinyName(tr(itemName(e.gem))) : tr(itemName(e.gem))) : rawName(e.id));
   const targetName = (id) => qName({ id, gem: queueGem(id) });
@@ -4233,15 +4244,16 @@
     for (const b of Array.isArray(P.BINS) ? P.BINS : []) { if (b.k !== 'lost') out.push(at + b.w / 2); at += b.w; }
     return out;
   }
-  // Push the goals' prizes in turn, the foremost of each; else the jackpots in turn, else all unsettled prizes. With
-  // none, aim for the middle. The odds' copies of the table pass their own turn and goals.
+  // Push the goals' prizes in turn, the foremost of each; else the jackpots in turn, else all unsettled prizes, leaving
+  // alone those the odds found hopeless (pushHopeless). With none, aim for the middle. The odds' copies of the table
+  // pass their own turn and goals, and leave none alone.
   let pushTurn = 0;
-  function pushSteer(tb, { lanes = pushLanes(tb.P), turn = pushTurn, goals = pushGoals } = {}) {
+  function pushSteer(tb, { lanes = pushLanes(tb.P), turn = pushTurn, goals = pushGoals, skip = pushHopeless(tb) } = {}) {
     const P = tb.P, mid = P.W / 2, fence = pushFenceY(P);
     if (!lanes.length) return { x: mid, o: null, all: [] };
     let all = [], rank = 3;
     for (const it of tb.coins.concat(tb.air)) {
-      if (it.k !== 'it' || !(it.y < fence)) continue;
+      if (it.k !== 'it' || !(it.y < fence) || skip?.has(it)) continue;
       const p = pushPrizeFrom(it.item, it.g), r = goals.includes(pushKey(p)) ? 0 : pushTop(p) ? 1 : 2;
       if (r < rank) { all = [it]; rank = r; } else if (r === rank) all.push(it);
     }
@@ -4407,7 +4419,7 @@
   const pushGoalSave = () => store.set('pushGoal', pushGoals.length ? pushGoals : null);
   function pushGoalToggle(key) {
     if (typeof key !== 'string' || !key) return;
-    pushOddsCancel();
+    pushOddsHalt();
     const who = trainerKey();
     if (pushGoalAt?.who !== who) pushGoalAt = { who, n: new Map() };
     if (pushGoals.includes(key)) { pushGoals = pushGoals.filter((k) => k !== key); pushGoalAt.n.delete(key); }
@@ -4426,7 +4438,7 @@
       else if (n > pushGoalAt.n.get(key)) won.push(key);
     }
     if (!won.length) return false;
-    pushOddsCancel();
+    pushOddsHalt();
     pushGoals = pushGoals.filter((k) => !won.includes(k));
     for (const k of won) pushGoalAt.n.delete(k);
     pushGoalSave();
@@ -4524,7 +4536,7 @@
     const o = pushOdds;
     if (!o) return false;
     const { tb } = o, fence = pushFenceY(tb.P);
-    return tb !== pushTable() || !pushExact(tb) || o.observer !== pushRng || o.fixed !== pushRng.fixed
+    return tb !== pushTable() || !pushExact(tb) || o.observer !== pushRng || o.fixed !== pushRng.fixed || o.goals !== pushGoals.join('|')
       || o.qty !== pushQty() || o.gameQty !== pushGameQty() || Math.abs(pushOddsDrops() - o.drops) >= 10
       || o.track.some((p) => (!tb.coins.includes(p.o) && !tb.air.includes(p.o)) || p.o.y >= fence || Math.hypot(p.o.x - p.x, p.o.y - p.y) >= 20);
   }
@@ -4532,10 +4544,25 @@
     if (pushOddsJob) { clearTimeout(pushOddsJob.timer); cancelAnimationFrame(pushOddsJob.raf); }
     pushOddsJob = pushOdds = null;
   }
+  // The prizes Auto drop leaves alone: those every run of the odds pushed and none got in, while still unsettled within
+  // 20 px of where they stood then. Odds for another table, unfinished or failed, leave none alone.
+  function pushHopeless(tb) {
+    const o = pushOdds, out = new Set();
+    if (!o || o.tb !== tb || o.error || !o.done || o.done < o.runs) return out;
+    const fence = pushFenceY(tb.P);
+    for (const p of o.track) {
+      const it = p.o;
+      if (!p.wins && p.pushed === o.done && it.y < fence && Math.hypot(it.x - p.x, it.y - p.y) < 20 && (tb.coins.includes(it) || tb.air.includes(it))) out.add(it);
+    }
+    return out;
+  }
+  // Goals set or won change what Auto drop pushes: odds still being worked out stop; odds worked out stay, out of date
+  // (pushOddsStale), still telling which prizes to leave alone
+  const pushOddsHalt = () => { if (pushOddsJob) pushOddsCancel(); };
   const pushOddsNow = () => globalThis.performance?.now() ?? Date.now();
   const pushOddsPile = (a) => a.map((o) => ({ ...o })); // The model's pieces have only scalar fields.
-  // The prizes followed: each with where it stood and the runs that won it
-  const pushOddsTrack = (open) => open.map(({ o }) => ({ o, x: o.x, y: o.y, wins: 0 }));
+  // The prizes followed: each with where it stood, the runs that won it and the runs that pushed it
+  const pushOddsTrack = (open) => open.map(({ o }) => ({ o, x: o.x, y: o.y, wins: 0, pushed: 0 }));
   function pushOddsReady(tb, gameQty) {
     const cp = pushCP();
     return pushExact(tb) && pushClock?.tb === tb && !pushClock.lost && !!pushSpacing(gameQty)
@@ -4551,7 +4578,7 @@
     pushOddsCancel();
     const tb = pushTable(), CP = pushCP(), qty = pushQty(), gameQty = pushGameQty(), open = tb ? pushOddsOpen(tb) : [];
     if (!open.length || !pushOddsReady(tb, gameQty)) return false;
-    const o = pushOdds = { tb, qty, gameQty, track: pushOddsTrack(open), drops: pushOddsDrops(), observer: pushRng, fixed: pushRng.fixed, waiting: true,
+    const o = pushOdds = { tb, qty, gameQty, goals: pushGoals.join('|'), track: pushOddsTrack(open), drops: pushOddsDrops(), observer: pushRng, fixed: pushRng.fixed, waiting: true,
       ...pushOddsRuns(tb, qty),
       done: 0, capped: 0, unresolved: 0, spent: 0, back: 0, error: false };
     const j = pushOddsJob = { o, CP, random, timer: 0, raf: 0 };
@@ -4595,7 +4622,7 @@
     Object.assign(tb, { t: b.t, yp: b.yp, wallUntil: b.wallUntil, gauge: b.gauge, need: b.need,
       coins: pushOddsPile(b.coins), air: pushOddsPile(b.air), out: [] });
     const rand = j.CP.rng(Math.floor(j.random() * 0x100000000)), weather = j.CP.rng(Math.floor(j.random() * 0x100000000));
-    const r = { tb, track: b.track.map(({ pile, index }) => ({ o: tb[pile][index], fate: null })), turn: 0, rand, weather, pos: 0, reachAt: -1, frame: 0,
+    const r = { tb, track: b.track.map(({ pile, index }) => ({ o: tb[pile][index], fate: null })), pushed: new Set(), turn: 0, rand, weather, pos: 0, reachAt: -1, frame: 0,
       clock: { at: b.t, acc: b.phase, rate: b.rate }, left: j.o.qty, last: -Infinity, start: pushOddsWait(rand), best: Infinity,
       medals: 0, back: 0, falling: [], skies: [], rains: [], sky: 0, mc: b.mc, megaOut: b.megaOut,
       normal: b.megaNormal, shiny: b.megaShiny, warpUntil: -Infinity };
@@ -4624,10 +4651,10 @@
     // sky, rain, step and payout in that order. The next tap is at least one frame later.
     if (t > r.start) {
       if (r.reachAt !== r.pos) { r.reach = pushReachAt(P, r.landAt); r.reachAt = r.pos; }
-      const x = pushAimAt(P, pushPhase(r.clock, tb.t)), at = r.landAt(x);
-      const off = Math.abs(at - pushWant(tb, pushSteer(tb, { lanes: j.base.lanes, turn: r.turn, goals: j.base.goals }), r.reach));
+      const x = pushAimAt(P, pushPhase(r.clock, tb.t)), at = r.landAt(x), s = pushSteer(tb, { lanes: j.base.lanes, turn: r.turn, goals: j.base.goals, skip: null });
+      const off = Math.abs(at - pushWant(tb, s, r.reach));
       const near = 1.1 * (P.W - 2 * (P.R + 2)) * r.clock.rate * P.DT, elapsed = t - r.start;
-      if (t - r.last >= pushSpacing(j.o.gameQty) && (off <= near || (elapsed > sweep && off <= r.best + near))) pushOddsLaunch(j, r, t, x);
+      if (t - r.last >= pushSpacing(j.o.gameQty) && (off <= near || (elapsed > sweep && off <= r.best + near))) { if (s.o) r.pushed.add(s.o); pushOddsLaunch(j, r, t, x); }
       else if (elapsed <= sweep) r.best = Math.min(r.best, off);
       else if (elapsed > 2 * sweep) return 'miss';
     }
@@ -4693,7 +4720,7 @@
         if (!end) continue;
         o.done++; o.spent += r.medals * r.tb.P.COIN; o.back += r.back;
         if (end !== 'done') { o.unresolved++; if (end === 'cap') o.capped++; }
-        r.track.forEach((p, i) => { if (p.fate === 'win') o.track[i].wins++; });
+        r.track.forEach((p, i) => { if (p.fate === 'win') o.track[i].wins++; if (r.pushed.has(p.o)) o.track[i].pushed++; });
         j.trial = null; render();
         if (o.done === o.runs) { pushOddsJob = null; return; }
       } while (pushOddsNow() < until);
@@ -5231,19 +5258,23 @@
   // measure: the UG_KEEP deepest of them on the first sample go on the others too, and the deepest on average is where
   // it starts. Then, up to UG_ROUNDS times, each place of that three takes each other candidate the game lets go with
   // the two left (ugCanGo); the UG_KEEP deepest of those on the first sample go on the others too, and the deepest on
-  // average takes over when it gets deeper. The second team is found the same way among the Pokémon left, so both can
-  // leave together, and the bays' plan (ugPlanBays) searches the same way among the Pokémon its other picks leave.
-  // Each team then starts from the floor you have opened that brings the most on average on those runs: legendary and
-  // Mega geodes, or within UG_NEAR of as many, the geodes' worth, then floors (ugMore). A team's Pokémon go strongest
-  // first: the order hardly matters, as they fight one at a time.
-  const UG_CANDS = 10, UG_FLOOR = 0.6, UG_SEEDS = 12, UG_KEEP = 3, UG_ROUNDS = 3, UG_NUMS = 3;
-  // The simulations a search takes, about, for the progress bar
-  const UG_PICK = UG_SEEDS + 3 * UG_KEEP * (UG_NUMS - 1) + 2 * 3 * UG_CANDS;
+  // average takes over when it gets deeper. The UG_FINAL deepest threes on those runs then go on all UG_SURE sample
+  // runs, and the deepest on average is the team: one run swings by 20 floors and more (strong threes at Rank V: 15 to
+  // 30 from one run to the next), so of threes close on UG_NUMS runs, the one ahead is often behind on more. The second
+  // team is found the same way among the Pokémon left, so both can leave together, and the bays' plan (ugPlanBays)
+  // searches the same way among the Pokémon its other picks leave. Each team then starts from the floor you have opened
+  // that brings the most on average on the first UG_NUMS runs: legendary and Mega geodes, or within UG_NEAR of as many,
+  // the geodes' worth, then floors (ugMore); from there it plays all UG_SURE. A team's Pokémon go strongest first: the
+  // order hardly matters, as they fight one at a time.
+  const UG_CANDS = 10, UG_FLOOR = 0.6, UG_SEEDS = 12, UG_KEEP = 3, UG_ROUNDS = 3, UG_NUMS = 3, UG_FINAL = 4, UG_SURE = 12;
+  // The simulations a search takes, about, and with a team's start floor, for the progress bar
+  const UG_PICK = UG_SEEDS + 3 * UG_KEEP * (UG_NUMS - 1) + 2 * 3 * UG_CANDS + UG_FINAL * (UG_SURE - UG_NUMS);
+  const ugOne = (starts) => UG_PICK + (starts.length - 1) * UG_NUMS + UG_SURE - UG_NUMS;
   let ugBest = null, ugJob = null;
-  // The sample runs a team is played on: UG_NUMS seeds of the panel's own for the game day. The numbers ahead are no
-  // better (an expedition's seed is the server's secret, drawn as it leaves), and these stay the same all day, so the
-  // floors played carry over from one working out to the next (ugMemo).
-  const ugSeeds = (day) => Array.from({ length: UG_NUMS }, (_, k) => `cc.${day}.${k}`);
+  // The sample runs a team is played on: UG_SURE seeds of the panel's own for the game day, a search's first UG_NUMS.
+  // The numbers ahead are no better (an expedition's seed is the server's secret, drawn as it leaves), and these stay
+  // the same all day, so the floors played carry over from one working out to the next (ugMemo).
+  const ugSeeds = (day) => Array.from({ length: UG_SURE }, (_, k) => `cc.${day}.${k}`);
   // A team's floors in a tunnel from a start floor on a sample run, whatever order its Pokémon go in (the game's
   // simulate gets as deep in any), kept for the game day by what sets them: each one's species, level and rank
   let ugMemo = { day: null, map: new Map() };
@@ -5295,7 +5326,8 @@
       return few.sort((a, b) => mean(b, ns) - mean(a, ns) || b.by.get(ns[0]) - a.by.get(ns[0]))[0] || null;
     };
     // The three going deepest on the sample runs among the Pokémon a set of uids leaves
-    const pick = async (taken, ns = nums) => {
+    const look = nums.slice(0, UG_NUMS);
+    const pick = async (taken, ns = look) => {
       const free = pool.filter((p) => !taken.has(p.mon.uid)), top = (list, f) => [...list].sort((a, b) => f(b) - f(a)).slice(0, UG_CANDS);
       const floor = UG_FLOOR * Math.max(0, ...free.map(power)), sum = (f) => (ps) => ps.reduce((s, p) => s + f(p), 0);
       const cands = ugField([...new Set([...top(free, power), ...top(free.filter((p) => p.power >= floor), score)])]);
@@ -5323,28 +5355,40 @@
         if (!won || mean(won, ns) <= mean(cur, ns)) break;
         cur = won;
       }
+      // Then the UG_FINAL deepest threes of the Pokémon free, on all the sample runs
+      const close = [...played.values()].filter((x) => x.ps.every((p) => !taken.has(p.mon.uid)) && ns.every((n) => x.by.has(n)))
+        .sort((a, b) => mean(b, ns) - mean(a, ns)).slice(0, UG_FINAL);
+      for (const x of close) for (const n of nums) await on(x, n);
+      if (close.length) cur = close.sort((a, b) => mean(b, nums) - mean(a, nums) || mean(b, ns) - mean(a, ns))[0];
       if (cur && !found.includes(cur)) found.push(cur);
-      return cur && { ps: [...cur.ps].sort((a, b) => b.power - a.power), at: ns.map((n) => cur.by.get(n)) };
+      return cur && { ps: [...cur.ps].sort((a, b) => b.power - a.power), at: nums.map((n) => cur.by.get(n)) };
     };
-    // A three found, from the start floor you have opened bringing the most on average on those runs
+    // A three found, from the start floor you have opened bringing the most on average on the search's runs, then
+    // played from there on all of them
     const team = async (x) => {
       const mons = x.ps.map((p) => p.mon), gain = (s, at) => {
         const all = at.map((r) => ugGain(s, r)), mean = (k) => ugMean(all.map((g) => g[k]));
         return { legend: mean('legend'), geodes: mean('geodes'), floors: mean('floors') };
       };
-      let best = { start: 1, at: x.at, gain: gain(1, x.at) };
+      let best = { start: 1, at: x.at.slice(0, UG_NUMS) };
+      best.gain = gain(1, best.at);
       for (const s of starts.slice(1)) {
         const at = [];
-        for (const n of nums) at.push(await ugSim(mons, th, s, n, job));
+        for (const n of look) at.push(await ugSim(mons, th, s, n, job));
         if (at.every((r) => r < s)) break;   // it falls on the floor it starts on: deeper starts are no better
         const g = gain(s, at);
         if (ugMore(g, best.gain)) best = { start: s, at, gain: g };
       }
-      return { mons, start: best.start, nums, at: best.at, floors: Math.round(ugMean(best.at)), value: ugValue(best.gain) };
+      const at = best.start === 1 ? [...x.at] : [...best.at];
+      for (const n of nums.slice(at.length)) at.push(await ugSim(mons, th, best.start, n, job));
+      return { mons, start: best.start, nums, at, floors: Math.round(ugMean(at)), value: ugValue(gain(best.start, at)) };
     };
     const first = await pick(new Set()), second = first && await pick(new Set(first.ps.map((p) => p.mon.uid)));
     const teams = [];
     for (const x of [first, second].filter(Boolean)) teams.push(await team(x));
+    // The one bringing more first: the first search may pass the second over on its first UG_NUMS runs, and on all
+    // the sample runs it may bring more
+    teams.sort((a, b) => b.value - a.value);
     // With the search itself and the start floor's pick, for the order's teams
     return { teams, pick, team };
   }
@@ -5354,7 +5398,7 @@
     if (pool.length < 3) return out;
     // The simulations the tunnels and the order take, about, for the progress bar: each tunnel's two teams, then a
     // search again for each bay whose next tunnel is known
-    const one = UG_PICK + (starts.length - 1) * UG_NUMS, per = 2 * one, seeds = ugSeeds(st.day);
+    const one = ugOne(starts), per = 2 * one, seeds = ugSeeds(st.day);
     job.total = themes.length * per + ugBays(st).filter((b) => b.next).length * one;
     job.memo = ugMemoOf(st.day);
     const searches = new Map();
@@ -5414,7 +5458,7 @@
     walk(0, 0, 0);
     // Then each pick, in turn, sends the three going deepest in its tunnel of the Pokémon the other picks leave, from
     // the start floor bringing the most, when they bring more than the team picked (a free bay picked with none, always)
-    const chosen = best?.picks || [], one = UG_PICK + (ugStarts(st).length - 1) * UG_NUMS;
+    const chosen = best?.picks || [], one = ugOne(ugStarts(st));
     const uidsOf = (x) => (x.k == null ? x.rest || [] : bays[x.i].teams[x.k].mons).map((m) => m.uid);
     for (const [j, x] of chosen.entries()) {
       job.total = job.done + (chosen.length - j) * one;
@@ -9073,9 +9117,15 @@ ${lost ? `<div class="cc-sub cc-warn">${t.puSync}</div>` : s || recovering ? '' 
     const tog = (act, on, label, tip) => `<button class="cc-tog${on ? ' cc-on' : ''}" type="button" data-act="${act}" aria-pressed="${on}"${tip ? ` title="${esc(tip)}"` : ''}><span>${label}</span><span class="cc-switch"><i></i></span></button>`;
     const round = `<div class="cc-poprow cc-pkeeprow"><span title="${esc(t.puQtyTip)}">${t.puQty}</span><span><button type="button" class="cc-radd cc-pqty" data-push-qty title="${esc(t.puQtyTip)}">×${qty}</button></span></div>`;
     const keep = `<div class="cc-poprow cc-pkeeprow"><span title="${esc(t.puKeepTip)}">${t.puKeep}</span><span><input class="cc-num cc-pkeep" type="number" min="0" step="10" inputmode="numeric" data-push-keep value="${pushKeep}" title="${esc(t.puKeepTip)}"></span></div>`;
-    // Each prize's odds, once all the runs are in
-    const o = pushOdds, odds = o && !o.error && o.done && o.done === o.runs ? o : null;
-    const chance = (it) => { const p = odds?.track.find((x) => x.o === it); return p ? ` · ${t.puChance(Math.round(100 * p.wins / odds.done))}` : ''; };
+    // Each prize's odds, once all the runs are in: for one no run pushed, its odds left alone; one every run pushed in
+    // vain is left alone now (pushHopeless)
+    const o = pushOdds, odds = o && !o.error && o.done && o.done === o.runs ? o : null, hopeless = tb && odds ? pushHopeless(tb) : null;
+    const chance = (it) => {
+      const p = odds?.track.find((x) => x.o === it);
+      if (!p) return '';
+      const pct = Math.round(100 * p.wins / odds.done);
+      return ` · ${hopeless?.has(it) ? t.puHopeless : p.pushed ? t.puChance(pct) : t.puChanceIdle(pct)}`;
+    };
     // The goals: each on the table, coming (the medals until it), or not among the prizes to come
     let goal = '';
     if (pushGoals.length) {

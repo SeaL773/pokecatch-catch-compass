@@ -527,6 +527,23 @@ test('queue: a Pokémon found only in another open region is queued for that reg
   assert.equal(g.run('queueReg(1)'), 'kanto');
   assert.equal(g.run('queueReg(4242)'), 'kanto');
 });
+test('queue: a Pokémon met in several open regions is hunted where it comes most often, there only on its side while a new region is apart', () => {
+  // 7 comes at 0.05 in johto's chapter 2, the current one, and at 0.5 in kanto's chapter 0
+  const g = regionGame([{ id: 7, reg: 'johto' }]), G = g.ns.Game;
+  g.ns.Adventure.zonePool = (node) => Object.entries(node.rates || {}).map(([id, pct]) => ({ id: +id, on: true, pct }));
+  g.ns.STORY.CHAPTERS[0].steps = [{ kind: 'route', name: 'A', bg: 'grass', wild: 2, rates: { 7: 0.5 } }];
+  g.ns.STORY.CHAPTERS[1].steps = [];
+  g.ns.STORY.CHAPTERS[2].steps = [{ kind: 'route', name: 'C', bg: 'grass', wild: 2, rates: { 7: 0.05 } }];
+  G.groupOf = () => 'all';
+  assert.equal(g.run('queueReg(7)'), 'johto');
+  assert.equal(g.run('queuePlan().pick.ch'), 0);
+  assert.equal(g.run('dexSource(7, false).spot.ch'), 0);
+  // Until johto's league joins the PCs, what kanto gives waits on the other side
+  g.state.link = { to: 'johto' };
+  G.groupOf = (reg) => (reg === 'johto' ? 'to' : 'from');
+  G.collection = (reg) => g.state.mons.filter((m) => G.groupOf(m.reg) === G.groupOf(reg));
+  assert.equal(g.run('queuePlan().pick.ch'), 2);
+});
 test('queue roamer: hunted in its own region from another one', () => {
   const g = regionGame([{ id: 243, reg: 'johto' }]); g.adv.chapter = 0; g.adv.badges.push('Maître Johto');
   g.state.roam.at[243] = { ch: 2, until: Date.now() + 600000 };
@@ -3711,8 +3728,10 @@ test('coin pusher odds: each prize on the table not settled yet gets its own cha
   assert.deepEqual([...result.wins], [6, 0]); assert.equal(result.unresolved, 0);
   // In turn: behind the one in front (63), then the one further back (209)
   assert.ok(lands().some((x) => Math.abs(x - 63) < 20) && lands().some((x) => Math.abs(x - 209) < 20), lands().join(' '));
+  // The one pushed in every run and never got in is left alone now
   const html = p.g.run('pushHTML()');
-  assert.match(html, /正在推它<\/span> · 推进去约 100%/); assert.match(html, /正在推它<\/span> · 推进去约 0%/);
+  assert.match(html, /正在推它<\/span> · 推进去约 100%/); assert.match(html, /<span class="cc-pill">还没定<\/span> · 推进去约 0%，不推它了/);
+  assert.deepEqual(Array.from(p.g.run('pushSteer(pushTable()).all')), [p.target]);
   // Both are Uncommon Fire Gems: as the goal, only the foremost is pushed, in the copies too
   p.g.run('pushGoalToggle("gem-fire:1")');
   p.trace.length = 0;
@@ -3720,6 +3739,34 @@ test('coin pusher odds: each prize on the table not settled yet gets its own cha
   result = p.finish();
   assert.deepEqual([...result.wins], [6, 0]);
   assert.ok(lands().length && lands().every((x) => Math.abs(x - 63) < 20), lands().join(' '));
+});
+test('coin pusher odds: Auto drop leaves alone a prize every run pushed and none got in, till it moves; changed goals keep the odds', () => {
+  // Alone on the table and lost in every run: the medals go to the middle
+  const one = pusherOddsGame('hole');
+  one.g.run(`const helpBtn = () => '';\n${pushPanelSource}`);
+  assert.equal(one.start(), true); one.finish();
+  assert.deepEqual([...one.g.run('pushOdds.track.map((t) => t.pushed)')], [6]);
+  assert.equal(one.g.run('pushSteer(pushTable()).o'), null); assert.equal(one.g.run('pushSteer(pushTable()).x'), 136);
+  let html = one.g.run('pushHTML()');
+  assert.match(html, /下一枚<\/span><b>落在正中间（返还代币最多）</);
+  assert.match(html, /<span class="cc-pill">还没定<\/span> · 推进去约 0%，不推它了/);
+  // Moved 20 px by the pile: pushed again
+  one.target.x += 20;
+  assert.equal(one.g.run('pushSteer(pushTable()).o'), one.target);
+  // As the goal, only the foremost of two was pushed in the runs: the other, never pushed, is not left alone
+  const two = pusherOddsGame('hole', 'hole');
+  two.g.run(`const helpBtn = () => '';\n${pushPanelSource}`);
+  two.g.run('pushGoalToggle("gem-fire:1")');
+  assert.equal(two.start(), true); two.finish();
+  assert.deepEqual([...two.g.run('pushOdds.track.map((t) => t.pushed)')], [6, 0]);
+  assert.equal(two.g.run('pushSteer(pushTable()).o'), two.second);
+  html = two.g.run('pushHTML()');
+  assert.match(html, /推进去约 0%，不推它了/); assert.match(html, /不推它时约 0%/);
+  // The goal unset keeps the odds, out of date, and what they found
+  two.g.run('pushGoalToggle("gem-fire:1")');
+  assert.equal(two.g.run('pushOdds.done'), 6); assert.equal(two.g.run('pushOddsStale()'), true);
+  assert.deepEqual(Array.from(two.g.run('pushSteer(pushTable()).all')), [two.second]);
+  assert.match(two.g.run('pushHTML()'), /台面已变，结果仅供参考/);
 });
 
 // The pusher's panel as the panel draws it (help buttons stubbed)
@@ -4164,7 +4211,8 @@ test('underground teams: within 0.05 legendary geodes of as many, a team starts 
   // Floors 1–24 roll money or a common geode alike, from floor 25 a legendary geode now and then (0.02 to 1 and 1) too;
   // floor 25's start bonus makes each roll 1.5 draws. The a's get to floor 30 from either start: 0.06 legendary geodes
   // from floor 1 against 0.09 from 25, but 15 common ones against 4.5, so floor 1. The b's get to 24 from floor 1 and to
-  // 34 from 25: 0.15 legendary geodes from 25 against none, though 12 common ones against 7.4, so floor 25.
+  // 34 from 25: 0.15 legendary geodes from 25 against none, though 12 common ones against 7.4, so floor 25, and they
+  // come first, bringing more legendary geodes than the a's.
   const g = ugGame({
     simulate: async (team, _theme, start) => {
       const all = (k) => team.every((m) => m.uid.startsWith(k));
@@ -4176,7 +4224,7 @@ test('underground teams: within 0.05 legendary geodes of as many, a team starts 
   Object.assign(g.ns.CONFIG.UNDERGROUND.LOOT, { BANDS: [1, 25], FIGHT: [100, 100], MONEY: [100, 100], SHARDS: [1, 1], GUARD_SHARDS: [1, 1],
     ITEMS: [{ id: 'money', kind: 'money', w: [1, 1] }, { id: 'geode0', kind: 'geode', tier: 0, w: [1, 1] }, { id: 'geode3', kind: 'geode', tier: 3, w: [0, 0.02] }] });
   const [row] = (await ugTeamsOf(g)).rows;
-  assert.deepEqual(Array.from(row.teams, (t) => [ugUids(t), t.start, t.floors]), [[['a1', 'a2', 'a3'], 1, 30], [['b1', 'b2', 'b3'], 25, 34]]);
+  assert.deepEqual(Array.from(row.teams, (t) => [ugUids(t), t.start, t.floors]), [[['b1', 'b2', 'b3'], 25, 34], [['a1', 'a2', 'a3'], 1, 30]]);
 });
 test('underground average loot: LOOT_MULT adds draws by chance, and the Mega Geode drops only while Mega Evolution is open', () => {
   // Each wall roll draws money or a geode alike, and again 20% of the time (LOOT_MULT 1.2): 0.6 geodes a floor
@@ -4287,15 +4335,39 @@ test('underground plan: no bay waits, as no expedition is known before it leaves
   assert.deepEqual(kept(), []);
 });
 test("underground plan: a bay's team is the three going deepest on average over the sample runs, not on the first alone", async () => {
-  // a3 shines on samples 1 and 2 but less on sample 0, where b1 does: on average over the three sample runs the a's go
-  // deepest, so the bay sends them too
+  // a3 shines on samples 1 and 2 but less on sample 0, where b1 does (and the same on the samples after, in threes): on
+  // average over the sample runs the a's go deepest, so the bay sends them too
   const deep = { a1: [30, 30, 30], a2: [30, 30, 30], a3: [10, 40, 40], b1: [25, 0, 0], c1: [5, 5, 5], c2: [5, 5, 5], c3: [5, 5, 5] };
-  const sample = (seed) => +String(seed).split('.').pop();
+  const sample = (seed) => +String(seed).split('.').pop() % 3;
   const g = ugGame({ simulate: async (team, _theme, _start, seed) => ({ floors: team.reduce((sum, m) => sum + deep[m.uid][sample(seed)], 0) }),
     under: { next: { 0: 'volcanic' } }, mons: Object.keys(deep).map((uid, i) => ugMon(uid, 100 - i)) });
   const out = await ugTeamsOf(g);
   assert.deepEqual(ugUids(out.rows[0].teams[0]), ['a1', 'a2', 'a3']);
   assert.deepEqual([ugUids(out.plan.steps[0]), out.plan.steps[0].floors], [['a1', 'a2', 'a3'], 90]);
+});
+test("underground teams: of threes close on the search's 3 sample runs, the deepest over all 12 is the team", async () => {
+  // With x, the a's go 45 floors on the first three runs and 10 on the nine after, the b's 40 on every run; any other
+  // three 5. Five Pokémon make ten threes, all played on the first run.
+  const sample = (seed) => +String(seed).split('.').pop();
+  const is = (team, ...uids) => team.length === 3 && uids.every((u) => team.some((m) => m.uid === u));
+  const g = ugGame({
+    simulate: async (team, _theme, _start, seed) => ({ floors: is(team, 'x', 'a1', 'a2') ? (sample(seed) < 3 ? 45 : 10) : is(team, 'x', 'b1', 'b2') ? 40 : 5 }),
+    mons: ['x', 'a1', 'a2', 'b1', 'b2'].map((uid) => ugMon(uid, 100)),
+  });
+  const [row] = (await ugTeamsOf(g)).rows;
+  assert.deepEqual(Array.from(row.teams, (t) => [ugUids(t), t.floors, t.at.length]), [[['b1', 'b2', 'x'], 40, 12]]);
+});
+test('underground teams: the team bringing more comes first, though the first search passed it over', async () => {
+  // Six alike make twenty threes, of which the first search plays twelve and the b's are not one of them; the a's lead
+  // on the first three runs (45 floors), then get 10 on the nine after, where the b's get 40 on all
+  const sample = (seed) => +String(seed).split('.').pop();
+  const all = (team, k) => team.every((m) => m.uid.startsWith(k));
+  const g = ugGame({
+    simulate: async (team, _theme, _start, seed) => ({ floors: all(team, 'a') ? (sample(seed) < 3 ? 45 : 10) : all(team, 'b') ? 40 : 5 }),
+    mons: ['a1', 'a2', 'a3', 'b1', 'b2', 'b3'].map((uid) => ugMon(uid, 100)),
+  });
+  const [row] = (await ugTeamsOf(g)).rows;
+  assert.deepEqual(Array.from(row.teams, (t) => [ugUids(t), t.floors]), [[['b1', 'b2', 'b3'], 40], [['a1', 'a2', 'a3'], 19]]);
 });
 test("underground plan: a free bay whose tunnel's two teams both go from other bays sends the three going deepest there of the Pokémon the plan leaves", async () => {
   // The s's then the v's lead every tunnel: two bays take them, so the third gets the deepest three left, the w's
@@ -4351,7 +4423,8 @@ test('underground sample runs: the same all game day whatever number the game is
   });
   const seedsOf = (list) => [...new Set(list.map(([, seed]) => seed))].sort();
   await ugTeamsOf(g);
-  assert.deepEqual(seedsOf(plays), ['cc.d1.0', 'cc.d1.1', 'cc.d1.2']);
+  const day1 = Array.from({ length: 12 }, (_, k) => `cc.d1.${k}`).sort();
+  assert.deepEqual(seedsOf(plays), day1);
   // An expedition has left since and the game is on another number: working it out again plays nothing new
   let seen = plays.length;
   Object.assign(g.state.under, { n: 1, sent: 1 });
@@ -4364,7 +4437,7 @@ test('underground sample runs: the same all game day whatever number the game is
   // A new game day: new sample runs
   seen = plays.length; day = 'd2';
   await ugTeamsOf(g);
-  assert.deepEqual(seedsOf(plays.slice(seen)), ['cc.d2.0', 'cc.d2.1', 'cc.d2.2']);
+  assert.deepEqual(seedsOf(plays.slice(seen)), day1.map((s) => s.replace('d1', 'd2')));
 });
 test('mining record: an expedition counts once it is over, with the floors the game credits as it is collected; a team keeps its deepest run whatever order its Pokémon went in; a malformed record starts over', () => {
   const g = ugGame({ simulate: async () => ({ floors: 0 }), stored: { 'cc-ugLog': '{"teams":5}' } });
