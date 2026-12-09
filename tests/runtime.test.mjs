@@ -3242,7 +3242,7 @@ test('coin pusher: follows the table\'s draws from its start, so it knows where 
   q.open().gauge = 3;
   q.frame();
   assert.equal(q.g.run('pushExact(pushTable())'), false);
-  q.g.run('pushOnce()');
+  q.g.run('setPushAuto(true)');
   assert.equal(q.g.timers.size, 1);
 });
 test('coin pusher: a landing the riders push aside still fits; three running that fit nothing end the exact landings', () => {
@@ -3306,12 +3306,12 @@ test('coin pusher: medals reaching the field on their landing frame are matched,
   assert.equal(p.g.run('pushRng.k'), 17 * 5 + 4);
   assert.equal(p.g.run('pushRng.shower'), 0); assert.equal(p.foreign, 0);
 });
-test('coin pusher: a drop as advised waits 1.5–4 s, then taps the table on the frame its medal lands in the middle', () => {
-  const p = pusherGame();
-  p.qty.textContent = '×1';
+test('coin pusher: auto drop waits 1.5–4 s before each round, then taps the table on the frame its medal lands in the middle', () => {
+  const one = { stored: { 'cc-pushQty': '1' } };
+  const p = pusherGame(one);
   p.open(); p.frame(30);
+  p.g.run('setPushAuto(true)');
   for (let n = 0; n < 8; n++) {
-    p.g.run('pushOnce()');
     const wait = [...p.g.timers.values()];
     assert.equal(wait.length, 1);
     assert.ok(wait[0].ms >= 1500 && wait[0].ms <= 4000);
@@ -3328,9 +3328,9 @@ test('coin pusher: a drop as advised waits 1.5–4 s, then taps the table on the
     p.frame(60);
   }
   // While the game is still dropping a launch of ×N (a medal every 140 ms), the tap waits until half a second after
-  const r = pusherGame();
+  const r = pusherGame(one);
   r.open(); r.frame(30);
-  r.g.run('pushOnce()'); r.g.fire();
+  r.g.run('setPushAuto(true)'); r.g.fire();
   let last = 0;
   for (let i = 0; i < 600 && !r.board.events.length; i++) {
     if (i < 150 && i % 8 === 0) { r.tap(); last = r.live.t + PUSH_DEF.DT; }
@@ -3342,7 +3342,7 @@ test('coin pusher: a drop as advised waits 1.5–4 s, then taps the table on the
   // Without the draws (a table with no seed), on the frame the launcher passes the middle: from the first frame (one
   // step after the save's time) at 3.2 s a sweep, the player going ×10 → ×50 at once and → ×100 a while later, which
   // halves the sweep
-  const s = pusherGame();
+  const s = pusherGame(one);
   s.open();
   s.live.seed = undefined;
   s.g.run('pushRng = null; pushSync()');
@@ -3355,7 +3355,7 @@ test('coin pusher: a drop as advised waits 1.5–4 s, then taps the table on the
   s.clickQty(); s.qty.textContent = '×100';
   const phase = (t) => (t1 - t0) / 3.2 + (Math.min(t, t2) - t1) / 3.2 + Math.max(0, t - t2) / 1.6;
   assert.equal(s.g.run('pushExact(pushTable())'), false);
-  s.g.run('pushOnce()'); s.g.fire();
+  s.g.run('setPushAuto(true)'); s.g.fire();
   for (let i = 0; i < 400 && !s.board.events.length; i++) s.frame();
   const at = s.board.events[0].t;
   assert.ok(Math.abs(launcherAt(phase(at)) - 136) <= 6, `aim ${launcherAt(phase(at))}`);
@@ -3364,24 +3364,27 @@ test('coin pusher: a drop as advised waits 1.5–4 s, then taps the table on the
   q.g.state.casino = {};
   q.open(5);
   q.g.run('pushClock = null; pushBase = null; pushSync()');
-  q.g.run('pushOnce()');
-  assert.equal(q.g.timers.size, 0); assert.equal(q.g.run('pushNote.why'), 'sync');
+  q.g.run('setPushAuto(true)');
+  assert.equal(q.g.timers.size, 0); assert.equal(q.g.run('pushNote.why'), 'sync'); assert.equal(q.g.run('pushAuto'), false);
 });
-test('coin pusher: a ×10 round aims ten distinct taps, with one wait per round and reserve checks per medal', () => {
-  for (const auto of [false, true]) {
-    const p = pusherGame({ stored: { 'cc-pushKeep': '100' } });
+test('coin pusher: a round of the script\'s own ×N aims each tap, one wait per round, the coins kept checked per medal and the game\'s ×N setting the gap', () => {
+  // The script's ×10 with the game's ×10 (140 ms apart), its ×5 with the game's ×1 (260 ms apart)
+  for (const [qty, game, gap] of [[10, '×10', 0.14], [5, '×1', 0.26]]) {
+    const p = pusherGame({ stored: { 'cc-pushKeep': '100', 'cc-pushQty': String(qty) } });
+    p.qty.textContent = game;
     p.open(); p.frame(30);
-    p.g.run(auto ? 'setPushAuto(true)' : 'pushOnce()');
+    p.g.run('setPushAuto(true)');
     assert.equal(p.g.timers.size, 1);
     p.g.fire();
-    for (let i = 0; i < 2600 && p.drops.length < 10; i++) p.frame();
-    assert.equal(p.drops.length, 10); assert.equal(p.board.events.length, 20);
-    assert.equal(p.g.run('pushTurn'), 10);
+    for (let i = 0; i < 2600 && p.drops.length < qty; i++) p.frame();
+    assert.equal(p.drops.length, qty); assert.equal(p.board.events.length, 2 * qty);
+    assert.equal(p.g.run('pushTurn'), qty);
     assert.ok(p.drops.every((d) => Math.abs(d.x - 136) <= 3), p.drops.map((d) => d.x).join(' '));
-    assert.ok(p.drops.slice(1).every((d, i) => d.t - p.drops[i].t >= 0.14));
-    assert.equal(p.g.timers.size, Number(auto));
-    p.frame(240); assert.equal(p.drops.length, 10);
-    assert.equal(p.g.run('pushAccuracy(pushTable()).n'), 10);
+    assert.ok(p.drops.slice(1).every((d, i) => d.t - p.drops[i].t >= gap - 1e-9));
+    // The next round waits its turn
+    assert.equal(p.g.timers.size, 1);
+    p.frame(240); assert.equal(p.drops.length, qty);
+    assert.equal(p.g.run('pushAccuracy(pushTable()).n'), qty);
   }
   const p = pusherGame({ stored: { 'cc-pushKeep': '100' } });
   p.open(); p.frame(30); p.g.run('setPushAuto(true)'); p.g.fire();
@@ -3437,8 +3440,7 @@ test('coin pusher: auto drop needs the rules acknowledged, and each drop arms th
   p.open();
   p.g.run('setPushAuto(true)');
   assert.equal(p.g.timers.size, 0); assert.equal(p.g.run('pushAuto'), false); assert.equal(p.g.run('pushNote.why'), 'rules');
-  const q = pusherGame({ stored: { 'cc-pushKeep': '100' } });
-  q.qty.textContent = '×1';
+  const q = pusherGame({ stored: { 'cc-pushKeep': '100', 'cc-pushQty': '1' } });
   q.open(); q.frame(30);
   q.g.run('setPushAuto(true)');
   for (let n = 1; n <= 6; n++) {
@@ -3457,8 +3459,7 @@ test('coin pusher: auto drop needs the rules acknowledged, and each drop arms th
 // else those of a Common Normal Gem
 const skyRolls = (rolls) => (key, n, slot) => (key === 'pushsky' ? (rolls[n] || [0.2, 0.1, 0, 0])[slot] : 0.5);
 test('coin pusher: medals push a prize not yet past the fences toward a paying lane, the goal\'s first, then a jackpot', () => {
-  const p = pusherGame();
-  p.qty.textContent = '×1';
+  const p = pusherGame({ stored: { 'cc-pushQty': '1' } });
   const live = p.open(); p.frame(30);
   const aim = () => p.g.run('pushSteer(pushTable()).x');
   // The one prize is past the fences: the middle
@@ -3481,10 +3482,10 @@ test('coin pusher: medals push a prize not yet past the fences toward a paying l
   // A jackpot goes first, though further back; the goal before it
   live.air.push({ x: 230, y: 8, k: 'it', item: 'dragon-scale', r: 7.2 });
   assert.equal(aim(), 230);
-  p.g.run('setPushGoal("gem-water:0")');
-  assert.equal(aim(), 118); assert.equal(p.g.values.get('cc-pushGoal'), '"gem-water:0"');
+  p.g.run('pushGoalToggle("gem-water:0")');
+  assert.equal(aim(), 118); assert.equal(p.g.values.get('cc-pushGoal'), '["gem-water:0"]');
   // The drop lands there
-  p.g.run('pushOnce()'); p.g.fire();
+  p.g.run('setPushAuto(true)'); p.g.fire();
   for (let i = 0; i < 400 && !p.board.events.length; i++) p.frame();
   p.frame();
   assert.ok(Math.abs(p.drops.at(-1).x - 118) <= 3, `lands ${p.drops.at(-1).x}`);
@@ -3501,13 +3502,10 @@ test('coin pusher: medals push a prize not yet past the fences toward a paying l
   p.g.run('pushRng.buf = [0.1, 0.5, 0.1, 0.5, 0.1, 0.5, 0.1, 0.5, 0.1, 0.5, 0.1, 0.5, 0.1, 0.5, 0.9, 0.5, 0.5]; pushLands = null');
   gem.x = 223; assert.equal(want(), 223);
   const taps = p.board.events.length, from = p.live.t;
-  p.g.run('pushOnce()'); p.g.fire();
+  p.g.fire(); // the next round, armed once the last one dropped
   for (let i = 0; i < 800 && p.board.events.length === taps; i++) p.frame();
   assert.equal(p.g.run('pushNote'), null);
   assert.ok(p.board.events.length > taps && p.board.events.at(-1).t - from > 3.2, `tap at ${p.board.events.at(-1).t - from}`);
-  // Prizes off: the middle
-  p.g.run('setPushPrize(false)');
-  assert.equal(aim(), 136); assert.equal(p.g.values.get('cc-pushPrize'), 'false');
 });
 test('coin pusher: the prizes to come are the game\'s fixed rolls, with the medals until each and Alakazite\'s count', () => {
   const p = pusherGame();
@@ -3537,34 +3535,63 @@ test('coin pusher: a goal is pushed first and its next one shown; once the game 
   p.g.state.casino.push.k = 7;
   p.g.state.casino.n = { items: { 'dragon-scale': 2 } };
   p.g.ns.Game.fixedRoll = skyRolls({ 9: [0.9, 0, 0, 0.4] });
-  p.g.run('setPushGoal("dragon-scale")');
-  let goal = p.g.run('pushForecast().goal');
-  assert.deepEqual([goal.key, goal.n, goal.at, !!goal.on], ['dragon-scale', 3, 300, false]);
+  p.g.run('pushGoalToggle("dragon-scale")');
+  let goal = p.g.run('pushForecast().goals[0]');
+  assert.deepEqual([goal.key, goal.g.n, goal.g.at, !!goal.g.on], ['dragon-scale', 3, 300, false]);
   live.air.push({ x: 150, y: 9, k: 'it', item: 'dragon-scale', r: 7.2 }, { x: 60, y: 10, k: 'it', item: 'gem', g: 'dragon.3', r: 7.2 });
   assert.equal(p.g.run('pushSteer(pushTable()).o.item'), 'dragon-scale');
-  goal = p.g.run('pushForecast().goal');
-  assert.equal(goal.on, true);
+  goal = p.g.run('pushForecast().goals[0]');
+  assert.equal(goal.g.on, true);
   p.g.run('setPushAuto(true)'); p.g.fire();
   for (let i = 0; i < 400 && !p.board.events.length; i++) p.frame();
   assert.equal(p.board.events.length, 2); assert.equal(p.g.timers.size, 0);
   p.g.state.casino.n.items['dragon-scale'] = 3;
   p.frame(200); // the goal was won inside the round, before a second tap
   assert.equal(p.board.events.length, 2);
-  assert.equal(p.g.run('pushAuto'), false); assert.equal(p.g.run('pushGoal'), null); assert.equal(p.g.timers.size, 0);
+  assert.equal(p.g.run('pushAuto'), false); assert.equal(p.g.run('pushGoals.length'), 0); assert.equal(p.g.timers.size, 0);
   assert.equal(p.g.values.get('cc-pushAuto'), 'false'); assert.equal(p.g.values.get('cc-pushGoal'), 'null');
   assert.deepEqual({ ...p.g.run('pushNote') }, { why: 'goal', auto: true, key: 'dragon-scale' });
 });
-// Exercise the page/model boundary. A small table pays 10 for each shower coin and resolves
-// the marked prize on the second one, so the oracle doesn't rely on timing a dense pile.
-function pusherOddsGame(outcome = 'win') {
+test('coin pusher: several goals are pushed in turn, the foremost of each; each is crossed off once won, auto drop stopping after the last', () => {
+  // A single goal as saved before several could be set
+  const p = pusherGame({ stored: { 'cc-pushKeep': '100', 'cc-pushGoal': '"dragon-scale"' } });
+  assert.deepEqual([...p.g.run('pushGoals')], ['dragon-scale']);
+  const live = p.open(); p.frame(30);
+  p.g.state.casino.n = { items: { 'dragon-scale': 2 } };
+  p.g.run('pushGoalToggle("gem-water:0")');
+  assert.equal(p.g.values.get('cc-pushGoal'), '["dragon-scale","gem-water:0"]');
+  live.air.push({ x: 150, y: 9, k: 'it', item: 'dragon-scale', r: 7.2 }, { x: 100, y: 12, k: 'it', item: 'gem', g: 'water.0', r: 7.2 },
+    { x: 200, y: 8, k: 'it', item: 'gem', g: 'water.0', r: 7.2 }, { x: 230, y: 30, k: 'it', item: 'gem', g: 'dragon.3', r: 7.2 });
+  const steer = () => Array.from(p.g.run('pushSteer(pushTable()).all'), (o) => o.x);
+  assert.deepEqual(steer(), [100, 150]);
+  assert.equal(p.g.run('pushSteer(pushTable()).o.x'), 100);
+  p.g.run('pushTurn++'); assert.equal(p.g.run('pushSteer(pushTable()).o.x'), 150);
+  p.g.run('setPushAuto(true)');
+  // One won: crossed off, the drops go on for the other
+  p.g.state.casino.n.items['gem-water:0'] = 1;
+  assert.equal(p.g.run('pushGoalCheck()'), false);
+  assert.deepEqual([...p.g.run('pushGoals')], ['dragon-scale']); assert.equal(p.g.values.get('cc-pushGoal'), '["dragon-scale"]');
+  assert.equal(p.g.run('pushAuto'), true); assert.equal(p.g.timers.size, 1); assert.equal(p.g.run('pushNote.why'), 'goalOne');
+  assert.deepEqual(steer(), [150]);
+  // The last won: auto drop stops
+  p.g.state.casino.n.items['dragon-scale'] = 3;
+  assert.equal(p.g.run('pushGoalCheck()'), true);
+  assert.equal(p.g.run('pushAuto'), false); assert.equal(p.g.timers.size, 0); assert.equal(p.g.values.get('cc-pushGoal'), 'null');
+  assert.deepEqual({ ...p.g.run('pushNote') }, { why: 'goal', auto: true, key: 'dragon-scale' });
+  // With no goal, the jackpots in turn
+  assert.deepEqual(steer(), [230, 150]);
+});
+// Exercise the page/model boundary. A small table pays 10 for each shower coin and settles the prizes followed on the
+// second one, so the oracle doesn't rely on timing a dense pile.
+function pusherOddsGame(outcome = 'win', other = null) {
   const p = pusherGame(), tb = p.open(), trace = [];
   Object.assign(tb.P, { PMIN: 12, PMAX: 54, IR: 7.2, WALL: { s: 10 } });
   tb.need = 4;
-  const target = { x: 63, y: 190, z: 2, r: 7.2, k: 'it', item: 'gem', g: 'fire.1', marked: true };
-  const other = { ...target, x: 209, y: 180, marked: false };
-  tb.coins.push(other, target); // A settled namesake is first, the unsettled target last.
+  // After a namesake already past the fences: the prize followed, and maybe a second one further back
+  const target = { x: 63, y: 190, z: 2, r: 7.2, k: 'it', item: 'gem', g: 'fire.1', settle: outcome };
+  const second = other ? { ...target, x: 209, y: 180, settle: other } : null;
+  tb.coins.push(target, ...(second ? [second] : []));
   p.g.ns.Game.fixedRoll = skyRolls({ 0: [0.9, 0, 0, 0.4] });
-  p.g.run('setPushGoal("gem-fire:1")');
   const path = p.CP.path, step = p.CP.step;
   p.CP.path = function (t, x) {
     const drop = path.call(this, t, x);
@@ -3581,10 +3608,9 @@ function pusherOddsGame(outcome = 'win') {
     step.call(this, t);
     for (let i = t.coins.length - 1; i >= 0; i--) if (t.coins[i]?.shower) {
       t.coins.splice(i, 1); t.out.push({ k: 'c', jetons: 10 }); t.refunds = (t.refunds || 0) + 1;
-      if (t.refunds !== 2 || outcome === 'unsettled') continue;
-      const index = t.coins.findIndex((o) => o.marked);
-      if (outcome === 'win') t.coins[index].y = 205;
-      else { t.coins[index].x = -1; t.coins.splice(index, 1); t.out.push({ k: 'it', kind: 'hole', jetons: 0 }); }
+      if (t.refunds !== 2) continue;
+      for (const o of t.coins.filter((c) => c.settle === 'win')) o.y = 205;
+      for (const o of t.coins.filter((c) => c.settle === 'hole')) { o.x = -1; t.coins.splice(t.coins.indexOf(o), 1); t.out.push({ k: 'it', kind: 'hole', jetons: 0 }); }
     }
   };
   p.frame(30); p.tap(); p.frame(120); // Mid-stream, after a verified live landing and a clear sky window.
@@ -3593,13 +3619,13 @@ function pusherOddsGame(outcome = 'win') {
   function finish() {
     for (let i = 0; i < 4096 && p.g.timers.size; i++) p.g.fire();
     assert.equal(p.g.timers.size, 0, 'the simulation finished');
-    return p.g.run('(({ done, runs, wins, losses, capped, unresolved, spent, back, error }) => ({ done, runs, wins, losses, capped, unresolved, spent, back, error }))(pushOdds)');
+    return p.g.run('(({ done, runs, capped, unresolved, spent, back, error, track }) => ({ done, runs, capped, unresolved, spent, back, error, wins: track.map((t) => t.wins) }))(pushOdds)');
   }
-  return { ...p, tb, target, trace, start, finish };
+  return { ...p, tb, target, second, trace, start, finish };
 }
 test('coin pusher odds: seeded rounds reproduce the same launches, skies, rain and refunds on copies only', () => {
   const p = pusherOddsGame(), { tb, target } = p;
-  assert.equal(p.g.run('pushOddsTarget(pushTable())'), target);
+  assert.deepEqual(Array.from(p.g.run('pushOddsOpen(pushTable())'), (x) => x.o), [target]);
   assert.equal(p.g.run('pushSteer(pushTable()).o'), target);
   assert.equal(p.g.run('pushSteer(pushTable()).all.length'), 1);
   const before = JSON.stringify(tb);
@@ -3615,12 +3641,13 @@ test('coin pusher odds: seeded rounds reproduce the same launches, skies, rain a
     assert.match(p.g.run('pushHTML()'), /模拟中 \d\/6/);
     const result = { ...p.finish() };
     assert.equal(result.error, false); assert.equal(result.done, 6); assert.equal(result.runs, 6);
-    assert.equal(result.wins, 6); assert.equal(result.losses + result.capped + result.unresolved, 0);
+    assert.deepEqual([...result.wins], [6]); assert.equal(result.capped + result.unresolved, 0);
     assert.equal(result.back, 6 * 20);
     assert.equal(result.spent, p.trace.filter(([k]) => k === 'launch').length * 10);
     assert.ok(result.spent >= 6 * 3 * 10);
     const html = p.g.run('pushHTML()');
-    assert.match(html, /推进去的概率约 100%（模拟 6 次，每次最多 160 枚或 167 秒）/);
+    assert.match(html, /<b>火宝石（少见）<\/b><small><span class="cc-pill cc-gold">正在推它<\/span> · 推进去约 100%<\/small>/);
+    assert.match(html, /模拟 6 次，每次投到这些奖品都定下来（最多 160 枚或 167 秒）/);
     assert.ok(html.includes(`平均花 ${Math.round(result.spent / 6)} 代币，返还 20，净支出 ${Math.round(result.spent / 6 - 20)}`));
     const [, , x0, landing] = p.trace.find(([k]) => k === 'launch');
     assert.equal(landing, p.g.run(`pushLandAt(pushTable().P, ${x0})`), 'trial starts at the next followed draw');
@@ -3634,15 +3661,17 @@ test('coin pusher odds: seeded rounds reproduce the same launches, skies, rain a
     if (!first) first = { result, trace: [...p.trace] };
     else assert.deepEqual({ result, trace: p.trace }, first);
   }
-  // Stale estimates aren't silently relabelled with a new target, quantity or drop count.
-  p.qty.textContent = '×1'; assert.equal(p.g.run('pushOddsStale()'), true);
+  // Stale estimates aren't silently relabelled with new medals per round, the game's ×N, a drop count or a prize settled
+  p.g.run('cyclePushQty()'); assert.equal(p.g.run('pushOddsStale()'), true);
   assert.match(p.g.run('pushHTML()'), /台面已变，结果仅供参考/);
+  p.g.run('pushRound = 10'); assert.equal(p.g.run('pushOddsStale()'), false);
+  p.qty.textContent = '×1'; assert.equal(p.g.run('pushOddsStale()'), true);
   p.qty.textContent = '×10'; p.g.state.casino.n = { push: { coins: 10 } }; assert.equal(p.g.run('pushOddsStale()'), true);
   p.g.state.casino.n.push.coins = 0; target.y = 205; assert.equal(p.g.run('pushOddsStale()'), true);
 });
 test('coin pusher odds: counts a non-sky medal toward Alakazite, with separate land and sky delays', () => {
   const p = pusherOddsGame(); p.g.state.casino.push.mc = 1999;
-  assert.equal(p.start(), true); const result = p.finish(); assert.equal(result.wins, 6);
+  assert.equal(p.start(), true); const result = p.finish(); assert.deepEqual([...result.wins], [6]);
   const mega = p.trace.filter(([k, , , id]) => k === 'sky' && id === 'mega');
   assert.equal(mega.length, 6); assert.ok(mega.every(([, , x]) => x === 136));
   const launched = p.trace.find(([k]) => k === 'launch')[1], landed = p.trace.find(([k]) => k === 'land')[1];
@@ -3652,25 +3681,45 @@ test('coin pusher odds: counts a non-sky medal toward Alakazite, with separate l
 test('coin pusher odds: distinguish removal, unresolved horizon, stale draws and cancellation during flight', () => {
   const p = pusherOddsGame('hole');
   assert.equal(p.start(), true);
-  const lost = p.finish(); assert.equal(lost.losses, lost.runs); assert.equal(lost.unresolved, 0); assert.equal(lost.wins, 0);
-  const stuck = pusherOddsGame('unsettled'); stuck.qty.textContent = '×1';
+  const lost = p.finish(); assert.deepEqual([...lost.wins], [0]); assert.equal(lost.done, lost.runs); assert.equal(lost.unresolved, 0);
+  const stuck = pusherOddsGame('unsettled'); stuck.g.run('pushRound = 1');
   assert.equal(stuck.start(), true); assert.equal(stuck.g.run('pushOdds.cap'), 64); assert.equal(stuck.g.run('pushOdds.frameCap'), 12000);
   const limit = stuck.finish(); assert.equal(limit.runs, 4); assert.equal(limit.capped, 4); assert.equal(limit.unresolved, 4);
-  assert.equal(limit.wins + limit.losses, 0); assert.ok(limit.spent > 0 && limit.spent <= 4 * 64 * 10);
+  assert.deepEqual([...limit.wins], [0]); assert.ok(limit.spent > 0 && limit.spent <= 4 * 64 * 10);
   p.g.run('pushDraw(pushRng, 0); pushRng.buf[0] = -1');
   assert.equal(p.start(), true); assert.equal(p.g.run('pushOdds.error'), true); assert.equal(p.g.run('pushOdds.done'), 0);
   const q = pusherOddsGame(); q.tap(); q.frame();
   assert.equal(q.start(), true); assert.equal(q.g.run('pushOdds.waiting'), true);
   q.screen.dataset.tab = 'shop'; q.frame(); if (q.g.timers.size) q.g.fire();
   assert.equal(q.g.run('pushOdds'), null); assert.ok(q.calls.every(([, t]) => t !== q.tb));
-  const changed = pusherOddsGame(); changed.start(); changed.g.run('setPushGoal("dragon-scale")');
+  const changed = pusherOddsGame(); changed.start(); changed.g.run('pushGoalToggle("dragon-scale")');
   assert.equal(changed.g.run('pushOdds'), null); assert.equal(changed.g.timers.size, 0);
 });
 test('coin pusher odds: the follower running a frame before the game\'s, no launch since, still takes the snapshot', () => {
   const p = pusherOddsGame();
   p.tb.t += PUSH_DEF.DT; // the game's frame after the follower's
   assert.equal(p.start(), true); assert.equal(p.g.run('pushOdds.waiting'), false);
-  const result = p.finish(); assert.equal(result.error, false); assert.equal(result.wins, result.runs);
+  const result = p.finish(); assert.equal(result.error, false); assert.deepEqual([...result.wins], [result.runs]);
+});
+test('coin pusher odds: each prize on the table not settled yet gets its own chance, pushed in turn or, with a goal, only the goal', () => {
+  const p = pusherOddsGame('win', 'hole');
+  assert.deepEqual(Array.from(p.g.run('pushOddsOpen(pushTable())'), (x) => x.o), [p.target, p.second]);
+  p.g.run(`const helpBtn = () => '';\n${pushPanelSource}`);
+  const lands = () => p.trace.filter(([k]) => k === 'launch').map(([, , , x]) => x);
+  assert.equal(p.start(), true);
+  let result = p.finish();
+  assert.deepEqual([...result.wins], [6, 0]); assert.equal(result.unresolved, 0);
+  // In turn: behind the one in front (63), then the one further back (209)
+  assert.ok(lands().some((x) => Math.abs(x - 63) < 20) && lands().some((x) => Math.abs(x - 209) < 20), lands().join(' '));
+  const html = p.g.run('pushHTML()');
+  assert.match(html, /正在推它<\/span> · 推进去约 100%/); assert.match(html, /正在推它<\/span> · 推进去约 0%/);
+  // Both are Uncommon Fire Gems: as the goal, only the foremost is pushed, in the copies too
+  p.g.run('pushGoalToggle("gem-fire:1")');
+  p.trace.length = 0;
+  assert.equal(p.start(), true);
+  result = p.finish();
+  assert.deepEqual([...result.wins], [6, 0]);
+  assert.ok(lands().length && lands().every((x) => Math.abs(x - 63) < 20), lands().join(' '));
 });
 
 // The pusher's panel as the panel draws it (help buttons stubbed)
@@ -3686,7 +3735,14 @@ test('coin pusher: the panel shows where the next medal lands, the prizes on the
   let html = p.g.run('pushHTML()');
   assert.match(html, /下一枚<\/span><b>落在正中间（返还代币最多）</);
   assert.match(html, /落点<\/span><b>校准中：落下一枚就精确</);
-  assert.match(html, /按建议投 10 枚/); assert.match(html, /自动投币（每轮 10 枚）/);
+  // One switch drops and pushes the prizes; the medals per round cycle as on the game's ×N button, which stays put
+  assert.match(html, /data-act="pushauto"[^>]*><span>自动投币<\/span>/);
+  assert.match(html, /每轮投币<\/span><span><button type="button" class="cc-radd cc-pqty" data-push-qty[^>]*>×10<\/button>/);
+  assert.doesNotMatch(html, /按建议投|推奖品|data-push-once/);
+  const qtys = [];
+  for (let i = 0; i < 5; i++) { p.g.run('cyclePushQty()'); qtys.push(p.g.run('pushQty()')); }
+  assert.deepEqual(qtys, [50, 100, 1, 5, 10]); assert.equal(p.g.values.get('cc-pushQty'), '10'); assert.equal(p.g.run('pushGameQty()'), 10);
+  p.g.run('cyclePushQty()'); assert.match(p.g.run('pushHTML()'), /data-push-qty[^>]*>×50</); p.g.run('pushRound = 10');
   assert.doesNotMatch(html, /role="meter"/);
   assert.match(html, /累计<\/span><b>投 1,200 枚 · 返还 4,100 代币（34%）/);
   assert.doesNotMatch(html, /本次|刷新页面|台面上的奖品/);
@@ -3706,10 +3762,18 @@ test('coin pusher: the panel shows where the next medal lands, the prizes on the
   assert.match(html, /下一件还要投 98 枚/);
   assert.match(html, /<b>dragon-scale<\/b><small>第 1 件 · 还要投 98 枚<\/small><\/span><button type="button" class="cc-radd" data-push-goal="dragon-scale">设为目标/);
   assert.match(html, /<b>alakazite<\/b><small>还要投 [\d,]+ 枚<\/small>/);
-  p.g.run('setPushGoal("gem-water:3")');
-  assert.match(p.g.run('pushHTML()'), /data-push-odds>算概率</);
-  p.g.run('setPushGoal("dragon-scale")');
-  assert.match(p.g.run('pushHTML()'), /目标<\/div>.*<b>dragon-scale<\/b><small>第 1 件 · 还要投 98 枚 · 拿到后停止自动投币<\/small><\/span><button type="button" class="cc-radd cc-in" data-push-goal="">取消目标/s);
+  // A goal on the table, being pushed; the odds for the prizes not settled yet
+  p.g.run('pushGoalToggle("gem-water:3")');
+  html = p.g.run('pushHTML()');
+  assert.match(html, /目标<\/div>.*<b>水宝石（传说）<\/b><small>正在推它<\/small><\/span><button type="button" class="cc-radd cc-in" data-push-goal="gem-water:3">取消目标<\/button><\/div><div class="cc-sub">拿到后停止自动投币</s);
+  assert.match(html, /台面上的奖品<\/span><button type="button" class="cc-radd cc-podds" data-push-odds>算概率</);
+  // A second goal, to come: pushed in turn, auto drop stopping once both are won
+  p.g.run('pushGoalToggle("dragon-scale")');
+  assert.match(p.g.run('pushHTML()'), /<b>dragon-scale<\/b><small>第 1 件 · 还要投 98 枚<\/small><\/span><button type="button" class="cc-radd cc-in" data-push-goal="dragon-scale">取消目标<\/button><\/div><div class="cc-sub">轮流推，全部拿到后停止自动投币</);
+  p.g.run('pushGoalToggle("gem-water:3")');
+  assert.deepEqual([...p.g.run('pushGoals')], ['dragon-scale']);
+  // No prize on the table left to settle: nothing to work out
+  p.live.air.pop();
   assert.doesNotMatch(p.g.run('pushHTML()'), /data-push-odds/);
   p.g.run('pushRng.ok = false');
   assert.match(p.g.run('pushHTML()'), /落点<\/span><b>不精确<\/b>.*刷新页面后再打开推币机，落点就能算准/s);
