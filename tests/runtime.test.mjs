@@ -75,7 +75,7 @@ function game({ queueMode = false, overlap = false, stored = {}, more = () => ({
     ...globals,
   });
   vm.runInContext(`${core}
-    const rawName = id => String(id), syncControls = () => {};
+    const rawName = id => String(id), formLabel = f => String(f.form || ''), syncControls = () => {};
     const render = () => frames.push(status);
     showToast = () => {};
     ${tick}
@@ -569,6 +569,19 @@ test('queue: the newest chapter finishes the run in progress, then the next run 
   g.run('tick()'); assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /这一轮打完再去抓529/);
   g.adv.nodes = [{ type: 'wild', name: 'White Forest', bg: 'forest' }]; g.adv.node = 0;
   g.run('tick()'); g.adv.node = 1; g.fire(); assert.deepEqual(g.calls, [['go', 0]]);
+});
+test('queue: with nothing catchable for now, a chapter you set the game\'s loop on is kept; without it the newest chapter is pushed', () => {
+  const g = game({ queueMode: true, stored: { 'cc-queue': JSON.stringify([{ id: 25, reg: 'unova' }]) } });
+  // Its only route, in chapter 1, comes by night; by day you are in chapter 1 with that chapter looped
+  g.ns.STORY.CHAPTERS[1].steps.push({ kind: 'route', name: 'Night', bg: 'cave', night: true, wild: 1, species: [25] });
+  g.adv.chapter = 1; g.adv.loops = [1];
+  g.run('tick()');
+  assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /这一章开着循环，留在这里/);
+  // A move to the newest chapter on its way is dropped when the loop is set before it leaves
+  g.adv.loops = []; g.run('tick()'); assert.match(g.frames.at(-1), /推最新章节中/);
+  g.adv.loops = [1]; g.fire(); assert.deepEqual(g.calls, []);
+  // Only another chapter looped: the newest chapter is pushed
+  g.adv.loops = [2]; g.run('tick()'); g.fire(); assert.deepEqual(g.calls, [['go', 2]]);
 });
 
 // Chapter choice: zonePool gives each step's shares through `rates`
@@ -1127,16 +1140,26 @@ test('Pokédex: Furfrou trims name each taste once in the panel language; Zygard
   assert.match(g.run('howText(howOf(718).filter(h => h.k === "cells"))'), /42\/100/);
   owned.delete(717); assert.equal(cells(), '[[42,false,true]]');
 });
-test('Pokédex: a Vivillon pattern of another part of the world comes only by trade; one of yours is a normal row', () => {
+test('Pokédex: a Vivillon pattern of another time zone comes only by trade; one of yours says its share, and plain Vivillon lists yours', () => {
   const g = dexGame();
   Object.assign(g.ns.FORMS, { baseOf: id => (id > 66600 && id < 66620 ? 666 : id), vivillonPool: () => [666, 66602, 66609], vivillonTier: id => [666, 66602, 66609].indexOf(id) });
   g.run(`NS = { ...NS, Raids: { RAID_FORMS: { 666: [66604, 66613] } } }`);
   assert.deepEqual(JSON.parse(g.run('JSON.stringify([vivOf(66601), vivOf(66602), vivOf(66604), vivOf(25)])')),
-    [{ local: false, away: true, tier: null }, { local: true, away: false, tier: 1 }, { raid: true, away: true }, null]);
+    [{ local: false, away: true, tier: null, share: null }, { local: true, away: false, tier: 1, share: 0.3 }, { raid: true, away: true }, null]);
   assert.deepEqual(Array.from(g.run('[noHunt(66601), noHunt(66602)]')), [true, false]);
   assert.deepEqual(Array.from(g.run('howOf(66601).map(h => h.k)')), ['vivAway']);
   assert.deepEqual(Array.from(g.run('howOf(66604).map(h => h.k)')), ['raidForm']);
   assert.equal(g.run('dexSource(66601, false).add'), null);
+  // The raid's line names the pattern it shows that day
+  assert.equal(g.run('howText(howOf(66604))'), '异色团体战（活动页）· 当天首领是66604时 · 尚未解锁');
+  // Mainland China's time zone: two patterns a tier, plain Vivillon (the Meadow Pattern) not among them. Spewpa never
+  // evolves into it there, so it has no evolution line, and it lists the patterns that time zone gives
+  const china = [66603, 66616, 66605, 66619, 66615, 66608];
+  Object.assign(g.ns.FORMS, { vivillonPool: () => china, vivillonTier: id => Math.floor(china.indexOf(id) / 2),
+    LIST: [[66603, 'Elegant'], [66616, 'Sandstorm'], [66605, 'Garden'], [66619, 'Tundra'], [66615, 'River'], [66608, 'Jungle']].map(([id, form]) => ({ id, base: 666, form })) });
+  g.ns.Game.PREVO = { 666: { from: 665, level: 12 } };
+  assert.equal(g.run('howText(howOf(66605))'), '你设备时区的花纹 · 野生遇到或由665进化时，15% 是这种（少见）');
+  assert.equal(g.run('howText(howOf(666))'), '其他时区的花纹 · 只能交换获得； 你设备时区的花纹，野生遇到或由665进化时：Elegant、Sandstorm 各 30% · Garden、Tundra 各 15% · River、Jungle 各 5%');
 });
 test('hunt limits: the queue, its search and shiny targets refuse a form no wild battle gives, as the Pokédex does, and never swap in a lower form', () => {
   const g = dexGame(); g.run('tick = () => {}; catchChance = () => 0.5');
@@ -2855,6 +2878,16 @@ test('names: a panel drawn before the game\'s modules does not keep a 649-specie
   next.ctx.NS = kalosGame();
   next.run('render()'); await settle();
   assert.deepEqual([next.run('rawName(721)'), next.run('rawName(64101)'), next.fetched.length, next.run('renders')], ['Volcanion', 'Tornadus (Therian Forme)', 0, 1]);
+});
+test('names: plain Vivillon is named with its Meadow Pattern once the game has patterns, as its other patterns are', async () => {
+  const labels = { 'Motif Monarchie': 'Elegant Pattern', 'Méga-{name}': null, 'Méga-{name} {xy}': null, 'Primo-{name}': null };
+  const p = namesPage({ files: false, stored: { 'eggq-names-en': JSON.stringify(monsTo(721, { 666: 'Vivillon' })), 'cc-formNames-en': JSON.stringify({ v: 2, labels }) } });
+  p.ctx.T = () => ({ typeNames: {}, vivBase: 'Meadow Pattern' });
+  p.ctx.NS = { STORY: { REGIONS: [{ dex: [1, 721] }] }, FORMS: { LIST: [{ id: 66603, base: 666, form: 'Motif Monarchie' }], baseOf: (id) => (id === 66603 ? 666 : id) } };
+  p.run('render()'); await settle();
+  assert.deepEqual([p.run('rawName(666)'), p.run('rawName(66603)')], ['Vivillon', 'Vivillon (Elegant Pattern)']);
+  p.ctx.NS.FORMS.vivillonPool = () => [66603];
+  assert.deepEqual([p.run('rawName(666)'), p.run('rawName(66603)')], ['Vivillon (Meadow Pattern)', 'Vivillon (Elegant Pattern)']);
 });
 test('names: a cache read again and again, a failed download or an incomplete pack draws once, not in a loop', async () => {
   // Old labels and no language file to read them from: the cache is not parsed into a new object each render
