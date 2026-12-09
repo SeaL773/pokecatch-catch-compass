@@ -1475,7 +1475,7 @@ test('queue legend zone: goes in through the fight call only while the game call
     g.run('tick()'); assert.match(g.frames.at(-1), /游戏会一直重打到抓到144/); assert.equal(g.timers.size, 0);
   }
 });
-test('queue legend zone: stays out while the zone\'s own team holds a Pokémon the game would drop from it on going in, and goes once none would be', () => {
+test('queue legend zone: does not go in with a zone team the game would drop a Pokémon from; with no team found to put in instead it waits the hour, and goes once none would be dropped', () => {
   const g = zoneGame([144]), G = g.ns.Game;
   // The zone's team as you set it: one in the box, one out in the Underground, one the region's rules keep out there
   g.state.mons.push({ uid: 'a', id: 1, level: 50 }, { uid: 'c', id: 4, level: 50 });
@@ -1484,11 +1484,13 @@ test('queue legend zone: stays out while the zone\'s own team holds a Pokémon t
   let barred = 4;
   G.getMon = (u) => g.state.mons.find((m) => m.uid === u) || null;
   G.can = (m, kind, id) => (kind === 'zone' && id === 144 && m.id === barred ? 'kept out' : null);
+  // Battles lists no fight for this zone here, so no team can be worked out to put in: the zone is set aside, its team kept
   g.run('tick()');
   assert.equal(g.timers.size, 0); assert.deepEqual(g.calls, []);
-  assert.match(g.run('zoneStateText(zoneInfo(144), 144)'), /队伍里的7、4现在上不了场/);
+  assert.match(g.frames.at(-1), /144：模拟没有结果，传说区域这一小时不去/);
+  assert.match(g.run('zoneStateText(zoneInfo(144), 144)'), /^队伍里的7、4现在上不了场（.+）.+；模拟没有结果，这一小时先不去$/);
   assert.deepEqual(g.state.eventTeams['zone:144'], ['a', 'b', 'c']);
-  // Back from the Underground, and let in: the queue goes in
+  // Back from the Underground, and let in: the queue goes in, set aside or not
   g.state.mons.push(g.state.under.slots[0].mons.pop()); barred = null;
   g.run('tick()'); g.fire();
   assert.deepEqual(g.calls, [['zone', 144]]);
@@ -5561,6 +5563,53 @@ test('queue Mega Raid: a Mega Raid whose best team wins less often than the leas
   g.run(`setRaidMin(${Math.floor(p * 100)})`);
   assert.equal(g.values.get('cc-raidMin'), String(Math.floor(p * 100)));
   assert.equal(g.run('stoneDue()'), true);
+});
+// The queue at a legend zone on the Battles fake game (battleGame): zone 145 queued, open, its team as given, and the
+// Pokémon given out on an expedition; the map's fight call goes in
+function zoneTeamGame({ mons, need, zoneTeam, under = [] }) {
+  const g = battleGame({ mons, need, zoneTeam, globals: { setInterval: () => 0, clearInterval: () => {} } });
+  const LZ = g.ns.LegendZones;
+  LZ.zoneOf = (id) => (id === 145 ? LZ.get(145) : null);
+  g.state.under = { slots: [{ mons: under }] };
+  g.ns.Screens.adventure.goZone = (id) => { g.calls.push(['zone', id]); return true; };
+  g.run('queue = [{ id: 145, reg: "unova" }]; auto = false; qauto = true');
+  return g;
+}
+test('queue legend zone: a zone whose team holds one that can\'t go in gets the best team of those in the box, worked out first, when it wins at least the share set; then the queue goes in', async () => {
+  // The strongest of all is out in the Underground, so the game would drop it: with it a team wins every fight, the
+  // box's four without it every other one, which is enough
+  const box = [{ uid: 's1', id: 10, power: 50 }, { uid: 's2', id: 11, power: 50 }, { uid: 's3', id: 12, power: 50 }, { uid: 'weak', id: 13, power: 1 }];
+  const g = zoneTeamGame({ mons: box, need: (seed) => (seed % 2 ? 140 : 300), zoneTeam: ['away', 'weak'], under: [{ uid: 'away', id: 485, power: 500 }] });
+  assert.match(g.run('zoneStateText(zoneInfo(145), 145)'), /^队伍里的485现在上不了场.+；队列会先模拟，胜率够就换上能上场的最佳队伍再进$/);
+  g.run('tick()');
+  assert.match(g.frames.at(-1), /145：传说区域的队伍里有上不了场的，正在模拟能上场的最佳队伍/);
+  await searched(g);
+  assert.deepEqual(g.calls.filter((c) => c[0] !== 'save'), []);
+  const p = g.run('btRes["zone:145"].best.wins / btRes["zone:145"].best.n');
+  assert.ok(p >= 0.3 && p < 1, String(p));
+  g.run('tick()');
+  assert.match(g.frames.at(-1), new RegExp(`145：能上场的最佳队伍胜率 ${Math.round(p * 100)}%，已换上传说区域的队伍`));
+  assert.deepEqual(Array.from(g.state.eventTeams['zone:145']).sort(), ['s1', 's2', 's3', 'weak']);
+  g.run('tick()'); assert.match(g.frames.at(-1), /去传说区域抓145/);
+  g.fire(); assert.deepEqual(g.calls.filter((c) => c[0] !== 'save'), [['zone', 145]]);
+});
+test('queue legend zone: a zone whose best team that can go in wins less often than the share set is left for its hour, its team as it was; a lower share tries it again', async () => {
+  // The team wins one fight in four or so
+  const g = zoneTeamGame({ mons: fillers(), need: (seed) => (seed % 4 === 0 ? 50 : 1000), zoneTeam: ['away'], under: [{ uid: 'away', id: 485, power: 500 }] });
+  g.run('tick()');
+  await searched(g);
+  const p = g.run('btRes["zone:145"].best.wins / btRes["zone:145"].best.n'), pct = Math.round(p * 100);
+  assert.ok(p > 0.05 && p < 0.3, String(p));
+  g.run('tick()');
+  assert.match(g.frames.at(-1), new RegExp(`145：最佳队伍胜率 ${pct}%，低于 30%，传说区域这一小时不去`));
+  assert.deepEqual(Array.from(g.state.eventTeams['zone:145']), ['away']);
+  assert.equal(g.run('zoneInfo(145).open'), false);
+  assert.match(g.run('zoneStateText(zoneInfo(145), 145)'), new RegExp(`；最佳队伍胜率 ${pct}%，低于 30%，这一小时先不去$`));
+  assert.notEqual(g.run('queuePlan().pick?.id ?? null'), 145);
+  assert.ok(!g.calls.some((c) => c[0] === 'zone'));
+  // A share at or under its rate takes it back
+  g.run(`setRaidMin(${Math.floor(p * 100)})`);
+  assert.equal(g.run('zoneInfo(145).open'), true);
 });
 test('battles: a chapter Mega Raid not up now is listed with its next hour and worked out as at that hour; with no hour within 24 hours it is not listed', async () => {
   const mons = [{ uid: 'megaA', id: 70031, power: 100 }, ...fillers()];

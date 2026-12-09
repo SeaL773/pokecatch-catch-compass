@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.21
+// @version      6.7.22
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.21';
+  const VERSION = '6.7.22';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -197,12 +197,15 @@
       qDropTip: (n, fam) => `在掉落的地点和时段再打赢 ${n} 场野生的${fam}就会掉落`, qDropLocked: '卡洛斯联盟后才会掉落',
       qGotStone: (n, k) => `拿到了${n}！超级石还剩 ${k} 块`, qGotStoneAll: (n) => `拿到了${n}！队列里的超级石都拿到了`,
       stoneShinyName: (n) => `异色${n}`,
-      raidMin: '团体战最低胜率', raidMinTip: '队列去打章节超级团体战前先模拟，最佳队伍的胜率低于这个值就不去打',
+      raidMin: '队列最低胜率', raidMinTip: '队列去打章节超级团体战、或给传说区域换上能上场的队伍前先模拟，最佳队伍的胜率低于这个值就不去',
       raidWait: (n) => `${n}：超级团体战还没出现在对战页，稍候`,
       raidSim: (n) => `${n}：正在模拟超级团体战的最佳队伍…`, raidSimWait: (n) => `${n}：等对战页正在进行的模拟结束`,
       raidGo: (n, p) => `${n}：最佳队伍胜率 ${p}%，已换上，前往超级团体战`,
       raidWhy: (why, p, min) => ({ low: `最佳队伍胜率 ${Math.round(p * 100)}%，低于 ${min}%`, sim: '模拟没有结果', team: '最佳队伍无法上场', lost: '连输太多' })[why] || '',
       raidAside: (n, why) => `${n}：${why}，这一小时不打`,
+      zoneSim: (n) => `${n}：传说区域的队伍里有上不了场的，正在模拟能上场的最佳队伍…`,
+      zoneTeamSet: (n, p) => `${n}：能上场的最佳队伍胜率 ${p}%，已换上传说区域的队伍`,
+      zoneAside: (n, why) => `${n}：${why}，传说区域这一小时不去`,
       raidIn: (w, list) => `超级团体战 · ${w} · 游戏会一直重打 · ${list}`, raidWins: (n, k) => `${n}还要赢 ${k} 场`,
       raidOut: (n, k) => `${n}的超级团体战连输 ${k} 场，退出，这一小时不打`, raidLeave: (n) => `${n}的超级团体战没有要拿的了，退出`,
       raidShort: '团体战', raidOff: '超级进化开放并打败卡洛斯联盟后出现', raidHere: (n, w) => `本章超级团体战（${n}）：${w}`, listSep: '、',
@@ -246,7 +249,8 @@
       qZoneGo: (n, z) => `去传说区域抓${n} · ${z}`, qZoneIn: (n, z) => `传说区域 · ${z} · 游戏会一直重打到抓到${n}`,
       qZoneOut: (n) => `传说区域连输 5 轮，一次都没能对${n}投球，退出`,
       qZoneRemoved: (n) => `${n}已移出队列，退出传说区域`, zoneSpent: '此形态已收录，区域不再开放捕捉',
-      zoneDrops: (names, n) => `${names ? `队伍里的${names}` : `队伍里有 ${n} 只`}现在上不了场（不在电脑里，或这个地区不让上），一进区域游戏就会把它们移出队伍，所以先不去`,
+      zoneDrops: (names, n) => `${names ? `队伍里的${names}` : `队伍里有 ${n} 只`}现在上不了场（不在电脑里，或这个地区不让上），一进区域游戏就会把它们移出队伍`,
+      zoneDropsFix: '；队列会先模拟，胜率够就换上能上场的最佳队伍再进', zoneDropsAside: (why) => `；${why}，这一小时先不去`,
       howGift: (p) => `剧情赠送 · ${p}`, howEgg: (p) => `剧情赠蛋 · ${p}`, howFossil: (i, p) => `复活${i} · ${p}`,
       howDrop: (p, c) => `路线拾获的蛋 · ${p}${c ? ` · ${c}` : ''}`, howAfter: (b) => `获得${b}后`, howEggs: (n) => `培育屋孵化 ${n} 个蛋`,
       howTrade: (p, n) => `交换 · ${p} · 以${n}交换`, howCasino: (c, n) => `${c} · ${n} 代币`,
@@ -410,7 +414,7 @@
         mons: '点一下设为目标，再点取消。绿点：还没抓到；变淡：已经有了。底部模式选「目标」，走过最后一个目标就重玩本章。',
         drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；超级石算在内，在商店、对战塔和活动商店买的道具不算。',
         auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的队列换章节，抓里面的宝可梦、拿里面的超级石。\n重玩前多走几步，在右上角设置里调。',
-        queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。新加入的插在按地点排序时它该在的位置，其余的保持你排好的顺序；「排序」按地点重排整个队列：你所在的地区和章节在前。底部模式选「队列」开始。抓到一只，那一项就完成了：之后它进化成别的、或者放生了，也不会再去抓；想再要一只，就重新加入。\n宝可梦去现在就抓得到、每场战斗遇到最多的地方，所有已解锁的地区一起比，随时间、天气重新比（新地区的联盟打通前，那个地区和其他地区分开算，但两边都没有的仍一起比）。暂时都抓不到时去推最新章节；你在的这一章开着游戏的循环时，就留在这一章。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的最低胜率，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落。\n传说区域开着时进去，游戏会一直重打到抓到，连输 5 轮就退出。区域自己的队伍里有现在上不了场的（在培育屋、地下大洞穴或交换中，或这个地区不让上）时先不去：游戏一读到这支队伍，就会把它们永久移出。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头。',
+        queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。新加入的插在按地点排序时它该在的位置，其余的保持你排好的顺序；「排序」按地点重排整个队列：你所在的地区和章节在前。底部模式选「队列」开始。抓到一只，那一项就完成了：之后它进化成别的、或者放生了，也不会再去抓；想再要一只，就重新加入。\n宝可梦去现在就抓得到、每场战斗遇到最多的地方，所有已解锁的地区一起比，随时间、天气重新比（新地区的联盟打通前，那个地区和其他地区分开算，但两边都没有的仍一起比）。暂时都抓不到时去推最新章节；你在的这一章开着游戏的循环时，就留在这一章。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的「队列最低胜率」，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落。\n传说区域开着时进去，游戏会一直重打到抓到，连输 5 轮就退出。区域自己的队伍里有现在上不了场的（在培育屋、地下大洞穴或交换中，或这个地区不让上）时，游戏一读到这支队伍就会把它们永久移出：所以队列先像对战页的「计算」一样，从能上场的宝可梦里找出这个区域的最佳队伍，胜率不低于「队列最低胜率」（对战页「传说」或「超级」里设）就换上它再进去，不然这一小时先不去。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
         dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。已有它的低阶、它自己野外又遇不到的，没有加入按钮，进化那只就行。赠送、化石、交换等只列出来。点一行看全部获取途径。\n彩粉蝶每种花纹在图鉴里各算一种，勾选「形态」才全部列出，不勾时那一行是花园花纹。野生遇到和粉蝶蛹进化出的花纹看设备时区，其他花纹只能交换获得。',
         stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的，名字后面有绿色的球；下面一行是怎么拿到，点一行看全部途径。\n还没拿到的，再下一行是这一种（普通或异色）在超级团体战和野生掉落各还要赢几场，括号里是团体战什么时候出现。团体战每章一场，不定时出现，每次一小时，有的还要特定天气；Boss 有时是异色，打赢异色 Boss 才掉异色石。胜场记在存档里，这一小时打不完，下次出现接着算。\n野生掉落或章节超级团体战给的，可以加入追捕页的队列；卡洛斯联盟前加入的，等打完联盟才开始。\n拿到了还没用掉的（筛选「待使用」），再下一行是谁能用它，按游戏自己的规则：同色、0 阶，不在培育屋、地下大洞穴或交换中。有能超级进化的，写等级最高的那只；只是暂时不在，写它在哪里；已经有这只超级宝可梦（同色），这块就用不上；一只都没有，写还需要哪一只：普通石可以把它（或它的低阶）加入队列，但已有这种宝可梦时队列不会再抓；异色石按「设为目标」，把这只宝可梦设为异色页的目标。',
@@ -424,7 +428,7 @@
         push: '每投 100 枚，把计量条投满的那一枚会让天上掉下一件奖品。第几件是什么、从哪里掉，都由游戏自己的固定随机数定好，所以「接下来的奖品」能列出之后每一件和还要投多少枚，金色的是大奖：稀有和传说宝石、进化道具。胡地进化石另算：除了投满计量条的那一枚，每投一枚计一次，满 2000 次就从正中间掉下；没拿到会回到展示柜，重新计数。\n奖品先落在推板上，被推下来后一路往前，从前沿掉进奖励口才算拿到。越过隔板起点后就换不了道：在奖励口那一路的「肯定能拿到」，在中间或两边的「拿不到了」，在那之前都「还没定」。「肯定能拿到」的不用再推：币堆往前走时，它自己会掉进奖励口。在游戏的推币模型里，硬币一直落在正中间时，150 枚内 36 次有 34 次掉进去；改落在它正后方只有 16 次，返还的代币还少近一半。\n用游戏自己的推币模型模拟：硬币一直落在正中间，会把推板上的奖品挤到墙边、掉进侧洞，982 件一件没拿到。所以「自动投币」时，硬币落在还没定的奖品后面：奖品在奖励口那一路，就落在它正后方；不在，就落在它远离奖励口的那一侧（只推它时偏 18 px，轮流推时偏 10 px），把它往奖励口挤。台面上只有一件时，模拟里 30 件拿到 28 件；有好几件时轮流推，约 7 成能拿到。这期间每枚只返还约两成代币。设了目标就只推目标，否则先推大奖。这一枚怎么弹都落不到那里时，落在能落到的最近处；那样会把奖品往反方向推时，就落在正中间。没有可推的奖品时也落在正中间：落点在正中间左右 7% 以内，每枚约返还 3.5 代币（三分之一），越往两边越少，贴边不到 1 代币。\n「设为目标」：台面上还没定的奖品和接下来的大奖都能设，可以设好几个。之后只推目标：同一种有好几件时推最前面那件，几个目标轮流推。游戏记下拿到一个就划掉一个，全部拿到后自动投币停止。台面上有还没定的奖品时，「算概率」在本机复制这张台模拟几次（不花代币）：按现在的目标和每轮枚数一直投，直到这些奖品都定下来，看每一件推进奖励口的比例，以及平均花掉、返还多少代币。模拟次数少，结果只是大概；到限额还没定的不算拿到。每次模拟都推了它、却一次也没推进去的奖品（约 0%），自动投币就不再推它，改推别的或落在正中间，直到它被挤开 20 px 以上或重新算概率；模拟里没推过的奖品，显示的是不推它时的概率。打开「自动投币」时，台面上有还没定的奖品，就先这样算一遍再投（算的时候不投币；已经算好、台面也没变的不重算）；换了一张台，或者等着算的时候改了目标，也会先重算。改了目标，已经算好的结果仍然保留，只标为仅供参考。\n硬币下落时弹 8 次，往哪边弹由这张台自己的随机数决定。推币机一打开就开始跟着这些随机数，之后每一枚落在哪里都能提前算准；第一枚落下后，投币口的位置也校准到分毫不差。「自动投币」一轮投「每轮投币」那么多枚（按一下换一档，和游戏的 ×N 一样）：每轮先等 1.5–4 秒，再逐枚在硬币正好会落在该落位置的那一刻点一下台面，每枚之前都看一下保留代币。没跟上时（比如脚本加载前已经投过币），改在投币口经过那里时投，落点会偏一些。每轮枚数只影响快慢：枚数多，停顿少、投得快；每枚的落点和返还都一样。游戏自己的 ×N 只管它的「发射」一次投几枚、两枚隔多久（×1 隔 0.26 秒，×100 隔 0.035 秒），×100 时投币口还会移动快一倍；脚本投的两枚之间也至少隔这么久。每枚都是 10 代币，没有倍率。脚本一直是点台面、一枚一枚地投，所以把游戏的 ×N 调到 ×100，同样的枚数用时约减半：在游戏的推币模型里每轮 10 枚、各投 400 枚，模拟 8 次，×100 平均 388 秒，×1 要 742 秒；每枚的返还（21.4% 对 22.1%）和拿到的奖品（8 件对 11 件）差别都在模拟误差之内，并不更省。只是 ×100 时，游戏自己的「发射」按一下就是 100 枚。\n「落点」后面的百分比和条：最近 20 枚能核对的落点里，和算出来的完全一样的占多少；绿色 90% 以上，黄色 60% 以上，红色更低。连续 3 枚对不上就是跟丢了：之后用接下来的落点自动找回（「重新校准中」），连续两枚都对上就回到「精确」，不用刷新。投币口的位置也丢了时（「不精确」），才要刷新页面后再打开推币机。\n「累计」和「本次」是游戏自己记的投币数和返还的代币。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。每个栏位只知道下一条通道（再下一条要等出发时随机抽）。',
         ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。只试能力值前 10 和「能力×属性」前 10 的宝可梦：同种里等级和各项能力都不比另一只强的不试，按属性挑的不到最强者六成能力的也不试。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均。一次探险的层数能差 20 层以上，只比 3 次模拟常会选错：所以先用 3 次模拟找，再把最深的 4 队各模拟 6 次、其中较深的 2 队各模拟 9 次，选平均最深的。层数和晶洞数是这队从出发层起 12 次模拟的平均，同一天的模拟固定不变。\n出发层：你开放的每个出发层先模拟 1 次，较好的 2 个各模拟 3 次，选平均拿到传说和 Mega 晶洞最多的；相差不到 0.05 个时，选晶洞总价值（按开出的宝石算）高的。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n先算栏位接下来要去的通道，派遣建议一算好就显示，其余通道接着算；中途停止，算好的留着。你在操作页面时（1.5 秒内点过、按过键或滚动过），每次模拟后先歇一会儿（和那次模拟一样久，最多 0.4 秒），让游戏先走。当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
-        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍（都打不过就不列）。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。「已是最佳」是说找到的队伍在这 60 场里赢的不比当前队伍多：赢得一样多就不推荐换，所以全胜的队伍里有等级不高的，也会是「已是最佳」。搜索时场场都赢的队伍会再多模拟 60 场，在它输掉的那几场里找能换上的。\n「开荒」列出剧情里接下来的三关：道馆、联盟成员，以及没有道馆的章节的首领；打到联盟后，固定列出联盟的全部关卡，直到打通联盟。卡片分两段：「现在的等级」是当前和最佳队伍现在的胜率；「练到 Lv.N」是练到等级上限（能进化就进化）后的胜率，「当前」是当前队伍练上去，「最佳」是练上去最好的队伍：胜率一样时先选练到上限后能力值高的（刚抓的高等级宝可梦不会因为少练几级就顶掉练好的主力），再选要练的少的；当前队伍练上去赢得更多时就是它。头像上的「+数字」是还要练几级，这支队伍也能「应用」换上去练；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。胜率按整章算：从章节开头打到馆主或首领（联盟从第一位打起），路上的野生宝可梦和训练家都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。等级上限是游戏在这一章时的上限。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔。「超级」标签里是本周传说超级团体战，和已到达章节的超级团体战（附出现时间；没在进行的，按它下次出现的时间模拟）；队列去打章节团体战前也会这样模拟，最佳队伍的胜率低于这里设的「团体战最低胜率」就不去，够的话先把这场团体战的队伍换成最佳队伍再进。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
+        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍（都打不过就不列）。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。「已是最佳」是说找到的队伍在这 60 场里赢的不比当前队伍多：赢得一样多就不推荐换，所以全胜的队伍里有等级不高的，也会是「已是最佳」。搜索时场场都赢的队伍会再多模拟 60 场，在它输掉的那几场里找能换上的。\n「开荒」列出剧情里接下来的三关：道馆、联盟成员，以及没有道馆的章节的首领；打到联盟后，固定列出联盟的全部关卡，直到打通联盟。卡片分两段：「现在的等级」是当前和最佳队伍现在的胜率；「练到 Lv.N」是练到等级上限（能进化就进化）后的胜率，「当前」是当前队伍练上去，「最佳」是练上去最好的队伍：胜率一样时先选练到上限后能力值高的（刚抓的高等级宝可梦不会因为少练几级就顶掉练好的主力），再选要练的少的；当前队伍练上去赢得更多时就是它。头像上的「+数字」是还要练几级，这支队伍也能「应用」换上去练；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。胜率按整章算：从章节开头打到馆主或首领（联盟从第一位打起），路上的野生宝可梦和训练家都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。等级上限是游戏在这一章时的上限。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔。「超级」标签里是本周传说超级团体战，和已到达章节的超级团体战（附出现时间；没在进行的，按它下次出现的时间模拟）；队列去打章节团体战前也会这样模拟，最佳队伍的胜率低于这里设的「队列最低胜率」就不去，够的话先把这场团体战的队伍换成最佳队伍再进。传说区域的队伍里有现在上不了场的时，队列也这样先模拟，够这个胜率才换上最佳队伍进去。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
       },
     },
     en: {
@@ -466,12 +470,15 @@
       qDropTip: (n, fam) => `${n} more wins against a wild ${fam} where and when it drops`, qDropLocked: 'Drops after the Kalos League',
       qGotStone: (n, k) => `Got the ${n}! ${k} stones left`, qGotStoneAll: (n) => `Got the ${n}! Every stone in the queue is found`,
       stoneShinyName: (n) => `shiny ${n}`,
-      raidMin: 'Mega Raid min. win rate', raidMinTip: 'Before the queue goes into a chapter’s Mega Raid, it is simulated; skipped when its best team wins less often than this',
+      raidMin: 'Queue min. win rate', raidMinTip: 'Before the queue goes into a chapter’s Mega Raid, or puts a team that can go in for a legendary zone, it simulates the fight; it skips it when the best team wins less often than this',
       raidWait: (n) => `${n}: the Mega Raid is not in Battles yet; waiting`,
       raidSim: (n) => `${n}: working out the best team for its Mega Raid…`, raidSimWait: (n) => `${n}: waiting for the search under way in Battles`,
       raidGo: (n, p) => `${n}: the best team wins ${p}%; put in, heading to the Mega Raid`,
       raidWhy: (why, p, min) => ({ low: `the best team wins ${Math.round(p * 100)}%, under ${min}%`, sim: 'the search found nothing', team: 'the best team cannot go in', lost: 'too many losses' })[why] || '',
       raidAside: (n, why) => `${n}: ${why}; skipping this hour`,
+      zoneSim: (n) => `${n}: one in the legendary zone’s team can’t go in; working out the best team that can…`,
+      zoneTeamSet: (n, p) => `${n}: the best team that can go in wins ${p}%; put in as the legendary zone’s team`,
+      zoneAside: (n, why) => `${n}: ${why}; skipping the legendary zone this hour`,
       raidIn: (w, list) => `Mega Raid · ${w} · the game repeats it · ${list}`, raidWins: (n, k) => `${n}: ${k} more wins`,
       raidOut: (n, k) => `Lost ${k} Mega Raid fights in a row for the ${n}; leaving for this hour`, raidLeave: (n) => `Nothing left to get from the ${n} Mega Raid; leaving`,
       raidShort: 'Mega Raid', raidOff: 'They come up once Mega Evolution is open and the Kalos League won', raidHere: (n, w) => `This chapter’s Mega Raid (${n}): ${w}`, listSep: ', ',
@@ -515,7 +522,8 @@
       qZoneGo: (n, z) => `Heading to the legendary zone for ${n} · ${z}`, qZoneIn: (n, z) => `Legendary zone · ${z} · the game repeats it until ${n} is caught`,
       qZoneOut: (n) => `Lost five legendary zone runs in a row without a throw at ${n}; leaving`,
       qZoneRemoved: (n) => `${n} was removed from the queue; leaving the legendary zone`, zoneSpent: 'This form was already registered; the zone cannot offer it again',
-      zoneDrops: (names, n) => `${names || `${n} Pokémon`} in its team can’t go in now (not in your PC, or kept out of this region), and going in would drop them from the team for good, so the queue waits`,
+      zoneDrops: (names, n) => `${names || `${n} Pokémon`} in its team can’t go in now (not in your PC, or kept out of this region), and going in would drop them from the team for good`,
+      zoneDropsFix: '; the queue first works out the best team that can go in, and puts it in when it wins often enough', zoneDropsAside: (why) => `; ${why}, so not this hour`,
       howGift: (p) => `Story gift · ${p}`, howEgg: (p) => `Story egg · ${p}`, howFossil: (i, p) => `Revive the ${i} · ${p}`,
       howDrop: (p, c) => `Egg found on a route · ${p}${c ? ` · ${c}` : ''}`, howAfter: (b) => `after ${b}`, howEggs: (n) => `hatch ${n} eggs at the daycare`,
       howTrade: (p, n) => `Trade · ${p} · for your ${n}`, howCasino: (c, n) => `${c} · ${n} coins`,
@@ -679,7 +687,7 @@
         mons: 'Click to target a Pokémon, again to drop it. Green dot: not caught yet; faded: you have it. With Auto on Targets, the chapter replays after the last target.',
         drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; Mega Stones count, items bought in the shop, the Battle Tower or the event shop do not.',
         auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s queue across chapters, its Pokémon and Mega Stones alike.\nExtra steps before a replay: Settings, top right.',
-        queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. A new entry goes where sorting by place would put it, the rest staying in your order; Sort reorders the whole queue by place, your region and chapter first. Set Auto to Queue to start. Once one is caught, its entry is done: if it evolves or is released later, the queue does not go for another; add it again for one.\nA Pokémon is hunted where it can be caught now and comes most often per battle, across every region you have unlocked, compared again as the time and weather change (until a new region’s League is won, that region and the rest count apart, except for one you hold on neither side). With nothing catchable for now, it pushes the newest chapter, unless the chapter you are in is set to loop in the game: then it stays there. Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now.\nA legendary zone is entered while it is open, and the game replays it until the catch; after five lost runs in a row the queue leaves. While the zone’s own team holds a Pokémon that can’t go in now (at the daycare, in the Underground or in a trade, or kept out of that region), the queue stays out: once the game reads that team, it drops such Pokémon from it for good.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops.',
+        queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. A new entry goes where sorting by place would put it, the rest staying in your order; Sort reorders the whole queue by place, your region and chapter first. Set Auto to Queue to start. Once one is caught, its entry is done: if it evolves or is released later, the queue does not go for another; add it again for one.\nA Pokémon is hunted where it can be caught now and comes most often per battle, across every region you have unlocked, compared again as the time and weather change (until a new region’s League is won, that region and the rest count apart, except for one you hold on neither side). With nothing catchable for now, it pushes the newest chapter, unless the chapter you are in is set to loop in the game: then it stays there. Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the Queue min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now.\nA legendary zone is entered while it is open, and the game replays it until the catch; after five lost runs in a row the queue leaves. While the zone’s own team holds a Pokémon that can’t go in now (at the daycare, in the Underground or in a trade, or kept out of that region), the game would drop it from that team for good on reading it: so the queue first finds the zone’s best team among those that can go in, as Work it out in Battles does, and puts it in and goes in when it wins at least the Queue min. win rate (set in Battles › Legends or Mega); else the zone is left for the hour.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
         dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. One a lower form you hold evolves into, never met in the wild itself, has no Queue button: evolve that one. Gifts, fossils and trades are listed only. Click a row for every source.\nEach Vivillon pattern is a Pokédex entry of its own; tick Forms to list them all, otherwise its row is the Meadow Pattern. The patterns met wild or evolved from Spewpa depend on your device’s time zone; the others come by trade only.',
         stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A green ball after the name marks the ones found; the line below says how to get it, and a click on a row shows every way.\nFor one not found yet, the next line has the wins still to go for that kind in its Mega Raid and where wild Pokémon drop it, with when the raid comes up in brackets. There is one raid per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. Wins are kept in your save: a raid not finished within its hour goes on from there the next time it comes up.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s queue; added before the Kalos League, it starts once the League is won.\nFor one found and not used yet (the Unused status), the next line says who can take it, by the game’s own rules: its colour, rank 0, not at the Daycare, out in the Underground or in a trade. Of those that can Mega Evolve now, the highest level; else one only away for now, and where; with that Mega of that colour owned already, the stone has no use; with none at all, the one still needed: for a normal stone it (or its lower form) can be queued, though not while you hold that species, which the queue counts as done; for a shiny stone, Target it makes that Pokémon a target on the Shiny tab.',
@@ -693,7 +701,7 @@
         push: 'Every 100 medals, the one that fills the gauge brings a prize down from the sky. Which prize comes and where it falls is set ahead by the game\'s own fixed random numbers, so Prizes to come lists each next one and the medals until it; the gold ones are jackpots: rare and legendary gems and evolution items. Alakazite counts apart: every medal counts once, except one that fills the gauge, and at 2,000 it falls from the middle; lost, it goes back to its case and the count starts over.\nA prize lands on the plate, is pushed off it, then moves forward until it drops off the front: into a paying bin, it is won. Past the start of the fences it cannot change lanes, so one in a paying lane is Sure to be won, one in the middle or at a side is Lost, and before that it is Not settled yet. A prize Sure to be won needs no pushing: it drops in as the pile moves forward. In the game\'s model, with medals landing in the middle it dropped in within 150 medals in 34 of 36 runs; with medals landing straight behind it, in 16, bringing back about half the coins.\nIn runs of the game\'s own pusher model, medals that always land in the middle crowd the prizes on the plate to a wall and into a side hole: none of 982 was won. So Auto drop lands medals behind a prize not settled yet: straight behind it in a paying lane, else to its side away from the lane (18 px when it is pushed alone, 10 px in turn), crowding it toward the lane. With one prize on the table, 28 of 30 were won; with several, pushed in turn, about 7 in 10. Meanwhile medals bring back only about a fifth of their cost. With goals, only the goals are pushed; else jackpots first. When no bounces can bring a medal there, it lands as close as one can, or in the middle if that would push the prize the wrong way. With no prize to push, medals land in the middle too: hundreds landing within 7% of it brought back about 3.5 coins each, a third of their cost; further out it falls, to under 1 coin by the walls.\nSet as goal, on a prize on the table not settled yet or a jackpot to come, as many as you like: only goals are pushed from then on, the frontmost of each kind, several in turn. Each one the game counts won is crossed off; once all are, Auto drop stops. With prizes on the table not settled yet, Work out odds plays a copy of the table a few times on your device, spending no coins: dropping with the current goals and medals per round till those prizes are settled, the share of runs that bring each one to a paying bin, and the coins spent and back on average. With so few runs it is a rough figure; a prize not settled at the limit does not count as won. A prize every run pushed but none got in (about 0%) is left alone by Auto drop, which pushes another or drops in the middle, until it is moved 20 px or more or the odds are worked out again; for a prize no run pushed, the odds shown are those of leaving it alone. Switched on with prizes on the table not settled yet, Auto drop works the odds out this way first and only then drops (none while it does; odds worked out on a table unchanged since are kept); on another table, or when goals change while it waits, it works them out again first. Changing goals keeps the odds already worked out, marked out of date.\nA dropped medal bounces 8 times, each way set by the table\'s own random numbers. Followed from when the pusher opens, they tell exactly where each medal will land; once the first medal lands, the launcher\'s position is exact too. Auto drop goes in rounds of Medals per round (press to change, like the game\'s ×N): each round waits 1.5–4 s, then taps the table for each medal on the frame whose medal lands on its spot, checking the coins you keep before each. Without the draws (medals dropped before the script loaded, say) the tap goes as the launcher passes that spot, and the landing strays a little. Medals per round only sets the pace: more per round, fewer waits; each medal lands and pays the same. The game\'s own ×N only sets how many medals its Launch drops and how far apart (0.26 s at ×1 down to 0.035 s at ×100), and at ×100 the launcher sweeps twice as fast; the script\'s medals keep at least that gap too. Every medal costs 10 coins, with no multiplier. The script always taps the table, one medal at a time, so with the game\'s ×N at ×100 the same medals take about half the time: in the game\'s pusher model, 8 runs of 400 medals, 10 a round, took 388 s on average at ×100 against 742 s at ×1, with coins back (21.4% against 22.1%) and prizes won (8 against 11) within the noise of so few runs, so no saving per medal. At ×100, though, the game\'s own Launch drops 100 medals a press.\nThe share after Landing, with its bar: of the last 20 landings that could be checked, how many fell exactly where worked out; green from 90%, yellow from 60%, red below. Three misses in a row lose the draws: the next landings find them again on their own ("recalibrating"), and two fits in a row make it exact again, with no reload. Only when the launcher\'s position is lost too ("not exact") reload the page, then open the Coin Pusher.\n"All time" and "This session" are the game\'s own count of medals dropped and coins won.',
         ugToday: 'Expeditions refill at midnight Paris time, and each Pokémon can go once a day. Each bay only knows its next tunnel (the one after is drawn when it leaves).',
         ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. It tries only the 10 strongest by stats and the 10 strongest by stats and types, leaving out any that another of its kind matches or beats in level and every stat, and, of those picked for their types, any under 60% of the strongest’s stats. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known, only averages. One run can swing by 20 floors or more, so comparing teams on 3 simulated runs alone often picks wrong: the search uses 3, then plays the 4 deepest teams 6 times each and the deeper 2 of them 9 times, and keeps the deepest on average. Floors and geode counts are averages of 12 runs from the team’s start floor, the same all day.\nStart floor: each one you have opened is played once and the better 2 three times; of those, the one bringing the most legendary and Mega geodes on average; within 0.05 of as many, the one whose geodes are worth more (by the gems they open into).\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nThe tunnels your bays go to next come first: what to send shows as soon as it is worked out, while the other tunnels go on; stopped midway, what is done stays. While you are using the page (a click, key or scroll in the last 1.5 s), the search rests after each simulation as long as it took, up to 0.4 s, so the game comes first. Runs simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
-        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC (none when no team wins).\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points. Best means no team found wins more of those 60 fights than your current one: a team winning as many is not offered, so a team winning them all is Best even with a low-level Pokémon in it. A team winning every fight of the search plays 60 more, and swaps are looked for in the fights it loses there.\nNext gyms lists the next three fights of the story: gyms, League members and the bosses of chapters with no gym. Once you reach a League, it lists all of the League’s fights until you beat it. Its card has two parts: Levels now, the current and best teams as they are; and Trained to Lv.N, the chances at the level cap (evolved where the game would). There Current is your current team once trained, and Best the best team trained, taking, of teams that do as well, the one with the higher stats at the cap (so a fresh catch of a higher level never pushes out a stronger Pokémon you have raised just by needing fewer levels), then the one needing the least training; your current team is the best when it wins more. Each sprite is marked with the levels it still needs (+N); Apply puts that team in too, to train it. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A chance covers the whole chapter: from its start to the leader or boss (a League from its first member), winning every wild battle and trainer on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start. The level cap is the game’s while you are in that chapter.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower. The Mega tab holds the week’s Legendary Mega Raid and the Mega Raids of the chapters reached, with when each is up; one not up now is simulated as at its next hour. The queue simulates a chapter’s raid the same way before it goes in, and skips it when its best team wins less often than the Mega Raid min. win rate set there; otherwise it first puts that team in as the raid’s team. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
+        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC (none when no team wins).\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points. Best means no team found wins more of those 60 fights than your current one: a team winning as many is not offered, so a team winning them all is Best even with a low-level Pokémon in it. A team winning every fight of the search plays 60 more, and swaps are looked for in the fights it loses there.\nNext gyms lists the next three fights of the story: gyms, League members and the bosses of chapters with no gym. Once you reach a League, it lists all of the League’s fights until you beat it. Its card has two parts: Levels now, the current and best teams as they are; and Trained to Lv.N, the chances at the level cap (evolved where the game would). There Current is your current team once trained, and Best the best team trained, taking, of teams that do as well, the one with the higher stats at the cap (so a fresh catch of a higher level never pushes out a stronger Pokémon you have raised just by needing fewer levels), then the one needing the least training; your current team is the best when it wins more. Each sprite is marked with the levels it still needs (+N); Apply puts that team in too, to train it. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A chance covers the whole chapter: from its start to the leader or boss (a League from its first member), winning every wild battle and trainer on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start. The level cap is the game’s while you are in that chapter.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower. The Mega tab holds the week’s Legendary Mega Raid and the Mega Raids of the chapters reached, with when each is up; one not up now is simulated as at its next hour. The queue simulates a chapter’s raid the same way before it goes in, and skips it when its best team wins less often than the Queue min. win rate set there; otherwise it first puts that team in as the raid’s team. A legendary zone whose team holds a Pokémon that can’t go in now is worked out the same way first, its best team put in only when it wins that often. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
       },
     },
   };
@@ -2472,6 +2480,11 @@
   const ZONE_LOSSES = 5;
   let zoneRun = null;          // the zone the queue went into on this page: { ref, zone, foe, back, where, nodes, lost, tries }
   const zoneLost = new Set();  // Pokémon it gave up on, until queue hunting is switched off and on
+  // A zone whose team the queue could not make ready (zoneTeamTick), set aside for an hour, and why (as raidSkip): the
+  // best team that can go in wins too few (low, with p the share), its search did not work out (sim), or that team
+  // could not go in (team)
+  const zoneSkip = new Map();  // zone id -> { until, why, p }
+  const zoneSkipped = (zid) => { const s = zoneSkip.get(zid); return s && s.until > gameNow() ? s : null; };
   // The zone's own team as the save holds it, and of it those the game drops from it for good the next time it reads it,
   // as going in or showing the zone's page does (Game.eventTeam): any not in the box now (at the daycare, out in the
   // Underground, in a trade) or kept out of the zone by the region's rules (Game.can); each as the Pokémon where it is,
@@ -2484,15 +2497,16 @@
     const all = [...list(S.mons), ...list(S.pension?.mons).map((x) => x?.mon), ...list(S.under?.slots).flatMap((x) => list(x?.mons)), S.tradeOut?.mon, S.tradeIn?.mon, ...list(S.mktOut).map((x) => x?.mon)];
     return out.map((u) => all.find((m) => m?.uid === u) || { uid: u });
   }
-  // A queued Pokémon's zone, its state and this week's form; open when the queue may go in now, never while the game
-  // would drop some of the zone's team (zoneDrops)
+  // A queued Pokémon's zone, its state and this week's form; open when the queue may go in now. While the game would
+  // drop some of the zone's team (zoneDrops), the queue first puts a team in that can go (zoneTeamTick), and leaves the
+  // zone for its hour once that did not work out (aside).
   function zoneInfo(id) {
     const z = zoneFor(id);
     if (!z) return null;
     let state = 'locked', foe = null;
     try { state = LZ().state(z); foe = LZ().foe(z); } catch {}
-    const lost = zoneLost.has(id), spent = !!z.forms && !!NS.Game.S.dex?.[id], drops = zoneDrops(z);
-    return { zone: z, state, foe, lost, spent, drops, open: state === 'open' && foe === id && regionOpen(z.region) && !lost && !spent && !drops.length };
+    const lost = zoneLost.has(id), spent = !!z.forms && !!NS.Game.S.dex?.[id], drops = zoneDrops(z), aside = drops.length ? zoneSkipped(z.id) : null;
+    return { zone: z, state, foe, lost, spent, drops, aside, open: state === 'open' && foe === id && regionOpen(z.region) && !lost && !spent && !aside };
   }
   const zoneName = (z) => (z.region && z.region !== curRegion() ? `${regionName(z.region)} · ` : '') + tr(z.zone || '');
   const legTries = (id) => { try { return +NS.Game.S.legTries?.[id] || 0; } catch { return 0; } };
@@ -2797,6 +2811,7 @@
     if (special(adv)) { cancelQueued(); status = T().special; return; }
     const plan = queuePlan(stones);
     if (plan.pick?.raid) { raidTick(plan.pick); return; }
+    if (plan.pick?.zone != null && zoneInfo(plan.pick.id)?.drops.length) { zoneTeamTick(plan.pick); return; }
     if (!plan.pick) queueEmpty = null;
     const frontier = frontierChapter();
     if (adv.chapter !== frontier || !plan.pick || plan.pick.ch === adv.chapter) frontWait = null;
@@ -2952,11 +2967,53 @@
       return true;
     });
   }
-  // A lower share tries again the raids set aside for winning too few
+  // A lower share tries again the raids and legend zones set aside for winning too few
   function setRaidMin(v) {
     raidMin = clampPct(v, raidMin);
     store.set('raidMin', raidMin);
-    for (const [k, s] of raidSkip) if (s.why === 'low' && s.p * 100 >= raidMin) raidSkip.delete(k);
+    for (const skip of [raidSkip, zoneSkip]) for (const [k, s] of skip) if (s.why === 'low' && s.p * 100 >= raidMin) skip.delete(k);
+  }
+
+  // ---------- The queue at a legend zone whose team the game would cut ----------
+  // The zone's own team holds one that cannot go in now (zoneDrops), which the game would drop from that team for good
+  // as it reads it. So, as for a chapter's Mega Raid (raidTick), the Battles search works out the zone's best team, of
+  // those in the box now that can go in (btCompute with home: one out on an expedition would be dropped as well; one
+  // search at a time, so one under way is waited for). When that team wins at least raidMin percent of the search's
+  // fights it goes in as the zone's team (btApply), the same Pokémon or not, leaving none to drop, and the queue goes in
+  // as to any zone. Else the zone is set aside for an hour, as when its search does not work out or twice finds a team
+  // that cannot go in.
+  let zoneGo = null;   // { zid, key, before, tries }: the zone whose team is being made ready
+  function zoneTeamTick(pick) {
+    const t = T(), zid = pick.zone, name = qName(pick);
+    const aside = (why, p = null) => {
+      zoneSkip.set(zid, { until: gameNow() + HOUR, why, p });
+      zoneGo = null; cancelQueued();
+      status = t.zoneAside(name, t.raidWhy(why, p, raidMin));
+    };
+    const f = btFights().find((x) => x.kind === 'zone' && x.id === zid);
+    if (!f) { aside('sim'); return; }
+    if (zoneGo?.zid !== zid) zoneGo = { zid, key: null, before: null, tries: 0 };
+    const r = btRes[f.key];
+    if (zoneGo.key !== f.key || r === zoneGo.before) {
+      cancelQueued();
+      if (btJob) { status = btJob.key === f.key ? t.zoneSim(name) : t.raidSimWait(name); return; }
+      if (zoneGo.tries >= 2) { aside('sim'); return; }
+      Object.assign(zoneGo, { key: f.key, before: r, tries: zoneGo.tries + 1 });
+      status = t.zoneSim(name);
+      btCompute(f.key, { home: true });
+      return;
+    }
+    if (!r?.best || r.update || r.failed || r.none || r.shut) { aside('sim'); return; }
+    const p = r.best.n ? r.best.wins / r.best.n : 0;
+    if (p * 100 < raidMin) { aside('low', p); return; }
+    if (!btApply(f.key, 'best')) {
+      // A member gone or changed since the search: search again, once
+      zoneGo.key = null;
+      if (zoneGo.tries >= 2) aside('team');
+      return;
+    }
+    zoneGo = null; cancelQueued();
+    status = t.zoneTeamSet(name, Math.round(p * 100));
   }
 
   // ---------- Wild shinies (game v0.6.1) ----------
@@ -6384,7 +6441,8 @@
     if (Number.isNaN(when)) return { shut: true, at: Date.now() };
     const { mons, play, score } = use.play || btPlayer(f, job, base, null, when);
     const cost = use.cost || null, costOf = (team) => (cost ? team.reduce((s, u) => s + (cost.get(u) || 0), 0) : 0);
-    const pool = await btPool(f, btFoes(f), job, box, cost), size = Math.min(btSize(f), pool.length);
+    // With home, only those in the box now: a team to put in at once (the queue's for a legend zone, zoneTeamTick)
+    const pool = (await btPool(f, btFoes(f), job, box, cost)).filter((p) => !(use.home && p.out)), size = Math.min(btSize(f), pool.length);
     const now = btTeamNow(f).filter((u) => mons.has(u)), held = btHeld(f).filter((u) => mons.has(u));
     if (!size) return { none: true, at: Date.now() };
     // Filled up to a full team with the strongest that fit the rules, the given ones first while they fit; with home,
@@ -6993,12 +7051,12 @@
     btUpd = { at: Date.now(), waits: seen !== build && seen !== reloaded };
     return btUpd.waits;
   }
-  async function btCompute(key) {
+  async function btCompute(key, use = {}) {
     const f = btFights().find((x) => x.key === key);
     if (btJob || !f || btOff(f)) return null;
     const job = btJob = { key, runs: 0, t0: Date.now(), stop: false };
     const beat = setInterval(() => render(), 500);
-    try { btRes[key] = btSteps(f) && (await btUpdateWaits()) ? { update: true } : await btSearchOf(f)(f, job); } catch { if (!job.stop) btRes[key] = { failed: true }; }
+    try { btRes[key] = btSteps(f) && (await btUpdateWaits()) ? { update: true } : await btSearchOf(f)(f, job, use); } catch { if (!job.stop) btRes[key] = { failed: true }; }
     finally { clearInterval(beat); btJob = null; render(true); }
     return job;
   }
@@ -8636,7 +8694,10 @@
     const t = T();
     if (z.spent) return t.zoneSpent;
     if (z.lost) return t.zoneLost;
-    if (z.drops?.length) return t.zoneDrops([...new Set(z.drops.filter((m) => m.id != null).map((m) => rawName(m.id)))].join(lang === 'zh' ? '、' : ', '), z.drops.length);
+    if (z.drops?.length) {
+      const names = [...new Set(z.drops.filter((m) => m.id != null).map((m) => rawName(m.id)))].join(lang === 'zh' ? '、' : ', ');
+      return t.zoneDrops(names, z.drops.length) + (z.aside ? t.zoneDropsAside(t.raidWhy(z.aside.why, z.aside.p, raidMin)) : t.zoneDropsFix);
+    }
     try {
       if (z.state === 'open') return z.foe === id ? t.zoneOpen : t.zoneForm(rawName(z.foe));
       if (z.state === 'closed') return LZ().whenText(z.zone);
@@ -9907,8 +9968,9 @@ ${prizes}`;
     const keys = list.filter((f) => !btOff(f)).map((f) => f.key);
     const all = btAll ? `<span class="cc-meta">${Math.min(btAll.at + 1, btAll.keys.length)}/${btAll.keys.length}</span><button type="button" class="cc-radd" data-bt-stop>${t.btStop}</button>`
       : keys.length > 1 ? `<button type="button" class="cc-radd" data-bt-all="${esc(keys.join(' '))}"${btJob ? ' disabled' : ''}>${t.btAll}</button>` : '';
-    // The Mega tab holds the least share of wins the queue's chapter Mega Raids go in with
-    const min = view === 'mega' && list.some((f) => f.kind === 'mch') ? raidMinHTML() : '';
+    // The Mega and Legends tabs hold the least share of wins the queue goes into a chapter's Mega Raid with, or puts a
+    // team in for a legend zone with (zoneTeamTick)
+    const min = (view === 'mega' && list.some((f) => f.kind === 'mch')) || (view === 'zone' && list.length) ? raidMinHTML() : '';
     return `${tabs}<div class="cc-sec"><div class="cc-label"><span>${title}</span>${helpBtn('battle')}${all}</div>${min}${regs}${list.map(btRowHTML).join('')}</div>`;
   }
 

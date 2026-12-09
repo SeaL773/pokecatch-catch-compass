@@ -100,9 +100,9 @@ Automatic actions wait until you acknowledge the current rules, even if you enab
 
 On the **Shiny** tab, **Steer to shinies** moves you so the next wild shiny lands on a target or the Pokémon you picked for it, **Pick for me** picks one when you have not, and **Eat a Starf Berry when it's time** eats a shiny berry in time for the battles only it makes shiny.
 
-Mega Stones in the queue are taken in its order as well. A stone's chapter Mega Raid comes first: when it is up, the fight is simulated, the best team is put in, and the raid is left for the hour when that team wins less often than the least rate set on the **Battles** tab's Mega view (30% by default) or loses too many times in a row. Otherwise the stone is farmed where it drops.
+Mega Stones in the queue are taken in its order as well. A stone's chapter Mega Raid comes first: when it is up, the fight is simulated, the best team is put in, and the raid is left for the hour when that team wins less often than the queue's min. win rate, set on the **Battles** tab's Mega or Legends view (30% by default), or loses too many times in a row. Otherwise the stone is farmed where it drops.
 
-A legendary zone in the queue is entered while it is open, and the game replays it until the catch. While the zone's own team holds a Pokémon that can't go in now (away at the daycare, in the Underground or in a trade, or kept out of that region), the queue stays out and says who: on going in, the game drops such Pokémon from that team for good.
+A legendary zone in the queue is entered while it is open, and the game replays it until the catch. While the zone's own team holds a Pokémon that can't go in now (away at the daycare, in the Underground or in a trade, or kept out of that region), going in would make the game drop it from that team for good. So the queue first simulates the zone's fight with the Pokémon in your PC that can go in, as **Battles** does: when the best team wins at least the queue's min. win rate, it is put in as the zone's team and the queue goes in; otherwise the zone is left for the hour, with who can't go in and why shown on its row.
 
 Every move waits a random 1.5–4 seconds and uses the game's own controls. Berries are eaten by tapping them in the game's Consumables box.
 
@@ -116,7 +116,7 @@ Every move waits a random 1.5–4 seconds and uses the game's own controls. Berr
 
 ## Privacy
 
-- **No save edits of its own.** Changes go through the game's own controls (chapter switches, legendary zone entry, the chapter loop, tapping a berry, tapping the Coin Pusher table) and the **Apply** buttons (or the queue before a Mega Raid), which set a team the way the game's team pickers do.
+- **No save edits of its own.** Changes go through the game's own controls (chapter switches, legendary zone entry, the chapter loop, tapping a berry, tapping the Coin Pusher table) and the **Apply** buttons (or the queue before a Mega Raid or a legendary zone), which set a team the way the game's team pickers do.
 - **Advice only where it says so.** Slots and pachinko never spin or launch, and the Coin Pusher drops only while Auto drop is on, and works out odds on copies of the table; Mining never sends, recalls or collects; fights are worked out on a copy of your save in the game's sandbox, and the copy is never saved or sent.
 - **Own storage.** Settings and the queue live under `cc-*` keys, plus a few shared with Egg Stargazing.
 - **Network.** Only the game's own files, and a check for new releases on GitHub at most every 6 hours (turn it off in Settings). No analytics; `@grant none`.
