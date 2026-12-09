@@ -954,6 +954,53 @@ test('Mega Stones: a stone a wild Pokémon drops in an open region and not yet f
   const reload = game({ stored: { 'cc-queue': JSON.stringify([{ id: 70061, reg: 'kanto', gem: 'charizardite-x' }, { id: 1, reg: 'kanto', gem: '<b>' }]) } });
   assert.deepEqual(JSON.parse(reload.run('JSON.stringify(queue)')), [{ id: 70061, reg: 'kanto', gem: 'charizardite-x' }, { id: 1, reg: 'kanto' }]);
 });
+test('Mega Stones: a found stone still in the bag says who takes it by the game\'s rules, and the Pokémon to catch can be queued or targeted', () => {
+  const g = dexTab(megaDexGame());
+  // Gengar (94) is met in the Cave; Gengarite (its Mega 70941) is in the bag, Metagrossite used
+  g.ns.Game.DEX[94] = {};
+  const pool = g.ns.Adventure.zonePool;
+  g.ns.Adventure.zonePool = (node, ...rest) => (node.name === 'Cave' ? [...pool(node, ...rest), { id: 94, on: true, pct: 0.5 }] : pool(node, ...rest));
+  const row = () => g.run('stoneHTML()').match(/<li [^>]*data-stone="gengarite".*?<\/li>/)[0];
+  const said = () => row().match(/<small class="cc-wrap">([^<]*)<\/small>/)?.[1];
+  g.run('stoneFilter = "use"');
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(stoneList().map(s => s.key))')), ['gengarite']);
+  // None held: the one to catch, with the queue's button
+  assert.equal(said(), '还需要一只94');
+  assert.equal('pension' in g.state, false, 'read from the save, never through the game\'s getters that create its parts');
+  assert.match(row(), /<button class="cc-radd" type="button" data-stone-catch="gengarite" data-stone-shiny="0"><i data-ico="plus"><\/i><span>加入<\/span><\/button>/);
+  g.run('enqueue([94])');
+  assert.match(row(), /data-stone-catch="gengarite" data-stone-shiny="0" disabled><i data-ico="check"><\/i><span>已加入<\/span>/);
+  g.run('queue.length = 0');
+  // Ranked, it never Mega Evolves; the queue counts the species held, so there is nothing to queue
+  g.state.mons.push({ uid: 'r', id: 94, reg: 'kanto', level: 70, rank: 2 }); g.state.dex[94] = { regs: { kanto: true } };
+  assert.equal(said(), '还需要一只 0 阶的94');
+  assert.doesNotMatch(row(), /data-stone-catch/);
+  // At Rank 0 in the Daycare it can once taken back; in the PC it can now, the highest level named, a shiny not counted
+  g.state.pension = { mons: [{ mon: { uid: 'd', id: 94, reg: 'kanto', level: 30 } }], eggs: [] };
+  assert.equal(said(), '94在培育屋，取回后就能超级进化');
+  g.state.mons.push({ uid: 'a', id: 94, reg: 'kanto', level: 40 }, { uid: 'b', id: 94, reg: 'kanto', level: 55 }, { uid: 's', id: 94, reg: 'kanto', level: 90, shiny: true });
+  assert.equal(said(), '可以超级进化：94 Lv.55');
+  // On an expedition (S.link) only the stone's side counts
+  Object.assign(g.ns.Game, { sideOf: (reg) => (reg === 'kalos' ? 'to' : 'from'), groupOf: (reg) => (reg === 'kalos' ? 'to' : 'from'),
+    collection: (reg) => g.state.mons.filter((m) => g.ns.Game.groupOf(m.reg) === g.ns.Game.groupOf(reg)) });
+  g.state.link = { to: 'kalos' };
+  assert.equal(said(), '还需要一只94');
+  g.state.mons.push({ uid: 'k', id: 94, reg: 'kalos', level: 20 });
+  assert.equal(said(), '可以超级进化：94 Lv.20');
+  delete g.state.link;
+  // The shiny stone: only the shiny Gengar takes it; ranked, its shiny is the target to set
+  g.state.mega.s.gengarite = [1, 0]; g.run('stoneKind = "shiny"');
+  assert.equal(said(), '可以超级进化：94 Lv.90');
+  g.state.mons.find((m) => m.uid === 's').rank = 1;
+  assert.equal(said(), '还需要一只 0 阶的异色94');
+  assert.match(row(), /data-stone-catch="gengarite" data-stone-shiny="1"><i data-ico="plus"><\/i><span>设为目标<\/span>/);
+  g.run('shinyPicks.add(94)');
+  assert.match(row(), /data-stone-catch="gengarite" data-stone-shiny="1" disabled><i data-ico="check"><\/i><span>已是目标<\/span>/);
+  // Its Mega of that colour held already: the stone has no use
+  g.run('stoneKind = "normal"'); g.state.mons.push({ uid: 'm', id: 70941, reg: 'kanto', level: 60 });
+  assert.equal(said(), '已有70941');
+  assert.deepEqual(g.touched, []);
+});
 // Charizardite drops by night on Kanto's Routes 3 and 9: Route 3 opens chapter 1 with Charmander half its wild
 // Pokémon, Route 9 opens chapter 0 with it a fifth
 function stoneGame({ queued = true, ...opts } = {}) {
