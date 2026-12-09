@@ -2667,6 +2667,23 @@ test('shiny pick: a stage the game ranks Rare is worth catching after the guide 
   g.ns.Game.tierOf = () => ({ key: 'rare' });
   assert.deepEqual(rows().map((r) => r[0]), [333, 1]);
 });
+test('shiny pick: a line that Mega Evolves, as caught or once evolved, is worth catching after the Rare ones, its Megas named', () => {
+  const g = shinyGame({ stored: { 'cc-shinyPicks': '[]' } });
+  // The cave's line 1 → 2 → 3, whose last stage takes a Mega Stone; the forest's 333 takes none
+  g.ns.Game.PREVO = { 2: { from: 1, level: 16 }, 3: { from: 2, level: 36 } };
+  Object.assign(g.ns.Game.DEX, { 2: { captureRate: 120, types: ['grass'] }, 3: { captureRate: 45, types: ['grass'] } });
+  g.ns.FORMS.baseOf = (id) => (id === 70031 ? 3 : id);
+  g.run('previewWild = (node) => ({ kind: "guess", level: 5, entries: (node.species?.[0] ?? 1) === 1 ? [{ id: 1, p: 0.7 }, { id: 2, p: 0.25 }, { id: 3, p: 0.05 }] : [{ id: node.species[0], p: 1 }] })');
+  g.run('shinyRecs = () => []');
+  const rows = () => JSON.parse(g.run('JSON.stringify(shinyRows(101, 1, false).rows.map((r) => [r.id, r.rare, !!r.mega]))'));
+  assert.deepEqual(rows(), []);
+  g.run("NS = { ...NS, MEGA_GEMS: [{ key: 'venusaurite', mega: 70031 }] }");
+  assert.deepEqual(rows(), [[1, false, true]]);
+  assert.equal(g.run('megaTip(shinyRows(101, 1, false).rows[0])'), '进化为3后可超级进化：70031');
+  // A Rare one comes first
+  g.ns.Game.tierOf = (id) => ({ key: id === 333 ? 'rare' : 'common' });
+  assert.deepEqual(rows(), [[333, true, false], [1, false, true]]);
+});
 // The game's clock as the look ahead moves it: the real clock stays at t0, setClock moves what Game.now(), the time of day
 // and the weather read. Counted in hours from the next whole hour: night from hour 2 to 10 (the cave gives 41 then, 1
 // otherwise) and rain in the forest for hours 0 and 1 (60 then, 333 otherwise); day before and after.

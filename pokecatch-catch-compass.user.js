@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.25
+// @version      6.7.26
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.25';
+  const VERSION = '6.7.26';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -300,6 +300,7 @@
       shCanBe: (n) => `第 ${n} 场可捕获`, shCanBeNone: (n) => `第 ${n} 场在可安排的范围内无可捕获的宝可梦`, shWhenBerry: (b) => `（需${b}）`,
       shOptWorth: (k) => `推荐 ${k}`, shOptAll: (k) => `全部 ${k}`, shOptNoWorth: (k) => `本场没有目标或推荐的宝可梦；「全部」中有 ${k} 种`,
       shOptRec: (k, to) => `攻略推荐第 ${k} 名${to ? `，进化为${to}` : ''}`,
+      shOptMega: (to, m) => `${to ? `进化为${to}后` : ''}可超级进化：${m}`,
       shOptRare: '稀有', shOptRareTip: (lack) => (lack ? '游戏里的「稀有」宝可梦，你还没有它的异色' : '游戏里的「稀有」宝可梦，你已有它的异色；再抓一只不会提高异色图鉴加成'),
       shOptShare: (p) => `出现 ${p}`, shOptShareTip: (n) => `这一场在这里遇到的是这条进化链，哪一阶段每次重开重新抽：以${n}出现的机会。捕获由场次固定，遇到就抓得住（有果子图标的要先吃捕获果子）`,
       shMissDraw: (n, names) => `${names.join('、')}：第 ${n} 场在其出没处都是别的宝可梦`, shMissRate: (n, names) => `${names.join('、')}：第 ${n} 场在其地区不是异色`,
@@ -421,7 +422,7 @@
         shNext: '每场野生战斗都有编号，编号决定这一场是不是异色、球能不能抓住。战斗打到一半重开或换章，编号不算用掉。',
         shList: '亮星：异色。暗星：要标题旁那种果子生效才是异色。右边是这一场选定的宝可梦。',
         shTargets: '下一只异色快到时，排在前面的目标优先。下面还可以给某一场单独选一只。',
-        shOpts: '选定一只，这一场异色就只为它安排，之后再按目标来。\n「推荐」：异色目标、攻略推荐（奖牌上是攻略名次）和游戏标「稀有」的宝可梦。\n没写条件的现在就能落到；带时段、天气或潮汐图标的，要等到那个时候。\n「出现」后的百分比：这一场异色是这个形态的机会（每次重开重新抽）。列出的都抓得住。\n果子图标：要先吃这种果子，灰色表示不会替你吃。樱子果、墨莓果、蕉香果、谜芝果改变出现哪只，不改变是不是异色；包里有的，才会列出吃了它才遇到的宝可梦。',
+        shOpts: '选定一只，这一场异色就只为它安排，之后再按目标来。\n「推荐」：异色目标、攻略推荐（奖牌上是攻略名次）、游戏标「稀有」的，和能超级进化的宝可梦（Mega 标志：悬停看能变成哪只超级宝可梦，要先进化的也写明）。\n没写条件的现在就能落到；带时段、天气或潮汐图标的，要等到那个时候。\n「出现」后的百分比：这一场异色是这个形态的机会（每次重开重新抽）。列出的都抓得住。\n果子图标：要先吃这种果子，灰色表示不会替你吃。樱子果、墨莓果、蕉香果、谜芝果改变出现哪只，不改变是不是异色；包里有的，才会列出吃了它才遇到的宝可梦。',
         eggs: '根据存档推算孵化器里的蛋、下一颗蛋和下一颗异色蛋。\n「喂靛莓果才异色」是本来不异色、喂了靛莓果（异色率 ×2）就异色的蛋：每颗新蛋用掉一次靛莓果加成，所以等它成为下一颗时喂 1 颗就够。下面的格子里虚线框、带果子的也是。',
         slots: '数字是还要转几次。绿色：你的钱够转到那一次。小奖下面是那一转赢的代币。',
         pachi: '中间的洞有时会留住弹珠并给一件道具。第几颗给什么是定好的，这里列出接下来的奖品。',
@@ -573,6 +574,7 @@
       shCanBe: (n) => `What battle ${n} can catch`, shCanBeNone: (n) => `Battle ${n} catches nothing anywhere still in reach`, shWhenBerry: (b) => ` (with a ${b})`,
       shOptWorth: (k) => `Worth it ${k}`, shOptAll: (k) => `All ${k}`, shOptNoWorth: (k) => `No target or guide pick at this battle; All has ${k}`,
       shOptRec: (k, to) => `Guide rank ${k}${to ? `, evolves into ${to}` : ''}`,
+      shOptMega: (to, m) => (to ? `Mega Evolves once evolved into ${to}: ${m}` : `Mega Evolves: ${m}`),
       shOptRare: 'Rare', shOptRareTip: (lack) => (lack ? 'A Pokémon the game ranks Rare, whose shiny you do not have yet' : 'A Pokémon the game ranks Rare, whose shiny you have; another one adds nothing to the Shiny Pokédex bonus'),
       shOptShare: (p) => `${p} chance`, shOptShareTip: (n) => `This battle here meets this evolution line, its stage drawn anew on each restart: the chance it shows as ${n}. The capture is fixed by the battle: met is caught (with a berry icon, after a capture berry)`,
       shMissDraw: (n, names) => `${names.join(', ')}: battle ${n} is another Pokémon wherever it appears`, shMissRate: (n, names) => `${names.join(', ')}: battle ${n} is no shiny in its region`,
@@ -694,7 +696,7 @@
         shNext: 'Every wild battle gets a number, and the number decides whether it is shiny and whether the ball holds. Leaving mid-battle doesn’t use the number up.',
         shList: 'Bright star: shiny. Dim star: shiny only with the berry named in the header working. On the right: the Pokémon picked for that battle.',
         shTargets: 'When a shiny is near, earlier targets go first. Below, you can also pick one for a single battle.',
-        shOpts: 'Pick one, and that shiny is steered for it alone; then your targets take over again.\nWorth it: your shiny targets, guide picks (the medal is the guide rank) and Pokémon the game ranks Rare.\nA row with no condition can be landed now; one with a time, weather or tide icon needs that condition first.\nThe chance after the name: how likely the shiny shows as that form (redrawn on each restart). Every row listed is caught.\nA berry icon means eat that berry first; greyed, it won’t be eaten for you. Cheri, Bluk, Nanab and Enigma Berries change which Pokémon appears, not whether it’s shiny; a Pokémon only one of them brings is listed while that berry is in your bag.',
+        shOpts: 'Pick one, and that shiny is steered for it alone; then your targets take over again.\nWorth it: your shiny targets, guide picks (the medal is the guide rank), Pokémon the game ranks Rare, and those that Mega Evolve, as they are or once evolved (the Mega symbol: hover it for which Mega).\nA row with no condition can be landed now; one with a time, weather or tide icon needs that condition first.\nThe chance after the name: how likely the shiny shows as that form (redrawn on each restart). Every row listed is caught.\nA berry icon means eat that berry first; greyed, it won’t be eaten for you. Cheri, Bluk, Nanab and Enigma Berries change which Pokémon appears, not whether it’s shiny; a Pokémon only one of them brings is listed while that berry is in your bag.',
         eggs: 'The eggs in the incubator, the next egg and the next shiny egg, worked out from your save.\nShiny with a Belue Berry is an egg that is not shiny as things stand but would be with a Belue Berry fed (shiny rate ×2). Each new egg uses up one Belue charge, so one berry fed once it is the next egg is enough. In the grid, such eggs have a dashed frame and the berry.',
         slots: 'Numbers are spins to go. Green: your money lasts that long. Under the small win: the coins that spin pays.',
         pachi: 'The middle hole sometimes keeps a ball and gives an item. What each kept ball gives is fixed, so the next prizes are listed here.',
@@ -3835,8 +3837,8 @@
     return val;
   }
   // What a battle can be, one row per evolution line: the stage to catch (the earliest, in reach, the one ball holding,
-  // the larger share, then the lower stage), with the line's target number, its best guide recommendation, and whether
-  // that stage is one the game ranks Rare or above (rare)
+  // the larger share, then the lower stage), with the line's target number, its best guide recommendation, whether
+  // that stage is one the game ranks Rare or above (rare) and the Megas it becomes (mega)
   function shinyLines(opts) {
     const score = (x) => (x.reach ? 4 : 0) + (x.ok ? 2 : x.berry ? 1 : 0), time = (x) => x.at ?? 0;
     const best = new Map(), target = new Map(), rec = new Map();
@@ -3846,13 +3848,39 @@
     }
     [...shinyPicks].forEach((id, i) => { const b = lineBase(id); if (!target.has(b)) target.set(b, i); });
     try { for (const r of shinyRecs()) { const b = lineBase(r.target); if (!rec.has(b)) rec.set(b, r); } } catch {}
-    return [...best.values()].map((x) => ({ ...x, target: target.has(x.base) ? target.get(x.base) : null, rec: rec.get(x.base) || null, rare: rareTier(x.id) }));
+    return [...best.values()].map((x) => ({ ...x, target: target.has(x.base) ? target.get(x.base) : null, rec: rec.get(x.base) || null, rare: rareTier(x.id), mega: megaReach(x.id) }));
   }
   // The game's own rarity tiers: Rare, Legendary and Unique, those it gives an Ultra or Master Ball
   const rareTier = (id) => { try { return ['rare', 'legendary', 'unique'].includes(NS.Game.tierOf(id)?.key); } catch { return false; } };
+  // The Megas a Pokémon becomes, as it is or once evolved (evoLink, as a line's stages run): those the game has a Mega
+  // Stone for (MEGA_GEMS), by the species that takes the stone, the nearest first; null when none
+  let megaBases = null;
+  function megaReach(id) {
+    const gems = NS.MEGA_GEMS;
+    if (!megaBases || megaBases.gems !== gems) {
+      const map = new Map();
+      for (const g of Array.isArray(gems) ? gems : []) {
+        if (!Number.isInteger(g?.mega)) continue;
+        let base = g.mega;
+        try { base = NS.FORMS?.baseOf?.(g.mega) ?? g.mega; } catch {}
+        if (base !== g.mega) map.set(base, [...(map.get(base) || []), g.mega]);
+      }
+      megaBases = { gems, map };
+    }
+    const out = [];
+    for (const [base, megas] of megaBases.map) {
+      let k = base, d = 0;
+      for (let l = evoLink(k); k !== id && l && d < 4; l = evoLink(k)) { k = l.from; d++; }
+      if (k === id) out.push({ from: base, megas, d });
+    }
+    return out.length ? out.sort((a, b) => a.d - b.d || a.from - b.from) : null;
+  }
+  // A shiny option's Mega title: for each species that takes a stone, the Megas it becomes
+  const megaTip = (o) => (o.mega || []).map((x) => T().shOptMega(x.from === o.id ? '' : rawName(x.from), x.megas.map(rawName).join(' / '))).join(' · ');
   // The rows of what battle n can catch: those worth catching (the pick, the targets in order, the guide's
-  // recommendations by rank, then the Rare ones, those whose shiny the save lacks first: the shiny stat bonus grows with
-  // the species of a region's Shiny Pokédex, so a second one adds nothing; on a tie, those needing no berry, then those caught now before those caught
+  // recommendations by rank, then the Rare ones, then those that Mega Evolve as they are or once evolved; those whose
+  // shiny the save lacks first: the shiny stat bonus grows with the species of a region's Shiny Pokédex, so a second one
+  // adds nothing; on a tie, those needing no berry, then those caught now before those caught
   // later) or, with all, every line after them; with both counts. With later, the lines battle n gives in reach only at
   // another time of day, weather or tide in the next 24 hours join (ahead), each at its earliest moment. Then those only
   // draw berries in the bag give now (drawWorlds), each with the berries it needs (draws), fewest first. opts holds
@@ -3867,11 +3895,11 @@
       take(shinyLines(o.filter((x) => x.reach && (x.ok || x.berry))));
       if (later && !draws.length) take(shinyLines(ahead = shinyLater(n, mult).filter((x) => x.ok || x.berry)));
     }
-    const worth = lines.filter((x) => x.target != null || x.rec || x.rare || x.base === pick);
+    const worth = lines.filter((x) => x.target != null || x.rec || x.rare || x.mega || x.base === pick);
     // A shiny held, its own or its family's, sorts after one not held
     const heldMemo = new Map(), held = (x) => { if (!heldMemo.has(x)) heldMemo.set(x, shinyHeld(x) ? 1 : 0); return heldMemo.get(x); };
     const rows = (all ? lines : worth).sort((a, b) => (b.base === pick) - (a.base === pick)
-      || (a.target ?? 1e9) - (b.target ?? 1e9) || (a.rec?.rank ?? 1e9) - (b.rec?.rank ?? 1e9) || b.rare - a.rare
+      || (a.target ?? 1e9) - (b.target ?? 1e9) || (a.rec?.rank ?? 1e9) - (b.rec?.rank ?? 1e9) || b.rare - a.rare || !!b.mega - !!a.mega
       || held(a.id) - held(b.id) || (a.draws?.length || 0) - (b.draws?.length || 0) || (a.at ?? 0) - (b.at ?? 0)
       || b.ok - a.ok || b.p - a.p || a.id - b.id);
     return { rows, opts, ahead, worth: worth.length, all: lines.length, pick };
@@ -7583,7 +7611,7 @@
     money: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAMFBMVEUAAAAwEQD8wQHSbAH986bzoQKUSAD81yz953fyjAEAAAAAAAAAAAAAAAAAAAAAAAAfpXe4AAAAAXRSTlMAQObYZgAAAIdJREFUeNo9wT0OAVEYhtHnvYOIau6EmIb4qzXqCYUF3EQswApswVJsRENhEzImOoVkohIyH51zALwHIpTMUng5fGJFY4PD9Qs+QhoC1O+OABBwHAOsL0R6d9J0Oj5I4ZxZfqscp/lo8txRY6DcYkNa9fY0Ww/RXla2sK1QN7P8WgoU8y35+wGZwyMdKASjiQAAAABJRU5ErkJggg==',
     bag: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAMFBMVEUAAACrXz4mDQl7Qiz72bVCHhPlox7AfU1oNy2bUzcAAAAAAAAAAAAAAAAAAAAAAADNITqPAAAAAXRSTlMAQObYZgAAAINJREFUeNo9wTEOAUEAhtFv/t3YUVnbKDSTiQMQrTOII6jUjuAIbuAYStkDSJQ66wQzopHJZOm8B+A9UICo6kgJDgyIoQ8hOsT0CvsG8QZOG4xGYG11F9hDqnGFOTJb3XI2+MXjtT5/So2b71MJsWsn236AYDmH1ImQL7HtMXig7/j7AemNIbcnuCJTAAAAAElFTkSuQmCC',
   };
-  const GAME_PX = { egg: 'assets/items/mystery-egg.png', spark: 'assets/ui/sparkle.svg', mine: 'assets/ui/explorer-kit.png' };
+  const GAME_PX = { egg: 'assets/items/mystery-egg.png', spark: 'assets/ui/sparkle.svg', mine: 'assets/ui/explorer-kit.png', mega: 'assets/ui/mega-symbol.png' };
   // The game's icons for a step's kind: its timeline's grass and Pokémon Center, and its icon set's other kinds
   const STEP_PX = { wild: 'assets/ui/tallgrass-icon.png', heal: 'assets/ui/pokecenter.png', item: 'assets/ui/calcium.png', static: 'assets/ui/shiny-charm.png', berry: 'assets/ui/berry-leppa.png', gift: 'assets/items/premier-ball.png' };
   const TABS = [['chapter', 'tabChapter', PX.map], ['queue', 'tabHunt', PX.ball], ['dex', 'tabDex', PX.dex], ['shiny', 'tabShiny', PX.shiny], ['slots', 'tabSlots', PX.slots], ['mine', 'tabMine', GAME_PX.mine], ['battle', 'tabBattle', PX.battle]];
@@ -7849,6 +7877,7 @@
 #cc-panel .cc-qn small .cc-rk .cc-ico{width:11px;height:11px;margin:0;vertical-align:0}
 #cc-panel .cc-bi{width:16px;height:16px;margin-right:5px;vertical-align:-4px}
 #cc-panel .cc-bi.cc-need{opacity:.45;filter:grayscale(1)}
+#cc-panel .cc-bi.cc-mega{image-rendering:pixelated}
 #cc-panel .cc-shown{display:inline-flex;align-items:center;gap:2px;margin-right:5px;color:var(--good);font-weight:600}
 #cc-panel .cc-shown .cc-spark{width:12px;height:12px;vertical-align:-2px}
 #cc-panel .cc-nw{white-space:nowrap}
@@ -9361,6 +9390,8 @@
         const to = o.rec && lineDepth(o.rec.target) > lineDepth(o.id) ? rawName(o.rec.target) : '';
         const rank = o.rec ? `<span class="cc-rk" title="${esc(t.shOptRec(o.rec.rank, to))}">${ico('medal')}${o.rec.rank}</span>`
           : o.rare ? `<span class="cc-rk cc-rare" title="${esc(t.shOptRareTip(!shinyHeld(o.id)))}">${t.shOptRare}</span>` : '';
+        // One that Mega Evolves, as it is or once evolved: the game's Mega symbol, which Megas in its title
+        const mega = o.mega ? `<img class="cc-bi cc-mega" src="${esc(GAME_PX.mega)}" width="16" height="16" alt="" title="${esc(megaTip(o))}">` : '';
         const draws = (o.draws || []).map((k) => {
           const auto = shinyAuto && heldCount(k) > 0, b = itemName(k);
           return `<img class="cc-bi${auto ? '' : ' cc-need'}" src="${esc(itemSrc(k))}" width="16" height="16" alt="" title="${esc(auto ? (on ? t.shCatchEat(b) : t.shDrawEat(b)) : `${t.shCatchBerry(b)} · ${eatWhen}`)}">`;
@@ -9369,7 +9400,7 @@
         const berry = o.ok ? '' : `<img class="cc-bi${o.eat ? '' : ' cc-need'}" src="${esc(itemSrc(o.berry))}" width="16" height="16" alt="" title="${esc(btip)}">`;
         // A shiny held of it, or of its family (which evolves or breeds into it), marked plainly
         const ot = ownedTip(o.id), owned = ot ? `<span class="cc-shown" title="${esc(ot)}">${spark()}${t.shHave}</span>` : '';
-        return `<li class="cc-qi cc-ri${on ? ' cc-chosen' : ''}"><span class="cc-sp">${spr(o.id, 32, 28, true)}</span><span class="cc-qn"><b>${nameOf(o.id)}${o.target != null ? `<span class="cc-chip-n">${o.target + 1}</span>` : ''} <span class="cc-dim" title="${esc(t.shOptShareTip(rawName(o.id)))}">${t.shOptShare(pctText(o.p))}</span></b><small class="cc-wrap" title="${esc(full)}">${rank}${draws}${berry}${owned}${cue}${place}${o.places > 1 ? ` · ${nw(t.shMorePlaces(o.places - 1))}` : ''}</small></span><button class="cc-radd cc-pick${on ? ' cc-in' : ''}" type="button" data-shchoose="${on ? chosen : o.id}" data-shn="${wn}"${!on && o.draws ? ` data-shdraw="${esc(o.draws.join(','))}"` : ''} title="${label}">${ico(on ? 'x' : 'check')}<span>${label}</span></button></li>`;
+        return `<li class="cc-qi cc-ri${on ? ' cc-chosen' : ''}"><span class="cc-sp">${spr(o.id, 32, 28, true)}</span><span class="cc-qn"><b>${nameOf(o.id)}${o.target != null ? `<span class="cc-chip-n">${o.target + 1}</span>` : ''} <span class="cc-dim" title="${esc(t.shOptShareTip(rawName(o.id)))}">${t.shOptShare(pctText(o.p))}</span></b><small class="cc-wrap" title="${esc(full)}">${rank}${mega}${draws}${berry}${owned}${cue}${place}${o.places > 1 ? ` · ${nw(t.shMorePlaces(o.places - 1))}` : ''}</small></span><button class="cc-radd cc-pick${on ? ' cc-in' : ''}" type="button" data-shchoose="${on ? chosen : o.id}" data-shn="${wn}"${!on && o.draws ? ` data-shdraw="${esc(o.draws.join(','))}"` : ''} title="${label}">${ico(on ? 'x' : 'check')}<span>${label}</span></button></li>`;
       }).join('');
       const pager = pages > 1 ? `<div class="cc-pages"><button class="cc-radd" type="button" data-shopt-page="-1"${shinyOptPage ? '' : ' disabled'} aria-label="${t.dexPrev}">${ico('left')}</button><span>${t.dexPage(shinyOptPage + 1, pages)}</span><button class="cc-radd" type="button" data-shopt-page="1"${shinyOptPage < pages - 1 ? '' : ' disabled'} aria-label="${t.dexNext}">${ico('right')}</button></div>` : '';
       // Why this battle cannot land a species anywhere in reach: only at another time of day, weather or tide, a place
