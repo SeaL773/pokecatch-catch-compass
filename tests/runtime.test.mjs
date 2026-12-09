@@ -631,7 +631,7 @@ test('queue sorting: current-chapter roamer stays with local targets and cancels
   assert.deepEqual(g.calls, []);
 });
 
-test('Pokédex: an evolved-away base form remains huntable despite its historic capture record', () => {
+test('Pokédex: an evolved-away base form is hunted despite its historic capture record; once the queue holds it, it stays done though it evolves away', () => {
   const g = rateGame([25]);
   g.ns.STORY.CHAPTERS[0].steps = [{ kind: 'route', name: 'Cave', wild: 2, rates: { 25: 1 } }];
   g.state.dex[25] = { regs: { unova: true } }; g.catchMon(26);
@@ -639,8 +639,11 @@ test('Pokédex: an evolved-away base form remains huntable despite its historic 
   assert.equal(g.timers.size, 1);
   g.catchMon(25); g.run('checkCatch()');
   assert.equal(g.timers.size, 0); assert.equal(g.run('pendingQueue().length'), 0);
-  g.state.mons = g.state.mons.filter(m => m.id !== 25);
-  assert.equal(g.run('pendingQueue()[0].id'), 25);
+  // Levelled up into Raichu: the queue goes for no other Pikachu, after a reload too
+  g.state.mons.find((m) => m.id === 25).id = 26;
+  g.run('checkCatch()');
+  assert.equal(g.run('pendingQueue().length'), 0); assert.equal(g.run('queuePlan().pick'), null);
+  assert.equal(JSON.parse(g.values.get('cc-queue'))[0].got, true);
 });
 test('Pokédex: current ownership in another region satisfies the queue without recapturing', () => {
   const g = regionGame([{ id: 1, reg: 'kanto' }]);
@@ -1429,6 +1432,24 @@ test('queue legend zone: goes in through the fight call only while the game call
     g.fire(); assert.deepEqual(g.calls, [[screen === 'adventure' ? 'zone' : 'startZone', 144]]);
     g.run('tick()'); assert.match(g.frames.at(-1), /游戏会一直重打到抓到144/); assert.equal(g.timers.size, 0);
   }
+});
+test('queue legend zone: stays out while the zone\'s own team holds a Pokémon the game would drop from it on going in, and goes once none would be', () => {
+  const g = zoneGame([144]), G = g.ns.Game;
+  // The zone's team as you set it: one in the box, one out in the Underground, one the region's rules keep out there
+  g.state.mons.push({ uid: 'a', id: 1, level: 50 }, { uid: 'c', id: 4, level: 50 });
+  g.state.under = { slots: [{ mons: [{ uid: 'b', id: 7, level: 50 }] }] };
+  g.state.eventTeams = { 'zone:144': ['a', 'b', 'c'] };
+  let barred = 4;
+  G.getMon = (u) => g.state.mons.find((m) => m.uid === u) || null;
+  G.can = (m, kind, id) => (kind === 'zone' && id === 144 && m.id === barred ? 'kept out' : null);
+  g.run('tick()');
+  assert.equal(g.timers.size, 0); assert.deepEqual(g.calls, []);
+  assert.match(g.run('zoneStateText(zoneInfo(144), 144)'), /队伍里的7、4现在上不了场/);
+  assert.deepEqual(g.state.eventTeams['zone:144'], ['a', 'b', 'c']);
+  // Back from the Underground, and let in: the queue goes in
+  g.state.mons.push(g.state.under.slots[0].mons.pop()); barred = null;
+  g.run('tick()'); g.fire();
+  assert.deepEqual(g.calls, [['zone', 144]]);
 });
 test('queue legend zone: five lost runs in a row go back to the chapter it came from; a throw starts the count again', () => {
   const g = zoneGame([144, 529]);
@@ -3626,11 +3647,14 @@ test('coin pusher: a goal is pushed first and its next one shown; once the game 
   p.g.run('pushGoalToggle("dragon-scale")');
   let goal = p.g.run('pushForecast().goals[0]');
   assert.deepEqual([goal.key, goal.g.n, goal.g.at, !!goal.g.on], ['dragon-scale', 3, 300, false]);
+  // Switched on with no prize open: no odds to work out, a round at once; the goal falls from the sky meanwhile
+  p.g.run('setPushAuto(true)');
+  assert.equal(p.g.run('!!pushOddsJob'), false); assert.equal(p.g.timers.size, 1);
   live.air.push({ x: 150, y: 9, k: 'it', item: 'dragon-scale', r: 7.2 }, { x: 60, y: 10, k: 'it', item: 'gem', g: 'dragon.3', r: 7.2 });
   assert.equal(p.g.run('pushSteer(pushTable()).o.item'), 'dragon-scale');
   goal = p.g.run('pushForecast().goals[0]');
   assert.equal(goal.g.on, true);
-  p.g.run('setPushAuto(true)'); p.g.fire();
+  p.g.fire();
   for (let i = 0; i < 400 && !p.board.events.length; i++) p.frame();
   assert.equal(p.board.events.length, 2); assert.equal(p.g.timers.size, 0);
   p.g.state.casino.n.items['dragon-scale'] = 3;
@@ -3838,6 +3862,31 @@ test('coin pusher odds: Auto drop leaves alone a prize every run pushed and none
   assert.equal(two.g.run('pushOdds.done'), 6); assert.equal(two.g.run('pushOddsStale()'), true);
   assert.deepEqual(Array.from(two.g.run('pushSteer(pushTable()).all')), [two.second]);
   assert.match(two.g.run('pushHTML()'), /台面已变，结果仅供参考/);
+});
+test('coin pusher odds: switched on with a prize open, Auto drop works the odds out before its first medal, then leaves alone the prize they found hopeless; odds up to date are kept', () => {
+  const p = pusherOddsGame('hole');
+  p.g.run(`const helpBtn = () => '';\n${pushPanelSource}`);
+  const taps = p.board.events.length;
+  p.g.run('setPushAuto(true)');
+  assert.equal(p.g.run('!!pushOddsJob'), true);
+  assert.match(p.g.run('pushHTML()'), /先算完概率再投币/);
+  for (let i = 0; i < 4096 && p.g.run('!!pushOddsJob'); i++) {
+    assert.ok([...p.g.timers.values()].every((x) => x.ms === 0), 'no round while the odds are worked out');
+    p.g.fire();
+  }
+  assert.equal(p.g.run('pushOdds.done === pushOdds.runs && !pushOdds.error'), true);
+  assert.equal(p.board.events.length, taps);
+  assert.doesNotMatch(p.g.run('pushHTML()'), /先算完概率再投币/);
+  // Switched off and on again with those odds up to date: a round at once, the odds not worked out again
+  p.g.run('setPushAuto(false); setPushAuto(true)');
+  assert.equal(p.g.run('!!pushOddsJob'), false);
+  const round = [...p.g.timers.values()];
+  assert.equal(round.length, 1); assert.ok(round[0].ms >= 1500 && round[0].ms <= 4000);
+  // Its medal goes to the middle: the prize every run pushed in vain is left alone
+  p.g.fire();
+  for (let i = 0; i < 400 && p.board.events.length === taps; i++) p.frame();
+  assert.equal(p.board.events.length, taps + 2);
+  p.frame(); assert.ok(Math.abs(p.drops.at(-1).x - 136) <= 3, `lands ${p.drops.at(-1).x}`);
 });
 
 // The pusher's panel as the panel draws it (help buttons stubbed)
@@ -4696,6 +4745,17 @@ test('battles: the best team keeps to the game\'s team rules: Reshiram or Zekrom
   const cut = await battleOf(battleGame({ elite: true, need: () => 140, zoneTeam: held, mons: [{ uid: 'mewtwo', id: 150, power: 100 }, { uid: 'lugia', id: 249, power: 95 }, { uid: 'hooh', id: 250, power: 90 }, ...fillers()] }));
   assert.deepEqual(Array.from(cut.now.uids), ['mewtwo', 'f1', 'f2', 'f3']);
   assert.deepEqual(Array.from(cut.now.held), held);
+});
+test('battles: a team winning every run the search plays is played on more, and a swap winning the runs it loses there is offered', async () => {
+  // Every run asks 140 power, but one in twenty past the search's own runs asks 200: the team in place, Kyurem and five
+  // others (150), wins every run the search plays and loses those, which Lugia in for one of the others (235) wins
+  const g = battleGame({ need: (seed) => (seed >= 200 && seed % 20 === 7 ? 200 : 140), zoneTeam: ['kyurem', 'f1', 'f2', 'f3', 'f4', 'f5'],
+    mons: [{ uid: 'kyurem', id: 646, power: 100 }, { uid: 'lugia', id: 249, power: 95 }, ...fillers()] });
+  const r = await battleOf(g);
+  assert.equal(r.now.wins, 57);
+  assert.equal(r.best.wins, 60);
+  assert.ok(['kyurem', 'lugia'].every((u) => Array.from(r.best.uids).includes(u)));
+  assert.notDeepEqual(Array.from(r.best.uids), Array.from(r.now.uids));
 });
 test('battles: the copy of the save a team plays on keeps your Megas, so the game finds a Mega for each Mega Stone used and puts none back with a message on screen', async () => {
   // Venusaurite used on the Mega Venusaur in the box (a Mega's id from 70000), too weak to be in any team kept
