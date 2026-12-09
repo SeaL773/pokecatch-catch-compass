@@ -86,6 +86,8 @@ Also in the panel: **Eggs** on the Shiny tab, the eggs in your incubator and the
 
 Your manager keeps the script up to date. **Settings** (the sliders button) shows the version you run, and **Check now** looks for a new one at once. What changed in each version is on the [Releases](https://github.com/SeaL773/pokecatch-tools/releases) page.
 
+After a game update the script stays off and shows no button until a compatible version is out, but Tampermonkey still updates it. To look at once, click the Tampermonkey icon in the browser toolbar and choose **Check for userscript updates**. To get updates sooner, in Tampermonkey's **Settings**, under **Script Update**, set **Check Interval** to **Every 6 Hours** and tick **Don't ask me for simple script updates**: a new version then installs without asking (one that changes the sites the script runs on still asks) and runs once you reload the game. If you don't see these options, set **Config mode** to **Advanced** first.
+
 ## Automation
 
 Automatic actions wait until you acknowledge the current rules, even if you enabled them in an earlier version. Select **Got it** in the panel to resume the modes and switches you enabled. You can reread the note in Settings at any time.

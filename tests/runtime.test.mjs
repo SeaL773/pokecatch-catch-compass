@@ -29,6 +29,8 @@ function game({ queueMode = false, overlap = false, stored = {}, more = () => ({
     EVOLUTIONS: {}, ENCOUNTERS: {}, HABITATS: {}, FORMS: { baseOf: id => id },
     Game: {
       S: state, time: () => Date.now(), now: () => Date.now(), inDex: id => !!state.dex[id] && state.mons.some(m => m.id === id), save: () => calls.push(['save']),
+      // As the game's before v0.6.2, from the Pokémon's own entry only
+      dexState: id => (ns.Game.inDex(id) ? 'caught' : state.dex[id] ? 'lost' : state.seen?.[id] ? 'seen' : 'unknown'),
       groupOf: reg => reg, withWallet: (_group, fn) => fn(), homeKey: reg => reg, tierOf: () => ({ key: 'normal' }), caughtHere: () => false,
     },
     App: { current: 'adventure' }, CatchUp: { held: false, pending: false, busy: false },
@@ -704,8 +706,8 @@ test('Pokédex: the default view is the complete national Pokédex, owned entrie
   const g = dexGame();
   assert.deepEqual(Array.from(g.run('[dexScope, dexFilter, dexQuery, dexType, dexForms]')), ['national', 'all', '', 'all', false]);
   assert.deepEqual(Array.from(g.run('dexEntries().map(r => r.id)')), [1, 2, 3, 7, 243, 333, 387]);
-  assert.deepEqual(JSON.parse(g.run('JSON.stringify(dexEntries().filter(r => [1, 2, 3].includes(r.id)).map(r => [r.id, r.owned, r.registered, r.mon.id, r.add]))')),
-    [[1, false, true, 1, 1], [2, true, true, 2, null], [3, false, false, 3, null]]);
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(dexEntries().filter(r => [1, 2, 3].includes(r.id)).map(r => [r.id, r.owned, r.status, r.mon.id, r.add]))')),
+    [[1, false, 'lost', 1, 1], [2, true, 'owned', 2, null], [3, false, '', 3, null]]);
   assert.deepEqual(Array.from(g.run('dexFilter = "owned"; dexEntries().map(r => r.id)')), [2]);
   assert.deepEqual(Array.from(g.run('dexFilter = "missing"; dexEntries().map(r => r.id)')), [1, 3, 7, 243, 333, 387]);
   assert.deepEqual(Array.from(g.run('dexFilter = "lost"; dexEntries().map(r => r.id)')), [1]);
@@ -876,12 +878,16 @@ test('Pokédex: a trainer Mega challenge without weather names the trainer, the 
   assert.equal(g.of(74481, 'megaRaid')[0].done, true);
   assert.deepEqual(g.touched, []);
 });
-// The Pokédex tab as the panel draws it: its Pokémon and its Mega Stones (icons, sprites and Pokémon rows stubbed)
+// The Pokédex tab as the panel draws it: its Pokémon and its Mega Stones (icons and sprites stubbed; its Pokémon rows
+// too, else only their sources)
 const dexTabSource = source.slice(source.indexOf('  const esc = '), source.indexOf('\n', source.indexOf('  const esc = ')))
   + '\n' + source.slice(source.indexOf('  function dexHTML('), source.indexOf('  // The shiny tab: wild shinies, or eggs'));
-function dexTab(g) {
+const dexRowSource = source.slice(source.indexOf('  function dexRowHTML('), source.indexOf('  function dexHTML('));
+function dexTab(g, rows = false) {
   g.run(`const num = (n) => String(n), ico = (k) => \`<i data-ico="\${k}"></i>\`, spark = () => '<i data-spark></i>', spr = (id, w, h, shiny) => \`<i data-sp="\${id}"\${shiny ? ' data-shiny' : ''}></i>\`,
-    itemSrc = (k) => k, helpBtn = () => '', DEX_PAGE = 30, dexRowHTML = (r) => \`<li data-row="\${r.id}"></li>\`;\n${dexTabSource}`);
+    itemSrc = (k) => k, helpBtn = () => '', DEX_PAGE = 30;\n${rows
+    ? `const nameOf = (id) => String(id), dexSourceText = () => '', dexMore = () => [];\n${dexRowSource}`
+    : 'const dexRowHTML = (r) => `<li data-row="${r.id}"></li>`;'}\n${dexTabSource}`);
   return g;
 }
 test('Mega Stones: every stone in its Pokémon\'s order, the normal or the shiny ones counted and marked, with its ways read as the Pokédex reads them', () => {
@@ -904,7 +910,7 @@ test('Mega Stones: every stone in its Pokémon\'s order, the normal or the shiny
   assert.doesNotMatch(html, /data-stone-add/);
   assert.doesNotMatch(html, /cc-dexmore/);
   g.run('stoneOpen = "charizardite-x"');
-  assert.match(g.run('stoneHTML()'), /<div class="cc-dexmore"><span>打倒野生的4或5或6[^<]*<\/span><span>剧情 · [^<]*2 选 1，仅一次 · 初始选择为4时 · 不符合当前初始选择<\/span><span>用charizardite-x让6超级进化（仅限 0 阶的6）<\/span><\/div>/);
+  assert.match(g.run('stoneHTML()'), /<div class="cc-dexmore"><span>打倒野生的4或5或6[^<]*<\/span><span>剧情 · [^<]*2 选 1，仅一次 · 初始选择为4时 · 不符合当前初始选择<\/span><span>用charizardite-x让6超级进化<\/span><\/div>/);
   // The shiny stones: their own count, the shiny sprites, the ball the Pokédex marks a held Pokémon with on the one found
   // (a sparkle would read as the stone's colour) and none on the normal ones
   g.run('stoneOpen = null; stoneKind = "shiny"');
@@ -1006,11 +1012,12 @@ test('Mega Stones: a found stone still in the bag says who takes it by the game\
   g.run('enqueue([94])');
   assert.match(row(), /data-stone-catch="gengarite" data-stone-shiny="0" disabled><i data-ico="check"><\/i><span>已加入<\/span>/);
   g.run('queue.length = 0');
-  // Ranked, it never Mega Evolves; the queue counts the species held, so there is nothing to queue
+  // Ranked, it Mega Evolves too (since v0.6.2); the queue counts the species held, so there is nothing to queue
   g.state.mons.push({ uid: 'r', id: 94, reg: 'kanto', level: 70, rank: 2 }); g.state.dex[94] = { regs: { kanto: true } };
-  assert.equal(said(), '还需要一只 0 阶的94');
+  assert.equal(said(), '可以超级进化：94 Lv.70');
   assert.doesNotMatch(row(), /data-stone-catch/);
-  // At Rank 0 in the Daycare it can once taken back; in the PC it can now, the highest level named, a shiny not counted
+  g.state.mons = g.state.mons.filter((m) => m.uid !== 'r');
+  // In the Daycare it can once taken back; in the PC it can now, the highest level named, a shiny not counted
   g.state.pension = { mons: [{ mon: { uid: 'd', id: 94, reg: 'kanto', level: 30 } }], eggs: [] };
   assert.equal(said(), '94在培育屋，取回后就能超级进化');
   g.state.mons.push({ uid: 'a', id: 94, reg: 'kanto', level: 40 }, { uid: 'b', id: 94, reg: 'kanto', level: 55 }, { uid: 's', id: 94, reg: 'kanto', level: 90, shiny: true });
@@ -1023,11 +1030,13 @@ test('Mega Stones: a found stone still in the bag says who takes it by the game\
   g.state.mons.push({ uid: 'k', id: 94, reg: 'kalos', level: 20 });
   assert.equal(said(), '可以超级进化：94 Lv.20');
   delete g.state.link;
-  // The shiny stone: only the shiny Gengar takes it; ranked, its shiny is the target to set
+  // The shiny stone: only the shiny Gengar takes it, ranked or not; with none held, its shiny is the target to set
   g.state.mega.s.gengarite = [1, 0]; g.run('stoneKind = "shiny"');
   assert.equal(said(), '可以超级进化：94 Lv.90');
   g.state.mons.find((m) => m.uid === 's').rank = 1;
-  assert.equal(said(), '还需要一只 0 阶的异色94');
+  assert.equal(said(), '可以超级进化：94 Lv.90');
+  g.state.mons = g.state.mons.filter((m) => m.uid !== 's');
+  assert.equal(said(), '还需要一只异色94');
   assert.match(row(), /data-stone-catch="gengarite" data-stone-shiny="1"><i data-ico="plus"><\/i><span>设为目标<\/span>/);
   g.run('shinyPicks.add(94)');
   assert.match(row(), /data-stone-catch="gengarite" data-stone-shiny="1" disabled><i data-ico="check"><\/i><span>已是目标<\/span>/);
@@ -1176,7 +1185,7 @@ test('Pokédex: a Vivillon pattern of another time zone comes only by trade; one
   Object.assign(g.ns.FORMS, { vivillonPool: () => china, vivillonTier: id => Math.floor(china.indexOf(id) / 2),
     LIST: [[66603, 'Elegant'], [66616, 'Sandstorm'], [66605, 'Garden'], [66619, 'Tundra'], [66615, 'River'], [66608, 'Jungle']].map(([id, form]) => ({ id, base: 666, form })) });
   g.ns.Game.PREVO = { 666: { from: 665, level: 12 } };
-  assert.equal(g.run('howText(howOf(66605))'), '你设备时区的花纹 · 野生遇到或由665进化时，15% 是这种（少见）');
+  assert.equal(g.run('howText(howOf(66605))'), '你设备时区的花纹 · 野生遇到或由665进化时，15% 抽到这种（少见）');
   assert.equal(g.run('howText(howOf(666))'), '其他时区的花纹 · 只能交换获得； 你设备时区的花纹，野生遇到或由665进化时：Elegant、Sandstorm 各 30% · Garden、Tundra 各 15% · River、Jungle 各 5%');
 });
 test('hunt limits: the queue, its search and shiny targets refuse a form no wild battle gives, as the Pokédex does, and never swap in a lower form', () => {
@@ -1222,21 +1231,21 @@ test('Pokédex: during a separated expedition a species held only on the other s
   g.state.link = { from: 'kanto', to: 'johto', side: 'to' };
   G.groupOf = (reg) => (reg === 'johto' ? 'to' : 'from');
   G.collection = (reg) => g.state.mons.filter((m) => G.groupOf(m.reg) === G.groupOf(reg));
-  const row = (id) => JSON.parse(g.run(`JSON.stringify(dexEntries().filter(r => r.id === ${id}).map(r => [r.owned, r.apart, r.lost, r.add]))`));
+  const row = (id) => JSON.parse(g.run(`JSON.stringify(dexEntries().filter(r => r.id === ${id}).map(r => [r.owned, r.status, r.add]))`));
   // Held only in Kanto and met in Johto: missing there, so it is queued and hunted, and not caught on the chapter
   g.catchMon(333, 'kanto');
-  assert.deepEqual(row(333), [[false, true, false, 333]]);
+  assert.deepEqual(row(333), [[false, 'apart', 333]]);
   assert.equal(g.run('caughtHere(333)'), false);
   assert.equal(g.run('enqueue([333])'), 1); assert.equal(g.run('queuePlan().pick.id'), 333);
   // Caught in Johto, the entry is done (the sides are read again after 300 ms)
   g.catchMon(333, 'johto'); g.run('sideHeld.at = 0');
-  assert.equal(g.run('pendingQueue().length'), 0); assert.deepEqual(row(333), [[true, false, false, null]]);
+  assert.equal(g.run('pendingQueue().length'), 0); assert.deepEqual(row(333), [[true, 'owned', null]]);
   // The side is the one of the region the queue hunts it in: Bulbasaur, held only in Johto, is hunted in Kanto
   g.catchMon(1, 'johto'); g.run('sideHeld.at = 0');
-  assert.deepEqual(row(1), [[false, true, false, 1]]);
+  assert.deepEqual(row(1), [[false, 'apart', 1]]);
   // Without an expedition every Pokémon counts
   g.state.link = null;
-  assert.deepEqual(row(1), [[true, false, false, null]]);
+  assert.deepEqual(row(1), [[true, 'owned', null]]);
 });
 test('Pokédex: its count is the game\'s, registered as its sidebar counts and held now as its Pokédex does, which the status filter follows', () => {
   const g = dexTab(dexGame()), G = g.ns.Game;
@@ -1251,8 +1260,22 @@ test('Pokédex: its count is the game\'s, registered as its sidebar counts and h
   G.collection = (reg) => g.state.mons.filter((m) => G.groupOf(m.reg) === G.groupOf(reg));
   g.catchMon(333, 'kanto');
   g.run('dexFilter = "all"'); assert.deepEqual(sum(), ['已收录', '3', '7', '已拥有 2']);
-  assert.deepEqual(JSON.parse(g.run('dexFilter = "owned"; JSON.stringify(dexEntries().map(r => [r.id, r.apart, r.add]))')), [[2, true, null], [333, true, 333]]);
+  assert.deepEqual(JSON.parse(g.run('dexFilter = "owned"; JSON.stringify(dexEntries().map(r => [r.id, r.status, r.add]))')), [[2, 'apart', null], [333, 'apart', 333]]);
   assert.deepEqual(Array.from(g.run('dexFilter = "missing"; dexEntries().map(r => r.id)')), [1, 3, 7, 243, 387]);
+});
+test("Pokédex: since v0.6.2 a species held only in another form counts as held, as the game's Pokédex has it, and can still be queued", () => {
+  const g = dexTab(dexGame(), true), G = g.ns.Game, exact = G.dexState;
+  const add = () => g.run('dexFilter = "all"; dexEntries().find(r => r.id === 7).add');
+  assert.equal(add(), 7);
+  // As the game's dexState has them: a form of Squirtle (7) held, a form of Venusaur (3) once held and gone
+  G.dexState = (id) => (id === 7 ? 'caught' : id === 3 ? 'lost' : exact(id));
+  assert.equal(g.run('dexHTML()').match(/<span class="cc-meta">(.*?)<\/span>/)[1], '已拥有 2');
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(dexEntries().filter(r => [3, 7].includes(r.id)).map(r => [r.id, r.owned, r.status]))')), [[3, false, 'lost'], [7, false, 'form']]);
+  assert.equal(add(), 7);
+  assert.match(g.run('dexRowHTML(dexEntries().find(r => r.id === 7))'), /<span class="cc-pill">已有其他形态<\/span>/);
+  assert.deepEqual(Array.from(g.run('dexFilter = "owned"; dexEntries().map(r => r.id)')), [2, 7]);
+  assert.deepEqual(Array.from(g.run('dexFilter = "lost"; dexEntries().map(r => r.id)')), [1, 3]);
+  assert.deepEqual(Array.from(g.run('dexFilter = "never"; dexEntries().map(r => r.id)')), [243, 333, 387]);
 });
 // Caterpie (10) -> Metapod (11, Lv 7) -> Butterfree (12, Lv 10); Pichu (172) -> Pikachu (25) -> Raichu (26) need items.
 // Kanto's cave gives Caterpie, a rare wild Metapod and Pikachu; Pichu comes only from Johto.
@@ -4055,8 +4078,8 @@ const EGG_FORMS = [[41201, 41201], [41202, 41202], [41301, 41201], [41302, 41202
   [17201, null]].map(([id, egg]) => ({ id, base: Math.floor(id / 100), ...(egg ? { egg } : {}) }));
 const EGG_REGIONS = [['kanto', 1, 151], ['johto', 152, 251], ['hoenn', 252, 386], ['sinnoh', 387, 493], ['unova', 494, 649], ['kalos', 650, 721]]
   .map(([key, a, b]) => ({ key, dex: [a, b] }));
-function eggGame(mons, { linked = false, patch = () => {}, stored = {} } = {}) {
-  const g = game({ stored: { ...stored, ...(linked ? { 'pokecatch-cloud-user': 'test' } : {}) } });
+function eggGame(mons, { linked = false, patch = () => {}, stored = {}, more } = {}) {
+  const g = game({ stored: { ...stored, ...(linked ? { 'pokecatch-cloud-user': 'test' } : {}) }, more });
   Object.assign(g.ns.FORMS, { baseOf: (id) => (id >= 10000 ? Math.floor(id / 100) : id), LIST: EGG_FORMS });
   Object.assign(g.ns.Game, { PREVO: EGG_PREVO, DEX: EGG_DEX });
   g.ns.CONFIG.PENSION = EGG_PENSION;
@@ -4134,6 +4157,18 @@ test('eggs: form eggs, LAYS and pre-evolutions follow the regions the trainer ha
   assert.equal(g.run('eggSpeciesOf(eggRead(), 26)'), 172);
   assert.equal(g.run('eggCanLay({ id: 150 }, null, {})'), false);
   assert.equal(g.run('eggCanLay({ id: 490 }, null, {})'), true);
+});
+test('eggs: an Audino waiting for its Audinite of its kind lays no eggs once Mega Evolution and the Kalos League are open', () => {
+  const g = eggGame([{ id: 132, uid: 'ditto' }, { id: 531, uid: 'audino' }, { id: 531, uid: 'shiny', shiny: true }, { id: 6, uid: 'charizard' }],
+    { more: () => ({ Mega: { NURSE: 531, open: () => true } }) });
+  const parents = () => Array.from(g.run('eggRead().parents'), (m) => m.uid);
+  let kalos = false;
+  g.ns.Game.regionDone = (key) => key === 'kalos' && kalos;
+  assert.deepEqual(parents(), ['audino', 'shiny', 'charizard']);
+  kalos = true;
+  assert.deepEqual(parents(), ['charizard']);
+  g.state.mega = { g: { audinite: [0, 1] }, s: {} };   // the normal one found, and already used
+  assert.deepEqual(parents(), ['audino', 'charizard']);
 });
 test('eggs: Klefki, the Spiky-eared Pichu, Megas and Kalos legendaries never lay; Kalos forms and chains lay as the game does', () => {
   const g = eggGame([{ id: 132 }, { id: 707 }, { id: 17201 }, { id: 70061 }, { id: 716 }, { id: 721 }, { id: 26 }, { id: 67102 }, { id: 655 }]);
@@ -4992,15 +5027,17 @@ test('battles: past Elite V the ✦ step is listed and played as the game plays 
   assert.equal(g1.state.elite, undefined);
 });
 // The game's update hook (Update.between) on the fake: called in the same step as a lost fight's team goes down, as the
-// game's defeat does. Its boot.js names the build given (or fails to load), the running build being BUILD.
+// game's defeat does. Its boot.js names the build given (or fails to load), the running build being BUILD, which the
+// page holds as boot.js left it (window.BUILD), not the game's module table.
 function updateGame({ boot, reloaded = null }) {
   const BUILD = 'e221ebe30d', CDN = 'https://pokecatch-online.app/';
   const live = { boot, between: 0, steps: 0, fetched: [] };
   const weak = [11, 12, 13, 14, 15, 16].map((id) => ({ uid: `w${id}`, id, power: 25 }));
   const strong = [21, 22, 23, 24, 25, 26].map((id) => ({ uid: `s${id}`, id, power: 50 }));
   const g = battleGame({ need: (seed) => (seed % 4 === 0 ? 200 : 100), mons: [...weak, ...strong], zoneTeam: weak.map((m) => m.uid),
-    mods: () => ({ BUILD, CDN, Update: { between: () => { live.between++; } } }),
+    mods: () => ({ Update: { between: () => { live.between++; } } }),
     globals: {
+      window: { BUILD, CDN },
       fetch: async (url, opts) => {
         live.fetched.push({ url, cache: opts?.cache, credentials: opts?.credentials });
         if (live.boot == null) throw new Error('offline');
