@@ -6171,6 +6171,30 @@ test('raids: a region whose trainers the game has not drawn in the save waits fo
   assert.equal(game({ stored: { 'cc-btView': '"daily"' } }).run('btView'), 'raid');
   assert.equal(game({ stored: { 'cc-btView': '"tower"' } }).run('btView'), 'raid');
 });
+test('raids: today\'s draw lists the raids it can fall on, a region whose League you have beaten, each boss as fought today, then the one drawn and whether a reroll is left; read on a copy of the save', () => {
+  const g = raidGame({ mons: [{ uid: 'a', id: 101, power: 60 }, { uid: 'b', id: 102, power: 60 }], held: ['a', 'b'] });
+  let drawn = null, used = false;
+  // The game's getters set their record up in the save as they read it
+  const mark = () => { (g.ns.Game.S.raids ||= {}).seen = 'x'; };
+  Object.assign(g.ns.Raids, {
+    drawing: () => true, formOf: (id) => (id === 666 ? 66604 : id), canReroll: () => !!drawn && !used, rerolledToday: () => used,
+    lane: () => (mark(), [{ key: 'kanto', boss: 6, won: true }, { key: 'johto', boss: 666, won: true }, { key: 'hoenn', boss: 300, won: false }]),
+    drawn: () => (mark(), drawn),
+  });
+  const before = JSON.stringify(g.state);
+  const read = () => { g.run('btRaidMemo = null'); return JSON.parse(g.run('JSON.stringify(btRaidDraw())')); };
+  assert.deepEqual(read(), { date: '2026-12-06', lane: [{ reg: 'kanto', boss: 6, form: 6 }, { reg: 'johto', boss: 666, form: 66604 }], drawn: null, reroll: false, rerolled: false });
+  drawn = 'johto';
+  let d = read();
+  assert.deepEqual([d.drawn, d.reroll, d.rerolled], ['johto', true, false]);
+  used = true;
+  d = read();
+  assert.deepEqual([d.drawn, d.reroll, d.rerolled], ['johto', false, true]);
+  assert.equal(JSON.stringify(g.state), before);
+  // With no draw, each region's raid stands on its own
+  g.ns.Raids.drawing = () => false;
+  assert.equal(read(), null);
+});
 
 // Arceus on a fake game: its World Boss module's state (the shield's second day, damage ×1.5) and its reckoning as the
 // game's: a team holds 60 s times the square root of its power over 1300, from 20 s up to 80 s, each Pokémon dealing its
