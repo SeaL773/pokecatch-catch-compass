@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.30
+// @version      6.7.31
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.30';
+  const VERSION = '6.7.31';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -4086,21 +4086,28 @@
   }
   // The shiny held now (the game's Pokédex: caught, not lost) that stands for a species': its own, else one of its
   // evolution family's, all that share its first form by the game's pre-evolutions (Game.PREVO) or its lower forms: a
-  // lower one evolves into it, a higher one breeds the eggs it hatches from. null without.
+  // lower one evolves into it, a higher one breeds the eggs it hatches from, a Mega as the species it Mega Evolves from
+  // (the game keeps no pre-evolution for a Mega, and its Pokédex has the species lost once that shiny Mega Evolves).
+  // null without.
   let famIndex = null;
   function familyOf(id) {
     const G = NS.Game;
+    const root = (i) => {
+      let b = i;
+      try { if (G.DEX?.[i]?.mega) b = NS.FORMS?.baseOf?.(i) ?? i; } catch {}
+      return eggRoot(b);
+    };
     if (!famIndex?.size) {
       famIndex = new Map();
       for (const k of new Set([...Object.keys(G.DEX || {}), ...Object.keys(G.PREVO || {})])) {
         const i = +k;
         if (!Number.isInteger(i) || i <= 0) continue;
-        const r = eggRoot(i);
+        const r = root(i);
         if (!famIndex.has(r)) famIndex.set(r, []);
         famIndex.get(r).push(i);
       }
     }
-    return famIndex.get(eggRoot(id)) || [];
+    return famIndex.get(root(id)) || [];
   }
   function shinyFamilyHeld(id) {
     if (shinyOwned(id)) return id;

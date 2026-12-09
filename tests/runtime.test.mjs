@@ -2304,10 +2304,11 @@ test('shiny recommendations: the guide order, the wild form whose one ball lands
   g.ns.Game.dexState = (id, shiny) => (shiny && id === 444 ? 'caught' : shiny && id === 288 ? 'lost' : 'seen');
   assert.deepEqual(Array.from(g.run('shinyRecs()'), (r) => r.target), [289]);
 });
-test('shiny owned: a species counts as owned with its own shiny held, a lower form\'s (which evolves into it) or a higher one\'s (which breeds the eggs it hatches from)', () => {
+test('shiny owned: a species counts as owned with its own shiny held, a lower form\'s (which evolves into it), a higher one\'s (which breeds the eggs it hatches from) or a Mega\'s', () => {
   const g = shinyGame();
   Object.assign(g.ns.Game.PREVO, { 289: { from: 288, level: 36 }, 288: { from: 287, level: 18 }, 445: { from: 444, level: 48 }, 444: { from: 443, level: 24 } });
-  Object.assign(g.ns.Game.DEX, { 287: {}, 443: {} });
+  Object.assign(g.ns.Game.DEX, { 287: {}, 443: {}, 70289: { mega: true } });
+  g.ns.FORMS.baseOf = (id) => (id === 70289 ? 289 : id);
   const held = () => [287, 288, 289, 443, 444, 445].map((id) => g.run(`shinyFamilyHeld(${id})`));
   g.ns.Game.dexState = () => 'seen';
   assert.deepEqual(held(), [null, null, null, null, null, null]);
@@ -2316,6 +2317,9 @@ test('shiny owned: a species counts as owned with its own shiny held, a lower fo
   // One no longer held (lost) does not count
   g.ns.Game.dexState = (id, shiny) => (shiny && id === 289 ? 'caught' : shiny && id === 444 ? 'lost' : 'seen');
   assert.deepEqual(held(), [289, 289, 289, null, null, null]);
+  // A shiny 289 that Mega Evolved, held as its Mega, counts for the line, though the game's Pokédex has 289 lost
+  g.ns.Game.dexState = (id, shiny) => (shiny && id === 70289 ? 'caught' : shiny && id === 289 ? 'lost' : 'seen');
+  assert.deepEqual(held(), [70289, 70289, 70289, null, null, null]);
 });
 test('shiny targets: a species stands for its best wild form; a stored target no route gives moves to it', () => {
   const g = shinyGame({ stored: { 'cc-shinyPicks': '[289, 288, 445]' } });
