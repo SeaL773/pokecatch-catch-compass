@@ -643,6 +643,24 @@ test('queue sorting: current-chapter roamer stays with local targets and cancels
   g.run('qauto = true; tick()'); assert.equal(g.run('queuePlan().pick.id'), 26);
   assert.deepEqual(g.calls, []);
 });
+test('queue: adding keeps your order, each new entry where sorting would put it; Sort sorts the whole queue by place', () => {
+  // You are in chapter 2: 25 and 27 come in chapter 0, 26 and 28 in chapter 1, 29 in chapter 2. The queue as dragged.
+  const g = rateGame([28, 25, 26]); g.adv.chapter = 2;
+  g.ns.STORY.CHAPTERS[0].steps = [{ kind: 'route', name: 'A', wild: 2, rates: { 25: 0.4, 27: 0.4 } }];
+  g.ns.STORY.CHAPTERS[1].steps = [{ kind: 'route', name: 'B', wild: 2, rates: { 26: 0.4, 28: 0.4 } }];
+  g.ns.STORY.CHAPTERS[2].steps = [{ kind: 'route', name: 'C', wild: 2, rates: { 29: 0.4 } }];
+  const ids = () => Array.from(g.run('queue.map(e => e.id)'));
+  // 27 goes after 25, which sorting puts just before it; the rest stay as dragged
+  assert.equal(g.run('enqueue([27])'), 1);
+  assert.deepEqual(ids(), [28, 25, 27, 26]);
+  // 29, caught where you are, sorts first: it goes before 25, the first entry sorting puts after it, not over 28
+  assert.equal(g.run('enqueue([29])'), 1);
+  assert.deepEqual(ids(), [28, 29, 25, 27, 26]);
+  assert.deepEqual(JSON.parse(g.values.get('cc-queue')).map((e) => e.id), [28, 29, 25, 27, 26]);
+  // Sort: your chapter first, then by chapter
+  g.run('sortQueue()');
+  assert.deepEqual(ids(), [29, 25, 27, 28, 26]);
+});
 
 test('Pokédex: an evolved-away base form is hunted despite its historic capture record; once the queue holds it, it stays done though it evolves away', () => {
   const g = rateGame([25]);
@@ -1178,7 +1196,7 @@ test('hunt limits: the queue, its search and shiny targets refuse a form no wild
   g.run('shinyPicks.add(666); normShinyPicks()'); assert.deepEqual(Array.from(g.run('[...shinyPicks]')), [666]);
   g.run('toggleShinyPick(666)'); assert.equal(g.run('shinyPicks.size'), 0);
 });
-test('Pokédex: bulk addition sorts the queue by place, includes waiting sources and skips unavailable methods', () => {
+test('Pokédex: bulk addition puts entries in order of place, includes waiting sources and skips unavailable methods', () => {
   const g = dexGame(); g.run('dexScope="open"; dexFilter="missing"; enqueue([333])');
   g.run('enqueue(dexEntries().filter(r => r.add != null && !r.queued).map(r => r.add))');
   // Kanto, where you are, comes first; Squirtle waits for rain in the same chapter
@@ -1261,7 +1279,7 @@ test('Pokédex: level-up forms queue their lowest huntable form; item forms only
   g.state.mons = g.state.mons.filter(m => m.id !== 10); g.catchMon(11, 'kanto');
   assert.equal(g.run('queuePlan().pick.id'), 10);
 });
-test('queue: adding takes the lower form an entry evolves from, keeps catchable item forms, and sorts by place', () => {
+test('queue: adding takes the lower form an entry evolves from, keeps catchable item forms, and puts them in order of place', () => {
   const g = evoGame(); g.catchMon(12, 'kanto');
   // Metapod levels up from Caterpie; Raichu has no source, so it takes Pikachu, which keeps its own over Pichu's item
   assert.equal(g.run('enqueue([172, 11, 26, 25])'), 3);
@@ -4314,10 +4332,10 @@ function ugGame({ simulate, geode = 0, mons = [], ug = {}, under = {}, dex = {},
   g.state.mons.push(...mons);
   return g;
 }
-// Works every tunnel's teams out, as the button does
-async function ugTeamsOf(g) {
+// Works every tunnel's teams out, as the button does; show (code) gets what is found so far
+async function ugTeamsOf(g, show = '') {
   let out = null;
-  g.run('ugFindTeams(ugState(), { done: 0, total: 0, stop: false }).then((r) => (ugBest = r))').then((r) => { out = r; });
+  g.run(`ugFindTeams(ugState(), { done: 0, total: 0, stop: false }${show && `, ${show}`}).then((r) => (ugBest = r))`).then((r) => { out = r; });
   for (let i = 0; i < 5000 && !out; i++) {
     await new Promise((resolve) => setImmediate(resolve));
     for (const [id, t] of [...g.timers]) { g.timers.delete(id); t.fn(); }
@@ -4431,6 +4449,30 @@ test("underground plan: each free bay sends a team for its next tunnel, no Poké
   // No geode anywhere, so no run is worth waiting for: both bays send now
   assert.deepEqual(ugSteps(out.plan), [[0, 'volcanic', null], [1, 'flooded', 0]]);
   assert.deepEqual([ugUids(out.plan.steps[0]), out.plan.steps[0].floors], [['v1', 'v2', 'x1'], 45]);
+});
+test("underground order: the bays' next tunnels are searched first and what to send shows before the other tunnels, which come after in the game's order, finding the same", async () => {
+  const deep = { star: { volcanic: 50, flooded: 50, dark: 50 } };
+  for (const i of [1, 2]) Object.assign(deep, { [`v${i}`]: { volcanic: 20, flooded: 10, dark: 1 }, [`f${i}`]: { volcanic: 1, flooded: 20, dark: 10 } });
+  for (const i of [1, 2, 3]) deep[`x${i}`] = { volcanic: 5, flooded: 5, dark: 5 };
+  const THEMES = [...UG_TWO, { key: 'dark', name: 'Sombres', types: [] }];
+  const found = async (next) => {
+    const plays = [];
+    const g = ugGame({ simulate: (team, theme, ...rest) => { plays.push(theme.key); return ugDepths(deep)(team, theme, ...rest); },
+      ug: { THEMES }, under: { next: { 0: next } }, mons: Object.keys(deep).map((uid, i) => ugMon(uid, 100 - i)) });
+    g.run('globalThis.shown = []');
+    const out = await ugTeamsOf(g, '(o) => shown.push([o.rows.map((r) => r.th), o.plan && o.plan.steps.map((x) => x.th)])');
+    return { out, plays, shown: Array.from(g.run('shown'), ([rows, plan]) => [Array.from(rows), plan && Array.from(plan)]) };
+  };
+  // Bay 0 goes to Flooded next, the second tunnel: Flooded is searched alone first, and shows with what to send
+  const { out, plays, shown } = await found('flooded');
+  const firstOther = plays.findIndex((th) => th !== 'flooded');
+  assert.ok(firstOther > 0 && plays.slice(firstOther).every((th) => th !== 'flooded'), plays.join());
+  assert.deepEqual(shown, [[['flooded'], ['flooded']], [['volcanic', 'flooded'], ['flooded']], [['volcanic', 'flooded', 'dark'], ['flooded']]]);
+  assert.deepEqual(ugSteps(out.plan), [[0, 'flooded', 0]]);
+  // Bay 0 going to Volcanic, the game's first, leaves the order as it was; every tunnel's teams come out the same
+  const before = await found('volcanic');
+  const teams = (o) => Array.from(o.rows, (r) => [r.th, Array.from(r.teams, (tm) => [ugUids(tm), tm.floors, tm.start])]);
+  assert.deepEqual(teams(out), teams(before.out));
 });
 test("underground apply: a bay's three go in its team as the game's team picker keeps them, out of any other bay's, and not once one has gone", async () => {
   // As in the test above: bay 1 sends Flooded's first team (f1, f2, star), bay 0 the v's and x1. Bay 0's team holds
