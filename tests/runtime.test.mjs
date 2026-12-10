@@ -2791,7 +2791,7 @@ test('shiny pick: a stage the game ranks Rare is worth catching after the guide 
   g.ns.Game.tierOf = () => ({ key: 'rare' });
   assert.deepEqual(rows().map((r) => r[0]), [333, 1]);
 });
-test('shiny pick: a line that Mega Evolves, as caught or once evolved, is worth catching after the Rare ones, its Megas named', () => {
+test('shiny pick: a line that Mega Evolves, as caught or once evolved, is worth catching after the Rare ones, its Megas named; one whose shiny the save holds comes after every one it lacks', () => {
   const g = shinyGame({ stored: { 'cc-shinyPicks': '[]' } });
   // The cave's line 1 → 2 → 3, whose last stage takes a Mega Stone; the forest's 333 takes none
   g.ns.Game.PREVO = { 2: { from: 1, level: 16 }, 3: { from: 2, level: 36 } };
@@ -2807,6 +2807,12 @@ test('shiny pick: a line that Mega Evolves, as caught or once evolved, is worth 
   // A Rare one comes first
   g.ns.Game.tierOf = (id) => ({ key: id === 333 ? 'rare' : 'common' });
   assert.deepEqual(rows(), [[333, true, false], [1, false, true]]);
+  // With every line, the Mega line comes before the plain 333; once its shiny is owned, after it
+  g.ns.Game.tierOf = () => ({ key: 'common' });
+  const all = () => JSON.parse(g.run('JSON.stringify(shinyRows(101, 1, true).rows.map((r) => r.id))'));
+  assert.deepEqual(all(), [1, 333]);
+  g.ns.Game.dexState = (id, shiny) => (shiny && id === 1 ? 'caught' : 'seen');
+  assert.deepEqual(all(), [333, 1]);
 });
 test('shiny pick: a line the wild rarely gives, or a special form, is worth catching after the Rare ones and before those that Mega Evolve', () => {
   const g = shinyGame({ stored: { 'cc-shinyPicks': '[]' } });
@@ -4745,6 +4751,43 @@ test("underground apply: a bay's three go in its team as the game's team picker 
   assert.equal(g.run('ugApply(0)'), false);
   assert.deepEqual(teams(), { 'under:0': ['x3'], 'under:1': ['f1', 'f2', 'star'] });
   assert.equal(g.run('ugStepOk(ugState(), ugPlanOf(ugState()).get(0))'), false);
+});
+// A bay's Apply and the line under it as the Underground tab draws them (the done mark stubbed)
+const ugApplySource = source.slice(source.indexOf('  function ugApplyHTML('), source.indexOf('  // A team\'s names, each kept whole'));
+test('underground apply: away from the Underground screen the start floor is picked once the screen shows, and only then, so a floor picked there after stays', async () => {
+  // As above: the strong three go deepest from floor 25, which bay 0, going to Volcanic next, can start from
+  const g = ugGame({
+    simulate: async (team, _theme, start) => ({ floors: team.every((m) => m.uid.startsWith('strong')) ? (start > 1 ? 32 : 10) : (start > 1 ? start - 1 : 3) }),
+    geode: 3, ug: { START_FLOORS: [25], START_BONUS: { 25: 2 } }, under: { next: { 0: 'volcanic' } },
+    mons: [1, 2, 3].flatMap((i) => [ugMon(`strong${i}`, 900), ugMon(`weak${i}`, 300)]),
+  });
+  g.state.eventTeams = {};
+  g.ns.Game.eventTeam = (key) => (g.state.eventTeams[key] ||= []);
+  let screen = null;
+  g.document.querySelector = (sel) => (screen && sel === '#ug-root select[data-ug-from="0"]' ? screen : null);
+  g.run('globalThis.Event = class { constructor(type) { this.type = type; } }');
+  await ugTeamsOf(g);
+  const line = () => {
+    if (!g.run('typeof ugApplyHTML === "function"')) g.run(`${escSource}\nconst doneHTML = (s) => s;\n${ugApplySource}`);
+    return Array.from(g.run('ugApplyHTML(ugState(), ugLive(ugState()).by.get(0), false)')).join('');
+  };
+  // Applied on another screen: the team goes in, and its floor is to be picked once the Underground screen shows
+  assert.equal(g.run('ugApply(0)'), true);
+  assert.deepEqual(Array.from(g.state.eventTeams['under:0']).sort(), ['strong1', 'strong2', 'strong3']);
+  g.run('tick()');
+  assert.ok(line().startsWith(g.run('T().btApplied')) && line().includes(g.run('T().ugFromSoon(25)')));
+  // The screen shows, its picker at floor 1: the next look picks 25 there, which the game's own change keeps
+  const changes = [];
+  screen = { value: '1', options: [{ value: '1' }, { value: '25' }], dispatchEvent: (e) => { changes.push([e.type, screen.value]); g.values.set('pc-ug-from', JSON.stringify({ 0: +screen.value })); } };
+  g.run('tick()');
+  assert.deepEqual(changes, [['change', '25']]);
+  assert.equal(line(), g.run('T().btApplied'));
+  // Floor 1 picked there after stays, with Apply offered again
+  screen.value = '1';
+  g.values.set('pc-ug-from', JSON.stringify({ 0: 1 }));
+  g.run('tick()');
+  assert.deepEqual(changes, [['change', '25']]);
+  assert.ok(line().includes('data-ug-apply="0"') && line().includes(g.run('T().ugFromPick(25)')));
 });
 test("underground plan: a bay sent before the other leaves it its team and Apply, never a gone Pokémon; reading never makes a bay's team", async () => {
   // As below: bay 0 sends the s's to Volcanic, bay 1 the f's to Flooded, both now
