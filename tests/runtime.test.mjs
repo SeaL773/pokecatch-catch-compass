@@ -1311,6 +1311,33 @@ test('queue Mega Stone at an item spot: tried in its chapter while the team hold
   g.run('checkCatch()'); assert.equal(g.run('pendingQueue().length'), 0);
   assert.deepEqual(g.touched, []);
 });
+test('queue Mega Stone at an item spot: between tries the queue hunts what comes after it, and goes back once that run is through with it and the battles are in', () => {
+  const g = spotGame();
+  // The 3rd try from count 4 finds it; Pidgey, queued after it, only on Route 9 in chapter 0
+  g.ns.Game.fixedRoll = (key, n, k = 0) => (key === 'spot:gengarite' && n === 6 && k === 0 ? 0.005 : 0.5);
+  g.ns.Adventure.zonePool = (node) => (node.name === 'Route 9' ? [{ id: 16, on: true, pct: 0.5 }] : []);
+  g.run('spotCache.stamp = ""; enqueueStone("gengarite"); queue.push({ id: 16, reg: "kanto" }); saveQueue()');
+  // At the Tower with 5 battles still to start before a run tries again: Pidgey goes first, and the stone's row says why
+  g.adv.chapter = 1;
+  assert.deepEqual([g.run('stoneDue()'), g.run('moveMode()'), g.run('queuePlan().pick?.ch')], [false, 'queue', 0]);
+  assert.match(stoneRowOf(g, 'gengarite'), /还要尝试 3 次 · 再打 5 场可再试/);
+  g.run('lastSwitch = 0; tick()'); g.fire(); assert.deepEqual(g.calls.at(-1), ['go', 0]);
+  // Its run there meets Pidgey on the second step; all 15 battles in before it, the run is played out to it first
+  Object.assign(g.adv, { chapter: 0, node: 0, nodes: [{ type: 'trainer' }, { type: 'wild', name: 'Route 9', bg: 'grass' }, ...Array.from({ length: 6 }, () => ({ type: 'trainer' }))] });
+  g.state.stats.battles = 115;
+  assert.equal(g.run('stoneDue()'), false);
+  g.run('lastSwitch = 0; tick()'); assert.equal(g.timers.size, 0);
+  // Through with it: the stone goes next, rather than another run here
+  g.adv.node = 7; g.run('tick()'); assert.equal(g.timers.size, 0);
+  assert.deepEqual([g.run('stoneDue()'), g.run('moveMode()')], [true, 'stones']);
+  g.run('tick()'); g.fire(); assert.deepEqual(g.calls.at(-1), ['go', 1]);
+  // The run built at the Tower tries, as the game counts it: Pidgey goes first again
+  Object.assign(g.adv, { chapter: 1, node: 0 });
+  Object.assign(g.state.mega, { q: { gengarite: 5 }, qb: { gengarite: 115 } });
+  assert.deepEqual([g.run('stoneDue()'), g.run('moveMode()')], [false, 'queue']);
+  g.run('lastSwitch = 0; tick()'); g.fire(); assert.deepEqual(g.calls.at(-1), ['go', 0]);
+  assert.deepEqual(g.touched, []);
+});
 test('queue: Pokémon and Mega Stones share one order: a stone below a Pokémon to catch waits and moved above it comes first; a run is played out past the steps of both', () => {
   const g = stoneGame({ queued: false });
   // Pidgey on a meadow early in chapter 1; Charmander, of Charizardite's family, on Route 3 later in it

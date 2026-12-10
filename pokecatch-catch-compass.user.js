@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.43
+// @version      6.7.44
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.43';
+  const VERSION = '6.7.44';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -202,7 +202,7 @@
       qGotAll: (n, w) => `抓到了${n}！队列都抓完了，${w}`,
       qFarm: (n, c) => `正在刷${n} · ${c}`, qFarmNow: (c) => `可刷 · ${c}`, qFarmActive: (c) => `刷取中 · ${c}`, qDropLeft: (n) => `还要赢 ${n} 场`,
       qDropTip: (n, fam) => `在掉落的地点和时段再打赢 ${n} 场野生的${fam}就会掉落`, qDropLocked: '卡洛斯联盟后才会掉落',
-      qTriesLeft: (n) => `还要尝试 ${n} 次`, qTriesTip: (n, g) => `按游戏定好的结果，再尝试 ${n} 次就会发现：在那一章每开始一轮算一次，两次之间至少打 ${g} 场`, qTryNow: (c) => `可尝试 · ${c}`,
+      qTriesLeft: (n) => `还要尝试 ${n} 次`, qTriesTip: (n, g) => `按游戏定好的结果，再尝试 ${n} 次就会发现：在那一章每开始一轮算一次，两次之间至少打 ${g} 场`, qTryNow: (c) => `可尝试 · ${c}`, qSpotGap: (n) => `再打 ${n} 场可再试`,
       qSpotWaits: '已发现，去拿', qSpotWaitsTip: (p) => `已发现，在${p}等你去拿`, qSpotTeam: (p, team) => `${p} · 队伍里要有${team}`, qSpotLocked: '卡洛斯联盟后才会发现',
       qGotStone: (n, k) => `拿到了${n}！超级石还剩 ${k} 块`, qGotStoneAll: (n) => `拿到了${n}！队列里的超级石都拿到了`,
       stoneShinyName: (n) => `异色${n}`,
@@ -429,7 +429,7 @@
         mons: '点一下设为目标，再点取消。绿点：还没抓到；变淡：已经有了。底部模式选「目标」，走过最后一个目标就重玩本章。',
         drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；联盟的几个房间算同一章。超级石算在内，在商店、对战塔和活动商店买的道具不算，喂糖得到的经验也不算。',
         auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。本章还有特殊道具可拿、条件也满足时（比如吹寄洞穴的断牙、天冠山的金刚宝珠），只等能出它的道具点：这一轮没有就直接重玩，走过它就重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的队列换章节，抓里面的宝可梦、拿里面的超级石。\n重玩前多走几步，在右上角设置里调。',
-        queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。新加入的插在按地点排序时它该在的位置，其余的保持你排好的顺序；「排序」按地点重排整个队列：你所在的地区和章节在前。底部模式选「队列」开始。抓到一只，那一项就完成了：之后它进化成别的、或者放生了，也不会再去抓；想再要一只，就重新加入。\n宝可梦去现在就抓得到、每场战斗遇到最多的地方，所有已解锁的地区一起比，随时间、天气重新比（新地区的联盟打通前，那个地区和其他地区分开算，但两边都没有的仍一起比）。暂时都抓不到时去推最新章节；你在的这一章开着游戏的循环时，就留在这一章。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的「队列最低胜率」，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落；物品点的超级石，队伍里有它要的宝可梦时，在那一章一轮轮重开（两次尝试之间至少打 15 场），发现后走到那一步拿走。\n传说区域开着时进去，游戏会一直重打到抓到，连输 5 轮就退出。区域没单独配队时，游戏会用主队伍（比如你正在练级的队伍）；区域自己的队伍里有现在上不了场的（在培育屋、地下大洞穴或交换中，或这个地区不让上）时，游戏一读到这支队伍就会把它们永久移出。这两种情况，队列都先像对战页的「计算」一样，从能上场的宝可梦里找出这个区域的最佳队伍，胜率不低于「队列最低胜率」（对战页「传说」或「超级」里设）就把它设为这个区域的队伍再进去（主队伍不变），不然这一小时先不去。没单独配队、又没法模拟时（比如游戏有新版本待刷新），就用主队伍进去。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头；「还要尝试 N 次」：物品点的超级石再尝试几次会发现。',
+        queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。新加入的插在按地点排序时它该在的位置，其余的保持你排好的顺序；「排序」按地点重排整个队列：你所在的地区和章节在前。底部模式选「队列」开始。抓到一只，那一项就完成了：之后它进化成别的、或者放生了，也不会再去抓；想再要一只，就重新加入。\n宝可梦去现在就抓得到、每场战斗遇到最多的地方，所有已解锁的地区一起比，随时间、天气重新比（新地区的联盟打通前，那个地区和其他地区分开算，但两边都没有的仍一起比）。暂时都抓不到时去推最新章节；你在的这一章开着游戏的循环时，就留在这一章。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的「队列最低胜率」，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落；物品点的超级石，队伍里有它要的宝可梦时，在那一章一轮轮重开（两次尝试之间至少打 15 场，这期间队列里排在它后面、现在能打的先去打，打完那一轮再回来），发现后走到那一步拿走。\n传说区域开着时进去，游戏会一直重打到抓到，连输 5 轮就退出。区域没单独配队时，游戏会用主队伍（比如你正在练级的队伍）；区域自己的队伍里有现在上不了场的（在培育屋、地下大洞穴或交换中，或这个地区不让上）时，游戏一读到这支队伍就会把它们永久移出。这两种情况，队列都先像对战页的「计算」一样，从能上场的宝可梦里找出这个区域的最佳队伍，胜率不低于「队列最低胜率」（对战页「传说」或「超级」里设）就把它设为这个区域的队伍再进去（主队伍不变），不然这一小时先不去。没单独配队、又没法模拟时（比如游戏有新版本待刷新），就用主队伍进去。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头；「还要尝试 N 次」：物品点的超级石再尝试几次会发现。',
         berries: '按目标稀有度吃果子：队列在追捕的章节刷宝可梦或野外掉落的超级石时，从背包里挑最能让目标出现的那颗（超级石看会掉它的那一族），比正在生效的多 10% 以上才吃，会换掉生效中的另一颗；还管用就在剩 2 分钟时续上。固定遇敌、天象、游走、传说区域和超级团体战不吃。\n保持生效：点亮的果子一直生效。同类没有果子在生效时，从背包吃一颗（同类点亮了几种，先吃效果最强的）；剩不到 2 分钟时再吃一颗同样的，时间往上叠。同类里你自己吃的另一种会留到它用完。冒险暂停时不吃；上面的开关在管稀有度果子时，这一类交给它。\n都只在冒险页面吃，点的是游戏「消耗品」里的那颗果子。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
         dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，有其他形态（Mega 除外）也算，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。已有它的低阶、它自己野外又遇不到的，没有加入按钮，进化那只就行。赠送、化石、交换等只列出来。点一行看全部获取途径。\n勾选「形态」会把其他形态也列出来，但它们不计入数量；超级进化开放、卡洛斯解锁后，Mega 排在本体后面，和游戏图鉴一样。\n彩粉蝶每种花纹在图鉴里各占一格，勾选「形态」才全部列出，不勾时那一行是花园花纹。野生遇到和粉蝶蛹进化出的花纹看你所在的地区：遇到第一只彩粉蝶时设备的时区，每 30 天最多换一次；进化抽到已有的花纹时，改为本地区的下一种，都有了才暂停。其他花纹只能交换获得。',
@@ -492,7 +492,7 @@
       qGotAll: (n, w) => `Caught ${n}! Queue done, ${w}`,
       qFarm: (n, c) => `Farming the ${n} · ${c}`, qFarmNow: (c) => `Drops now · ${c}`, qFarmActive: (c) => `Farming · ${c}`, qDropLeft: (n) => `${n} more wins`,
       qDropTip: (n, fam) => `${n} more wins against a wild ${fam} where and when it drops`, qDropLocked: 'Drops after the Kalos League',
-      qTriesLeft: (n) => `${n} more tries`, qTriesTip: (n, g) => `Found ${n} tries from now, by the game's fixed rolls: each run started in that chapter is a try, at least ${g} battles apart`, qTryNow: (c) => `Can be tried now · ${c}`,
+      qTriesLeft: (n) => `${n} more tries`, qTriesTip: (n, g) => `Found ${n} tries from now, by the game's fixed rolls: each run started in that chapter is a try, at least ${g} battles apart`, qTryNow: (c) => `Can be tried now · ${c}`, qSpotGap: (n) => `next try in ${n} battles`,
       qSpotWaits: 'found; go get it', qSpotWaitsTip: (p) => `Found; it waits at ${p}`, qSpotTeam: (p, team) => `${p} · needs ${team} in your team`, qSpotLocked: 'Found after the Kalos League',
       qGotStone: (n, k) => `Got the ${n}! ${k} stones left`, qGotStoneAll: (n) => `Got the ${n}! Every stone in the queue is found`,
       stoneShinyName: (n) => `shiny ${n}`,
@@ -719,7 +719,7 @@
         mons: 'Click to target a Pokémon, again to drop it. Green dot: not caught yet; faded: you have it. With Auto on Targets, the chapter replays after the last target.',
         drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; a League’s rooms count as one chapter. Mega Stones count; items bought in the shop, the Battle Tower or the event shop do not, nor EXP from candies you feed.',
         auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items. While the chapter still has a special item to get with its conditions met (such as the Broken Tusks in Mistralton Cave or the Adamant Orb), only the item steps that can give it count: a run without one replays right away, and one with it replays once past it.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s queue across chapters, its Pokémon and Mega Stones alike.\nExtra steps before a replay: Settings, top right.',
-        queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. A new entry goes where sorting by place would put it, the rest staying in your order; Sort reorders the whole queue by place, your region and chapter first. Set Auto to Queue to start. Once one is caught, its entry is done: if it evolves or is released later, the queue does not go for another; add it again for one.\nA Pokémon is hunted where it can be caught now and comes most often per battle, across every region you have unlocked, compared again as the time and weather change (until a new region’s League is won, that region and the rest count apart, except for one you hold on neither side). With nothing catchable for now, it pushes the newest chapter, unless the chapter you are in is set to loop in the game: then it stays there. Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the Queue min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now; one found at an item spot, by starting runs of its chapter again and again while your team holds the Pokémon it asks for (tries at least 15 battles apart), then picked up on its step.\nA legendary zone is entered while it is open, and the game replays it until the catch; after five lost runs in a row the queue leaves. With no team of its own the zone gets your main team (a team in training, say); while its own team holds a Pokémon that can’t go in now (at the daycare, in the Underground or in a trade, or kept out of that region), the game would drop it from that team for good on reading it. Either way the queue first finds the zone’s best team among those that can go in, as Work it out in Battles does, and when it wins at least the Queue min. win rate (set in Battles › Legends or Mega) puts it in as the zone’s team, your main team left as it is, and goes in; else the zone is left for the hour. A zone with no team of its own that can’t be worked out (a game update waiting, say) is gone into with your main team.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops; N more tries: the tries until an item spot’s stone is found.',
+        queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. A new entry goes where sorting by place would put it, the rest staying in your order; Sort reorders the whole queue by place, your region and chapter first. Set Auto to Queue to start. Once one is caught, its entry is done: if it evolves or is released later, the queue does not go for another; add it again for one.\nA Pokémon is hunted where it can be caught now and comes most often per battle, across every region you have unlocked, compared again as the time and weather change (until a new region’s League is won, that region and the rest count apart, except for one you hold on neither side). With nothing catchable for now, it pushes the newest chapter, unless the chapter you are in is set to loop in the game: then it stays there. Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the Queue min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now; one found at an item spot, by starting runs of its chapter again and again while your team holds the Pokémon it asks for (tries at least 15 battles apart, in which the entries after it that can be had now go first, their run played out before going back), then picked up on its step.\nA legendary zone is entered while it is open, and the game replays it until the catch; after five lost runs in a row the queue leaves. With no team of its own the zone gets your main team (a team in training, say); while its own team holds a Pokémon that can’t go in now (at the daycare, in the Underground or in a trade, or kept out of that region), the game would drop it from that team for good on reading it. Either way the queue first finds the zone’s best team among those that can go in, as Work it out in Battles does, and when it wins at least the Queue min. win rate (set in Battles › Legends or Mega) puts it in as the zone’s team, your main team left as it is, and goes in; else the zone is left for the hour. A zone with no team of its own that can’t be worked out (a game update waiting, say) is gone into with your main team.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops; N more tries: the tries until an item spot’s stone is found.',
         berries: 'Eat a rarity berry for the target: while the queue hunts a Pokémon, or a Mega Stone wild Pokémon drop, in its chapter, eats the berry in your bag that brings the target most often (for a stone, the family that drops it), when it beats what works now by 10% or more, replacing another one; while it still helps, another goes in with 2 minutes left. Not for fixed encounters, phenomena, roamers, legendary zones or Mega Raids.\nKeep working: lit berries stay working. With none of its family working, one is eaten from your bag (of several lit in a family, the strongest first); with under 2 minutes left, another of the same goes in, its hour stacking on. Another berry of the family you ate yourself is left to run out. Not while the adventure is paused; rarity berries are left to the switch above while it picks them.\nBoth eat only on the Adventure screen, tapping the berry in the game\'s Consumables box.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
         dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, in any form but a Mega, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. One a lower form you hold evolves into, never met in the wild itself, has no Queue button: evolve that one. Gifts, fossils and trades are listed only. Click a row for every source.\nForms lists the other forms too, which never count in the totals; once Mega Evolution is open and Kalos unlocked, each Mega sits right after its species, as in the game’s Pokédex.\nEach Vivillon pattern has its own Pokédex entry; tick Forms to list them all, otherwise its row is the Meadow Pattern. The patterns met wild or evolved from Spewpa depend on your part of the world: your device’s time zone at your first Vivillon, which can change only once every 30 days. A Spewpa that draws a pattern you already own evolves into the next one of your part of the world, and waits only once you own them all. The others come by trade only.',
@@ -2286,6 +2286,7 @@
     // stone drops whether a ball is thrown or not
     const capOn = ADV().capture?.on !== false;
     const live = (e) => (capOn || isRoamer(e.id) || e.gem ? idx.get(qKey(e)).filter((r) => r.on && !((skipUntil.get(e.id + ':' + r.ch) || 0) > Date.now())) : []);
+    let rest = null;
     for (const e of entries) {
       const raid = raidPick(e);
       if (raid) return { entries, idx, pick: raid };
@@ -2296,9 +2297,13 @@
         continue;
       }
       const spot = pickSpot(spots, entries.filter((o) => o !== e).map(live), ADV().chapter);
-      return { entries, idx, pick: { id, reg, ch: spot.ch, ph: spot.ph || null, zone: null, chance: spot.chance ?? 1, ...(e.gem && { gem: e.gem, ...(e.shiny && { shiny: true }) }) } };
+      const pick = { id, reg, ch: spot.ch, ph: spot.ph || null, zone: null, chance: spot.chance ?? 1, ...(e.gem && { gem: e.gem, ...(e.shiny && { shiny: true }) }) };
+      // A spot's stone resting between tries (spotRests) lets the entries after it go first, in a chapter on its side;
+      // with none, it is the pick
+      if (!(e.gem && spotRests(e.gem)) && (!rest || sameSide(pick.ch, rest.ch))) return { entries, idx, pick };
+      rest ||= pick;
     }
-    return { entries, idx, pick: null };
+    return { entries, idx, pick: rest };
   }
   // Use the same capture eligibility as the planner, including when a delayed replay is rechecked.
   function queueTargetsIn(plan, ch) {
@@ -2425,6 +2430,32 @@
     const S = NS.Game.S || {}, b = Math.max(0, Math.floor(+S.stats?.battles || 0)), qb = +S.mega?.qb?.[gem];
     return Number.isFinite(qb) && b >= qb ? Math.max(0, (+NS.Mega?.SPOT_GAP || 0) - (b - qb)) : 0;
   }
+  // Between two tries a spot's stone rests, letting the queue's other targets on its side go first (queuePlan,
+  // stoneDue): until the battles between tries have started (spotGap), and then, away from a chapter of its spot, until
+  // the run the queue plays is through with its targets (freeSpots), so that run is not cut short. spotFreed holds,
+  // for each stone let go, its last try then (S.mega.qb), kept for this page.
+  const spotFreed = new Map();
+  const spotIn = (p, ch) => Number.isInteger(ch) && !NS.STORY.CHAPTERS[ch]?.league && regionOfCh(ch) === spotRegion(p)
+    && (NS.STORY.CHAPTERS[ch]?.steps || []).some((s) => s.kind === 'route' && s.name === spotStep(p));
+  function spotRests(gem) {
+    const p = spotOf(gem);
+    if (!p || spotWaiting(gem) !== undefined) return false;
+    if (spotGap(gem) > 0) return true;
+    const qb = NS.Game.S?.mega?.qb?.[gem];
+    return qb != null && spotFreed.get(gem) !== qb && !spotIn(p, ADV()?.chapter);
+  }
+  // At the end of a run the queue played: each queued spot's stone that rested only for that run can try again
+  function freeSpots() {
+    let freed = false;
+    for (const e of pendingQueue()) {
+      if (!e.gem || spotGap(e.gem) > 0 || !spotRests(e.gem)) continue;
+      spotFreed.set(e.gem, NS.Game.S.mega.qb[e.gem]);
+      freed = true;
+    }
+    return freed;
+  }
+  // Whether two chapters are on one side of the game's PCs (sideRegions)
+  const sameSide = (a, b) => { try { return NS.Game.groupOf(regionOfCh(a)) === NS.Game.groupOf(regionOfCh(b)); } catch { return true; } };
   // Whether the team a run is built with holds every Pokémon the spot lists
   function spotTeamOk(p) {
     const base = (id) => { try { return NS.FORMS?.baseOf?.(id) ?? id; } catch { return id; } };
@@ -2853,7 +2884,8 @@
   // comes first in it; after them, and after the queue, going back to the chapter they left comes first
   const moveMode = () => (landing ? 'shiny' : stoneDue() ? 'stones' : homeDue() ? 'back' : autoMode());
   // The queue's stones hold a Mega Raid they went into. Otherwise they come first, outside events, zones, Leagues and
-  // towers, while the first entry of the queue that can be had now is a stone
+  // towers, while the first entry of the queue that can be had now is a stone, but for a spot's stone resting between
+  // tries (spotRests) while the queue's Pokémon can be had in a chapter on its side
   function stoneDue() {
     const adv = ADV();
     if (!adv) return false;
@@ -2862,7 +2894,9 @@
     const s = queuePlan(true).pick;
     if (!s) return false;
     const m = queuePlan().pick;
-    return !m || queueAt(s) < queueAt(m);
+    if (!m) return true;
+    if (!s.raid && spotRests(s.gem) && m.ch != null && m.zone == null && sameSide(m.ch, s.ch)) return false;
+    return queueAt(s) < queueAt(m);
   }
   function canAutomate() {
     if (!rulesAccepted) return false;
@@ -3085,6 +3119,8 @@
     status = hunting(ch);
     if (r.hits.some((hit) => hit.includes(id))) guard.count = 0;
     if (r.cur <= after) return;
+    // Through with them: a spot's stone that rested for this run goes first if it can try again (freeSpots)
+    if (freeSpots()) return;
     const nodes = r.nodes;
     schedule('restart', ch, () => {
       const a = ADV(), fresh = queuePlan(stones);
@@ -9655,7 +9691,10 @@
       const d = dropOf(gem), spots = plan.idx.get(qKey(e)) || [];
       // The wins (a drop) or tries (a spot) still to go; at a spot, one found waits to be picked up
       const n = d ? dropLeft(gem, shiny) : p ? spotLeft(gem, shiny) : null;
-      const left = n == null ? '' : d ? t.qDropLeft(num(n)) : n ? t.qTriesLeft(num(n)) : t.qSpotWaits, wins = left ? ` · ${left}` : '';
+      // Between two tries at a spot, the battles still to start before a run built there tries again
+      const gap = p && n ? spotGap(gem) : 0;
+      const left = n == null ? '' : d ? t.qDropLeft(num(n)) : n ? t.qTriesLeft(num(n)) : t.qSpotWaits;
+      const wins = [left, gap ? t.qSpotGap(num(gap)) : ''].filter(Boolean).map((x) => ` · ${x}`).join('');
       const winsTip = n == null ? '' : ` · ${d ? t.qDropTip(num(n), d.fam.map((f) => rawName(f)).join(lang === 'zh' ? '或' : ' or ')) : n ? t.qTriesTip(num(n), num(+NS.Mega?.SPOT_GAP || 0)) : t.qSpotWaitsTip(tr(spotStep(p)))}`;
       const rate = (sp) => (d ? rateText(sp) : '');
       if (p && !spots.length && spotWaiting(gem) === undefined && !spotTeamOk(p)) {
