@@ -1338,6 +1338,24 @@ test('queue Mega Stone at an item spot: between tries the queue hunts what comes
   g.run('lastSwitch = 0; tick()'); g.fire(); assert.deepEqual(g.calls.at(-1), ['go', 0]);
   assert.deepEqual(g.touched, []);
 });
+test('queue Mega Stone: while a berry rules its family out, it waits for the berry to end, at the place met most once it does', () => {
+  const g = stoneGame();
+  const now = Date.now();
+  g.ns.Game.time = g.ns.Game.now = () => now;
+  g.ns.Game.tierOf = (id) => ({ key: id === 16 ? 'common' : 'rare' });
+  g.ns.CONFIG.BUFF_BERRIES.cheri = { family: 'rare', mult: 1, only: 'common' };
+  g.state.buffs.rare = { key: 'cheri', until: now + 600000 };
+  g.phase('night'); g.ns.DAYTIME.indexAt = () => 2;
+  // Night, when both routes drop it, but Cheri leaves only Pidgey there: off on both, for the berry alone
+  assert.equal(g.run('queuePlan(true).pick'), null);
+  assert.equal(g.run('stoneSpots("charizardite-x", "kanto").map((s) => [s.ch, s.on, [...s.when].join(), s.held].join(":")).join(" ")'), '0:false::cheri 1:false::cheri');
+  // Back as the berry ends, not at the next hour, on Route 3, where Charmander comes most
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify((({ at, spot }) => ({ at, ch: spot.ch }))(entryNext(queue[0], stoneSpots("charizardite-x", "kanto"))))')), { at: now + 600000, ch: 1 });
+  // The berry over, the stone is farmed there at once
+  g.state.buffs.rare.until = now - 1;
+  assert.equal(g.run('queuePlan(true).pick?.ch'), 1);
+  assert.deepEqual(g.touched, []);
+});
 test('queue: Pokémon and Mega Stones share one order: a stone below a Pokémon to catch waits and moved above it comes first; a run is played out past the steps of both', () => {
   const g = stoneGame({ queued: false });
   // Pidgey on a meadow early in chapter 1; Charmander, of Charizardite's family, on Route 3 later in it

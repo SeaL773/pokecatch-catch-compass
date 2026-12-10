@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.44
+// @version      6.7.45
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.44';
+  const VERSION = '6.7.45';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -2351,7 +2351,9 @@
     if (!d) return [];
     let phase = '';
     try { phase = NS.DAYTIME.phase().key; } catch {}
-    const stamp = [adv.unlocked | 0, adv.chapter, phase, Math.floor(Date.now() / 60000)].join('|'), key = gem + '|' + reg;
+    // A berry starting or ending changes the draw at once, as in sourceIndex
+    const boost = (rareBerry(reg)?.key || '') + ':' + berryMult('dex', reg);
+    const stamp = [adv.unlocked | 0, adv.chapter, phase, Math.floor(Date.now() / 60000)].join('|'), key = gem + '|' + reg + '|' + boost;
     if (dropCache.stamp !== stamp) dropCache = { stamp, map: new Map() };
     if (dropCache.map.has(key)) return dropCache.map.get(key);
     const CH = NS.STORY.CHAPTERS, out = [];
@@ -2369,9 +2371,12 @@
         const wild = +step.wild || 0, share = fam.reduce((s, e) => s + (e.on ? +e.pct || 0 : 0), 0), wx = weatherAt(step, ch);
         if (share > 0 && (!d.when || condAt(d.when, null, wx))) { r.on = true; r.exp += wild * share; r.upto = Math.max(r.upto, by.get(step) || 0); return; }
         const need = [...new Set([...stepNeeds(step), ...(d.when ? [d.when] : [])])];
-        const any = live.some((e) => !e.any?.length) ? [] : [...new Set(live.flatMap((e) => e.any))];
+        // The rare-family berry ruling the family out (held) keeps it off until the berry ends; the rest's conditions count
+        const held = live.filter((e) => e.held), rest = live.filter((e) => !e.held);
+        const any = rest.some((e) => !e.any?.length) ? [] : [...new Set(rest.flatMap((e) => e.any))];
         for (const k of [...need.filter((k) => !condAt(k, null, wx)), ...(any.some((k) => condAt(k, null, wx)) ? [] : any)]) r.when.add(k);
-        r.occ.push({ step, need, any });
+        r.occ.push({ step, need, any, ...(held.length && !rest.length && { until: held[0].until }) });
+        if (held.length) r.held = held[0].held;
         r.offExp += wild * fam.reduce((s, e) => s + (+(e.plain ?? e.pct) || 0), 0);
         r.offUpto = Math.max(r.offUpto, (by.get(step) || 0) + (stepWhen(step).length ? wild + (+step.trainers || 0) : 0));
       });
@@ -2840,7 +2845,8 @@
     if (!nextCache.map.has(qKey(e))) {
       const times = changeTimes(gameNow());
       let best = null;
-      for (const s of spots || []) { const at = spotNext(s, times); if (at != null && (!best || at < best.at)) best = { at, spot: s }; }
+      // Of the places back at once, the one met most
+      for (const s of spots || []) { const at = spotNext(s, times); if (at != null && (!best || at < best.at || (at === best.at && shownRate(s) > shownRate(best.spot)))) best = { at, spot: s }; }
       nextCache.map.set(qKey(e), best);
     }
     return nextCache.map.get(qKey(e));
