@@ -1267,7 +1267,7 @@ test('Pokédex: Furfrou trims name each taste once in the panel language; Zygard
   assert.match(g.run('howText(howOf(718).filter(h => h.k === "cells"))'), /42\/100/);
   owned.delete(717); assert.equal(cells(), '[[42,false,true]]');
 });
-test('Pokédex: a Vivillon pattern of another time zone comes only by trade; one of yours says its share, and plain Vivillon lists yours', () => {
+test('Pokédex: a Vivillon pattern of another part of the world comes only by trade; one of yours says its share, and plain Vivillon lists yours', () => {
   const g = dexGame();
   Object.assign(g.ns.FORMS, { baseOf: id => (id > 66600 && id < 66620 ? 666 : id), vivillonPool: () => [666, 66602, 66609], vivillonTier: id => [666, 66602, 66609].indexOf(id) });
   g.run(`NS = { ...NS, Raids: { RAID_FORMS: { 666: [66604, 66613] } } }`);
@@ -1279,14 +1279,14 @@ test('Pokédex: a Vivillon pattern of another time zone comes only by trade; one
   assert.equal(g.run('dexSource(66601, false).add'), null);
   // The raid's line names the pattern it shows that day
   assert.equal(g.run('howText(howOf(66604))'), '异色团体战（活动页）· 当天首领是66604时 · 尚未解锁');
-  // Mainland China's time zone: two patterns a tier, plain Vivillon (the Meadow Pattern) not among them. Spewpa never
-  // evolves into it there, so it has no evolution line, and it lists the patterns that time zone gives
+  // Mainland China's part of the world: two patterns a tier, plain Vivillon (the Meadow Pattern) not among them. Spewpa
+  // never evolves into it there, so it has no evolution line, and it lists the patterns that part of the world gives
   const china = [66603, 66616, 66605, 66619, 66615, 66608];
   Object.assign(g.ns.FORMS, { vivillonPool: () => china, vivillonTier: id => Math.floor(china.indexOf(id) / 2),
     LIST: [[66603, 'Elegant'], [66616, 'Sandstorm'], [66605, 'Garden'], [66619, 'Tundra'], [66615, 'River'], [66608, 'Jungle']].map(([id, form]) => ({ id, base: 666, form })) });
   g.ns.Game.PREVO = { 666: { from: 665, level: 12 } };
-  assert.equal(g.run('howText(howOf(66605))'), '你设备时区的花纹 · 野生遇到或由665进化时，15% 抽到这种（少见）');
-  assert.equal(g.run('howText(howOf(666))'), '其他时区的花纹 · 只能交换获得； 你设备时区的花纹，野生遇到或由665进化时：Elegant、Sandstorm 各 30% · Garden、Tundra 各 15% · River、Jungle 各 5%');
+  assert.equal(g.run('howText(howOf(66605))'), '你所在地区的花纹 · 野生遇到或由665进化时，15% 抽到这种（少见）');
+  assert.equal(g.run('howText(howOf(666))'), '其他地区的花纹 · 只能交换获得； 你所在地区的花纹，野生遇到或由665进化时：Elegant、Sandstorm 各 30% · Garden、Tundra 各 15% · River、Jungle 各 5%');
 });
 test('hunt limits: the queue, its search and shiny targets refuse a form no wild battle gives, as the Pokédex does, and never swap in a lower form', () => {
   const g = dexGame(); g.run('tick = () => {}; catchChance = () => 0.5');
@@ -1998,7 +1998,7 @@ test('buffs: a species Cheri rules out stays a source, off until the berry ends 
   assert.equal(g.values.has('cc-shinyPicks'), false);
   g.at(g.now() + 600001); assert.deepEqual(spot(2), { on: true, exp: 20, offExp: 0, held: null });
 });
-test('forms: a Vivillon entry splits into the time zone\'s patterns by the game\'s tier odds', () => {
+test('forms: a Vivillon entry splits into the patterns of your part of the world by the game\'s tier odds', () => {
   const g = buffGame(); g.adv.nodes[0].species = [1, 666];
   Object.assign(g.ns.FORMS, { baseOf: id => (id > 66600 && id < 66700 ? 666 : id), vivillonPool: () => [666, 66602, 66609], vivillonTier: id => [666, 66602, 66609].indexOf(id) });
   near(g.shares(), { 1: 10, 666: 6, 66602: 3, 66609: 1 });
@@ -2047,6 +2047,58 @@ test('preview: a drawn Vivillon takes the pattern of its battle number; Cheri an
   g.state.wildN = 9; g.adv.nodes = [{ type: 'wild', megaRaid: 'gyaradosite' }, { type: 'wild', species: [1], lv: [20, 20] }];
   assert.equal(g.run('poolOfNode(ADV().nodes[0], 0).length'), 0);
   assert.equal(g.run('JSON.stringify(numberedAhead().map(x => [x.i, x.n]))'), '[[1,9]]');
+});
+// The v0.6.22 FORMS, as the game builds them: the save keeps the part of the world Vivillon patterns come from
+// (S.vivz), which every Vivillon drawn settles first: the device's when none is kept, or when it is another and 30
+// days have gone by since the last move. The game's sandbox swaps the save and refuses to nest.
+function vivWorld(g, device) {
+  const G = g.ns.Game, odds = [0.6, 0.3, 0.1];
+  const zones = { eu: [[66609], [66602], [66601]], cn: [[66603, 66616], [66605, 66619], [66615, 66608]] };
+  let boxed = false;
+  G.sandbox = (state, fn) => { if (boxed) throw new Error('sandbox'); const real = G.S; G.S = state; boxed = true; try { return fn(); } finally { G.S = real; boxed = false; } };
+  G.inSandbox = () => boxed;
+  const zone = (settle = false) => {
+    const S = G.S, kept = S.vivz && zones[S.vivz.z] ? S.vivz.z : null, now = G.time();
+    if (!settle) return kept ?? device;
+    if (kept == null || (kept !== device && now - (S.vivz.at || 0) >= 30 * 864e5)) { S.vivz = { z: device, at: now }; return device; }
+    return kept;
+  };
+  const tiers = (settle = false) => zones[zone(settle)];
+  Object.assign(g.ns.FORMS, {
+    baseOf: (id) => (id > 66600 && id < 66700 ? 666 : id), vivillonZone: zone,
+    vivillonPool: () => tiers().flat(), vivillonTier: (id) => tiers().findIndex((t) => t.includes(id)),
+    vivillonHere: (id, n = null) => {
+      if (id !== 666) return id;
+      if (n == null) return tiers()[0][0];
+      const t = tiers(true), roll = (k) => G.fixedRoll('vivillon', n, k);
+      let y = roll(0), p = 0;
+      while (p < t.length - 1 && y >= odds[p]) y -= odds[p++];
+      return t[p][Math.min(t[p].length - 1, Math.floor(roll(1) * t[p].length))];
+    },
+  });
+}
+test('Vivillon: the patterns come from the part of the world the save keeps, as the next draw settles it, worked out on a copy so the live save keeps its own', () => {
+  const g = previewGame(); g.adv.nodes[0].species = [666];
+  vivWorld(g, 'cn');
+  const DAY = 864e5, shares = () => JSON.parse(g.run('JSON.stringify([...vivShares()].map(([id, k]) => [id, Math.round(k * 1000) / 1000]))'));
+  const cn = [[66603, 0.3], [66616, 0.3], [66605, 0.15], [66619, 0.15], [66615, 0.05], [66608, 0.05]], eu = [[66609, 0.6], [66602, 0.3], [66601, 0.1]];
+  // None kept yet: the device's (Mainland China's here), which the draw would keep; nothing is kept by working it out
+  assert.equal(drawAt(g).entries[0].id, 66603);
+  assert.deepEqual(shares(), cn);
+  assert.equal(g.state.vivz, undefined);
+  // Kept 10 days ago elsewhere: still that part of the world
+  const kept = { z: 'eu', at: Date.now() - 10 * DAY };
+  g.state.vivz = kept;
+  assert.equal(drawAt(g).entries[0].id, 66609);
+  assert.deepEqual(shares(), eu);
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify([vivOf(66609), vivOf(66603)])')),
+    [{ local: true, away: false, tier: 0, share: 0.6 }, { local: false, away: true, tier: null, share: null }]);
+  // Kept 40 days ago: the next Vivillon moves it to the device's, and the panel shows that one before the game moves it
+  kept.at = Date.now() - 40 * DAY;
+  assert.equal(drawAt(g).entries[0].id, 66603);
+  assert.deepEqual(shares(), cn);
+  assert.equal(g.run('vivOf(66609).away'), true);
+  assert.equal(g.state.vivz, kept); assert.deepEqual({ ...kept, at: 0 }, { z: 'eu', at: 0 });
 });
 test('shiny: a horde\'s shiny counts wherever it stands while it stands; an ordinary battle reads its one enemy', () => {
   const g = previewGame();
@@ -4500,13 +4552,13 @@ test('eggs: Egg Stargazing check records carry over; one cap, other trainers go 
 });
 test("build check: any of the game's own bundles passes under the verified BUILD; another build, origin, path, query or hash does not", () => {
   const check = source.slice(source.indexOf('  const BUILD ='), source.indexOf('  const warn ='));
-  const window = { BUILD: 'f4cf2d402b' };
+  const window = { BUILD: '095768bf4e' };
   const verified = vm.runInNewContext(`(() => {\n${check}\nreturn verified; })()`, { window, location: { origin: 'https://pokecatch-online.app' }, URL });
   const ok = (href, script = true) => verified(new URL(href), script);
   const base = 'https://pokecatch-online.app/bundle/app.';
   for (const h of ['8a5d825966', '04653a29e3']) assert.equal(ok(`${base}${h}.js`), true);
-  assert.equal(ok(`${base}8a5d825966.js?r=f4cf2d402b`), true);
-  assert.equal(ok(`${base}8a5d825966.js?r=f4cf2d402b`, false), false);
+  assert.equal(ok(`${base}8a5d825966.js?r=095768bf4e`), true);
+  assert.equal(ok(`${base}8a5d825966.js?r=095768bf4e`, false), false);
   assert.equal(ok(`${base}8a5d825966.js?r=cf7808a773`), false);
   for (const href of [`${base}f203bbb4dc.js?r=x`, `${base}f203bbb4dc.js#x`, `${base}F203BBB4DC.js`, `${base}f203bbb4d.js`,
     'https://pokecatch-online.app/bundle/app.js', 'https://example.com/bundle/app.f203bbb4dc.js', 'https://pokecatch-online.app/assets/app.f203bbb4dc.js']) {
