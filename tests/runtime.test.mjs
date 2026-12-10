@@ -5151,6 +5151,21 @@ test("underground plan: a bay sends the best three the other bays leave when the
   assert.deepEqual(ugSteps(out.plan), [[0, 'volcanic', 0], [1, 'flooded', null]]);
   assert.deepEqual([ugUids(out.plan.steps[1]), out.plan.steps[1].floors], [['f1', 'f2', 'x1'], 45]);
 });
+test('underground plan: bays choosing from the Pokémon the others leave take turns choosing first, and the turn bringing the most in all is sent', async () => {
+  // p, q and s3 lead Volcanic, and each other tunnel's two teams hold p or q, so bay 0 sends them and bays 1 and 2 choose
+  // from the rest. The a's lead Crystal by far and Flooded by a little, where the b's do nearly as well: Flooded
+  // choosing first would take the a's and leave Crystal about 6 floors; Crystal choosing first leaves Flooded the b's.
+  const deep = { p: { volcanic: 40, flooded: 30, crystal: 30 }, q: { volcanic: 40, flooded: 11, crystal: 11 }, s3: { volcanic: 40, flooded: 0, crystal: 0 } };
+  for (const i of [1, 2]) deep[`a${i}`] = { volcanic: 1, flooded: 12, crystal: 20 };
+  for (const i of [1, 2, 3, 4]) deep[`b${i}`] = { volcanic: 1, flooded: 9, crystal: i === 1 ? 3 : 2 };
+  const g = ugGame({
+    simulate: ugDepths(deep), ug: { THEMES: [...UG_TWO, { key: 'crystal', name: 'Cristaux', types: [] }] }, under: { extra: 2, next: { 0: 'volcanic', 1: 'flooded', 2: 'crystal' } },
+    mons: Object.keys(deep).map((uid, i) => ugMon(uid, 100 - i)),
+  });
+  const out = await ugTeamsOf(g);
+  assert.deepEqual(ugSteps(out.plan), [[0, 'volcanic', 0], [1, 'flooded', null], [2, 'crystal', null]]);
+  assert.deepEqual(Array.from(out.plan.steps, (x) => [ugUids(x), x.floors]), [[['p', 'q', 's3'], 120], [['b2', 'b3', 'b4'], 27], [['a1', 'a2', 'b1'], 43]]);
+});
 test('underground plan: the free bay sends now, then the bays out once back, in the order they come back', async () => {
   // The s's then the v's lead every tunnel. Bay 1 is free, bay 2 is back before bay 0: bay 2 and bay 0 send the two
   // teams and bay 1, going now either way, the deepest three they leave, the w's.
