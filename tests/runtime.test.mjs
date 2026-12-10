@@ -5809,6 +5809,41 @@ test('queue legend zone: a zone whose best team that can go in wins less often t
   g.run(`setRaidMin(${Math.floor(p * 100)})`);
   assert.equal(g.run('zoneInfo(145).open'), true);
 });
+test('queue legend zone: a zone with no team of its own, where the game would send the main team in training, gets the box\'s best team as its own first, the main team left as it is; then the queue goes in', async () => {
+  // The main team is one in training; the box's three strong with it win every other fight
+  const box = [{ uid: 's1', id: 10, power: 50 }, { uid: 's2', id: 11, power: 50 }, { uid: 's3', id: 12, power: 50 }, { uid: 'trainee', id: 13, power: 1 }];
+  const g = zoneTeamGame({ mons: box, need: (seed) => (seed % 2 ? 140 : 300) });
+  g.state.team = ['trainee'];
+  assert.match(g.run('zoneStateText(zoneInfo(145), 145)'), /^区域没单独配队，进去会用主队伍；队列会先模拟，胜率够就换上能上场的最佳队伍再进$/);
+  g.run('tick()');
+  assert.match(g.frames.at(-1), /145：传说区域没单独配队，进去会用主队伍；正在模拟最佳队伍/);
+  await searched(g);
+  assert.deepEqual(g.calls.filter((c) => c[0] !== 'save'), []);
+  const p = g.run('btRes["zone:145"].best.wins / btRes["zone:145"].best.n');
+  assert.ok(p >= 0.3 && p < 1, String(p));
+  g.run('tick()');
+  assert.match(g.frames.at(-1), new RegExp(`145：能上场的最佳队伍胜率 ${Math.round(p * 100)}%，已换上传说区域的队伍`));
+  assert.deepEqual(Array.from(g.state.eventTeams['zone:145']).sort(), ['s1', 's2', 's3', 'trainee']);
+  assert.deepEqual(Array.from(g.state.team), ['trainee']);
+  g.run('tick()'); assert.match(g.frames.at(-1), /去传说区域抓145/);
+  g.fire(); assert.deepEqual(g.calls.filter((c) => c[0] !== 'save'), [['zone', 145]]);
+});
+test('queue legend zone: a zone with no team of its own whose best team wins less often than the share set is left for its hour, given no team, the main team as it was', async () => {
+  // The box wins one fight in four or so
+  const g = zoneTeamGame({ mons: fillers(), need: (seed) => (seed % 4 === 0 ? 50 : 1000) });
+  g.state.team = ['f1'];
+  g.run('tick()');
+  await searched(g);
+  const p = g.run('btRes["zone:145"].best.wins / btRes["zone:145"].best.n'), pct = Math.round(p * 100);
+  assert.ok(p > 0.05 && p < 0.3, String(p));
+  g.run('tick()');
+  assert.match(g.frames.at(-1), new RegExp(`145：最佳队伍胜率 ${pct}%，低于 30%，传说区域这一小时不去`));
+  assert.equal(g.state.eventTeams['zone:145'], undefined);
+  assert.deepEqual(Array.from(g.state.team), ['f1']);
+  assert.equal(g.run('zoneInfo(145).open'), false);
+  assert.match(g.run('zoneStateText(zoneInfo(145), 145)'), new RegExp(`^区域没单独配队，进去会用主队伍；最佳队伍胜率 ${pct}%，低于 30%，这一小时先不去$`));
+  assert.ok(!g.calls.some((c) => c[0] === 'zone'));
+});
 test('battles: a chapter Mega Raid not up now is listed with its next hour and worked out as at that hour; with no hour within 24 hours it is not listed', async () => {
   const mons = [{ uid: 'megaA', id: 70031, power: 100 }, ...fillers()];
   const { g, live, t0, s0 } = chapterRaidGame({ mons, on: [3] });
