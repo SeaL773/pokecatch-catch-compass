@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.40
+// @version      6.7.41
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.40';
+  const VERSION = '6.7.41';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -196,6 +196,8 @@
       qEatSoon: (b, a, c) => `即将使用${b}：${a} → ${c}`, qEatNever: '遇不到', qEatRenew: (b) => `即将再吃一颗${b}续上`,
       qEatOn: (b, m) => `${b}生效中，剩 ${m} 分钟`, qEatOut: (b, m) => `${b}生效中，剩 ${m} 分钟，背包里没有了`, qEatNone: (b) => `${b}能让目标更常出现，背包里没有`,
       qEatNoHelp: '这里没有果子能让目标更常出现', qEatFailed: (b) => `使用${b}失败，不再尝试`, qEatWait: '到了追捕的章节再吃', qEatSkip: '这个目标不受果子影响',
+      qCatch: '目标会跑掉时吃捕获果子', qCatchTip: (names) => `队列追捕时，下一场是目标、不吃就抓不住时才吃，吃够用的最弱一种（${names}）`,
+      qCatchSoon: (b, m) => `即将使用${b}：这只${m}不吃会跑掉`, qCatchNone: (b, m) => `这只${m}要${b}才抓得住，背包里没有`,
       qIdle: (w) => `队列里暂时没有能抓的，${w}`, qIdleNext: (n, at, w) => `队列里暂时没有能抓的，${w}；${n}预计 ${at} 起能抓`, qAllDone: (w) => `队列都抓完了，${w}`,
       qPushFront: '推最新章节中', qBackFront: '回去推最新章节', qStayLoop: '这一章开着循环，留在这里',
       qCaptureOff: '游戏的自动捕捉没开，抓不到', qGot: (n, k) => `抓到了${n}！队列还剩 ${k} 只`,
@@ -430,7 +432,7 @@
         drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；超级石算在内，在商店、对战塔和活动商店买的道具不算。',
         auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。本章还有特殊道具可拿、条件也满足时（比如吹寄洞穴的断牙、天冠山的金刚宝珠），只等能出它的道具点：这一轮没有就直接重玩，走过它就重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的队列换章节，抓里面的宝可梦、拿里面的超级石。\n重玩前多走几步，在右上角设置里调。',
         queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。新加入的插在按地点排序时它该在的位置，其余的保持你排好的顺序；「排序」按地点重排整个队列：你所在的地区和章节在前。底部模式选「队列」开始。抓到一只，那一项就完成了：之后它进化成别的、或者放生了，也不会再去抓；想再要一只，就重新加入。\n宝可梦去现在就抓得到、每场战斗遇到最多的地方，所有已解锁的地区一起比，随时间、天气重新比（新地区的联盟打通前，那个地区和其他地区分开算，但两边都没有的仍一起比）。暂时都抓不到时去推最新章节；你在的这一章开着游戏的循环时，就留在这一章。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的「队列最低胜率」，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落；物品点的超级石，队伍里有它要的宝可梦时，在那一章一轮轮重开（两次尝试之间至少打 15 场），发现后走到那一步拿走。\n传说区域开着时进去，游戏会一直重打到抓到，连输 5 轮就退出。区域没单独配队时，游戏会用主队伍（比如你正在练级的队伍）；区域自己的队伍里有现在上不了场的（在培育屋、地下大洞穴或交换中，或这个地区不让上）时，游戏一读到这支队伍就会把它们永久移出。这两种情况，队列都先像对战页的「计算」一样，从能上场的宝可梦里找出这个区域的最佳队伍，胜率不低于「队列最低胜率」（对战页「传说」或「超级」里设）就把它设为这个区域的队伍再进去（主队伍不变），不然这一小时先不去。没单独配队、又没法模拟时（比如游戏有新版本待刷新），就用主队伍进去。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头；「还要尝试 N 次」：物品点的超级石再尝试几次会发现。',
-        berries: '按目标稀有度吃果子：队列在追捕的章节刷宝可梦或野外掉落的超级石时，从背包里挑最能让目标出现的那颗（超级石看会掉它的那一族），比正在生效的多 10% 以上才吃，会换掉生效中的另一颗；还管用就在剩 2 分钟时续上。固定遇敌、天象、游走、传说区域和超级团体战不吃。\n保持生效：点亮的果子一直生效。同类没有果子在生效时，从背包吃一颗（同类点亮了几种，先吃效果最强的）；剩不到 2 分钟时再吃一颗同样的，时间往上叠。同类里你自己吃的另一种会留到它用完。冒险暂停时不吃；上面的开关在管稀有度果子时，这一类交给它。\n都只在冒险页面吃，点的是游戏「消耗品」里的那颗果子。',
+        berries: '按目标稀有度吃果子：队列在追捕的章节刷宝可梦或野外掉落的超级石时，从背包里挑最能让目标出现的那颗（超级石看会掉它的那一族），比正在生效的多 10% 以上才吃，会换掉生效中的另一颗；还管用就在剩 2 分钟时续上。固定遇敌、天象、游走、传说区域和超级团体战不吃。\n目标会跑掉时吃捕获果子：每场野生对战遇到哪一只、打赢后那一个球会不会被挣脱，游戏都事先定好了。队列在追捕的章节刷宝可梦时，正在打的这一场（没在打时看下一场）是目标、不吃果子就会跑掉，就吃一颗背包里够用的最弱的，金色蔓莓果留给更难抓的。一颗管 1 小时，之后的对战也算。吃了也抓不住的不吃，游戏的自动捕捉关着时也不吃。\n保持生效：点亮的果子一直生效。同类没有果子在生效时，从背包吃一颗（同类点亮了几种，先吃效果最强的）；剩不到 2 分钟时再吃一颗同样的，时间往上叠。同类里你自己吃的另一种会留到它用完。冒险暂停时不吃；上面的开关在管稀有度果子时，这一类交给它。\n都只在冒险页面吃，点的是游戏「消耗品」里的那颗果子。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
         dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，有其他形态（Mega 除外）也算，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。已有它的低阶、它自己野外又遇不到的，没有加入按钮，进化那只就行。赠送、化石、交换等只列出来。点一行看全部获取途径。\n勾选「形态」会把其他形态也列出来，但它们不计入数量；超级进化开放、卡洛斯解锁后，Mega 排在本体后面，和游戏图鉴一样。\n彩粉蝶每种花纹在图鉴里各占一格，勾选「形态」才全部列出，不勾时那一行是花园花纹。野生遇到和粉蝶蛹进化出的花纹看你所在的地区：遇到第一只彩粉蝶时设备的时区，每 30 天最多换一次；进化抽到已有的花纹时，改为本地区的下一种，都有了才暂停。其他花纹只能交换获得。',
         stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的，名字后面有绿色的球；下面一行是怎么拿到，点一行看全部途径。\n还没拿到的，再下一行是这一种（普通或异色）在超级团体战和野生掉落各还要赢几场，括号里是团体战什么时候出现。团体战每章一场，不定时出现，每次一小时，有的还要特定天气；Boss 有时是异色，打赢异色 Boss 才掉异色石。胜场记在存档里，这一小时打不完，下次出现接着算。\n野生掉落或章节超级团体战给的，可以加入追捕页的队列；卡洛斯联盟前加入的，等打完联盟才开始。\n拿到了还没用掉的（筛选「待使用」），再下一行是谁能用它，按游戏自己的规则：同色（升过阶的也行），不在培育屋、地下大洞穴或交换中。有能超级进化的，写等级最高的那只；只是暂时不在，写它在哪里；已经有这只超级宝可梦（同色），这块就用不上；一只都没有，写还需要哪一只：普通石可以把它（或它的低阶）加入队列，但已有这种宝可梦时队列不会再抓；异色石按「设为目标」，把这只宝可梦设为异色页的目标。',
@@ -486,6 +488,8 @@
       qEatSoon: (b, a, c) => `eating a ${b}: ${a} → ${c}`, qEatNever: 'never', qEatRenew: (b) => `eating another ${b} to keep it going`,
       qEatOn: (b, m) => `${b} working, ${m} min left`, qEatOut: (b, m) => `${b} working, ${m} min left; none left in the bag`, qEatNone: (b) => `a ${b} would bring the target more often; none in the bag`,
       qEatNoHelp: 'no berry brings the target more often here', qEatFailed: (b) => `eating a ${b} did not work; not trying again`, qEatWait: 'eats once in the hunted chapter', qEatSkip: 'berries do not change how this target comes',
+      qCatch: 'Eat a capture berry when the target would break free', qCatchTip: (names) => `While the queue hunts, only when the next battle is at its target and would lose it without one; the weakest that does (${names})`,
+      qCatchSoon: (b, m) => `eating a ${b}: this ${m} breaks free without it`, qCatchNone: (b, m) => `this ${m} needs a ${b} to be caught; none in the bag`,
       qIdle: (w) => `Nothing in the queue is catchable now, ${w}`, qIdleNext: (n, at, w) => `Nothing in the queue is catchable now, ${w}; ${n} from about ${at}`, qAllDone: (w) => `Queue done, ${w}`,
       qPushFront: 'pushing the newest chapter', qBackFront: 'heading back to the newest chapter', qStayLoop: 'staying in this chapter, which is set to loop',
       qCaptureOff: "The game's auto capture is off, so nothing gets caught", qGot: (n, k) => `Caught ${n}! ${k} left in the queue`,
@@ -720,7 +724,7 @@
         drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; Mega Stones count, items bought in the shop, the Battle Tower or the event shop do not.',
         auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items. While the chapter still has a special item to get with its conditions met (such as the Broken Tusks in Mistralton Cave or the Adamant Orb), only the item steps that can give it count: a run without one replays right away, and one with it replays once past it.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s queue across chapters, its Pokémon and Mega Stones alike.\nExtra steps before a replay: Settings, top right.',
         queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. A new entry goes where sorting by place would put it, the rest staying in your order; Sort reorders the whole queue by place, your region and chapter first. Set Auto to Queue to start. Once one is caught, its entry is done: if it evolves or is released later, the queue does not go for another; add it again for one.\nA Pokémon is hunted where it can be caught now and comes most often per battle, across every region you have unlocked, compared again as the time and weather change (until a new region’s League is won, that region and the rest count apart, except for one you hold on neither side). With nothing catchable for now, it pushes the newest chapter, unless the chapter you are in is set to loop in the game: then it stays there. Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the Queue min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now; one found at an item spot, by starting runs of its chapter again and again while your team holds the Pokémon it asks for (tries at least 15 battles apart), then picked up on its step.\nA legendary zone is entered while it is open, and the game replays it until the catch; after five lost runs in a row the queue leaves. With no team of its own the zone gets your main team (a team in training, say); while its own team holds a Pokémon that can’t go in now (at the daycare, in the Underground or in a trade, or kept out of that region), the game would drop it from that team for good on reading it. Either way the queue first finds the zone’s best team among those that can go in, as Work it out in Battles does, and when it wins at least the Queue min. win rate (set in Battles › Legends or Mega) puts it in as the zone’s team, your main team left as it is, and goes in; else the zone is left for the hour. A zone with no team of its own that can’t be worked out (a game update waiting, say) is gone into with your main team.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops; N more tries: the tries until an item spot’s stone is found.',
-        berries: 'Eat a rarity berry for the target: while the queue hunts a Pokémon, or a Mega Stone wild Pokémon drop, in its chapter, eats the berry in your bag that brings the target most often (for a stone, the family that drops it), when it beats what works now by 10% or more, replacing another one; while it still helps, another goes in with 2 minutes left. Not for fixed encounters, phenomena, roamers, legendary zones or Mega Raids.\nKeep working: lit berries stay working. With none of its family working, one is eaten from your bag (of several lit in a family, the strongest first); with under 2 minutes left, another of the same goes in, its hour stacking on. Another berry of the family you ate yourself is left to run out. Not while the adventure is paused; rarity berries are left to the switch above while it picks them.\nBoth eat only on the Adventure screen, tapping the berry in the game\'s Consumables box.',
+        berries: 'Eat a rarity berry for the target: while the queue hunts a Pokémon, or a Mega Stone wild Pokémon drop, in its chapter, eats the berry in your bag that brings the target most often (for a stone, the family that drops it), when it beats what works now by 10% or more, replacing another one; while it still helps, another goes in with 2 minutes left. Not for fixed encounters, phenomena, roamers, legendary zones or Mega Raids.\nEat a capture berry when the target would break free: which Pokémon each wild battle meets, and whether the one ball after it breaks free, the game fixes in advance. While the queue hunts a Pokémon in its chapter and the battle on (with none on, the next one) is at the target and would lose it without a berry, the weakest in your bag that holds the ball is eaten, keeping Golden Razz for harder balls. One lasts an hour, for the battles after too. None for a ball no berry saves, nor while the game\'s auto-capture is off.\nKeep working: lit berries stay working. With none of its family working, one is eaten from your bag (of several lit in a family, the strongest first); with under 2 minutes left, another of the same goes in, its hour stacking on. Another berry of the family you ate yourself is left to run out. Not while the adventure is paused; rarity berries are left to the switch above while it picks them.\nEach eats only on the Adventure screen, tapping the berry in the game\'s Consumables box.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
         dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, in any form but a Mega, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. One a lower form you hold evolves into, never met in the wild itself, has no Queue button: evolve that one. Gifts, fossils and trades are listed only. Click a row for every source.\nForms lists the other forms too, which never count in the totals; once Mega Evolution is open and Kalos unlocked, each Mega sits right after its species, as in the game’s Pokédex.\nEach Vivillon pattern has its own Pokédex entry; tick Forms to list them all, otherwise its row is the Meadow Pattern. The patterns met wild or evolved from Spewpa depend on your part of the world: your device’s time zone at your first Vivillon, which can change only once every 30 days. A Spewpa that draws a pattern you already own evolves into the next one of your part of the world, and waits only once you own them all. The others come by trade only.',
         stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A green ball after the name marks the ones found; the line below says how to get it, and a click on a row shows every way.\nFor one not found yet, the next line has the wins still to go for that kind in its Mega Raid and where wild Pokémon drop it, with when the raid comes up in brackets. There is one raid per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. Wins are kept in your save: a raid not finished within its hour goes on from there the next time it comes up.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s queue; added before the Kalos League, it starts once the League is won.\nFor one found and not used yet (the Unused status), the next line says who can take it, by the game’s own rules: its colour, ranked or not, not at the Daycare, out in the Underground or in a trade. Of those that can Mega Evolve now, the highest level; else one only away for now, and where; with that Mega of that colour owned already, the stone has no use; with none at all, the one still needed: for a normal stone it (or its lower form) can be queued, though not while you hold that species, which the queue counts as done; for a shiny stone, Target it makes that Pokémon a target on the Shiny tab.',
@@ -815,9 +819,11 @@
   let berryAuto = store.get('berryAuto', false) === true, berryQueued = null, berryRun = { n: -1, tries: 0 }, berryState = null;
   let catchQueued = null, catchRun = { n: -1, tries: 0 }, catchState = null;   // the capture berry steering eats
   let drawQueued = null, drawRun = { n: -1, key: null, tries: 0 }, drawState = null;   // the draw berries a pick needs
-  // The switch that has the queue eat the rare-family berry its target is met most with (huntTick), its pending click,
-  // tries and state; and the berries the settings keep going (renewTick), theirs
+  // The switches that have the queue eat the rare-family berry its target is met most with (huntTick) and the capture
+  // berry a ball at it needs (huntCatchTick), their pending clicks, tries and states; and the berries the Hunt tab keeps
+  // going (renewTick), theirs
   let huntBerry = store.get('huntBerry', false) === true, huntQueued = null, huntRun = { sig: '', tries: 0 }, huntState = null;
+  let huntCatch = store.get('huntCatch', false) === true, huntCatchQueued = null, huntCatchRun = { n: -1, key: '', tries: 0 }, huntCatchState = null;
   let renewKeys = new Set([].concat(store.get('renew', [])).filter(keyLike)), renewQueued = null, renewRun = { sig: '', tries: 0 }, renewState = null;
   let casinoView = oneOf(store.get('casinoView', 'slots'), ['slots', 'pachi', 'push'], 'slots');
   // The coin pusher's automatic drops (off until you turn them on), the medals in each of their rounds (×N, cycled as on
@@ -3976,6 +3982,63 @@
   function setHuntBerry(on) {
     huntBerry = on; clearTimeout(huntQueued); huntQueued = null; huntRun = { sig: '', tries: 0 };
     store.set('huntBerry', huntBerry); tick(true);
+  }
+  // ---------- The queue's capture berry ----------
+  // While the queue hunts a Pokémon met in wild battles, in the chapter you are in, one wild battle at a time is looked
+  // at: the one on now, when it is at the target, else, with none on, the next one this run numbers, when its draw can
+  // be the target (previewWild); never one further ahead, as a berry eaten for it would replace the one working through
+  // the battles before it. Its one ball shakes as the game fixes it (catchNeed): one that breaks free with the capture
+  // berry the battle meets (captureAt) but holds with another has the weakest in the bag that holds it eaten, so a
+  // stronger one is kept for a harder ball; one the bag lacks is named. A berry lasts its hour past the battle. The
+  // shiny berry's way: by its cell in the game's Consumables box after the usual 1.5–4 second wait; two tries a battle.
+  // Not for a fixed encounter, a phenomenon, a roamer, a legend zone, a Mega Raid or a stone, nor while the game's
+  // capture is off.
+  function huntCatchDue() {
+    const adv = ADV(), plan = queuePlan(), p = plan.pick;
+    if (!p || p.zone != null || p.raid || p.ph || p.gem || p.ch !== adv.chapter) return null;
+    const e = queue[queueAt(p)], spot = e && (plan.idx.get(qKey(e)) || []).find((s) => s.ch === p.ch);
+    if (!spot || spot.st || spot.ph) return null;
+    const b = adv.battle, at = (i) => adv.nodes?.[i];
+    let n = null;
+    if (b?.kind === 'wild' && (b.enemies || []).some((x) => x?.hp > 0)) {
+      if (b.wk === wildNext() - 1 && b.enemies.some((x) => x?.id === p.id && x.hp > 0) && !veiledOn(at(adv.node | 0), p.id)) n = b.wk;
+    } else {
+      const next = numberedAhead(adv)[0];
+      try { if (next && !veiledOn(at(next.i), p.id) && previewWild(at(next.i), adv.chapter, next.n).entries.some((x) => x.id === p.id && x.p > 0)) n = next.n; } catch {}
+    }
+    if (n == null) return null;
+    const reg = regionOfCh(p.ch), need = catchNeed(n);
+    if (catchChance(p.id, captureAt(n, reg)) > need) return null;
+    const fit = captureBerries().filter(([, berry]) => catchChance(p.id, +berry.mult) > need), held = fit.find(([k]) => heldCount(k) > 0);
+    return fit.length ? { key: (held || fit[0])[0], n, id: p.id, ...(held ? {} : { lack: true }) } : null;
+  }
+  function huntCatchTick(mode) {
+    huntCatchState = null;
+    if (!huntCatch || mode !== 'queue') return;
+    const adv = ADV(), CU = NS.CatchUp;
+    if (special(adv) || adv.paused || adv.capture?.on === false || CU?.held || CU?.pending || CU?.busy) return;
+    const due = huntCatchDue();
+    if (!due) return;
+    const same = (r) => r.n === due.n && r.key === due.key, say = (k) => { huntCatchState = { k, key: due.key, id: due.id }; };
+    if (due.lack) return say('none');
+    if (same(huntCatchRun) && huntCatchRun.tries >= BERRY_TRIES) return say('failed');
+    if (!berryCell(due.key)) return say('nobag');
+    say('soon');
+    if (huntCatchQueued) return;
+    huntCatchQueued = setTimeout(() => {
+      huntCatchQueued = null;
+      try {
+        if (!huntCatch || !ownsGameLock() || document.hidden || special(ADV()) || moveMode() !== 'queue') return;
+        const again = huntCatchDue(), cell = again && !again.lack && same(again) && berryCell(due.key);
+        if (!cell) return;
+        huntCatchRun = { n: due.n, key: due.key, tries: same(huntCatchRun) ? huntCatchRun.tries + 1 : 1 };
+        cell.click();
+      } catch {}
+    }, randInt(1500, 4000));
+  }
+  function setHuntCatch(on) {
+    huntCatch = on; clearTimeout(huntCatchQueued); huntCatchQueued = null; huntCatchRun = { n: -1, key: '', tries: 0 };
+    store.set('huntCatch', huntCatch); tick(true);
   }
   // ---------- Berries kept working ----------
   // The Hunt tab's lit berries stay working. With none of a family working, its lit berry that does most (its mult; the
@@ -8975,6 +9038,7 @@
         else if (act.dataset.act === 'shberry') setBerryAuto(!berryAuto);
         else if (act.dataset.act === 'shautopick') setShinyAutoPick(!shinyAutoPick);
         else if (act.dataset.act === 'qberry') setHuntBerry(!huntBerry);
+        else if (act.dataset.act === 'qcatch') setHuntCatch(!huntCatch);
         else if (act.dataset.act === 'pushauto') { setPushAuto(!pushAuto); render(true); }
         return;
       }
@@ -9558,8 +9622,16 @@
     const names = keys.map((k) => itemName(k)).join(lang === 'zh' ? '、' : ', ');
     return tog('qberry', huntBerry, t.qEat, t.qEatTip(names)) + (say ? `<div class="cc-sub">${say()}</div>` : '');
   }
-  // The berries: the queue's target berry switch, then a button for each of the game's buff berries, lit while kept
-  // working, the one working marked with its time left (its state on hover); under them what is due
+  // The queue's capture berry switch, with what it is about to do
+  function huntCatchHTML() {
+    const t = T(), keys = captureBerries().map(([k]) => k);
+    if (!keys.length) return '';
+    const s = huntCatch ? huntCatchState : null, b = s ? esc(itemName(s.key)) : '', m = s ? esc(rawName(s.id)) : '';
+    const say = s && { soon: () => t.qCatchSoon(b, m), none: () => t.qCatchNone(b, m), failed: () => t.qEatFailed(b), nobag: () => t.shEatNoBag() }[s.k];
+    return tog('qcatch', huntCatch, t.qCatch, t.qCatchTip(keys.map((k) => itemName(k)).join(lang === 'zh' ? '、' : ', '))) + (say ? `<div class="cc-sub">${say()}</div>` : '');
+  }
+  // The berries: the queue's target and capture berry switches, then a button for each of the game's buff berries, lit
+  // while kept working, the one working marked with its time left (its state on hover); under them what is due
   function berryCard() {
     const t = T(), B = NS.CONFIG?.BUFF_BERRIES || {}, keys = Object.keys(B).filter(keyLike);
     if (!keys.length) return '';
@@ -9573,7 +9645,7 @@
     }).join('');
     const s = renewState, b = s ? esc(itemName(s.key)) : '';
     const note = !s ? '' : s.k === 'soon' ? (s.start ? t.keepStart(b) : t.renewSoon(b)) : s.k === 'none' ? t.renewNone(b) : s.k === 'nobag' ? t.renewNoBag(b) : t.renewFailed(b);
-    return `<div class="cc-sec"><div class="cc-label"><span>${t.secBerries}</span>${helpBtn('berries')}</div>${huntBerryHTML()}<div class="cc-sub">${t.keepBerries}</div><div class="cc-renew">${chips}</div>${note ? `<div class="cc-sub">${note}</div>` : ''}</div>`;
+    return `<div class="cc-sec"><div class="cc-label"><span>${t.secBerries}</span>${helpBtn('berries')}</div>${huntBerryHTML()}${huntCatchHTML()}<div class="cc-sub">${t.keepBerries}</div><div class="cc-renew">${chips}</div>${note ? `<div class="cc-sub">${note}</div>` : ''}</div>`;
   }
   function queueRow(e, qi, plan, pick) {
     const t = T(), id = e.id, mine = !!pick && pick.id === id && pick.reg === e.reg;
@@ -10818,6 +10890,7 @@ ${prizes}`;
       } catch (err) { /* keep the panel alive if the game changes shape */ }
       // The queue's target berry, then the berries kept going in the families it leaves
       try { huntTick(mode); } catch { huntState = null; }
+      try { huntCatchTick(mode); } catch { huntCatchState = null; }
       try { renewTick(huntState?.rules ? 'rare' : null); } catch { renewState = null; }
     }
     render(force === true);

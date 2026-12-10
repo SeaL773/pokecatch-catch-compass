@@ -2432,6 +2432,83 @@ test('queue target berry: a stone is farmed with the berry its family is met mos
   assert.notEqual(JSON.parse(g.run('JSON.stringify(huntState)'))?.k, 'soon');
   assert.deepEqual(g.touched, []);
 });
+// The queue hunts 2 with the capture berry switch on, Razz (×1.25) and Golden Razz (×1.5) in the bag. This run's wild
+// nodes take battles 100–102 and draw 1, 2 and 2, as the game fixes them; step(i) puts you before node i. 2 is caught
+// 60% of the time (capture rate 255); battle n's four shakes all roll shake[n] (0.1 unless set), so its one ball holds
+// while the chance beats shake[n]^4.
+function catchHuntGame({ bag = { razz: 1, golden: 1 }, shake = {}, stored = {} } = {}) {
+  const g = huntGame({ bag, stored: { 'cc-huntBerry': 'false', 'cc-huntCatch': 'true', ...stored } });
+  Object.assign(g.ns.CONFIG, { CAPTURE_MAX: 0.6, CAPTURE_BONUS: 0.6, LEGENDARY_CAPTURE_RATE: 3 });
+  Object.assign(g.ns.CONFIG.BUFF_BERRIES, { razz: { family: 'capture', mult: 1.25, rank: 1 }, golden: { family: 'capture', mult: 1.5, rank: 2 } });
+  g.ns.Game.DEX = { ...g.ns.Game.DEX, 2: { ...g.ns.Game.DEX?.[2], captureRate: 255 } };
+  g.ns.Game.fixedRoll = (key, n) => (key === 'wildcatch' ? shake[n] ?? 0.1 : 0.4);
+  g.adv.nodes = [1, 2, 2].map((id) => ({ type: 'wild', name: 'Grass', species: [id] }));
+  g.run('previewWild = (node) => ({ kind: "guess", level: 5, entries: [{ id: node.species[0], p: 1 }] })');
+  const step = (i) => { g.state.wildN = 100 + i; g.adv.node = i; };
+  step(0);
+  return { ...g, shake, step };
+}
+test('queue capture berry: eats the weakest berry that holds the ball, for the next battle alone and only when it meets the target', () => {
+  // 101 and 102 meet 2 with shakes asking 0.9^4 ≈ 66%: Razz's 75% holds them, Golden Razz is kept
+  const g = catchHuntGame({ shake: { 101: 0.9, 102: 0.9 } });
+  // The next battle meets 1: nothing is eaten yet for 101, one further on
+  assert.equal(g.look('huntCatchState'), null);
+  g.step(1);
+  assert.deepEqual(g.look('huntCatchState'), { k: 'soon', key: 'razz', id: 2 });
+  g.fireTimer('huntCatchQueued');
+  assert.deepEqual(g.clicks, ['razz']);
+  // Working now, its hour holds both balls: nothing more
+  assert.equal(g.look('huntCatchState'), null);
+  g.step(2);
+  assert.equal(g.look('huntCatchState'), null);
+  assert.deepEqual(g.clicks, ['razz']);
+  assert.deepEqual(g.calls.filter(([k]) => k === 'save'), []);
+});
+test('queue capture berry: Golden Razz replaces Razz for a ball only it holds, is named when the bag lacks it, and none is eaten for a ball no berry holds, with the game not throwing or the switch off', () => {
+  const g = catchHuntGame({ shake: { 101: 0.95 }, bag: { razz: 1, golden: 0 } });
+  g.state.buffs.capture = { key: 'razz', until: g.now() + 600e3 };
+  g.step(1);
+  // 0.95^4 ≈ 81%: Razz's 75% breaks free, Golden Razz's 90% holds
+  assert.deepEqual(g.look('huntCatchState'), { k: 'none', key: 'golden', id: 2 });
+  assert.equal(g.run('huntCatchQueued'), null);
+  g.bag.golden = 1;
+  assert.deepEqual(g.look('huntCatchState'), { k: 'soon', key: 'golden', id: 2 });
+  g.fireTimer('huntCatchQueued');
+  assert.deepEqual(g.clicks, ['golden']);
+  assert.equal(g.state.buffs.capture.key, 'golden');
+  // 0.99^4 ≈ 96% is past Golden Razz too
+  g.state.buffs.capture = null; g.shake[102] = 0.99; g.step(2);
+  assert.equal(g.look('huntCatchState'), null);
+  // Razz would hold 0.9^4, but the game's capture is off; then the switch is
+  g.shake[102] = 0.9;
+  assert.deepEqual(g.look('huntCatchState'), { k: 'soon', key: 'razz', id: 2 });
+  g.adv.capture = { on: false };
+  assert.equal(g.look('huntCatchState'), null);
+  g.adv.capture = { on: true }; g.run('setHuntCatch(false)');
+  assert.equal(g.look('huntCatchState'), null);
+  assert.equal(g.run('huntCatchQueued'), null);
+  assert.equal(g.values.get('cc-huntCatch'), 'false');
+  assert.deepEqual(g.clicks, ['golden']);
+});
+test('queue capture berry: a battle on is looked at alone, and a click whose battle is played out first is dropped', () => {
+  const g = catchHuntGame({ shake: { 101: 0.9 } });
+  // 100 on against 1: it alone counts, though the next one (101) meets 2 and needs Razz
+  g.state.wildN = 101; g.adv.battle = { kind: 'wild', wk: 100, enemies: [{ id: 1, hp: 10 }] };
+  assert.equal(g.look('huntCatchState'), null);
+  // Won, the next one is due; 101 on against 2 when the click comes, it still is
+  g.adv.battle.enemies[0].hp = 0;
+  assert.deepEqual(g.look('huntCatchState'), { k: 'soon', key: 'razz', id: 2 });
+  g.step(1); g.state.wildN = 102; g.adv.battle = { kind: 'wild', wk: 101, enemies: [{ id: 2, hp: 10 }] };
+  g.fireTimer('huntCatchQueued');
+  assert.deepEqual(g.clicks, ['razz']);
+  // Again, but 101 is won before the click: dropped
+  const late = catchHuntGame({ shake: { 101: 0.9 } });
+  late.step(1);
+  assert.deepEqual(late.look('huntCatchState'), { k: 'soon', key: 'razz', id: 2 });
+  late.state.wildN = 102; late.adv.battle = { kind: 'wild', wk: 101, enemies: [{ id: 2, hp: 0 }] };
+  late.fireTimer('huntCatchQueued');
+  assert.deepEqual(late.clicks, []);
+});
 test('berries kept working: a lit berry goes in while its family has none working, the strongest lit one in the bag first, and again with under 2 minutes left', () => {
   const g = huntGame({ stored: { 'cc-huntBerry': 'false', 'cc-renew': '["pinap","razz","golden"]' }, bag: { pinap: 3, razz: 2, golden: 0 } });
   Object.assign(g.ns.CONFIG.BUFF_BERRIES, { razz: { family: 'capture', mult: 1.25, rank: 1 }, golden: { family: 'capture', mult: 1.5, rank: 2 } });
