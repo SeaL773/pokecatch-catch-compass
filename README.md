@@ -106,6 +106,10 @@ Mega Stones in the queue are taken in its order as well. A stone's chapter Mega 
 
 A legendary zone in the queue is entered while it is open, and the game replays it until the catch. With no team of its own, the zone gets your main team, such as a team you are training. While the zone's own team holds a Pokémon that can't go in now (away at the daycare, in the Underground or in a trade, or kept out of that region), going in would make the game drop it from that team for good. In either case the queue first simulates the zone's fight with the Pokémon in your PC that can go in, as **Battles** does: when the best team wins at least the queue's min. win rate, it is put in as the zone's team (your main team stays as it is) and the queue goes in; otherwise the zone is left for the hour, with the reason shown on its row.
 
+On the **Hunt** tab, **Eat a rarity berry for the target** works while the queue hunts a Pokémon, or a Mega Stone wild Pokémon drop, in its chapter. It eats the rarity berry from your bag (Cheri, Bluk or Nanab) that brings the target, or the stone's family, most often there, when that beats what is working now by 10% or more, and eats another of the same when under 2 minutes are left. It may replace a rarity berry you ate yourself. Fixed encounters, phenomena, roaming Pokémon, legendary zones and raids get no berry.
+
+In Settings, **Keep berries going** lists the game's buff berries: select the ones to keep. When a selected berry is the one working in its family with under 2 minutes left, or ran out less than 10 minutes ago, another from your bag is eaten, which adds its hour. It never swaps in another berry of the family, and leaves the rarity berries to **Eat a rarity berry for the target** while that switch picks them. Both switches eat only on the game's Adventure screen.
+
 Every move waits a random 1.5–4 seconds and uses the game's own controls. Berries are eaten by tapping them in the game's Consumables box.
 
 ## Good to know

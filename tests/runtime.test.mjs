@@ -2259,6 +2259,123 @@ test('shiny berry: with berries in the bag and the switch off, a pick for a batt
   assert.equal(off.berry(), null);
   assert.equal(off.run('landNext().n'), 110);
 });
+// The queue hunts Uncommon 2 on a route with Common 1 and Rare 3, each at the same share; the switch for the target's
+// berry on. A click on a berry's cell eats it as the game does: the same berry adds its hour, another replaces it.
+function huntGame({ tiers = { 1: 'common', 2: 'uncommon', 3: 'rare' }, bag = { cheri: 1, bluk: 2, nanab: 1 }, stored = {} } = {}) {
+  const g = game({ queueMode: true, stored: { 'cc-queue': JSON.stringify([{ id: 2, reg: 'unova' }]), 'cc-huntBerry': 'true', ...stored } });
+  let now = Date.now();
+  g.ns.Game.time = g.ns.Game.now = () => now;
+  g.ns.Game.tierOf = (id) => ({ key: tiers[id] || 'normal' });
+  Object.assign(g.ns.CONFIG.BUFF_BERRIES, { cheri: { family: 'rare', mult: 1, only: 'common' }, bluk: { family: 'rare', mult: 2, tier: 'uncommon' }, nanab: { family: 'rare', mult: 2, tier: 'rare' }, pinap: { family: 'xp', mult: 1.25 } });
+  g.ns.STORY.CHAPTERS[0].steps = [{ kind: 'route', name: 'Grass', wild: 2, species: [1, 2, 3] }];
+  g.adv.nodes = [{ type: 'wild', name: 'Grass', species: [1, 2, 3] }];
+  g.run('spotCache = { stamp: "", maps: new Map() }');
+  g.ns.Game.itemCount = (k) => bag[k] || 0;
+  const clicks = [];
+  g.document.querySelector = (sel) => {
+    const k = /data-k="([\w-]+)"/.exec(sel)?.[1], fam = g.ns.CONFIG.BUFF_BERRIES[k]?.family;
+    return fam && bag[k] > 0 ? { click: () => {
+      clicks.push(k); bag[k]--;
+      const b = g.state.buffs[fam];
+      g.state.buffs[fam] = { key: k, until: (b?.key === k && b.until > now ? b.until : now) + 3600e3 };
+    } } : null;
+  };
+  // The pending click of a switch, as its timer fires
+  const fireTimer = (name) => { const id = g.run(name), t = g.timers.get(id); assert.ok(t, `${name} scheduled`); g.timers.delete(id); t.fn(); };
+  // A tick, then what a switch says
+  const look = (name) => { g.run('tick()'); return JSON.parse(g.run(`JSON.stringify(${name})`)); };
+  return { ...g, bag, clicks, fireTimer, look, at: (t) => { now = t; }, now: () => now };
+}
+test('queue target berry: eats the rarity berry its target is met most with in the chapter you are in, keeps it going, then says when none is left', () => {
+  const g = huntGame();
+  // A run's share of 2 is 20 battles' worth; Bluk takes it to 30, Nanab to 15, Cheri rules it out
+  assert.deepEqual(g.look('huntState'), { key: 'bluk', from: 20, to: 30, upto: 2, sig: 'bluk<null', k: 'soon', rules: true });
+  g.fireTimer('huntQueued');
+  assert.deepEqual(g.clicks, ['bluk']);
+  assert.deepEqual(g.look('huntState'), { k: 'on', key: 'bluk', m: 60, rules: true });
+  assert.equal(g.run('huntQueued'), null);
+  // With under 2 minutes left, another of the same adds its hour
+  g.at(g.now() + 3600e3 - 90e3);
+  assert.equal(g.look('huntState').k, 'renew');
+  g.fireTimer('huntQueued');
+  assert.deepEqual(g.clicks, ['bluk', 'bluk']);
+  assert.deepEqual(g.look('huntState'), { k: 'on', key: 'bluk', m: 62, rules: true });
+  // The bag empty, it says so as the berry runs out
+  g.at(g.state.buffs.rare.until - 60e3);
+  assert.deepEqual(g.look('huntState'), { k: 'out', key: 'bluk', m: 1, rules: true });
+  assert.equal(g.run('huntQueued'), null);
+  assert.deepEqual(g.calls.filter(([k]) => k === 'save'), []);
+});
+test('queue target berry: replaces another rarity berry only for 10% more, names one it lacks, drops a click no longer due, and waits for the hunted chapter', () => {
+  const g = huntGame();
+  // Nanab eaten by hand: Bluk doubles the target's battles, so it replaces it
+  g.state.buffs.rare = { key: 'nanab', until: g.now() + 600e3 };
+  assert.deepEqual(g.look('huntState'), { key: 'bluk', from: 15, to: 30, upto: 2, sig: 'bluk<nanab', k: 'soon', rules: true });
+  // Without Bluk, nothing in the bag beats Nanab's 15 by 10% (Cheri rules the target out); Bluk is named, and the click
+  // waiting for it is dropped
+  g.bag.bluk = 0;
+  assert.deepEqual(g.look('huntState'), { k: 'none', key: 'bluk', rules: true });
+  g.fireTimer('huntQueued');
+  assert.deepEqual(g.clicks, []);
+  // A target no rarity berry favours: nothing is eaten
+  const plain = huntGame({ tiers: {} });
+  assert.deepEqual(plain.look('huntState'), { k: 'nohelp', rules: true });
+  assert.equal(plain.run('huntQueued'), null);
+  // Hunted in another chapter: it waits there; the switch off: nothing
+  g.bag.bluk = 2; g.adv.chapter = 1;
+  assert.deepEqual(g.look('huntState'), { k: 'wait', rules: false });
+  g.adv.chapter = 0; g.run('setHuntBerry(false)');
+  assert.equal(g.look('huntState'), null);
+  assert.equal(g.values.get('cc-huntBerry'), 'false');
+});
+test('queue target berry: a stone is farmed with the berry its family is met most with where and when it drops', () => {
+  const g = stoneGame();
+  g.phase('night'); g.run('tick()'); g.fire();
+  assert.equal(g.adv.chapter, 1);
+  g.run('huntBerry = true');
+  // Route 3 by night meets Charmander (Uncommon) half the time: Bluk takes its family to two thirds
+  g.ns.Game.tierOf = (id) => ({ key: id === 4 ? 'uncommon' : 'common' });
+  Object.assign(g.ns.CONFIG.BUFF_BERRIES, { cheri: { family: 'rare', mult: 1, only: 'common' }, bluk: { family: 'rare', mult: 2, tier: 'uncommon' } });
+  g.ns.Game.itemCount = (k) => (k === 'bluk' ? 1 : 0);
+  g.document.querySelector = (sel) => (sel === '#bag-panel .bag-cell[data-k="bluk"]:not(.empty)' ? { click() {} } : null);
+  g.run('tick()');
+  const s = JSON.parse(g.run('JSON.stringify(huntState)'));
+  assert.equal(s.k, 'soon'); assert.equal(s.key, 'bluk'); assert.equal(s.from, 1); assert.ok(Math.abs(s.to - 4 / 3) < 1e-9);
+  // By day it drops nowhere, so no berry is eaten for it
+  g.phase('day'); g.run('tick()');
+  assert.notEqual(JSON.parse(g.run('JSON.stringify(huntState)'))?.k, 'soon');
+  assert.deepEqual(g.touched, []);
+});
+test('berries kept going: one picked is eaten again with under 2 minutes left or within 10 minutes of running out, not another of its family nor while paused', () => {
+  const g = huntGame({ stored: { 'cc-huntBerry': 'false', 'cc-renew': '["pinap","nanab"]' }, bag: { pinap: 3, nanab: 1, bluk: 1 } });
+  assert.equal(g.look('renewState'), null);
+  g.state.buffs.xp = { key: 'pinap', until: g.now() + 5 * 60e3 };
+  assert.equal(g.look('renewState'), null);
+  g.at(g.now() + 3.5 * 60e3);
+  assert.deepEqual(g.look('renewState'), { k: 'soon', key: 'pinap' });
+  g.fireTimer('renewQueued');
+  assert.deepEqual(g.clicks, ['pinap']);
+  assert.equal(g.state.buffs.xp.until - g.now(), 90e3 + 3600e3);
+  assert.equal(g.look('renewState'), null);
+  // Out 9 minutes ago (a hidden page, say): eaten again; out 11 minutes ago: left for you
+  g.at(g.state.buffs.xp.until + 9 * 60e3);
+  assert.deepEqual(g.look('renewState'), { k: 'soon', key: 'pinap' });
+  g.adv.paused = true; assert.equal(g.look('renewState'), null); g.adv.paused = false;
+  g.at(g.state.buffs.xp.until + 11 * 60e3);
+  assert.equal(g.look('renewState'), null);
+  // Another berry of a family it keeps going is not renewed
+  g.state.buffs.rare = { key: 'bluk', until: g.now() + 60e3 };
+  assert.equal(g.look('renewState'), null);
+  // While the queue's target berry weighs the rare family, it leaves Nanab to it
+  g.state.buffs.rare = { key: 'nanab', until: g.now() + 60e3 };
+  assert.deepEqual(g.look('renewState'), { k: 'soon', key: 'nanab' });
+  g.run('huntBerry = true');
+  assert.equal(g.look('huntState').key, 'bluk');
+  assert.equal(g.look('renewState'), null);
+  // Turned off in the settings: forgotten
+  g.run('setRenew("pinap", false)');
+  assert.equal(g.values.get('cc-renew'), '["nanab"]');
+});
 test("shiny berry: none is eaten for a battle whose shiny nothing in reach catches, even with the capture berries in the bag; steering plans for the next shiny", () => {
   // The one ball misses at 103 whatever is met there (its shake rolls beat 0.6, the chance cap); a capture berry doubling
   // the chance makes it hold
@@ -4226,9 +4343,9 @@ test('coin pusher odds: switched on with a prize open, Auto drop works the odds 
   p.frame(); assert.ok(Math.abs(p.drops.at(-1).x - 136) <= 3, `lands ${p.drops.at(-1).x}`);
 });
 
-// The pusher's panel as the panel draws it (help buttons stubbed)
+// The pusher's panel as the panel draws it (help buttons stubbed, switches as the panel draws them)
 const lineOf = (s) => source.slice(source.indexOf(s), source.indexOf('\n', source.indexOf(s)));
-const pushPanelSource = `${lineOf('  const esc = ')}\n${lineOf('  const itemSrc = ')}\n`
+const pushPanelSource = `${lineOf('  const esc = ')}\n${lineOf('  const itemSrc = ')}\n${lineOf('  const tog = ')}\n`
   + source.slice(source.indexOf('  const num = (n) => Math.round(n)'), source.indexOf('\n  };\n', source.indexOf('  const big = (n) => {')) + 5)
   + source.slice(source.indexOf('  // The coin pusher: where the next medal lands'), source.indexOf('  function casinoHTML('));
 test('coin pusher: the panel shows where the next medal lands, the prizes on the table and to come, and what it paid back', () => {
