@@ -100,7 +100,7 @@ Automatic actions wait until you acknowledge the current rules, even if you enab
 | **Step N** | Replays the chapter after step N. In a League, steps count across the whole League and it starts again at the first room. |
 | **Queue** | Goes to the best chapter for the first Pokémon or Mega Stone in your queue it can get now, replays until it is caught or found, then takes the next. |
 
-On the **Shiny** tab, **Steer to shinies** moves you so the next wild shiny lands on a target or the Pokémon you picked for it, **Pick for me** picks one when you have not, and **Eat a Starf Berry when it's time** eats a shiny berry in time for the battles only it makes shiny.
+On the **Shiny** tab, **Steer to shinies** moves you so the next wild shiny lands on a target or the Pokémon you picked for it, **Pick for me** picks one when you have not, and **Eat a Starf Berry when it's time** eats a shiny berry in time for the battles only it makes shiny, except one whose shiny can't be caught anywhere in reach, even with the capture berries in your bag.
 
 Mega Stones in the queue are taken in its order as well. A stone's chapter Mega Raid comes first: when it is up, the fight is simulated, the best team is put in, and the raid is left for the hour when that team wins less often than the queue's min. win rate, set on the **Battles** tab's Mega or Legends view (30% by default), or loses too many times in a row. Otherwise the stone is farmed where it drops.
 

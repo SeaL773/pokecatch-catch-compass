@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.37
+// @version      6.7.38
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.37';
+  const VERSION = '6.7.38';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -283,13 +283,13 @@
       shEta: (s) => `约 ${s}后`, shPace: (n) => `每小时 ${n} 场`,
       shHM: (h, m) => (h ? `${h} 小时 ${m} 分钟` : `${m} 分钟`),
       shBerryOn: (b, m) => `${b}生效中 · 剩 ${m} 分钟`,
-      shBerryNow: '现在使用即可', shBerryAt: (n) => `第 ${n} 场后使用`, shBerryLasts: '当前效果可持续到此',
+      shBerryNow: '现在使用即可', shBerryAt: (n) => `第 ${n} 场后使用`, shBerryLasts: '当前效果可持续到此', shBerryMiss: '抓不住，不用吃',
       shOnlyBerry: (b) => `需${b}生效`, shBerryHave: (b, n) => `${b} ×${n}`,
       shOnlyIn: (regs) => `仅在${regs.join('、')}为异色`, shOnlyRun: (n, regs) => `第 ${n} 场仅在${regs.join('、')}为异色`, shWhenAway: (regs) => `（仅在${regs.join('、')}为异色）`,
       shAwayFirst: (n, k, regs) => `更早的第 ${n} 场仅在${regs.join('、')}为异色，还要 ${k} 场`,
-      shEat: (b) => `自动使用${b}`, shEatTip: (b) => `自动使用${b}：只有${b}生效才是异色的那一场，按「后续野生异色」里写的时间吃一颗；生效中的那颗撑得到就不吃。`,
+      shEat: (b) => `自动使用${b}`, shEatTip: (b) => `自动使用${b}：只有${b}生效才是异色的那一场，按「后续野生异色」里写的时间吃一颗；生效中的那颗撑得到就不吃，那一场的异色在能安排到的地方都抓不住（算上背包里的捕获果子）也不吃。`,
       shEatAt: (b, n) => `第 ${n} 场后使用${b}`, shEatLasts: (b, n) => `当前${b}可持续到第 ${n} 场`, shEatSoon: (b, n) => `即将为第 ${n} 场使用${b}`,
-      shEatNone: (b) => `${b}已用完`, shEatNoBag: () => '需在冒险页面使用', shEatFailed: (b, n) => `第 ${n} 场使用${b}失败，本场不再尝试`,
+      shEatNone: (b) => `${b}已用完`, shEatNoBag: () => '需在冒险页面使用', shEatFailed: (b, n) => `第 ${n} 场使用${b}失败，本场不再尝试`, shEatMiss: (b, n) => `第 ${n} 场的异色抓不住，不使用${b}`,
       shAhead: (n) => `场后为异色 · 第 ${n} 场`, shNextUp: (n) => `下一场即为异色 · 第 ${n} 场`,
       shAheadBerry: (n, b) => `场后为异色（需${b}生效）· 第 ${n} 场`, shNextUpBerry: (n, b) => `下一场即为异色（需${b}生效）· 第 ${n} 场`, shPlainNext: (n, k, b) => `不使用${b}的下一只：第 ${n} 场，还要 ${k} 场`,
       shSeqLabel: '后续野生异色', shGap: (k) => `间隔 ${k} 场`, shAbout: (s) => `约 ${s}后`,
@@ -561,13 +561,13 @@
       shEta: (s) => `Due in about ${s}`, shPace: (n) => `${n} battles an hour`,
       shHM: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
       shBerryOn: (b, m) => `${b} active, ${m} min left`,
-      shBerryNow: 'eating one now covers it', shBerryAt: (n) => `eat one after battle ${n}`, shBerryLasts: 'the active one lasts',
+      shBerryNow: 'eating one now covers it', shBerryAt: (n) => `eat one after battle ${n}`, shBerryLasts: 'the active one lasts', shBerryMiss: "can't be caught: not worth a berry",
       shOnlyBerry: (b) => `shiny only while a ${b} is active`, shBerryHave: (b, n) => `${b} ×${n}`,
       shOnlyIn: (regs) => `shiny only in ${regs.join(', ')}`, shOnlyRun: (n, regs) => `Battle ${n} is shiny only in ${regs.join(', ')}`, shWhenAway: (regs) => ` (shiny only in ${regs.join(', ')})`,
       shAwayFirst: (n, k, regs) => `Battle ${n} comes first, shiny only in ${regs.join(', ')}; ${k} to go`,
-      shEat: (b) => `Eat a ${b} when it's time`, shEatTip: (b) => `Eat a ${b} when it's time: for a battle only the ${b} makes shiny, eats one at the time its row under Wild shinies ahead gives. Not while the active one lasts until then.`,
+      shEat: (b) => `Eat a ${b} when it's time`, shEatTip: (b) => `Eat a ${b} when it's time: for a battle only the ${b} makes shiny, eats one at the time its row under Wild shinies ahead gives. Not while the active one lasts until then, nor for a shiny that can't be caught anywhere in reach, even with the capture berries in your bag.`,
       shEatAt: (b, n) => `eats a ${b} after battle ${n}`, shEatLasts: (b, n) => `the active ${b} lasts until battle ${n}`, shEatSoon: (b, n) => `eating a ${b} for battle ${n}`,
-      shEatNone: (b) => `no ${b} left`, shEatNoBag: () => 'eats on the Adventure screen', shEatFailed: (b, n) => `eating a ${b} for battle ${n} did not work; not trying again for it`,
+      shEatNone: (b) => `no ${b} left`, shEatNoBag: () => 'eats on the Adventure screen', shEatFailed: (b, n) => `eating a ${b} for battle ${n} did not work; not trying again for it`, shEatMiss: (b, n) => `battle ${n}'s shiny can't be caught anywhere in reach: no ${b} eaten for it`,
       shAhead: (n) => `wild battles to go · shiny battle ${n}`, shNextUp: (n) => `The next wild battle is shiny · battle ${n}`,
       shAheadBerry: (n, b) => `wild battles to go · shiny battle ${n} while a ${b} is active`, shNextUpBerry: (n, b) => `The next wild battle is shiny while a ${b} is active · battle ${n}`, shPlainNext: (n, k, b) => `Without a ${b}: battle ${n}, ${k} to go`,
       shSeqLabel: 'Wild shinies ahead', shGap: (k) => `${k} ordinary`, shAbout: (s) => `in about ${s}`,
@@ -3275,13 +3275,22 @@
   // The battles a berry gets eaten for, the first first: those only a berry makes shiny here, and while steering is on
   // (it goes there) those only a berry makes shiny in another opened region
   const berryAims = (f) => (f.top ? [...f.ahead, ...(shinyAuto ? f.away : [])].filter((x) => !x.plain && berryFor(x.n)).sort((a, b) => a.n - b.n) : []);
+  // Whether battle n's shiny, at the strongest shiny berry's rate (mult), can be caught where steering can still put it:
+  // a species in reach whose one ball holds, or holds with a capture berry in the bag (with the draw berries a pick for
+  // it counts on). A berry due for a battle whose shiny cannot be caught is not eaten (berryMiss): it would be lost.
+  function berryCatches(n, mult) {
+    const draws = landDraw(n);
+    return [[], ...(draws.length ? [draws] : [])].some((d) => shinyOptions(n, mult, d).some((o) => o.reach && (o.ok || (o.berry && !o.lack))));
+  }
+  const berryMiss = (h, f, pace = pacePerHour()) => berryWhen(h, f, pace).now && !berryCatches(h.n, +f.top[1].mult || 1);
   // The shiny that steering and the where list plan for: the next one at the rate now, here or only in another opened
   // region, or, with a berry held, the first battle ahead only the strongest shiny berry makes shiny that gets one eaten
-  // for it (berryAims) when it comes first, at the berry's rate, since one is eaten before it comes
+  // for it (berryAims, past one due whose shiny cannot be caught: berryMiss) when it comes first, at the berry's rate,
+  // since one is eaten before it comes
   function landNext() {
     const f = shinyForecast(), reg = curRegion(), away = f.away.find((x) => x.plain)?.n ?? null;
     const now = f.now == null || (away != null && away < f.now) ? away : f.now;
-    const h = berryAims(f).find((x) => !shinyAt(x.n, reg));
+    const h = berryAims(f).find((x) => !shinyAt(x.n, reg) && !berryMiss(x, f));
     let have = 0;
     if (h) { try { have = +NS.Game.itemCount(f.top[0]) || 0; } catch {} }
     if (h && have > 0 && (now == null || h.n < now)) return { n: h.n, mult: +f.top[1].mult || 1, berry: f.top[0] };
@@ -3641,13 +3650,20 @@
   // For the first battle ahead that only a berry makes shiny and gets one (berryFor: the berry switch on, or a pick for it
   // with steering on), eats the strongest shiny berry when berryWhen says so: it clicks that berry in the game's
   // Consumables box after the usual 1.5–4 second wait, so the game's own handler eats it with its own checks. One
-  // battle gets two tries at most.
+  // battle gets two tries at most. A battle due whose shiny cannot be caught then gets none (berryMiss), and is named
+  // while no other is due.
   const BERRY_TRIES = 2;
   // The game lists every buff berry there, one you hold none of as an empty cell
   const berryCell = (key) => document.querySelector(`#bag-panel .bag-cell[data-k="${key}"]:not(.empty)`);
   function berryDue() {
-    const f = shinyForecast(), h = berryAims(f)[0];
-    return h ? { f, ...berryWhen(h, f, pacePerHour()) } : null;
+    const f = shinyForecast(), pace = pacePerHour();
+    let miss = null;
+    for (const h of berryAims(f)) {
+      const d = berryWhen(h, f, pace);
+      if (!d.now || berryCatches(h.n, +f.top[1].mult || 1)) return { f, ...d, miss };
+      miss ??= h.n;
+    }
+    return miss == null ? null : { f, n: miss, covered: false, now: false, at: null, miss };
   }
   function berryTick() {
     berryState = null;
@@ -3656,6 +3672,7 @@
     const d = berryDue();
     if (!d) return;
     const key = d.f.top[0], say = (k, n = d.n) => { berryState = { k, n }; };
+    if (!d.now && d.miss != null) return say('miss', d.miss);
     if (d.covered) return say('lasts');
     if (!d.now) return say('at', d.at);
     let have = 0;
@@ -9537,7 +9554,7 @@
     if (sh) head += sub(sh.away?.length ? esc(t.shOnlyRun(sh.n, sh.away.map(regionName))) : sh.i < 0 ? t.shNotRun(sh.n) : t.shStepHere(sh.n, sh.i + 1, sh.i - Math.max(0, adv.node | 0)));
     let have = 0;
     try { have = f.top ? Math.max(0, +NS.Game.itemCount(f.top[0]) || 0) : 0; } catch {}
-    const EAT = { lasts: t.shEatLasts, at: t.shEatAt, soon: t.shEatSoon, none: t.shEatNone, failed: t.shEatFailed, nobag: t.shEatNoBag };
+    const EAT = { lasts: t.shEatLasts, at: t.shEatAt, soon: t.shEatSoon, none: t.shEatNone, failed: t.shEatFailed, nobag: t.shEatNoBag, miss: t.shEatMiss };
     const berry = f.top ? esc(itemName(f.top[0])) : '';
     // The switches: steering, picking for you and the shiny berry
     const steerTip = t.shAutoTip(LAND_AHEAD) + '\n' + t.shAutoPickTip(LAND_AHEAD) + (f.top ? '\n' + t.shEatTip(itemName(f.top[0])) : '');
@@ -9552,7 +9569,7 @@
       const tip = (h) => {
         if (!pace) return '';
         const b = berryWhen(h, f, pace);
-        return b.covered ? t.shBerryLasts : b.now ? t.shBerryNow : t.shBerryAt(b.at);
+        return b.covered ? t.shBerryLasts : !b.now ? t.shBerryAt(b.at) : berryMiss(h, f, pace) ? t.shBerryMiss : t.shBerryNow;
       };
       let at = null;
       const rows = list.map((h) => {

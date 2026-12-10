@@ -2259,6 +2259,27 @@ test('shiny berry: with berries in the bag and the switch off, a pick for a batt
   assert.equal(off.berry(), null);
   assert.equal(off.run('landNext().n'), 110);
 });
+test("shiny berry: none is eaten for a battle whose shiny nothing in reach catches, even with the capture berries in the bag; steering plans for the next shiny", () => {
+  // The one ball misses at 103 whatever is met there (its shake rolls beat 0.6, the chance cap); a capture berry doubling
+  // the chance makes it hold
+  const uncaught = (capture) => {
+    const g = berryGame({ wildN: 98, eats: true }), roll = g.ns.Game.fixedRoll, count = g.ns.Game.itemCount;
+    g.ns.Game.fixedRoll = (key, n, slot) => (key === 'wildcatch' && n === 103 ? 0.99 : roll(key, n, slot));
+    g.ns.CONFIG.BUFF_BERRIES.lum = { family: 'capture', mult: 2 };
+    g.ns.Game.itemCount = (key) => (key === 'lum' ? capture : count(key));
+    return g;
+  };
+  const g = uncaught(0);
+  assert.deepEqual(g.berry(), { k: 'miss', n: 103 });
+  assert.equal(g.timers.size, 0);
+  assert.equal(g.run('landNext().n'), 110);
+  // With that capture berry in the bag it is caught, so a shiny berry is eaten for it
+  const held = uncaught(1);
+  assert.deepEqual(held.berry(), { k: 'soon', n: 103 });
+  held.fire();
+  assert.deepEqual(held.clicks, [98]);
+  assert.equal(held.run('landNext().n'), 103);
+});
 // Kanto holds chapter 2 and its Pokédex is complete, which doubles its rate: 101 is shiny only there, 130 anywhere
 function completeGame(picks, stored = {}) {
   const g = shinyGame({ shiny: [], stored: { 'cc-shinyPicks': JSON.stringify(picks), ...stored } });
