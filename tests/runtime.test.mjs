@@ -3696,6 +3696,39 @@ test('drops: Mega Stones count by key, a shiny one apart, from what the game hol
   assert.deepEqual(Array.from(g.run('dropGains().megas'), (x) => Array.from(x)), [['charizardite-x', false, 1], ['venusaurite', false, 1], ['venusaurite', true, 1]]);
   assert.deepEqual(Array.from(g.run('dropGains().items')), []);
 });
+test('drops: a League counts as one chapter through its rooms and back to the first after a defeat; EXP over a reading candies were fed in does not count', () => {
+  const g = game();
+  // Chapters 1 and 2 are one League's rooms
+  g.ns.STORY.leagueOf = (ch) => (ch === 1 || ch === 2 ? [1, 2] : null);
+  g.ns.CONFIG.EXP_CANDIES = { 'exp-candy-s': {} };
+  const bag = { 'exp-candy-s': 5, 'rare-candy': 1 };
+  g.ns.Game.itemCount = (k) => bag[k] || 0;
+  g.ns.Game.xpForNext = () => 100;
+  Object.assign(g.state, { stats: { battles: 0, earned: 0, itemIn: {} }, team: ['a'], mons: [{ uid: 'a', id: 4, level: 50, xp: 0 }] });
+  g.adv.chapter = 1;
+  g.run('trackDrops()');
+  // A battle won in the first room, one in the second, then a defeat back to the first: one count all along
+  Object.assign(g.state.stats, { battles: 1, earned: 100 }); g.state.mons[0].xp = 10; g.adv.chapter = 2;
+  g.run('trackDrops()');
+  Object.assign(g.state.stats, { battles: 2, earned: 200 }); g.state.mons[0].xp = 20; g.adv.chapter = 1;
+  g.run('trackDrops()');
+  let got = g.run('dropGains()');
+  assert.deepEqual([got.battles, got.earned, got.xp], [2, 200, 20]);
+  // Two EXP Candies and the Rare Candy fed, as another EXP Candy drops: the two levels they bring do not count
+  bag['exp-candy-s'] = 4; bag['rare-candy'] = 0; g.state.stats.itemIn['exp-candy-s'] = 1;
+  Object.assign(g.state.mons[0], { level: 52, xp: 40 });
+  g.run('trackDrops()');
+  assert.equal(g.run('dropGains().xp'), 20);
+  // A battle after them counts again
+  g.state.stats.battles = 3; g.state.mons[0].xp = 55;
+  g.run('trackDrops()');
+  got = g.run('dropGains()');
+  assert.deepEqual([got.battles, got.xp], [3, 35]);
+  // Another chapter starts over
+  g.adv.chapter = 3;
+  g.run('trackDrops()');
+  assert.equal(g.run('dropGains().battles'), 0);
+});
 test('pachinko: box prizes follow the box count, the shop\'s stones and its largest candy', () => {
   const g = game();
   g.state.casino = { shotN: 246, n: { mys: 46 } };
