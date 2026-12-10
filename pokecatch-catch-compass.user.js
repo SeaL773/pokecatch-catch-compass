@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.35
+// @version      6.7.36
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.35';
+  const VERSION = '6.7.36';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -383,7 +383,7 @@
       btLegends: '传说', btElite: '精英·传说', btLeague: '精英·联盟', btGyms: '开荒', btMega: '超级团体战',
       btTabs: { raid: '活动', zone: '传说', elite: '精英', mega: '超级', league: '联盟', gym: '开荒' },
       btCalc: '计算', btRecalc: '重新计算', btStop: '停止', btApply: '应用', btNow: '当前', btBest: '最佳',
-      btWorking: (p) => `模拟中 ${p}%`, btWon: (w, n) => `${n} 场赢 ${w} 场`,
+      btWorking: (p) => `模拟中 ${p}%`, btWon: (w, n) => `${n} 场赢 ${w} 场`, btWonSecs: (w, n, s) => `${n} 场赢 ${w} 场，赢一场约 ${s} 秒`,
       btSame: '已是最佳', btApplied: '已应用', btNoWin: '都打不过', btAll: '全部计算', btQueued: '排队中',
       btAwayIn: (s, d) => `${s} 在地下探险，${d}后回来，领取后才能应用`, btAwayBack: (s) => `${s} 已探险回来，领取后才能应用`, btAwayTag: '探险中',
       btNoMons: '没有能在这里出战的宝可梦', btFail: '计算失败，请重试。', btNone: '现在没有可以计算的对战。',
@@ -433,7 +433,7 @@
         push: '每投 100 枚，把计量条投满的那一枚会让天上掉下一件奖品。第几件是什么、从哪里掉，都由游戏自己的固定随机数定好，所以「接下来的奖品」能列出之后每一件和还要投多少枚，金色的是大奖：稀有和传说宝石、进化道具。胡地进化石另算：除了投满计量条的那一枚，每投一枚计一次，满 2000 次就从正中间掉下；没拿到会回到展示柜，重新计数。\n奖品先落在推板上，被推下来后一路往前，从前沿掉进奖励口才算拿到。越过隔板起点后就换不了道：在奖励口那一路的「肯定能拿到」，在中间或两边的「拿不到了」，在那之前都「还没定」。「肯定能拿到」的不用再推：币堆往前走时，它自己会掉进奖励口。在游戏的推币模型里，硬币一直落在正中间时，150 枚内 36 次有 34 次掉进去；改落在它正后方只有 16 次，返还的代币还少近一半。\n用游戏自己的推币模型模拟：硬币一直落在正中间，会把推板上的奖品挤到墙边、掉进侧洞，982 件一件没拿到。所以「自动投币」时，硬币落在还没定的奖品后面：奖品在奖励口那一路，就落在它正后方；不在，就落在它远离奖励口的那一侧（只推它时偏 18 px，轮流推时偏 10 px），把它往奖励口挤。台面上只有一件时，模拟里 30 件拿到 28 件；有好几件时轮流推，约 7 成能拿到。这期间每枚只返还约两成代币。设了目标就只推目标，否则先推大奖。这一枚怎么弹都落不到那里时，落在能落到的最近处；那样会把奖品往反方向推时，就落在正中间。没有可推的奖品时也落在正中间：落点在正中间左右 7% 以内，每枚约返还 3.5 代币（三分之一），越往两边越少，贴边不到 1 代币。\n「设为目标」：台面上还没定的奖品和接下来的大奖都能设，可以设好几个。之后只推目标：同一种有好几件时推最前面那件，几个目标轮流推。游戏记下拿到一个就划掉一个，全部拿到后自动投币停止。台面上有还没定的奖品时，「算概率」在本机复制这张台模拟几次（不花代币）：按现在的目标和每轮枚数一直投，直到这些奖品都定下来，看每一件推进奖励口的比例，以及平均花掉、返还多少代币。模拟次数少，结果只是大概；到限额还没定的不算拿到。每次模拟都推了它、却一次也没推进去的奖品（约 0%），自动投币就不再推它，改推别的或落在正中间，直到它被挤开 20 px 以上或重新算概率；模拟里没推过的奖品，显示的是不推它时的概率。打开「自动投币」时，台面上有还没定的奖品，就先这样算一遍再投（算的时候不投币；已经算好、台面也没变的不重算）；换了一张台，或者等着算的时候改了目标，也会先重算。改了目标，已经算好的结果仍然保留，只标为仅供参考。\n硬币下落时弹 8 次，往哪边弹由这张台自己的随机数决定。推币机一打开就开始跟着这些随机数，之后每一枚落在哪里都能提前算准；第一枚落下后，投币口的位置也校准到分毫不差。「自动投币」一轮投「每轮投币」那么多枚（按一下换一档，和游戏的 ×N 一样）：每轮先等 1.5–4 秒，再逐枚在硬币正好会落在该落位置的那一刻点一下台面，每枚之前都看一下保留代币。没跟上时（比如脚本加载前已经投过币），改在投币口经过那里时投，落点会偏一些。每轮枚数只影响快慢：枚数多，停顿少、投得快；每枚的落点和返还都一样。游戏自己的 ×N 只管它的「发射」一次投几枚、两枚隔多久（×1 隔 0.26 秒，×100 隔 0.035 秒），×100 时投币口还会移动快一倍；脚本投的两枚之间也至少隔这么久。每枚都是 10 代币，没有倍率。脚本一直是点台面、一枚一枚地投，所以把游戏的 ×N 调到 ×100，同样的枚数用时约减半：在游戏的推币模型里每轮 10 枚、各投 400 枚，模拟 8 次，×100 平均 388 秒，×1 要 742 秒；每枚的返还（21.4% 对 22.1%）和拿到的奖品（8 件对 11 件）差别都在模拟误差之内，并不更省。只是 ×100 时，游戏自己的「发射」按一下就是 100 枚。\n「落点」后面的百分比和条：最近 20 枚能核对的落点里，和算出来的完全一样的占多少；绿色 90% 以上，黄色 60% 以上，红色更低。连续 3 枚对不上就是跟丢了：之后用接下来的落点自动找回（「重新校准中」），连续两枚都对上就回到「精确」，不用刷新。投币口的位置也丢了时（「不精确」），才要刷新页面后再打开推币机。\n「累计」和「本次」是游戏自己记的投币数和返还的代币。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。每个栏位只知道下一条通道（再下一条要等出发时随机抽）。',
         ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。只试能力值前 10 和「能力×属性」前 10 的宝可梦：同种里等级和各项能力都不比另一只强的不试，按属性挑的不到最强者六成能力的也不试。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均。一次探险的层数能差 20 层以上，只比 3 次模拟常会选错：所以先用 3 次模拟找，再把最深的 4 队各模拟 6 次、其中较深的 2 队各模拟 9 次，选平均最深的。层数和晶洞数是这队从出发层起 12 次模拟的平均，同一天的模拟固定不变。\n出发层：你开放的每个出发层先模拟 1 次，较好的 2 个各模拟 3 次，选平均拿到传说和至尊晶洞最多的；相差不到 0.05 个时，选晶洞总价值（按开出的宝石算）高的。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样；不会替你派出（派出需要登录）。\n先算栏位接下来要去的通道，派遣建议一算好就显示，其余通道接着算；中途停止，算好的留着。你在操作页面时（1.5 秒内点过、按过键或滚动过），每次模拟后先歇一会儿（和那次模拟一样久，最多 0.4 秒），让游戏先走。当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
-        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍（都打不过就不列）。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。「已是最佳」是说找到的队伍在这 60 场里赢的不比当前队伍多：赢得一样多就不推荐换，所以全胜的队伍里有等级不高的，也会是「已是最佳」。搜索时场场都赢的队伍会再多模拟 60 场，在它输掉的那几场里找能换上的。\n「开荒」列出剧情里接下来的三关：道馆、联盟成员，以及没有道馆的章节的首领；打到联盟后，固定列出联盟的全部关卡，直到打通联盟。卡片分两段：「现在的等级」是当前和最佳队伍现在的胜率；「练到 Lv.N」是练到等级上限（能进化就进化）后的胜率，「当前」是当前队伍练上去，「最佳」是练上去最好的队伍：胜率一样时先选练到上限后能力值高的（刚抓的高等级宝可梦不会因为少练几级就顶掉练好的主力），再选要练的少的；当前队伍练上去赢得更多时就是它。头像上的「+数字」是还要练几级，这支队伍也能「应用」换上去练；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。胜率按整章算：从章节开头打到馆主或首领（联盟从第一位打起），路上的野生宝可梦和训练家都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。等级上限是游戏在这一章时的上限。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔。游戏每天抽一场团体战时，最上面的「今日抽签」列出能抽到的几场（你打败过联盟的地区各一场，附今天的首领），抽中后标出抽中的那场。「超级」标签里是本周传说超级团体战，和已到达章节的超级团体战（附出现时间；没在进行的，按它下次出现的时间模拟）；队列去打章节团体战前也会这样模拟，最佳队伍的胜率低于这里设的「队列最低胜率」就不去，够的话先把这场团体战的队伍换成最佳队伍再进。传说区域没单独配队（会用主队伍），或队伍里有现在上不了场的时，队列也这样先模拟，够这个胜率才把最佳队伍设为这个区域的队伍再进去。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
+        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍（都打不过就不列）。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。「已是最佳」是说找到的队伍在这 60 场里赢的不比当前队伍多：赢得一样多时，只有明显更快（赢一场少花 3% 以上的时间）才推荐换，所以全胜的队伍里有等级不高的，也会是「已是最佳」。超级团体战和传说区域要反复打，找到全胜的队伍后还会接着找更快的。鼠标移到胜率上，能看到按现在的游戏速度赢一场约几秒。搜索时场场都赢的队伍会再多模拟 60 场，在它输掉的那几场里找能换上的。\n「开荒」列出剧情里接下来的三关：道馆、联盟成员，以及没有道馆的章节的首领；打到联盟后，固定列出联盟的全部关卡，直到打通联盟。卡片分两段：「现在的等级」是当前和最佳队伍现在的胜率；「练到 Lv.N」是练到等级上限（能进化就进化）后的胜率，「当前」是当前队伍练上去，「最佳」是练上去最好的队伍：胜率一样时先选练到上限后能力值高的（刚抓的高等级宝可梦不会因为少练几级就顶掉练好的主力），再选要练的少的；当前队伍练上去赢得更多时就是它。头像上的「+数字」是还要练几级，这支队伍也能「应用」换上去练；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。胜率按整章算：从章节开头打到馆主或首领（联盟从第一位打起），路上的野生宝可梦和训练家都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。等级上限是游戏在这一章时的上限。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔。游戏每天抽一场团体战时，最上面的「今日抽签」列出能抽到的几场（你打败过联盟的地区各一场，附今天的首领），抽中后标出抽中的那场。「超级」标签里是本周传说超级团体战，和已到达章节的超级团体战（附出现时间；没在进行的，按它下次出现的时间模拟）；队列去打章节团体战前也会这样模拟，最佳队伍的胜率低于这里设的「队列最低胜率」就不去，够的话先把这场团体战的队伍换成最佳队伍再进。传说区域没单独配队（会用主队伍），或队伍里有现在上不了场的时，队列也这样先模拟，够这个胜率才把最佳队伍设为这个区域的队伍再进去。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
       },
     },
     en: {
@@ -661,7 +661,7 @@
       btLegends: 'Legends', btElite: 'Elite legends', btLeague: 'Elite leagues', btGyms: 'Next gyms', btMega: 'Mega Raids',
       btTabs: { raid: 'Events', zone: 'Legends', elite: 'Elite', mega: 'Mega', league: 'Leagues', gym: 'Next gyms' },
       btCalc: 'Work it out', btRecalc: 'Again', btStop: 'Stop', btApply: 'Apply', btNow: 'Current', btBest: 'Best',
-      btWorking: (p) => `Playing it out ${p}%`, btWon: (w, n) => `Won ${w} of ${n}`,
+      btWorking: (p) => `Playing it out ${p}%`, btWon: (w, n) => `Won ${w} of ${n}`, btWonSecs: (w, n, s) => `Won ${w} of ${n}; a win takes about ${s} s`,
       btSame: 'Best', btApplied: 'Applied', btNoWin: 'Can’t win', btAll: 'Work out all', btQueued: 'Queued',
       btAwayIn: (s, d) => `${s} out on an expedition, back in ${d}; Apply once collected`, btAwayBack: (s) => `${s} back from the expedition; Apply once collected`, btAwayTag: 'On an expedition',
       btNoMons: 'No Pokémon can fight here', btFail: 'Could not work it out; try again.', btNone: 'No fight to work out right now.',
@@ -711,7 +711,7 @@
         push: 'Every 100 medals, the one that fills the gauge brings a prize down from the sky. Which prize comes and where it falls is set ahead by the game\'s own fixed random numbers, so Prizes to come lists each next one and the medals until it; the gold ones are jackpots: rare and legendary gems and evolution items. Alakazite counts apart: every medal counts once, except one that fills the gauge, and at 2,000 it falls from the middle; lost, it goes back to its case and the count starts over.\nA prize lands on the plate, is pushed off it, then moves forward until it drops off the front: into a paying bin, it is won. Past the start of the fences it cannot change lanes, so one in a paying lane is Sure to be won, one in the middle or at a side is Lost, and before that it is Not settled yet. A prize Sure to be won needs no pushing: it drops in as the pile moves forward. In the game\'s model, with medals landing in the middle it dropped in within 150 medals in 34 of 36 runs; with medals landing straight behind it, in 16, bringing back about half the coins.\nIn runs of the game\'s own pusher model, medals that always land in the middle crowd the prizes on the plate to a wall and into a side hole: none of 982 was won. So Auto drop lands medals behind a prize not settled yet: straight behind it in a paying lane, else to its side away from the lane (18 px when it is pushed alone, 10 px in turn), crowding it toward the lane. With one prize on the table, 28 of 30 were won; with several, pushed in turn, about 7 in 10. Meanwhile medals bring back only about a fifth of their cost. With goals, only the goals are pushed; else jackpots first. When no bounces can bring a medal there, it lands as close as one can, or in the middle if that would push the prize the wrong way. With no prize to push, medals land in the middle too: hundreds landing within 7% of it brought back about 3.5 coins each, a third of their cost; further out it falls, to under 1 coin by the walls.\nSet as goal, on a prize on the table not settled yet or a jackpot to come, as many as you like: only goals are pushed from then on, the frontmost of each kind, several in turn. Each one the game counts won is crossed off; once all are, Auto drop stops. With prizes on the table not settled yet, Work out odds plays a copy of the table a few times on your device, spending no coins: dropping with the current goals and medals per round till those prizes are settled, the share of runs that bring each one to a paying bin, and the coins spent and back on average. With so few runs it is a rough figure; a prize not settled at the limit does not count as won. A prize every run pushed but none got in (about 0%) is left alone by Auto drop, which pushes another or drops in the middle, until it is moved 20 px or more or the odds are worked out again; for a prize no run pushed, the odds shown are those of leaving it alone. Switched on with prizes on the table not settled yet, Auto drop works the odds out this way first and only then drops (none while it does; odds worked out on a table unchanged since are kept); on another table, or when goals change while it waits, it works them out again first. Changing goals keeps the odds already worked out, marked out of date.\nA dropped medal bounces 8 times, each way set by the table\'s own random numbers. Followed from when the pusher opens, they tell exactly where each medal will land; once the first medal lands, the launcher\'s position is exact too. Auto drop goes in rounds of Medals per round (press to change, like the game\'s ×N): each round waits 1.5–4 s, then taps the table for each medal on the frame whose medal lands on its spot, checking the coins you keep before each. Without the draws (medals dropped before the script loaded, say) the tap goes as the launcher passes that spot, and the landing strays a little. Medals per round only sets the pace: more per round, fewer waits; each medal lands and pays the same. The game\'s own ×N only sets how many medals its Launch drops and how far apart (0.26 s at ×1 down to 0.035 s at ×100), and at ×100 the launcher sweeps twice as fast; the script\'s medals keep at least that gap too. Every medal costs 10 coins, with no multiplier. The script always taps the table, one medal at a time, so with the game\'s ×N at ×100 the same medals take about half the time: in the game\'s pusher model, 8 runs of 400 medals, 10 a round, took 388 s on average at ×100 against 742 s at ×1, with coins back (21.4% against 22.1%) and prizes won (8 against 11) within the noise of so few runs, so no saving per medal. At ×100, though, the game\'s own Launch drops 100 medals a press.\nThe share after Landing, with its bar: of the last 20 landings that could be checked, how many fell exactly where worked out; green from 90%, yellow from 60%, red below. Three misses in a row lose the draws: the next landings find them again on their own ("recalibrating"), and two fits in a row make it exact again, with no reload. Only when the launcher\'s position is lost too ("not exact") reload the page, then open the Coin Pusher.\n"All time" and "This session" are the game\'s own count of medals dropped and coins won.',
         ugToday: 'Expeditions refill at midnight Paris time, and each Pokémon can go once a day. Each bay only knows its next tunnel (the one after is drawn when it leaves).',
         ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. It tries only the 10 strongest by stats and the 10 strongest by stats and types, leaving out any that another of its kind matches or beats in level and every stat, and, of those picked for their types, any under 60% of the strongest’s stats. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known, only averages. One run can swing by 20 floors or more, so comparing teams on 3 simulated runs alone often picks wrong: the search uses 3, then plays the 4 deepest teams 6 times each and the deeper 2 of them 9 times, and keeps the deepest on average. Floors and geode counts are averages of 12 runs from the team’s start floor, the same all day.\nStart floor: each one you have opened is played once and the better 2 three times; of those, the one bringing the most legendary and Supreme geodes on average; within 0.05 of as many, the one whose geodes are worth more (by the gems they open into).\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does; it never sends them (sending needs you signed in).\nThe tunnels your bays go to next come first: what to send shows as soon as it is worked out, while the other tunnels go on; stopped midway, what is done stays. While you are using the page (a click, key or scroll in the last 1.5 s), the search rests after each simulation as long as it took, up to 0.4 s, so the game comes first. Runs simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
-        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC (none when no team wins).\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points. Best means no team found wins more of those 60 fights than your current one: a team winning as many is not offered, so a team winning them all is Best even with a low-level Pokémon in it. A team winning every fight of the search plays 60 more, and swaps are looked for in the fights it loses there.\nNext gyms lists the next three fights of the story: gyms, League members and the bosses of chapters with no gym. Once you reach a League, it lists all of the League’s fights until you beat it. Its card has two parts: Levels now, the current and best teams as they are; and Trained to Lv.N, the chances at the level cap (evolved where the game would). There Current is your current team once trained, and Best the best team trained, taking, of teams that do as well, the one with the higher stats at the cap (so a fresh catch of a higher level never pushes out a stronger Pokémon you have raised just by needing fewer levels), then the one needing the least training; your current team is the best when it wins more. Each sprite is marked with the levels it still needs (+N); Apply puts that team in too, to train it. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A chance covers the whole chapter: from its start to the leader or boss (a League from its first member), winning every wild battle and trainer on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start. The level cap is the game’s while you are in that chapter.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower. When the game draws one raid a day, Today’s draw at the top lists the raids it can give (one for each region whose League you have beaten, with today’s boss), the one drawn marked once drawn. The Mega tab holds the week’s Legendary Mega Raid and the Mega Raids of the chapters reached, with when each is up; one not up now is simulated as at its next hour. The queue simulates a chapter’s raid the same way before it goes in, and skips it when its best team wins less often than the Queue min. win rate set there; otherwise it first puts that team in as the raid’s team. A legendary zone with no team of its own (your main team would go in), or whose team holds a Pokémon that can’t go in now, is worked out the same way first, its best team put in as the zone’s team only when it wins that often. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
+        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC (none when no team wins).\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points. Best means no team found wins more of those 60 fights than your current one: a team winning as many is offered only when clearly faster (a win taking at least 3% less time), so a team winning them all is Best even with a low-level Pokémon in it. Mega Raids and legendary zones are played again and again, so once a team wins every fight, the search goes on for a faster one. Hover a chance to see about how long a win takes at your game speed. A team winning every fight of the search plays 60 more, and swaps are looked for in the fights it loses there.\nNext gyms lists the next three fights of the story: gyms, League members and the bosses of chapters with no gym. Once you reach a League, it lists all of the League’s fights until you beat it. Its card has two parts: Levels now, the current and best teams as they are; and Trained to Lv.N, the chances at the level cap (evolved where the game would). There Current is your current team once trained, and Best the best team trained, taking, of teams that do as well, the one with the higher stats at the cap (so a fresh catch of a higher level never pushes out a stronger Pokémon you have raised just by needing fewer levels), then the one needing the least training; your current team is the best when it wins more. Each sprite is marked with the levels it still needs (+N); Apply puts that team in too, to train it. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A chance covers the whole chapter: from its start to the leader or boss (a League from its first member), winning every wild battle and trainer on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start. The level cap is the game’s while you are in that chapter.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower. When the game draws one raid a day, Today’s draw at the top lists the raids it can give (one for each region whose League you have beaten, with today’s boss), the one drawn marked once drawn. The Mega tab holds the week’s Legendary Mega Raid and the Mega Raids of the chapters reached, with when each is up; one not up now is simulated as at its next hour. The queue simulates a chapter’s raid the same way before it goes in, and skips it when its best team wins less often than the Queue min. win rate set there; otherwise it first puts that team in as the raid’s team. A legendary zone with no team of its own (your main team would go in), or whose team holds a Pokémon that can’t go in now, is worked out the same way first, its best team put in as the zone’s team only when it wins that often. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
       },
     },
   };
@@ -6147,9 +6147,22 @@
   // A Battle Tower run also goes on until no Pokémon is left: as many as the time allows, at least BT_TOWER_MIN and at
   // most BT_TOWER_RUNS, for a fresh run and as many again for the run under way
   const BT_TOWER_MIN = 4, BT_TOWER_RUNS = 30;
-  // Of two raid teams winning as often, the one taking the boss down in this share of the other's turns or fewer counts
-  // as faster: each loop of a raid throws one ball, so the faster team throws more of them
-  const BT_RAID_FASTER = 0.97;
+  // Of two teams winning as often, the one winning in this share of the other's game time or less counts as faster:
+  // each loop of a raid throws one ball, and a fight the queue plays again and again gives more wins an hour with it
+  const BT_FASTER = 0.97;
+  // Fights the queue plays again and again: a chapter's Mega Raid, for its stone's wins, and a legend zone, replayed
+  // until the catch. Their search goes on past a team winning every run, within its cap, for one as sure and faster.
+  const btFarmed = (f) => f.kind === 'mch' || f.kind === 'zone';
+  // The steps a team's won runs took on average (btTrial); Infinity with none won
+  const btWonSteps = (rs) => { const won = rs.filter((r) => r.win && r.steps > 0); return won.length ? won.reduce((s, r) => s + r.steps, 0) / won.length : Infinity; };
+  // A run of these steps in seconds of the game's time at the speed set: each step one action, ACTION_MS at the pace of
+  // the speed (the game's own reckoning: SPEED_PACE, else the speed; one not offered counts as the fastest offered below
+  // it). NaN without the game's numbers.
+  function btRunSecs(steps) {
+    const C = NS.CONFIG, ms = +C?.ACTION_MS, set = Math.max(1, +ADV()?.speed || 1), speeds = C?.SPEEDS || [1];
+    const sp = speeds.includes(set) ? set : Math.max(1, ...speeds.filter((x) => x <= set));
+    return ms > 0 ? (steps * ms) / (C.SPEED_PACE?.[sp] ?? sp) / 1000 : NaN;
+  }
   const BT_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
   // The ✦ step past Elite V, as the game numbers it when it starts it: the area's legend fought as a shiny at Elite V
   const BT_CHROMA = 6;
@@ -6432,8 +6445,9 @@
   }
   // One run of the fight in the game's engine, on a copy of the save holding only the team, at the time given (on the
   // game's clock, as its own catch-up sets it). Won on the game's victory at the last step, or there on a foe that
-  // cannot be caught leaving once beaten (a chapter's boss, calm); lost on its defeat, on the legend fleeing once the
-  // team is down (the game then moves on as after a win), or on leaving the steps any other way.
+  // cannot be caught leaving once beaten (a chapter's boss, calm), in the engine's steps it took (Adventure.step, an
+  // action each: the game's time for the run, btRunSecs); lost on its defeat, on the legend fleeing once the team is
+  // down (the game then moves on as after a win), or on leaving the steps any other way.
   // A gym's way is played a chapter at a time, the team healed on entering each as the game heals it there, and won with
   // the leader or the chapter's boss beaten at its end. A loss also tells how far it got (steps cleared, and the share of
   // the foes' health taken; on a gym's way, chapters too), which steers the search while the teams tried lose. Nothing is
@@ -6443,7 +6457,7 @@
   // (a catch of a legend or a shiny records it and has the game's cloud save sent at once).
   function btTrial(f, state, seed, when = null) {
     const G = NS.Game, A = NS.Adventure;
-    let r = { win: false, prog: 0 };
+    let r = { win: false, prog: 0 }, steps = 0;
     G.sandbox(state, () => {
       G.setDice(G.awayDice(`cc|${f.key}|${seed}`));
       if (when != null) G.setClock(when);
@@ -6466,7 +6480,8 @@
             const b = adv.battle;
             if (b && (btZone(f) ? adv.node === span.to : f.kind === 'gym' && (b.kind === 'wild' || b.kind === 'static'))) b.rate = 0;
             const at = adv.node, ev = A.step() || [], has = (t) => ev.some((e) => e?.type === t);
-            if (last && at === span.to && (has('victory') || ev.some((e) => e?.type === 'fled' && (e.calm || e.spirit)))) { r = { win: true, prog: 1 }; return; }
+            steps++;
+            if (last && at === span.to && (has('victory') || ev.some((e) => e?.type === 'fled' && (e.calm || e.spirit)))) { r = { win: true, prog: 1, steps }; return; }
             if (has('defeat') || (last && at === span.to && has('fled')) || adv.nodes !== nodes || adv.node > span.to + (last ? 0 : 1)) {
               const foes = b?.enemies || [], all = foes.reduce((s, e) => s + (+G.maxHp(e) || 0), 0), left = foes.reduce((s, e) => s + Math.max(0, +e.hp || 0), 0);
               r = { win: false, prog: Math.min(1, Math.max(0, (k + (at - span.from + (all ? 1 - left / all : 0)) / (span.to - span.from + 1)) / legs.length)) };
@@ -6623,12 +6638,14 @@
   // Optimiser pick, the strongest by matchup and the strongest in the box alone are played on a few runs, the best of
   // them on more (btTop); then each place of the best takes each candidate (btCands), the swaps doing better on the
   // first runs at different places are made together too, and the best of those takes over when it does better on more
-  // runs. Of two doing as well, the one with fewer Pokémon out on an expedition, so it can go in now. Last, the team in
-  // place and the best are played on 60 runs not used to pick, the chances shown; the best must win more of them to be
-  // shown, or, when neither wins any, come closer. Rounds of swaps start within a cap on the time from the starts
-  // played, or with sure, while the best loses some runs, until none does better (BT_ROUNDS at most): so the best found
-  // does not hang on how fast the device is. A best winning every run, where no swap can do better, is played on more
-  // runs and swapped on those it loses (below). The gym planner gives a box of its own (trained, box) to search with its
+  // runs. Of two doing as well, the one with fewer Pokémon out on an expedition, so it can go in now, then the faster
+  // (its won runs taking fewer of the game's steps, BT_FASTER). Last, the team in place and the best are played on 60
+  // runs not used to pick, the chances shown; the best must win more of them to be shown, or as many faster, or, when
+  // neither wins any, come closer. Rounds of swaps start within a cap on the time from the starts played, or with sure,
+  // while the best loses some runs, until none does better (BT_ROUNDS at most): so the best found does not hang on how
+  // fast the device is. A fight the queue plays again and again (btFarmed) goes on to them past a best winning every
+  // run, for a faster one. A best winning every run, where no swap can win more, is played on more runs and swapped on
+  // those it loses (below). The gym planner gives a box of its own (trained, box) to search with its
   // own player (play, holding those and more), with no team in place weighed, and a cap of its own; with the training
   // each Pokémon needs (cost, uid to amount), of two doing as well the one stronger by its stats in this fight wins
   // (btStats: at the cap, so a raised Pokémon beats a fresh catch of a higher level but weaker kind, which falls behind
@@ -6662,7 +6679,7 @@
     const stat = btStats(pool, f), statOf = (team) => team.reduce((s, u) => s + (stat.get(u) || 0), 0);
     const cands = [...new Set([...btCands(pool, candy ? BT_CANDY_CANDS : BT_CANDS, stat), ...(use.cands || []).filter((u) => inPool.has(u))])];
     const tie = (x, y) => (cost ? statOf(x.team) - statOf(y.team) || costOf(y.team) - costOf(x.team) : 0);
-    const before = (x, y) => x.s > y.s || (x.s === y.s && (outN(x.team) < outN(y.team) || (outN(x.team) === outN(y.team) && tie(x, y) > 0)));
+    const before = (x, y) => x.s > y.s || (x.s === y.s && (outN(x.team) < outN(y.team) || (outN(x.team) === outN(y.team) && (tie(x, y) > 0 || (!tie(x, y) && x.steps < y.steps * BT_FASTER)))));
     // The runs this takes, about, for the progress shown: the starts, two rounds of swaps (one taking over, one finding
     // none better) and the final runs, each team's once; each round reckons again from its own swaps, as if one more
     // followed, and once none follows only the final runs are left
@@ -6671,7 +6688,7 @@
     job.total = job.runs + round(starts.length) + 2 * round(size * Math.max(1, cands.length - size)) + finals(null);
     let best = await btTop(starts, score, before, screen, confirm);
     const t0 = Date.now();
-    for (let r = 0; r < BT_ROUNDS && !(best.s === 1 && !outN(best.team) && !costOf(best.team)) && ((use.sure && best.s < 1) || Date.now() - t0 < (use.cap ?? BT_CAP)); r++) {
+    for (let r = 0; r < BT_ROUNDS && !(best.s === 1 && !outN(best.team) && !costOf(best.team) && !btFarmed(f)) && ((use.sure && best.s < 1) || Date.now() - t0 < (use.cap ?? BT_CAP)); r++) {
       const next = [], moves = [];
       for (let i = 0; i < best.team.length; i++) for (const u of cands) {
         const team = best.team.map((x, j) => (j === i ? u : x));
@@ -6679,10 +6696,10 @@
       }
       // The swaps doing better than the best on the first runs made together, the best first, one a place: a team far
       // from the best gets there in fewer rounds
-      const was = (await score(best.team, 0, screen)).s;
+      const was = { team: best.team, ...(await score(best.team, 0, screen)) };
       const more = (few) => {
         const team = [...best.team], done = new Set(), out = [];
-        for (const k of [...few.keys()].filter((k) => few[k].s > was).sort((a, b) => few[b].s - few[a].s)) {
+        for (const k of [...few.keys()].filter((k) => before(few[k], was)).sort((a, b) => (before(few[a], few[b]) ? -1 : before(few[b], few[a]) ? 1 : 0))) {
           const [i, u] = moves[k], t = team.map((x, j) => (j === i ? u : x));
           if (done.has(i) || team.includes(u) || !btFits(f, t, box)) continue;
           team.splice(0, team.length, ...t); done.add(i);
@@ -6727,11 +6744,12 @@
     // The team in place keeps the team held, as the game shows it, which its rules may cut down
     const cur = now.length && !box ? { ...(await final(now)), held } : null;
     let top = await final(best.team);
-    // The best must win more of these runs than the team in place; when neither wins any, come closer; for the Candy
-    // Factory, reach further on average. A team in place short of a full one is weighed filled up with the strongest
-    // that fit as well, which stands for it unless the team as it is does better on these runs (one Pokémon more changes
-    // how the game's engine plays a fight, and can lose it): so what is offered never does worse than the team in place.
-    const beats = (a, b) => (f.kind === 'candy' ? a.floor > b.floor : a.wins > b.wins || (!a.wins && !b.wins && a.prog > b.prog));
+    // The best must win more of these runs than the team in place, or as many faster; when neither wins any, come
+    // closer; for the Candy Factory, reach further on average. A team in place short of a full one is weighed filled up
+    // with the strongest that fit as well, which stands for it unless the team as it is does better on these runs (one
+    // Pokémon more changes how the game's engine plays a fight, and can lose it): so what is offered never does worse
+    // than the team in place.
+    const beats = (a, b) => (f.kind === 'candy' ? a.floor > b.floor : a.wins > b.wins || (a.wins > 0 && a.wins === b.wins && a.steps < b.steps * BT_FASTER) || (!a.wins && !b.wins && a.prog > b.prog));
     let bar = cur;
     if (cur && full.length > now.length) { const filled = await final(full); if (!beats(cur, filled)) bar = filled; }
     if (bar && !beats(top, bar)) top = bar;
@@ -6773,9 +6791,9 @@
     play.at = at;
     play.final = async (team, nf) => {
       const rs = await play(team, 1000, nf);
-      return { uids: team, wins: rs.filter((r) => r.win).length, n: nf, prog: rs.reduce((s, r) => s + r.prog, 0) / nf, floor: rs.reduce((s, r) => s + (r.floor || 0), 0) / nf, top: Math.max(0, ...rs.map((r) => r.floor || 0)) };
+      return { uids: team, wins: rs.filter((r) => r.win).length, n: nf, prog: rs.reduce((s, r) => s + r.prog, 0) / nf, steps: btWonSteps(rs), floor: rs.reduce((s, r) => s + (r.floor || 0), 0) / nf, top: Math.max(0, ...rs.map((r) => r.floor || 0)) };
     };
-    const score = async (team, from, n) => ({ s: (await play(team, from, n)).reduce((s, r) => s + (r.win ? 1 : r.prog / 2), 0) / n });
+    const score = async (team, from, n) => { const rs = await play(team, from, n); return { s: rs.reduce((s, r) => s + (r.win ? 1 : r.prog / 2), 0) / n, steps: btWonSteps(rs) }; };
     return { mons, play, score };
   }
   // ---- The gym planner ----
@@ -7095,8 +7113,8 @@
     };
     const better = (x, y) => {
       if (Math.abs(x.s - y.s) > 1e-9) return x.s > y.s;
-      if (x.turns < y.turns * BT_RAID_FASTER) return true;
-      if (y.turns < x.turns * BT_RAID_FASTER) return false;
+      if (x.turns < y.turns * BT_FASTER) return true;
+      if (y.turns < x.turns * BT_FASTER) return false;
       return outN(x.team) < outN(y.team) || (outN(x.team) === outN(y.team) && friends(x.team) > friends(y.team));
     };
     // Your two filled up with the strongest that fit the rules, the given ones first while they fit (with home, none out
@@ -7137,7 +7155,7 @@
     };
     const now = cur ? await final(cur) : null;
     let top = await final(best.team);
-    if (now && !(top.wins > now.wins || (top.wins && top.wins === now.wins && top.turns < now.turns * BT_RAID_FASTER) || (!top.wins && !now.wins && top.prog > now.prog))) top = now;
+    if (now && !(top.wins > now.wins || (top.wins && top.wins === now.wins && top.turns < now.turns * BT_FASTER) || (!top.wins && !now.wins && top.prog > now.prog))) top = now;
     // The allies shown as offered when worked out
     const who = new Map(offers.map((o) => [o.key, o]));
     return { now, best: top, pool: pool.length, at: Date.now(), allies: Object.fromEntries([...new Set([...(now?.allies || []), ...top.allies])].map((x) => [x, who.get(x)])) };
@@ -10025,7 +10043,9 @@ ${prizes}`;
     if (f.kind === 'candy') return `<b class="cc-btp cc-okc" title="${esc(t.btFloors(Math.round(x.floor), x.top))}">${esc(t.btFloor(Math.round(x.floor)))}</b>`;
     if (f.kind === 'wb') return `<b class="cc-btp cc-okc" title="${esc(t.btWbTip(num(x.lo), num(x.hi), x.s))}">${esc(t.btWbDmg(num(x.dmg)))}</b>`;
     const p = Math.round((100 * x.wins) / Math.max(1, x.n));
-    const tip = [f.kind === 'raid' && x.wins ? t.btRaidWon(x.wins, x.n, Math.round(10 * x.turns) / 10) : t.btWon(x.wins, x.n), more].filter(Boolean).join(' · ');
+    const secs = x.wins && Number.isFinite(x.steps) ? Math.round(btRunSecs(x.steps)) : NaN;
+    const won = f.kind === 'raid' && x.wins ? t.btRaidWon(x.wins, x.n, Math.round(10 * x.turns) / 10) : secs > 0 ? t.btWonSecs(x.wins, x.n, secs) : t.btWon(x.wins, x.n);
+    const tip = [won, more].filter(Boolean).join(' · ');
     return `<b class="cc-btp cc-btpct ${p >= 90 ? 'cc-okc' : p >= 60 ? 'cc-ugy' : 'cc-btlo'}" title="${esc(tip)}">${p}%</b>`;
   }
   // A row of a fight's card: its label over its result, its Pokémon, then what can be done with it

@@ -5001,11 +5001,11 @@ test('mining record: a run keeps the geodes collecting pays out: of the floors c
 // Battles on a fake game: its team rules as the game has them (one of each Pokémon, Reshiram and Zekrom kept apart from
 // Kyurem, one legendary in Elite, one Mega to a team: Pokémon with an id from 70000 are Megas), and an engine where a run
 // is won when the team's power reaches what that run's seed asks (or, with rule, when rule(team, seed) says so). The
-// legend's battle starts at the first step, the share of its health the team's power falls short of left in it, and is
-// settled at the next. As in the game, the legend's step is left either way: with the victory, or with the legend fleeing
-// once the team is down; and a zone shut on the game's clock (shut(time)) sends the team out at the first step. mods
-// gives more of the game's modules.
-function battleGame({ mons, need, rule = null, zoneTeam = null, elite = false, shut = () => false, mods = () => ({}), globals = {} }) {
+// legend's battle starts at the first step, the share of its health the team's power falls short of left in it, and each
+// battle is settled pace(team, seed) steps on (the next by default). As in the game, the legend's step is left either
+// way: with the victory, or with the legend fleeing once the team is down; and a zone shut on the game's clock
+// (shut(time)) sends the team out at the first step. mods gives more of the game's modules.
+function battleGame({ mons, need, rule = null, pace = null, zoneTeam = null, elite = false, shut = () => false, mods = () => ({}), globals = {} }) {
   const zone = { id: 145, region: 'unova', level: 100, zone: 'Zone', dex: [1, 649] };
   let clock = null;
   const now = () => clock ?? Date.now();
@@ -5038,7 +5038,9 @@ function battleGame({ mons, need, rule = null, zoneTeam = null, elite = false, s
     step: () => {
       const S = G.S, power = S.team.reduce((sum, u) => sum + (getMon(u)?.power || 0), 0);
       if (shut(now())) { S.adv.nodes = []; return [{ type: 'zoneShut' }]; }
-      if (!S.adv.battle) { S.adv.battle = { enemies: [{ hp: Math.max(0, Math.round(100 - (100 * power) / need(dice.seed))) }] }; return [{ type: 'battleStart' }]; }
+      if (!S.adv.battle) { S.adv.battle = { enemies: [{ hp: Math.max(0, Math.round(100 - (100 * power) / need(dice.seed))) }], left: pace ? pace(S.team, dice.seed) : 1 }; return [{ type: 'battleStart' }]; }
+      if (--S.adv.battle.left > 0) return [];
+      S.adv.battle.left = pace ? pace(S.team, dice.seed) : 1;
       S.adv.node++;
       return (rule ? rule(S.team, dice.seed) : power >= need(dice.seed)) ? [{ type: 'victory' }] : [{ type: 'allyKo' }, { type: 'fled' }];
     },
@@ -5080,6 +5082,12 @@ function rowOf(g, pick) {
   if (!g.run('typeof btRowHTML === "function"')) g.run(`${escSource}\nconst nameOf = (id) => String(id), spr = () => '', doneHTML = (s) => s;\n${btRowSource}`);
   return g.run(`btRowHTML(btFights().find(${pick}))`);
 }
+// A result of a fight worked out (now or best) as its chance shows on the Battles page, its details in the tip
+const btScoreSource = source.slice(source.indexOf('  function btScoreHTML('), source.indexOf('  // A row of a fight\'s card'));
+function scoreOf(g, pick, which) {
+  if (!g.run('typeof btScoreHTML === "function"')) g.run(`${g.run('typeof esc') === 'function' ? '' : escSource}\n${btScoreSource}`);
+  return g.run(`(() => { const f = btFights().find(${pick}); return btScoreHTML(f, btRes[f.key].${which}); })()`);
+}
 const fillers = () => [1, 2, 3, 4, 5, 6].map((id) => ({ uid: `f${id}`, id, power: 10 }));
 test('battles: the best team keeps to the game\'s team rules: Reshiram or Zekrom never with Kyurem, one legendary at most in Elite', async () => {
   // Every run asks 140 power: Kyurem with five others gets there, and Zekrom and Reshiram with it would get there easier
@@ -5106,6 +5114,22 @@ test('battles: a team winning every run the search plays is played on more, and 
   assert.equal(r.best.wins, 60);
   assert.ok(['kyurem', 'lugia'].every((u) => Array.from(r.best.uids).includes(u)));
   assert.notDeepEqual(Array.from(r.best.uids), Array.from(r.now.uids));
+});
+test('battles: of teams winning every run, a fight the queue plays again and again takes the faster, and a chance shows the time a win takes at the game speed', async () => {
+  // Every run asks 140 power. The zone's team, Kyurem and five others (150), wins them all with four steps to settle a
+  // battle; with Jirachi (5) in for one of the others (145) a team wins them all with two
+  const g = battleGame({ need: () => 140, pace: (team) => (team.includes('jirachi') ? 2 : 4), zoneTeam: ['kyurem', 'f1', 'f2', 'f3', 'f4', 'f5'],
+    mons: [{ uid: 'kyurem', id: 646, power: 100 }, { uid: 'jirachi', id: 385, power: 5 }, ...fillers()] });
+  const r = await battleOf(g);
+  assert.equal(r.now.wins, 60);
+  assert.equal(r.best.wins, 60);
+  assert.ok(['kyurem', 'jirachi'].every((u) => Array.from(r.best.uids).includes(u)));
+  // A run is the step starting the legend's battle and those settling it: 5 steps against 3, each 2.8 s in the game at
+  // the pace of speed 4 (2.5): about 6 s against 3
+  Object.assign(g.ns.CONFIG, { ACTION_MS: 2800, SPEEDS: [1, 4], SPEED_PACE: { 4: 2.5 } });
+  g.state.adv.speed = 4;
+  assert.ok(scoreOf(g, '(x) => x.kind === "zone"', 'now').includes(g.run('T().btWonSecs(60, 60, 6)')));
+  assert.ok(scoreOf(g, '(x) => x.kind === "zone"', 'best').includes(g.run('T().btWonSecs(60, 60, 3)')));
 });
 test('battles: the copy of the save a team plays on keeps your Megas, so the game finds a Mega for each Mega Stone used and puts none back with a message on screen', async () => {
   // Venusaurite used on the Mega Venusaur in the box (a Mega's id from 70000), too weak to be in any team kept
