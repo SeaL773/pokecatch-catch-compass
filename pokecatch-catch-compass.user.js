@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.39
+// @version      6.7.40
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.39';
+  const VERSION = '6.7.40';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -167,8 +167,8 @@
       modeTips: { off: '不自动操作', chapter: '越过本章最后一个目标后重玩', items: '取完本轮道具点后重玩', steps: (n) => `第 ${n} 步后重玩`, queue: '按追捕页的队列跨章节捕捉' },
       modeStepA: '第', modeStepB: '步', stepNum: '第几步后重玩', setTitle: '设置', setLang: '语言', extra: '重玩前追加', extraUnit: '步',
       setUpd: '自动检查更新', setVer: '版本', setAuthor: '原作者', setStar: '去 GitHub 点个 Star', updOn: '开', updOff: '关', updLatest: '已是最新', updNotes: '更新内容', updNow: '检查更新', updAsking: '检查中…',
-      setRenew: '果子到期续上', renewLeft: (m) => `生效中，剩 ${m} 分钟`, renewOff: '没在生效', renewHave: (n) => `背包 ${n} 个`,
-      renewSoon: (b) => `即将续上${b}`, renewNone: (b) => `${b}用完了，续不上`, renewNoBag: (b) => `${b}快到期了，需在冒险页面续上`, renewFailed: (b) => `续上${b}失败，这次不再尝试`,
+      secBerries: '果子', keepBerries: '保持生效：点选要一直吃的果子', renewLeft: (m) => `生效中，剩 ${m} 分钟`, renewOff: '没在生效', renewHave: (n) => `背包 ${n} 个`,
+      renewSoon: (b) => `即将再吃一颗${b}续上`, keepStart: (b) => `即将吃${b}`, renewNone: (b) => `背包里没有${b}了`, renewNoBag: (b) => `该吃${b}了，需在冒险页面`, renewFailed: (b) => `吃${b}失败，这次不再尝试`,
       riskTitle: '游戏规则风险', riskText: '游戏 v0.6.0 起，替你玩或提前读取抽取结果都算作弊，本工具两样都有。确认作弊会清空存档；再犯，或清空的存档又回来，永久封号。首次确认后，已开启的自动操作才会运行。', riskOk: '我知道了', setRisk: '游戏规则', riskShow: '风险说明',
       updChip: (v) => `新版本 ${v}`, updGo: '更新', updTip: (v, cur) => `有新版本 ${v}（当前 ${cur}）：点击打开安装链接，脚本管理器会提示更新`,
       updToast: (v) => `PokeCatch 工具箱有新版本 ${v}：打开面板，点右上角的「新版本 ${v}」即可更新`, updUpToDate: (v) => `已是最新版本 ${v}`, updFail: '检查更新失败，请稍后再试',
@@ -192,7 +192,7 @@
       qNowhere: '已解锁地图中无法捕获', qRegionLocked: (r) => `尚未到达${r}`, tomorrow: '明天',
       qRate: (n, b) => `约 ${n} 场一遇${b ? '（含果子加成）' : ''}`,
       qHunting: (n, c) => `正在抓${n} · ${c}`, qWaitFront: (n) => `推图中，这一轮打完再去抓${n}`,
-      qEat: '按目标稀有度吃果子', qEatTip: (names) => `刷队列里的宝可梦或野外掉落的超级石时，到了追捕的章节，从背包里挑最能让目标出现的那颗吃（${names}；超级石看会掉它的那一族）：比现在生效的多 10% 以上才吃，会换掉生效中的另一颗；还管用就在剩 2 分钟时续上。固定遇敌、天象、游走、传说区域和超级团体战不吃。`,
+      qEat: '按目标稀有度吃果子', qEatTip: (names) => `队列追捕时，吃最能让目标出现的稀有度果子（${names}）`,
       qEatSoon: (b, a, c) => `即将使用${b}：${a} → ${c}`, qEatNever: '遇不到', qEatRenew: (b) => `即将再吃一颗${b}续上`,
       qEatOn: (b, m) => `${b}生效中，剩 ${m} 分钟`, qEatOut: (b, m) => `${b}生效中，剩 ${m} 分钟，背包里没有了`, qEatNone: (b) => `${b}能让目标更常出现，背包里没有`,
       qEatNoHelp: '这里没有果子能让目标更常出现', qEatFailed: (b) => `使用${b}失败，不再尝试`, qEatWait: '到了追捕的章节再吃', qEatSkip: '这个目标不受果子影响',
@@ -202,6 +202,8 @@
       qGotAll: (n, w) => `抓到了${n}！队列都抓完了，${w}`,
       qFarm: (n, c) => `正在刷${n} · ${c}`, qFarmNow: (c) => `可刷 · ${c}`, qFarmActive: (c) => `刷取中 · ${c}`, qDropLeft: (n) => `还要赢 ${n} 场`,
       qDropTip: (n, fam) => `在掉落的地点和时段再打赢 ${n} 场野生的${fam}就会掉落`, qDropLocked: '卡洛斯联盟后才会掉落',
+      qTriesLeft: (n) => `还要尝试 ${n} 次`, qTriesTip: (n, g) => `按游戏定好的结果，再尝试 ${n} 次就会发现：在那一章每开始一轮算一次，两次之间至少打 ${g} 场`, qTryNow: (c) => `可尝试 · ${c}`,
+      qSpotWaits: '已发现，去拿', qSpotWaitsTip: (p) => `已发现，在${p}等你去拿`, qSpotTeam: (p, team) => `${p} · 队伍里要有${team}`, qSpotLocked: '卡洛斯联盟后才会发现',
       qGotStone: (n, k) => `拿到了${n}！超级石还剩 ${k} 块`, qGotStoneAll: (n) => `拿到了${n}！队列里的超级石都拿到了`,
       stoneShinyName: (n) => `异色${n}`,
       raidMin: '队列最低胜率', raidMinTip: '队列去打章节超级团体战、或给传说区域配队前先模拟，最佳队伍的胜率低于这个值就不去',
@@ -217,7 +219,7 @@
       raidOut: (n, k) => `${n}的超级团体战连输 ${k} 场，退出，这一小时不打`, raidLeave: (n) => `${n}的超级团体战没有要拿的了，退出`,
       raidShort: '团体战', raidOff: '超级进化开放并打败卡洛斯联盟后出现', raidHere: (n, w) => `本章超级团体战（${n}）：${w}`, listSep: '、',
       raidNow: (at) => `进行中 · 到 ${at}`, raidNext: (at) => `下次 ${at}`, raidNone: '24 小时内不出现', raidLocked: (c) => `到达${c}后出现`, raidGone: '已结束（异色石已获得）',
-      raidFighting: '正在打', raidSkipped: (why) => `这一小时不打：${why}`, winsLeftK: (k, n) => `${k}还要赢 ${n} 场`, raidAt: (w, when) => `${w}（${when}）`,
+      raidFighting: '正在打', raidSkipped: (why) => `这一小时不打：${why}`, winsLeftK: (k, n) => `${k}还要赢 ${n} 场`, triesLeftK: (k, n) => `${k}还要尝试 ${n} 次`, raidAt: (w, when) => `${w}（${when}）`,
       stoneKind: { normal: '普通石', shiny: '异色石' },
       dexAdd: '加入', dexAddBase: '加低阶', dexIn: '已加入', cardAdd: '加入队列', cardIn: '已在队列',
       dexScope: '图鉴范围', dexNational: '全国图鉴', dexCurrent: '当前地区', dexOpen: '已开放地区', dexLocked: '未开放', dexFilter: '收录状态',
@@ -386,6 +388,8 @@
       ugLog: '挖矿记录', ugLogNone: '还没有记录', ugLogDay: (d, today) => (today ? `${d}（今天）` : d), ugRuns: (n) => `共 ${n} 次`, ugLogPrev: '前一天', ugLogNext: '后一天',
       ugFloors: (fs) => `${fs}\u00a0层`,
       ugAway: '探险中', ugStill: '还会拿到', ugGot: '带回',
+      ugFossil: '化石', ugFossilN: (n) => `已复活 ${n} 只`, ugFossilNext: '下一只异色', ugFossilAt: (k) => (k === 1 ? '就是下一只' : `往后第 ${k} 只`),
+      ugFossilOut: (n) => `探险中的队伍带回的 ${n} 只里就有`,
       btLegends: '传说', btElite: '精英·传说', btLeague: '精英·联盟', btGyms: '开荒', btMega: '超级团体战',
       btTabs: { raid: '活动', zone: '传说', elite: '精英', mega: '超级', league: '联盟', gym: '开荒' },
       btCalc: '计算', btRecalc: '重新计算', btStop: '停止', btApply: '应用', btNow: '当前', btBest: '最佳',
@@ -425,8 +429,8 @@
         mons: '点一下设为目标，再点取消。绿点：还没抓到；变淡：已经有了。底部模式选「目标」，走过最后一个目标就重玩本章。',
         drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；超级石算在内，在商店、对战塔和活动商店买的道具不算。',
         auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。本章还有特殊道具可拿、条件也满足时（比如吹寄洞穴的断牙、天冠山的金刚宝珠），只等能出它的道具点：这一轮没有就直接重玩，走过它就重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的队列换章节，抓里面的宝可梦、拿里面的超级石。\n重玩前多走几步，在右上角设置里调。',
-        queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。新加入的插在按地点排序时它该在的位置，其余的保持你排好的顺序；「排序」按地点重排整个队列：你所在的地区和章节在前。底部模式选「队列」开始。抓到一只，那一项就完成了：之后它进化成别的、或者放生了，也不会再去抓；想再要一只，就重新加入。\n宝可梦去现在就抓得到、每场战斗遇到最多的地方，所有已解锁的地区一起比，随时间、天气重新比（新地区的联盟打通前，那个地区和其他地区分开算，但两边都没有的仍一起比）。暂时都抓不到时去推最新章节；你在的这一章开着游戏的循环时，就留在这一章。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的「队列最低胜率」，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落。\n传说区域开着时进去，游戏会一直重打到抓到，连输 5 轮就退出。区域没单独配队时，游戏会用主队伍（比如你正在练级的队伍）；区域自己的队伍里有现在上不了场的（在培育屋、地下大洞穴或交换中，或这个地区不让上）时，游戏一读到这支队伍就会把它们永久移出。这两种情况，队列都先像对战页的「计算」一样，从能上场的宝可梦里找出这个区域的最佳队伍，胜率不低于「队列最低胜率」（对战页「传说」或「超级」里设）就把它设为这个区域的队伍再进去（主队伍不变），不然这一小时先不去。没单独配队、又没法模拟时（比如游戏有新版本待刷新），就用主队伍进去。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头。',
-        renew: '点亮的果子正在生效、剩不到 2 分钟时，再吃一颗同样的，时间接着往上叠（同一种叠加，游戏不会问）。它在没法吃的时候用完的（页面在后台、不在冒险页面），10 分钟内也补上；再久就不补了，自己吃一颗后接着续。同效果的另一种果子在生效时不吃，冒险暂停时不吃；队列按目标稀有度吃果子时，稀有度这一类由它管。',
+        queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。新加入的插在按地点排序时它该在的位置，其余的保持你排好的顺序；「排序」按地点重排整个队列：你所在的地区和章节在前。底部模式选「队列」开始。抓到一只，那一项就完成了：之后它进化成别的、或者放生了，也不会再去抓；想再要一只，就重新加入。\n宝可梦去现在就抓得到、每场战斗遇到最多的地方，所有已解锁的地区一起比，随时间、天气重新比（新地区的联盟打通前，那个地区和其他地区分开算，但两边都没有的仍一起比）。暂时都抓不到时去推最新章节；你在的这一章开着游戏的循环时，就留在这一章。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的「队列最低胜率」，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落；物品点的超级石，队伍里有它要的宝可梦时，在那一章一轮轮重开（两次尝试之间至少打 15 场），发现后走到那一步拿走。\n传说区域开着时进去，游戏会一直重打到抓到，连输 5 轮就退出。区域没单独配队时，游戏会用主队伍（比如你正在练级的队伍）；区域自己的队伍里有现在上不了场的（在培育屋、地下大洞穴或交换中，或这个地区不让上）时，游戏一读到这支队伍就会把它们永久移出。这两种情况，队列都先像对战页的「计算」一样，从能上场的宝可梦里找出这个区域的最佳队伍，胜率不低于「队列最低胜率」（对战页「传说」或「超级」里设）就把它设为这个区域的队伍再进去（主队伍不变），不然这一小时先不去。没单独配队、又没法模拟时（比如游戏有新版本待刷新），就用主队伍进去。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头；「还要尝试 N 次」：物品点的超级石再尝试几次会发现。',
+        berries: '按目标稀有度吃果子：队列在追捕的章节刷宝可梦或野外掉落的超级石时，从背包里挑最能让目标出现的那颗（超级石看会掉它的那一族），比正在生效的多 10% 以上才吃，会换掉生效中的另一颗；还管用就在剩 2 分钟时续上。固定遇敌、天象、游走、传说区域和超级团体战不吃。\n保持生效：点亮的果子一直生效。同类没有果子在生效时，从背包吃一颗（同类点亮了几种，先吃效果最强的）；剩不到 2 分钟时再吃一颗同样的，时间往上叠。同类里你自己吃的另一种会留到它用完。冒险暂停时不吃；上面的开关在管稀有度果子时，这一类交给它。\n都只在冒险页面吃，点的是游戏「消耗品」里的那颗果子。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
         dex: '已收录：得到过的种类，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，有其他形态（Mega 除外）也算，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。已有它的低阶、它自己野外又遇不到的，没有加入按钮，进化那只就行。赠送、化石、交换等只列出来。点一行看全部获取途径。\n勾选「形态」会把其他形态也列出来，但它们不计入数量；超级进化开放、卡洛斯解锁后，Mega 排在本体后面，和游戏图鉴一样。\n彩粉蝶每种花纹在图鉴里各占一格，勾选「形态」才全部列出，不勾时那一行是花园花纹。野生遇到和粉蝶蛹进化出的花纹看你所在的地区：遇到第一只彩粉蝶时设备的时区，每 30 天最多换一次；进化抽到已有的花纹时，改为本地区的下一种，都有了才暂停。其他花纹只能交换获得。',
         stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的，名字后面有绿色的球；下面一行是怎么拿到，点一行看全部途径。\n还没拿到的，再下一行是这一种（普通或异色）在超级团体战和野生掉落各还要赢几场，括号里是团体战什么时候出现。团体战每章一场，不定时出现，每次一小时，有的还要特定天气；Boss 有时是异色，打赢异色 Boss 才掉异色石。胜场记在存档里，这一小时打不完，下次出现接着算。\n野生掉落或章节超级团体战给的，可以加入追捕页的队列；卡洛斯联盟前加入的，等打完联盟才开始。\n拿到了还没用掉的（筛选「待使用」），再下一行是谁能用它，按游戏自己的规则：同色（升过阶的也行），不在培育屋、地下大洞穴或交换中。有能超级进化的，写等级最高的那只；只是暂时不在，写它在哪里；已经有这只超级宝可梦（同色），这块就用不上；一只都没有，写还需要哪一只：普通石可以把它（或它的低阶）加入队列，但已有这种宝可梦时队列不会再抓；异色石按「设为目标」，把这只宝可梦设为异色页的目标。',
@@ -439,6 +443,7 @@
         pachi: '中间的洞有时会留住弹珠并给一件道具。第几颗给什么是定好的，这里列出接下来的奖品。',
         push: '每投 100 枚，把计量条投满的那一枚会让天上掉下一件奖品。第几件是什么、从哪里掉，都由游戏自己的固定随机数定好，所以「接下来的奖品」能列出之后每一件和还要投多少枚，金色的是大奖：稀有和传说宝石、进化道具。胡地进化石另算：除了投满计量条的那一枚，每投一枚计一次，满 2000 次就从正中间掉下；没拿到会回到展示柜，重新计数。\n奖品先落在推板上，被推下来后一路往前，从前沿掉进奖励口才算拿到。越过隔板起点后就换不了道：在奖励口那一路的「肯定能拿到」，在中间或两边的「拿不到了」，在那之前都「还没定」。「肯定能拿到」的不用再推：币堆往前走时，它自己会掉进奖励口。在游戏的推币模型里，硬币一直落在正中间时，150 枚内 36 次有 34 次掉进去；改落在它正后方只有 16 次，返还的代币还少近一半。\n用游戏自己的推币模型模拟：硬币一直落在正中间，会把推板上的奖品挤到墙边、掉进侧洞，982 件一件没拿到。所以「自动投币」时，硬币落在还没定的奖品后面：奖品在奖励口那一路，就落在它正后方；不在，就落在它远离奖励口的那一侧（只推它时偏 18 px，轮流推时偏 10 px），把它往奖励口挤。台面上只有一件时，模拟里 30 件拿到 28 件；有好几件时轮流推，约 7 成能拿到。这期间每枚只返还约两成代币。设了目标就只推目标，否则先推大奖。这一枚怎么弹都落不到那里时，落在能落到的最近处；那样会把奖品往反方向推时，就落在正中间。没有可推的奖品时也落在正中间：落点在正中间左右 7% 以内，每枚约返还 3.5 代币（三分之一），越往两边越少，贴边不到 1 代币。\n「设为目标」：台面上还没定的奖品和接下来的大奖都能设，可以设好几个。之后只推目标：同一种有好几件时推最前面那件，几个目标轮流推。游戏记下拿到一个就划掉一个，全部拿到后自动投币停止。台面上有还没定的奖品时，「算概率」在本机复制这张台模拟几次（不花代币）：按现在的目标和每轮枚数一直投，直到这些奖品都定下来，看每一件推进奖励口的比例，以及平均花掉、返还多少代币。模拟次数少，结果只是大概；到限额还没定的不算拿到。每次模拟都推了它、却一次也没推进去的奖品（约 0%），自动投币就不再推它，改推别的或落在正中间，直到它被挤开 20 px 以上或重新算概率；模拟里没推过的奖品，显示的是不推它时的概率。打开「自动投币」时，台面上有还没定的奖品，就先这样算一遍再投（算的时候不投币；已经算好、台面也没变的不重算）；换了一张台，或者等着算的时候改了目标，也会先重算。改了目标，已经算好的结果仍然保留，只标为仅供参考。\n硬币下落时弹 8 次，往哪边弹由这张台自己的随机数决定。推币机一打开就开始跟着这些随机数，之后每一枚落在哪里都能提前算准；第一枚落下后，投币口的位置也校准到分毫不差。「自动投币」一轮投「每轮投币」那么多枚（按一下换一档，和游戏的 ×N 一样）：每轮先等 1.5–4 秒，再逐枚在硬币正好会落在该落位置的那一刻点一下台面，每枚之前都看一下保留代币。没跟上时（比如脚本加载前已经投过币），改在投币口经过那里时投，落点会偏一些。每轮枚数只影响快慢：枚数多，停顿少、投得快；每枚的落点和返还都一样。游戏自己的 ×N 只管它的「发射」一次投几枚、两枚隔多久（×1 隔 0.26 秒，×100 隔 0.035 秒），×100 时投币口还会移动快一倍；脚本投的两枚之间也至少隔这么久。每枚都是 10 代币，没有倍率。脚本一直是点台面、一枚一枚地投，所以把游戏的 ×N 调到 ×100，同样的枚数用时约减半：在游戏的推币模型里每轮 10 枚、各投 400 枚，模拟 8 次，×100 平均 388 秒，×1 要 742 秒；每枚的返还（21.4% 对 22.1%）和拿到的奖品（8 件对 11 件）差别都在模拟误差之内，并不更省。只是 ×100 时，游戏自己的「发射」按一下就是 100 枚。\n「落点」后面的百分比和条：最近 20 枚能核对的落点里，和算出来的完全一样的占多少；绿色 90% 以上，黄色 60% 以上，红色更低。连续 3 枚对不上就是跟丢了：之后用接下来的落点自动找回（「重新校准中」），连续两枚都对上就回到「精确」，不用刷新。投币口的位置也丢了时（「不精确」），才要刷新页面后再打开推币机。\n「累计」和「本次」是游戏自己记的投币数和返还的代币。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。每个栏位只知道下一条通道（再下一条要等出发时随机抽）。',
+        ugFossil: '化石在收取探险结果时复活，每复活一只，存档里的化石计数加 1。是不是异色，游戏按这个计数事先定好，概率是化石所属地区的异色概率（这个地区的图鉴完成后翻倍，果子不算），所以能算出往后第几只是异色。探险中的队伍带回的化石排在前面，按收取的顺序数。',
         ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。只试能力值前 10 和「能力×属性」前 10 的宝可梦：同种里等级和各项能力都不比另一只强的不试，按属性挑的不到最强者六成能力的也不试。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均。一次探险的层数能差 20 层以上，只比 3 次模拟常会选错：所以先用 3 次模拟找，再把最深的 4 队各模拟 6 次、其中较深的 2 队各模拟 9 次，选平均最深的。层数和晶洞数是这队从出发层起 12 次模拟的平均，同一天的模拟固定不变。\n出发层：你开放的每个出发层先模拟 1 次，较好的 2 个各模拟 3 次，选平均拿到传说和至尊晶洞最多的；相差不到 0.05 个时，选晶洞总价值（按开出的宝石算）高的。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样，出发层也一起选好（不在地下页时，打开地下页时自动选好）；不会替你派出（派出需要登录）。\n先算栏位接下来要去的通道，派遣建议一算好就显示，其余通道接着算；中途停止，算好的留着。你在操作页面时（1.5 秒内点过、按过键或滚动过），每次模拟后先歇一会儿（和那次模拟一样久，最多 0.4 秒），让游戏先走。当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
         battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍（都打不过就不列）。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。「已是最佳」是说找到的队伍在这 60 场里赢的不比当前队伍多：赢得一样多时，只有明显更快（赢一场少花 3% 以上的时间）才推荐换，所以全胜的队伍里有等级不高的，也会是「已是最佳」。超级团体战和传说区域要反复打，找到全胜的队伍后还会接着找更快的。鼠标移到胜率上，能看到按现在的游戏速度赢一场约几秒。搜索时场场都赢的队伍会再多模拟 60 场，在它输掉的那几场里找能换上的。\n「开荒」列出剧情里接下来的三关：道馆、联盟成员，以及没有道馆的章节的首领；打到联盟后，固定列出联盟的全部关卡，直到打通联盟。卡片分两段：「现在的等级」是当前和最佳队伍现在的胜率；「练到 Lv.N」是练到等级上限（能进化就进化）后的胜率，「当前」是当前队伍练上去，「最佳」是练上去最好的队伍：胜率一样时先选练到上限后能力值高的（刚抓的高等级宝可梦不会因为少练几级就顶掉练好的主力），再选要练的少的；当前队伍练上去赢得更多时就是它。头像上的「+数字」是还要练几级，这支队伍也能「应用」换上去练；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。胜率按整章算：从章节开头打到馆主或首领（联盟从第一位打起），路上的野生宝可梦和训练家都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。等级上限是游戏在这一章时的上限。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔。游戏每天抽一场团体战时，最上面的「今日抽签」列出能抽到的几场（你打败过联盟的地区各一场，附今天的首领），抽中后标出抽中的那场。「超级」标签里是本周传说超级团体战，和已到达章节的超级团体战（附出现时间；没在进行的，按它下次出现的时间模拟）；队列去打章节团体战前也会这样模拟，最佳队伍的胜率低于这里设的「队列最低胜率」就不去，够的话先把这场团体战的队伍换成最佳队伍再进。传说区域没单独配队（会用主队伍），或队伍里有现在上不了场的时，队列也这样先模拟，够这个胜率才把最佳队伍设为这个区域的队伍再进去。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
       },
@@ -452,8 +457,8 @@
       modeTips: { off: 'No automatic moves', chapter: 'Replay the chapter after its last target', items: 'Replay the chapter after this run’s item steps', steps: (n) => `Replay the chapter after step ${n}`, queue: 'Hunt the Hunt tab’s queue across chapters' },
       modeStepA: 'Step', modeStepB: '', stepNum: 'Replay after this step', setTitle: 'Settings', setLang: 'Language', extra: 'Extra steps before a replay', extraUnit: '',
       setUpd: 'Auto update check', setVer: 'Version', setAuthor: 'Original author', setStar: 'Star it on GitHub', updOn: 'On', updOff: 'Off', updLatest: 'Up to date', updNotes: "What's new", updNow: 'Check now', updAsking: 'Checking…',
-      setRenew: 'Keep berries going', renewLeft: (m) => `working, ${m} min left`, renewOff: 'not working now', renewHave: (n) => `${n} in the bag`,
-      renewSoon: (b) => `eating another ${b}`, renewNone: (b) => `no ${b} left to keep it going`, renewNoBag: (b) => `the ${b} runs out soon; another goes in on the Adventure screen`, renewFailed: (b) => `eating another ${b} did not work; not trying again this time`,
+      secBerries: 'Berries', keepBerries: 'Keep working: tap the berries to keep on', renewLeft: (m) => `working, ${m} min left`, renewOff: 'not working now', renewHave: (n) => `${n} in the bag`,
+      renewSoon: (b) => `eating another ${b} to keep it going`, keepStart: (b) => `eating a ${b}`, renewNone: (b) => `no ${b} left in the bag`, renewNoBag: (b) => `a ${b} is due; it goes in on the Adventure screen`, renewFailed: (b) => `eating a ${b} did not work; not trying again this time`,
       riskTitle: "The game's rules", riskText: 'Since v0.6.0, the game counts playing for you or reading draws in advance as cheating. This tool does both. Confirmed cheating resets your save; a repeat or a restored reset save means a permanent ban. Enabled automatic actions run only after you acknowledge these rules.', riskOk: 'Got it', setRisk: 'Game rules', riskShow: 'Risk note',
       updChip: (v) => `Update ${v}`, updGo: 'Update', updTip: (v, cur) => `Version ${v} is out (you have ${cur}): click to open the install link, where your userscript manager offers the update`,
       updToast: (v) => `PokeCatch Tools ${v} is out: open the panel and click "Update ${v}" at the top to update`, updUpToDate: (v) => `Up to date: ${v}`, updFail: 'Could not check for updates; try again later',
@@ -477,7 +482,7 @@
       qNowhere: 'Not in any unlocked chapter', qRegionLocked: (r) => `${r} is not open yet; hunted once you get there`, tomorrow: 'tomorrow',
       qRate: (n, b) => `about once every ${n} battles${b ? ', berries included' : ''}`,
       qHunting: (n, c) => `Hunting ${n} · ${c}`, qWaitFront: (n) => `Finishing this run first, then ${n}`,
-      qEat: 'Eat a rarity berry for the target', qEatTip: (names) => `While the queue hunts a Pokémon, or a Mega Stone wild Pokémon drop, in its chapter: eats the berry in your bag that brings the target most often (${names}; for a stone, the family that drops it), when it beats what works now by 10% or more, replacing another one; while it still helps, another goes in with 2 minutes left. Not for fixed encounters, phenomena, roamers, legendary zones or Mega Raids.`,
+      qEat: 'Eat a rarity berry for the target', qEatTip: (names) => `While the queue hunts, eats the rarity berry (${names}) that brings its target most often`,
       qEatSoon: (b, a, c) => `eating a ${b}: ${a} → ${c}`, qEatNever: 'never', qEatRenew: (b) => `eating another ${b} to keep it going`,
       qEatOn: (b, m) => `${b} working, ${m} min left`, qEatOut: (b, m) => `${b} working, ${m} min left; none left in the bag`, qEatNone: (b) => `a ${b} would bring the target more often; none in the bag`,
       qEatNoHelp: 'no berry brings the target more often here', qEatFailed: (b) => `eating a ${b} did not work; not trying again`, qEatWait: 'eats once in the hunted chapter', qEatSkip: 'berries do not change how this target comes',
@@ -487,6 +492,8 @@
       qGotAll: (n, w) => `Caught ${n}! Queue done, ${w}`,
       qFarm: (n, c) => `Farming the ${n} · ${c}`, qFarmNow: (c) => `Drops now · ${c}`, qFarmActive: (c) => `Farming · ${c}`, qDropLeft: (n) => `${n} more wins`,
       qDropTip: (n, fam) => `${n} more wins against a wild ${fam} where and when it drops`, qDropLocked: 'Drops after the Kalos League',
+      qTriesLeft: (n) => `${n} more tries`, qTriesTip: (n, g) => `Found ${n} tries from now, by the game's fixed rolls: each run started in that chapter is a try, at least ${g} battles apart`, qTryNow: (c) => `Can be tried now · ${c}`,
+      qSpotWaits: 'found; go get it', qSpotWaitsTip: (p) => `Found; it waits at ${p}`, qSpotTeam: (p, team) => `${p} · needs ${team} in your team`, qSpotLocked: 'Found after the Kalos League',
       qGotStone: (n, k) => `Got the ${n}! ${k} stones left`, qGotStoneAll: (n) => `Got the ${n}! Every stone in the queue is found`,
       stoneShinyName: (n) => `shiny ${n}`,
       raidMin: 'Queue min. win rate', raidMinTip: 'Before the queue goes into a chapter’s Mega Raid, or puts a team in for a legendary zone, it simulates the fight; it skips it when the best team wins less often than this',
@@ -502,7 +509,7 @@
       raidOut: (n, k) => `Lost ${k} Mega Raid fights in a row for the ${n}; leaving for this hour`, raidLeave: (n) => `Nothing left to get from the ${n} Mega Raid; leaving`,
       raidShort: 'Mega Raid', raidOff: 'They come up once Mega Evolution is open and the Kalos League won', raidHere: (n, w) => `This chapter’s Mega Raid (${n}): ${w}`, listSep: ', ',
       raidNow: (at) => `Up now · until ${at}`, raidNext: (at) => `Next ${at}`, raidNone: 'Not in the next 24 hours', raidLocked: (c) => `Comes up once you reach ${c}`, raidGone: 'Over (shiny stone found)',
-      raidFighting: 'Fighting', raidSkipped: (why) => `Skipped this hour: ${why}`, winsLeftK: (k, n) => `${k}: ${n} more wins`, raidAt: (w, when) => `${w} (${when})`,
+      raidFighting: 'Fighting', raidSkipped: (why) => `Skipped this hour: ${why}`, winsLeftK: (k, n) => `${k}: ${n} more wins`, triesLeftK: (k, n) => `${k}: ${n} more tries`, raidAt: (w, when) => `${w} (${when})`,
       stoneKind: { normal: 'Normal', shiny: 'Shiny' },
       dexAdd: 'Queue', dexAddBase: 'Queue base', dexIn: 'Queued', cardAdd: 'Add to queue', cardIn: 'In queue',
       dexScope: 'Pokédex scope', dexNational: 'National', dexCurrent: 'Current region', dexOpen: 'Opened regions', dexLocked: 'not open', dexFilter: 'Status',
@@ -671,6 +678,8 @@
       ugLog: 'Mining record', ugLogNone: 'No record yet', ugLogDay: (d, today) => (today ? `${d} (today)` : d), ugRuns: (n) => `${n} ${n > 1 ? 'runs' : 'run'}`, ugLogPrev: 'Day before', ugLogNext: 'Day after',
       ugFloors: (fs, n) => `${n > 1 ? 'floors' : 'floor'} ${fs}`,
       ugAway: 'Out now', ugStill: 'Still to come', ugGot: 'Bringing back',
+      ugFossil: 'Fossils', ugFossilN: (n) => `${n} revived`, ugFossilNext: 'Next shiny', ugFossilAt: (k) => (k === 1 ? 'the next one' : `the ${ordinal(k)} from now`),
+      ugFossilOut: (n) => `among the ${n} the expeditions out bring back`,
       btLegends: 'Legends', btElite: 'Elite legends', btLeague: 'Elite leagues', btGyms: 'Next gyms', btMega: 'Mega Raids',
       btTabs: { raid: 'Events', zone: 'Legends', elite: 'Elite', mega: 'Mega', league: 'Leagues', gym: 'Next gyms' },
       btCalc: 'Work it out', btRecalc: 'Again', btStop: 'Stop', btApply: 'Apply', btNow: 'Current', btBest: 'Best',
@@ -710,8 +719,8 @@
         mons: 'Click to target a Pokémon, again to drop it. Green dot: not caught yet; faded: you have it. With Auto on Targets, the chapter replays after the last target.',
         drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; Mega Stones count, items bought in the shop, the Battle Tower or the event shop do not.',
         auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items. While the chapter still has a special item to get with its conditions met (such as the Broken Tusks in Mistralton Cave or the Adamant Orb), only the item steps that can give it count: a run without one replays right away, and one with it replays once past it.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s queue across chapters, its Pokémon and Mega Stones alike.\nExtra steps before a replay: Settings, top right.',
-        queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. A new entry goes where sorting by place would put it, the rest staying in your order; Sort reorders the whole queue by place, your region and chapter first. Set Auto to Queue to start. Once one is caught, its entry is done: if it evolves or is released later, the queue does not go for another; add it again for one.\nA Pokémon is hunted where it can be caught now and comes most often per battle, across every region you have unlocked, compared again as the time and weather change (until a new region’s League is won, that region and the rest count apart, except for one you hold on neither side). With nothing catchable for now, it pushes the newest chapter, unless the chapter you are in is set to loop in the game: then it stays there. Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the Queue min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now.\nA legendary zone is entered while it is open, and the game replays it until the catch; after five lost runs in a row the queue leaves. With no team of its own the zone gets your main team (a team in training, say); while its own team holds a Pokémon that can’t go in now (at the daycare, in the Underground or in a trade, or kept out of that region), the game would drop it from that team for good on reading it. Either way the queue first finds the zone’s best team among those that can go in, as Work it out in Battles does, and when it wins at least the Queue min. win rate (set in Battles › Legends or Mega) puts it in as the zone’s team, your main team left as it is, and goes in; else the zone is left for the hour. A zone with no team of its own that can’t be worked out (a game update waiting, say) is gone into with your main team.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops.',
-        renew: 'A lit berry that is working gets another of its kind with under 2 minutes left, its hour stacking on (the same berry stacks without the game asking). One that ran out while none could be eaten (the page in the background, another screen) is topped up within 10 minutes; after that it is left until you eat one yourself. Not while another berry with the same effect is working, nor while the adventure is paused; while the queue eats a rarity berry for its target, rarity berries are left to it.',
+        queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. A new entry goes where sorting by place would put it, the rest staying in your order; Sort reorders the whole queue by place, your region and chapter first. Set Auto to Queue to start. Once one is caught, its entry is done: if it evolves or is released later, the queue does not go for another; add it again for one.\nA Pokémon is hunted where it can be caught now and comes most often per battle, across every region you have unlocked, compared again as the time and weather change (until a new region’s League is won, that region and the rest count apart, except for one you hold on neither side). With nothing catchable for now, it pushes the newest chapter, unless the chapter you are in is set to loop in the game: then it stays there. Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the Queue min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now; one found at an item spot, by starting runs of its chapter again and again while your team holds the Pokémon it asks for (tries at least 15 battles apart), then picked up on its step.\nA legendary zone is entered while it is open, and the game replays it until the catch; after five lost runs in a row the queue leaves. With no team of its own the zone gets your main team (a team in training, say); while its own team holds a Pokémon that can’t go in now (at the daycare, in the Underground or in a trade, or kept out of that region), the game would drop it from that team for good on reading it. Either way the queue first finds the zone’s best team among those that can go in, as Work it out in Battles does, and when it wins at least the Queue min. win rate (set in Battles › Legends or Mega) puts it in as the zone’s team, your main team left as it is, and goes in; else the zone is left for the hour. A zone with no team of its own that can’t be worked out (a game update waiting, say) is gone into with your main team.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops; N more tries: the tries until an item spot’s stone is found.',
+        berries: 'Eat a rarity berry for the target: while the queue hunts a Pokémon, or a Mega Stone wild Pokémon drop, in its chapter, eats the berry in your bag that brings the target most often (for a stone, the family that drops it), when it beats what works now by 10% or more, replacing another one; while it still helps, another goes in with 2 minutes left. Not for fixed encounters, phenomena, roamers, legendary zones or Mega Raids.\nKeep working: lit berries stay working. With none of its family working, one is eaten from your bag (of several lit in a family, the strongest first); with under 2 minutes left, another of the same goes in, its hour stacking on. Another berry of the family you ate yourself is left to run out. Not while the adventure is paused; rarity berries are left to the switch above while it picks them.\nBoth eat only on the Adventure screen, tapping the berry in the game\'s Consumables box.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
         dex: 'Registered: species you have ever had, as the game’s sidebar counts them. Owned: those you still keep, in any form but a Mega, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. One a lower form you hold evolves into, never met in the wild itself, has no Queue button: evolve that one. Gifts, fossils and trades are listed only. Click a row for every source.\nForms lists the other forms too, which never count in the totals; once Mega Evolution is open and Kalos unlocked, each Mega sits right after its species, as in the game’s Pokédex.\nEach Vivillon pattern has its own Pokédex entry; tick Forms to list them all, otherwise its row is the Meadow Pattern. The patterns met wild or evolved from Spewpa depend on your part of the world: your device’s time zone at your first Vivillon, which can change only once every 30 days. A Spewpa that draws a pattern you already own evolves into the next one of your part of the world, and waits only once you own them all. The others come by trade only.',
         stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A green ball after the name marks the ones found; the line below says how to get it, and a click on a row shows every way.\nFor one not found yet, the next line has the wins still to go for that kind in its Mega Raid and where wild Pokémon drop it, with when the raid comes up in brackets. There is one raid per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. Wins are kept in your save: a raid not finished within its hour goes on from there the next time it comes up.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s queue; added before the Kalos League, it starts once the League is won.\nFor one found and not used yet (the Unused status), the next line says who can take it, by the game’s own rules: its colour, ranked or not, not at the Daycare, out in the Underground or in a trade. Of those that can Mega Evolve now, the highest level; else one only away for now, and where; with that Mega of that colour owned already, the stone has no use; with none at all, the one still needed: for a normal stone it (or its lower form) can be queued, though not while you hold that species, which the queue counts as done; for a shiny stone, Target it makes that Pokémon a target on the Shiny tab.',
@@ -724,6 +733,7 @@
         pachi: 'The middle hole sometimes keeps a ball and gives an item. What each kept ball gives is fixed, so the next prizes are listed here.',
         push: 'Every 100 medals, the one that fills the gauge brings a prize down from the sky. Which prize comes and where it falls is set ahead by the game\'s own fixed random numbers, so Prizes to come lists each next one and the medals until it; the gold ones are jackpots: rare and legendary gems and evolution items. Alakazite counts apart: every medal counts once, except one that fills the gauge, and at 2,000 it falls from the middle; lost, it goes back to its case and the count starts over.\nA prize lands on the plate, is pushed off it, then moves forward until it drops off the front: into a paying bin, it is won. Past the start of the fences it cannot change lanes, so one in a paying lane is Sure to be won, one in the middle or at a side is Lost, and before that it is Not settled yet. A prize Sure to be won needs no pushing: it drops in as the pile moves forward. In the game\'s model, with medals landing in the middle it dropped in within 150 medals in 34 of 36 runs; with medals landing straight behind it, in 16, bringing back about half the coins.\nIn runs of the game\'s own pusher model, medals that always land in the middle crowd the prizes on the plate to a wall and into a side hole: none of 982 was won. So Auto drop lands medals behind a prize not settled yet: straight behind it in a paying lane, else to its side away from the lane (18 px when it is pushed alone, 10 px in turn), crowding it toward the lane. With one prize on the table, 28 of 30 were won; with several, pushed in turn, about 7 in 10. Meanwhile medals bring back only about a fifth of their cost. With goals, only the goals are pushed; else jackpots first. When no bounces can bring a medal there, it lands as close as one can, or in the middle if that would push the prize the wrong way. With no prize to push, medals land in the middle too: hundreds landing within 7% of it brought back about 3.5 coins each, a third of their cost; further out it falls, to under 1 coin by the walls.\nSet as goal, on a prize on the table not settled yet or a jackpot to come, as many as you like: only goals are pushed from then on, the frontmost of each kind, several in turn. Each one the game counts won is crossed off; once all are, Auto drop stops. With prizes on the table not settled yet, Work out odds plays a copy of the table a few times on your device, spending no coins: dropping with the current goals and medals per round till those prizes are settled, the share of runs that bring each one to a paying bin, and the coins spent and back on average. With so few runs it is a rough figure; a prize not settled at the limit does not count as won. A prize every run pushed but none got in (about 0%) is left alone by Auto drop, which pushes another or drops in the middle, until it is moved 20 px or more or the odds are worked out again; for a prize no run pushed, the odds shown are those of leaving it alone. Switched on with prizes on the table not settled yet, Auto drop works the odds out this way first and only then drops (none while it does; odds worked out on a table unchanged since are kept); on another table, or when goals change while it waits, it works them out again first. Changing goals keeps the odds already worked out, marked out of date.\nA dropped medal bounces 8 times, each way set by the table\'s own random numbers. Followed from when the pusher opens, they tell exactly where each medal will land; once the first medal lands, the launcher\'s position is exact too. Auto drop goes in rounds of Medals per round (press to change, like the game\'s ×N): each round waits 1.5–4 s, then taps the table for each medal on the frame whose medal lands on its spot, checking the coins you keep before each. Without the draws (medals dropped before the script loaded, say) the tap goes as the launcher passes that spot, and the landing strays a little. Medals per round only sets the pace: more per round, fewer waits; each medal lands and pays the same. The game\'s own ×N only sets how many medals its Launch drops and how far apart (0.26 s at ×1 down to 0.035 s at ×100), and at ×100 the launcher sweeps twice as fast; the script\'s medals keep at least that gap too. Every medal costs 10 coins, with no multiplier. The script always taps the table, one medal at a time, so with the game\'s ×N at ×100 the same medals take about half the time: in the game\'s pusher model, 8 runs of 400 medals, 10 a round, took 388 s on average at ×100 against 742 s at ×1, with coins back (21.4% against 22.1%) and prizes won (8 against 11) within the noise of so few runs, so no saving per medal. At ×100, though, the game\'s own Launch drops 100 medals a press.\nThe share after Landing, with its bar: of the last 20 landings that could be checked, how many fell exactly where worked out; green from 90%, yellow from 60%, red below. Three misses in a row lose the draws: the next landings find them again on their own ("recalibrating"), and two fits in a row make it exact again, with no reload. Only when the launcher\'s position is lost too ("not exact") reload the page, then open the Coin Pusher.\n"All time" and "This session" are the game\'s own count of medals dropped and coins won.',
         ugToday: 'Expeditions refill at midnight Paris time, and each Pokémon can go once a day. Each bay only knows its next tunnel (the one after is drawn when it leaves).',
+        ugFossil: 'Fossils are revived as you collect an expedition, each adding 1 to the fossil count in your save. Whether one is shiny is fixed in advance by that count, at the shiny rate of the fossil’s region (doubled once that region’s Pokédex is complete; berries don’t count), so which one from now is shiny is known. The fossils the expeditions out bring back come first, in the order you collect them.',
         ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. It tries only the 10 strongest by stats and the 10 strongest by stats and types, leaving out any that another of its kind matches or beats in level and every stat, and, of those picked for their types, any under 60% of the strongest’s stats. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known, only averages. One run can swing by 20 floors or more, so comparing teams on 3 simulated runs alone often picks wrong: the search uses 3, then plays the 4 deepest teams 6 times each and the deeper 2 of them 9 times, and keeps the deepest on average. Floors and geode counts are averages of 12 runs from the team’s start floor, the same all day.\nStart floor: each one you have opened is played once and the better 2 three times; of those, the one bringing the most legendary and Supreme geodes on average; within 0.05 of as many, the one whose geodes are worth more (by the gems they open into).\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does, and picks its start floor: at once on the Underground screen, else once you open it. It never sends them (sending needs you signed in).\nThe tunnels your bays go to next come first: what to send shows as soon as it is worked out, while the other tunnels go on; stopped midway, what is done stays. While you are using the page (a click, key or scroll in the last 1.5 s), the search rests after each simulation as long as it took, up to 0.4 s, so the game comes first. Runs simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
         battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC (none when no team wins).\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points. Best means no team found wins more of those 60 fights than your current one: a team winning as many is offered only when clearly faster (a win taking at least 3% less time), so a team winning them all is Best even with a low-level Pokémon in it. Mega Raids and legendary zones are played again and again, so once a team wins every fight, the search goes on for a faster one. Hover a chance to see about how long a win takes at your game speed. A team winning every fight of the search plays 60 more, and swaps are looked for in the fights it loses there.\nNext gyms lists the next three fights of the story: gyms, League members and the bosses of chapters with no gym. Once you reach a League, it lists all of the League’s fights until you beat it. Its card has two parts: Levels now, the current and best teams as they are; and Trained to Lv.N, the chances at the level cap (evolved where the game would). There Current is your current team once trained, and Best the best team trained, taking, of teams that do as well, the one with the higher stats at the cap (so a fresh catch of a higher level never pushes out a stronger Pokémon you have raised just by needing fewer levels), then the one needing the least training; your current team is the best when it wins more. Each sprite is marked with the levels it still needs (+N); Apply puts that team in too, to train it. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A chance covers the whole chapter: from its start to the leader or boss (a League from its first member), winning every wild battle and trainer on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start. The level cap is the game’s while you are in that chapter.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower. When the game draws one raid a day, Today’s draw at the top lists the raids it can give (one for each region whose League you have beaten, with today’s boss), the one drawn marked once drawn. The Mega tab holds the week’s Legendary Mega Raid and the Mega Raids of the chapters reached, with when each is up; one not up now is simulated as at its next hour. The queue simulates a chapter’s raid the same way before it goes in, and skips it when its best team wins less often than the Queue min. win rate set there; otherwise it first puts that team in as the raid’s team. A legendary zone with no team of its own (your main team would go in), or whose team holds a Pokémon that can’t go in now, is worked out the same way first, its best team put in as the zone’s team only when it wins that often. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
       },
@@ -1589,6 +1599,20 @@
     const pools = nodes.map((n) => poolOfNode(n, ch));
     const drops = [...targets].flatMap((id) => { const d = dropOf(queueGem(id)); return d ? [[id, d]] : []; }), reg = regionOfCh(ch);
     const hits = pools.map((p, i) => [...p.filter((e) => e.on && targets.has(e.id)).map((e) => e.id), ...drops.filter(([, d]) => dropHere(d, nodes[i], reg, p)).map(([id]) => id)]);
+    // A spot's stone (Mega.SPOTS): picked up at its item step while it waits; else played for until enough battles have
+    // started since its last try that the next run built tries again (the whole run when it has fewer)
+    for (const id of targets) {
+      const gem = queueGem(id);
+      if (!gem || !spotOf(gem)) continue;
+      let at = -1;
+      if (spotWaiting(gem) !== undefined) at = nodes.findIndex((n) => n?.type === 'item' && n.find?.gem === gem);
+      else {
+        let need = spotGap(gem);
+        for (let i = cur + 1; i < nodes.length && need > 0; i++) if (BATTLE_NODES.has(nodes[i]?.type)) { need--; at = i; }
+        if (need > 0) at = nodes.length - 1;
+      }
+      if (at >= 0) hits[at].push(id);
+    }
     let last = -1;
     hits.forEach((h, i) => { if (h.length) last = i; });
     return { adv, ch, nodes, cur, pools, hits, last, extra: extraFor(nodes) };
@@ -1628,6 +1652,13 @@
     }
     return out;
   }
+  // The team a run is built with, read off the save (Game.teamMons trims S.road as it reads it): the road team, else
+  // the main team
+  function teamIdsNow() {
+    const S = NS.Game.S || {}, arr = (x) => (Array.isArray(x) ? x : []), mon = (u) => arr(S.mons).find((m) => m?.uid === u);
+    const road = arr(S.road).filter(mon);
+    return (road.length ? road : arr(S.team)).map((u) => mon(u)?.id);
+  }
   // A loot's conditions as the game checks them when the item step is taken (Adventure's Ye), read off the save: held
   // (in the PC or team, the daycare or the Underground), on the road team, a badge, the step's weather, daytime, eggs
   // hatched since that badge, fewer than upTo held, what it leads to (until) not found. The game marks where the hatching
@@ -1636,9 +1667,8 @@
     if (typeof v === 'number') return true;
     if (!v || typeof v !== 'object') return false;
     const S = NS.Game.S || {}, adv = ADV() || {}, arr = (x) => (Array.isArray(x) ? x : []);
-    const mon = (u) => arr(S.mons).find((m) => m?.uid === u);
     const held = (id) => [...arr(S.mons), ...arr(S.pension?.mons).map((x) => x?.mon), ...arr(S.under?.slots).flatMap((x) => arr(x?.mons))].some((m) => m?.id === id);
-    const road = arr(S.road).filter(mon), team = (road.length ? road : arr(S.team)).map((u) => mon(u)?.id);
+    const team = teamIdsNow();
     let night = false;
     try { night = NS.DAYTIME.phase().key === 'night'; } catch {}
     const from = adv.questFrom?.[key];
@@ -2308,8 +2338,9 @@
   // changes. The queue farms them (stoneSpots) only once stones drop at all.
   let dropCache = { stamp: '', map: new Map() };
   // Where the queue farms a stone for its entry: in every open region on the side of the one it is filed under, as a
-  // species is hunted (huntSpots), so it goes wherever the family comes most often where it drops (pickSpot)
-  const stoneSpots = (gem, reg) => (dropsOn() ? sideRegions(reg).flatMap((k) => dropPlaces(gem, k)) : []);
+  // species is hunted (huntSpots), so it goes wherever the family comes most often where it drops (pickSpot); a spot's
+  // stone at its spot (spotPlaces)
+  const stoneSpots = (gem, reg) => (dropsOn() ? sideRegions(reg).flatMap((k) => [...dropPlaces(gem, k), ...spotPlaces(gem, k)]) : []);
   function dropPlaces(gem, reg) {
     const d = dropOf(gem), adv = ADV();
     if (!d) return [];
@@ -2370,11 +2401,89 @@
     leftCache.set(key, out);
     return out;
   }
-  // The region a stone is filed under, as a species is (queueReg): of the open regions whose runs meet its family where
-  // it drops, the current one, else the one that meets it most per battle; null while none does, as for a species with
-  // no source in an open region. It is farmed in every open region on that side (stoneSpots). Before the Kalos League
-  // the stone can be queued already, and waits for it.
+
+  // ---------- Mega Stones found at an item spot (Mega.SPOTS) ----------
+  // Once the Kalos League is won, a run built in a chapter with the route step a spot names (at: "region:Place") tries
+  // for its stone, once per run, while the team holds the Pokémon it lists (as base forms), its condition (when) holds
+  // on that step, none of it waits there and it is not found both ways, and SPOT_GAP battles have started since the
+  // last try (S.mega.qb, the battle count then). Each try takes the next number of the stone's count (S.mega.q):
+  // fixedRoll('spot:'+gem, n, 0) under SPOT_RATE finds it, the shiny one when the normal one is found, the normal one
+  // when the shiny one is, else when fixedRoll(…, n, 1) is under SHINY_FIRST. Found, it waits on that step (S.mega.wait)
+  // as an item of every run until picked up. So the tries still to go are known. Read only: Mega.spot counts, and
+  // Game.teamMons trims the road team, so neither is called.
+  const BATTLE_NODES = new Set(['wild', 'trainer', 'gym', 'static']);
+  const spotOf = (gem) => { try { return (NS.Mega?.SPOTS || []).find((p) => p?.gem === gem && typeof p.at === 'string' && p.at.includes(':')) || null; } catch { return null; } };
+  const spotRegion = (p) => p.at.slice(0, p.at.indexOf(':')), spotStep = (p) => p.at.slice(p.at.indexOf(':') + 1);
+  // The kind of the stone waiting at its spot (true: shiny), as Mega.waitingAt files it; undefined while none waits
+  function spotWaiting(gem) {
+    const m = NS.Game.S?.mega, wait = m?.wait && typeof m.wait === 'object' && !Array.isArray(m.wait) ? m.wait : {};
+    if (Object.prototype.hasOwnProperty.call(wait, gem)) return !!wait[gem];
+    return m?.spot?.key === gem ? !!m.spot.shiny : undefined;
+  }
+  // Battles still to start before a run built tries again; 0 when the next one does
+  function spotGap(gem) {
+    const S = NS.Game.S || {}, b = Math.max(0, Math.floor(+S.stats?.battles || 0)), qb = +S.mega?.qb?.[gem];
+    return Number.isFinite(qb) && b >= qb ? Math.max(0, (+NS.Mega?.SPOT_GAP || 0) - (b - qb)) : 0;
+  }
+  // Whether the team a run is built with holds every Pokémon the spot lists
+  function spotTeamOk(p) {
+    const base = (id) => { try { return NS.FORMS?.baseOf?.(id) ?? id; } catch { return id; } };
+    const have = new Set(teamIdsNow().map(base));
+    return (p.team || []).every((id) => have.has(id));
+  }
+  // The tries still to go before the stone of that kind is found, as the game's rolls fall: 0 while it waits at its
+  // spot, one of the other kind waiting counting as found. null when that kind is found or it cannot be told.
+  const spotLeftCache = new Map();
+  function spotLeft(gem, want = false) {
+    const p = spotOf(gem), G = NS.Game, rate = +NS.Mega?.SPOT_RATE || 0, first = NS.Mega?.SHINY_FIRST ?? 0.1;
+    if (!p || gemFound(gem, want) || typeof G.fixedRoll !== 'function') return null;
+    const waits = spotWaiting(gem);
+    if (waits === want) return 0;
+    const got = [gemFound(gem) || waits === false, gemFound(gem, true) || waits === true];
+    const n0 = Math.max(0, Math.floor(+G.S.mega?.q?.[gem] || 0)), key = [gem, want, n0, got.map(Number).join('')].join('|');
+    if (spotLeftCache.has(key)) return spotLeftCache.get(key);
+    let out = null;
+    try {
+      for (let n = n0; n < n0 + DROP_SCAN && rate > 0; n++) {
+        if (G.fixedRoll('spot:' + gem, n, 0) >= rate) continue;
+        const shiny = got[0] ? true : got[1] ? false : G.fixedRoll('spot:' + gem, n, 1) < first;
+        if (shiny === want) { out = n - n0 + 1; break; }
+        got[shiny ? 1 : 0] = true;
+      }
+    } catch {}
+    if (spotLeftCache.size > 50) spotLeftCache.clear();
+    spotLeftCache.set(key, out);
+    return out;
+  }
+  // Where the queue farms a spot's stone in one region: each chapter reached with its route step. On while a run built
+  // there now tries for it (the team holds what it lists, its condition holds on the step) or picks it up (one waits,
+  // whatever the team and the condition); a run counts as one try (exp) for the SPOT_GAP battles between tries, or for
+  // the battles to the step while one waits (upto). Off, for the forecast, the step's needs and the condition (need)
+  // and those not met now (when). None while the team lacks what it lists, which no clock changes.
+  function spotPlaces(gem, reg) {
+    const p = spotOf(gem), adv = ADV();
+    if (!p || spotRegion(p) !== reg) return [];
+    const waits = spotWaiting(gem) !== undefined;
+    if (!waits && !spotTeamOk(p)) return [];
+    const CH = NS.STORY.CHAPTERS, name = spotStep(p), when = waits ? null : p.when || null, gap = +NS.Mega?.SPOT_GAP || 0, out = [];
+    for (let ch = 0; ch <= (adv.unlocked | 0) && ch < CH.length; ch++) {
+      if (!CH[ch] || CH[ch].league || regionOfCh(ch) !== reg) continue;
+      const step = (CH[ch].steps || []).find((s) => s.kind === 'route' && s.name === name);
+      if (!step || (when && indoorStep(step, ch))) continue;
+      const wx = weatherAt(step, ch), upto = waits ? battlesBy(ch).by.get(step) || 0 : gap;
+      const need = [...new Set([...stepNeeds(step), ...(when ? [when] : [])])], off = need.filter((k) => !condAt(k, null, wx)), on = !off.length;
+      out.push({ ch, on, exp: on ? 1 : 0, upto: on ? upto : 0, offExp: 1, offUpto: upto, when: new Set(off), occ: on ? [] : [{ step, need, any: [] }], at: [name] });
+    }
+    return out;
+  }
+
+  // The region a stone is filed under, as a species is (queueReg): a spot's stone, its spot's while open; else of the
+  // open regions whose runs meet its family where it drops, the current one, else the one that meets it most per
+  // battle; null while none does, as for a species with no source in an open region. It is farmed in every open
+  // region on that side (stoneSpots). Before the Kalos League the stone can be queued already, and waits for it.
   function stoneReg(gem) {
+    const p = spotOf(gem);
+    if (p) return regionOpen(spotRegion(p)) ? spotRegion(p) : null;
     const here = curRegion();
     let best = null;
     for (const { key } of NS.STORY.REGIONS || []) {
@@ -3795,7 +3904,7 @@
   // fewer than RENEW_LEFT left on it. Not for a fixed encounter, a phenomenon, a roamer, a legend zone or a Mega Raid:
   // no berry changes those. The shiny berry's way: by its cell in the game's Consumables box after the usual 1.5–4
   // second wait; two tries a time. While it hunts there, it rules the rare family: the berries kept going leave it.
-  const HUNT_GAIN = 1.1, RENEW_LEFT = 2 * 60e3, RENEW_GRACE = 10 * 60e3;
+  const HUNT_GAIN = 1.1, RENEW_LEFT = 2 * 60e3;
   // The target's battles a run of chapter ch meets with the draw berries bm (boostOf): each route step on now, its wild
   // battles times the share of the target's species (ids) in its table, as the queue's rates reckon it; for a stone's
   // drop (d), only the steps where and when it falls
@@ -3868,21 +3977,33 @@
     huntBerry = on; clearTimeout(huntQueued); huntQueued = null; huntRun = { sig: '', tries: 0 };
     store.set('huntBerry', huntBerry); tick(true);
   }
-  // ---------- Berries kept going ----------
-  // A berry the settings keep going is eaten again while it is the one its family has working and fewer than RENEW_LEFT
-  // are left on it, or within RENEW_GRACE of its end when nothing could eat it then (the page hidden, another screen):
-  // the same berry adds its hour to the one working, so the game asks nothing. The shiny berry's way: by its cell in the
-  // game's Consumables box after the usual 1.5–4 second wait; two tries a time. Not while the adventure is paused, nor
-  // in a family the queue's target berry rules (skip).
+  // ---------- Berries kept working ----------
+  // The Hunt tab's lit berries stay working. With none of a family working, its lit berry that does most (its mult; the
+  // first lit on a tie) is eaten from the bag; the one working, when lit, is eaten again with fewer than RENEW_LEFT left,
+  // the same berry adding its hour, so the game asks nothing. Another berry of the family working (eaten by hand) is
+  // left to run out. A due berry the bag lacks is said only when no other is due. The shiny berry's way: by its cell in
+  // the game's Consumables box after the usual 1.5–4 second wait; two tries a time. Not while the adventure is paused,
+  // nor in a family the queue's target berry rules (skip).
   function renewDue(skip = null) {
-    const G = NS.Game, B = NS.CONFIG?.BUFF_BERRIES || {}, now = G.time();
+    const G = NS.Game, B = NS.CONFIG?.BUFF_BERRIES || {}, now = G.time(), fams = new Map();
     for (const key of renewKeys) {
-      const fam = B[key]?.family, cur = fam && fam !== skip ? G.S.buffs?.[fam] : null;
-      if (!cur || cur.key !== key) continue;
-      const left = cur.until - now;
-      if (left <= RENEW_LEFT && left > -RENEW_GRACE) return { key, until: cur.until };
+      const fam = B[key]?.family;
+      if (fam && fam !== skip) fams.set(fam, [...(fams.get(fam) || []), key]);
     }
-    return null;
+    let lacking = null;
+    for (const [fam, keys] of fams) {
+      const cur = G.S.buffs?.[fam], left = (+cur?.until || 0) - now;
+      let due = null;
+      if (left > 0) { if (keys.includes(cur.key) && left <= RENEW_LEFT) due = { key: cur.key, until: cur.until }; }
+      else {
+        const best = keys.slice().sort((a, b) => (+B[b].mult || 0) - (+B[a].mult || 0));
+        due = { key: best.find((k) => heldCount(k) > 0) || best[0], until: +cur?.until || 0, start: true };
+      }
+      if (!due) continue;
+      if (heldCount(due.key) > 0) return due;
+      lacking ||= due;
+    }
+    return lacking;
   }
   function renewTick(skip = null) {
     renewState = null;
@@ -3890,7 +4011,7 @@
     if (!renewKeys.size || adv.paused || CU?.held || CU?.pending || CU?.busy) return;
     const d = renewDue(skip);
     if (!d) return;
-    const sig = `${d.key}:${d.until}`, say = (k) => { renewState = { k, key: d.key }; };
+    const sig = `${d.key}:${d.until}`, say = (k) => { renewState = { k, key: d.key, ...(d.start ? { start: true } : {}) }; };
     if (!(heldCount(d.key) > 0)) return say('none');
     if (renewRun.sig === sig && renewRun.tries >= BERRY_TRIES) return say('failed');
     if (!berryCell(d.key)) return say('nobag');
@@ -6266,6 +6387,40 @@
     const floors = Math.min(p.floor, ugTop(s));
     return Number.isInteger(floors) && floors >= 0 ? floors : null;
   }
+  // The fossils' next shiny. An expedition's fossils are revived as it is collected, in the order of its floors, each
+  // taking the next number of the save's fossil count (Game.nextFossil, which counts as it reads: S.fossilN from 0).
+  // fixedRoll('fossil', n) under the shiny rate of the fossil's region (Game.shinyRate: doubled once that region's
+  // Pokédex is complete; no berry counts) makes it shiny, so which revival from now is the next shiny is known: for
+  // each rate among the regions whose fossils can come (the loot pool's and those of the expeditions out), the highest
+  // first. What the expeditions out bring back comes first, in the order they are collected: all the floors they get
+  // to, those the game credits once back (none when collecting gives nothing: ugSettled).
+  const FOSSIL_SCAN = 50000, fossilCache = new Map();
+  function fossilShiny(st) {
+    const G = NS.Game;
+    if (typeof G.fixedRoll !== 'function') return null;
+    const out = st.slots.flatMap((s) => {
+      if (!s.res || !Array.isArray(s.res.loot)) return [];
+      let floors = 0;
+      try { floors = NS.Underground.progress(s)?.done ? ugSettled(s) ?? 0 : ugTop(s); } catch {}
+      return s.res.loot.slice(0, floors).flat().filter((x) => x?.k === 'fossil');
+    });
+    let pool = [];
+    try { pool = ugLootPool().items.filter((x) => x.kind === 'fossil').flatMap((x) => x.of); } catch {}
+    const byRate = new Map();
+    for (const reg of new Set([...pool, ...out].map((x) => x.reg))) { const r = shinyBase(reg); if (r > 0) byRate.set(r, [...(byRate.get(r) || []), reg]); }
+    const n = Number.isFinite(G.S.fossilN) ? G.S.fossilN : 0, who = trainerKey();
+    const groups = [...byRate].sort((a, b) => b[0] - a[0]).map(([rate, regs]) => {
+      const key = `${who}|${n}|${rate}`;
+      if (!fossilCache.has(key)) {
+        let k = null;
+        try { for (let i = 0; i < FOSSIL_SCAN; i++) if (G.fixedRoll('fossil', n + i) < rate) { k = i + 1; break; } } catch {}
+        if (fossilCache.size > 30) fossilCache.clear();
+        fossilCache.set(key, k);
+      }
+      return { rate, regs, k: fossilCache.get(key) };
+    }).filter((x) => x.k);
+    return groups.length ? { n, out: out.length, groups } : null;
+  }
   // The geodes an expedition pays out as collecting it does (Underground.collect): those of the floors it is credited
   // with, and each plate of a kind you have already as a geode of its tier; Mega ones only while Mega Evolution is open
   function ugGeodesOf(s, floors) {
@@ -8086,12 +8241,12 @@
 #cc-panel .cc-pop>b{font-size:12px;color:var(--dim)}
 #cc-panel .cc-poprow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--soft)}
 #cc-panel .cc-poprow>span:last-child{display:inline-flex;align-items:center;gap:6px}
-#cc-panel .cc-renew{display:flex;flex-wrap:wrap;gap:4px;margin-top:-6px}
-#cc-panel .cc-renew>button{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;opacity:.45}
-#cc-panel .cc-renew>button:hover{opacity:.8}
+#cc-panel .cc-renew{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+#cc-panel .cc-renew>button{position:relative;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;opacity:.45}
+#cc-panel .cc-renew>button:hover,#cc-panel .cc-renew>button.cc-on{opacity:.85}
 #cc-panel .cc-renew>button.cc-sel{opacity:1;border-color:rgba(246,196,69,.55);background:rgba(246,196,69,.1)}
 #cc-panel .cc-renew img{width:24px;height:24px}
-#cc-panel .cc-renew+.cc-sub{margin-top:-6px}
+#cc-panel .cc-renew i{position:absolute;right:-5px;bottom:-6px;padding:0 3px;border-radius:5px;background:#2f8f57;color:#fff;font-size:9px;font-style:normal;font-weight:700;line-height:13px;pointer-events:none}
 #cc-panel .cc-tip{max-width:min(300px,calc(100% - 16px));max-height:calc(100% - 16px);overflow-y:auto;overscroll-behavior:contain;padding:10px 12px;color:var(--soft);font-size:12.5px;line-height:1.55;white-space:pre-line}
 #cc-panel .cc-where{display:flex;align-items:center;gap:8px}
 #cc-panel .cc-ch{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -8581,9 +8736,6 @@
 <div class="cc-pop" data-pop hidden><b data-t="setTitle"></b>
   <div class="cc-poprow"><span data-t="setLang"></span><span class="cc-seg"><button type="button" data-l="zh">中文</button><button type="button" data-l="en">English</button></span></div>
   <div class="cc-poprow"><span data-t="extra"></span><span><input class="cc-num" type="number" min="0" max="20" data-min><span class="cc-dim">–</span><input class="cc-num" type="number" min="0" max="20" data-max><span class="cc-dim" data-t="extraUnit"></span></span></div>
-  <div class="cc-poprow"><span><span data-t="setRenew"></span>${helpBtn('renew')}</span></div>
-  <div class="cc-renew" data-renewbox></div>
-  <div class="cc-sub" data-renewnote hidden></div>
   <div class="cc-poprow"><span data-t="setUpd"></span><span class="cc-seg"><button type="button" data-updchk="1"></button><button type="button" data-updchk="0"></button></span></div>
   <div class="cc-poprow"><span data-t="setVer"></span><span><span data-ver></span><button type="button" class="cc-link" data-updnow></button></span></div>
   <div class="cc-poprow" data-updrow hidden><span></span><span><a class="cc-link" href="${INSTALL_URL}" target="_blank" rel="noopener" data-t="updGo"></a><a class="cc-link" target="_blank" rel="noopener" data-updnotes data-t="updNotes"></a></span></div>
@@ -8606,8 +8758,6 @@
     els.updRow = panel.querySelector('[data-updrow]');
     els.updNotes = panel.querySelector('[data-updnotes]');
     els.updNow = panel.querySelector('[data-updnow]');
-    els.renewBox = panel.querySelector('[data-renewbox]');
-    els.renewNote = panel.querySelector('[data-renewnote]');
     els.modes = [...panel.querySelectorAll('[data-mode]')];
     els.stepSeg = panel.querySelector('.cc-stepseg');
     els.stepAt = panel.querySelector('[data-stepat]');
@@ -8710,8 +8860,6 @@
     panel.querySelectorAll('[data-updchk]').forEach((b) => (b.onclick = () => {
       updateCheck = b.dataset.updchk === '1'; store.set('updateCheck', updateCheck); checkUpdate(); render(true);
     }));
-    // A berry button keeps that berry going, or stops
-    els.renewBox.addEventListener('click', (e) => { const b = e.target.closest('[data-renew]'); if (b) setRenew(b.dataset.renew, !renewKeys.has(b.dataset.renew)); });
     // The step box only sets the step; the rest of its segment picks the mode, like the other buttons
     els.modes.forEach((b) => (b.onclick = (e) => { if (e.target !== els.stepAt) setMode(b.dataset.mode); }));
     els.stepSeg.addEventListener('keydown', (e) => { if (e.target === els.stepSeg && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setMode('steps'); } });
@@ -8819,6 +8967,8 @@
       if (e.target.closest('[data-push-odds]')) { pushOddsStart(); render(true); return; }
       const pgoal = e.target.closest('[data-push-goal]');
       if (pgoal) { pushGoalToggle(pgoal.dataset.pushGoal); render(true); return; }
+      const rb = e.target.closest('[data-renew]');
+      if (rb) { setRenew(rb.dataset.renew, !renewKeys.has(rb.dataset.renew)); return; }
       const act = e.target.closest('[data-act]');
       if (act) {
         if (act.dataset.act === 'shauto') setShinyAuto(!shinyAuto);
@@ -9378,11 +9528,11 @@
     return `<div class="cc-sec"><div class="cc-label"><span>${t.pvTitle}</span></div>${blocks}</div>`;
   }
 
-  // The hunt tab: the run, the queue across chapters (its Pokémon and Mega Stones, top first) and the roaming
-  // legendaries to add to it
+  // The hunt tab: the run, the berries, the queue across chapters (its Pokémon and Mega Stones, top first) and the
+  // roaming legendaries to add to it
   function huntHTML() {
     normQueue();
-    return runCard(speciesHere(), huntFocus()) + queueCard() + roamCard();
+    return runCard(speciesHere(), huntFocus()) + berryCard() + queueCard() + roamCard();
   }
   // The queue, top first, reordered by drag: a Pokémon where it can be caught, a Mega Stone where it drops and when its
   // chapter's Mega Raid comes up; the one being hunted marked
@@ -9395,7 +9545,7 @@
     const plan = queuePlan(), stones = queuePlan(true), due = stoneDue();
     const pick = qauto && !due ? plan.pick : null, gemPick = due ? stones.pick : null;
     const rows = queue.map((e, qi) => (isDone(e) ? '' : e.gem ? stoneRow(e, qi, stones, gemPick) : queueRow(e, qi, plan, pick))).join('');
-    return `<div class="cc-sec">${head}${huntBerryHTML()}<ol class="cc-q">${rows}</ol></div>`;
+    return `<div class="cc-sec">${head}<ol class="cc-q">${rows}</ol></div>`;
   }
   // The queue's target berry switch, with what it does now under it
   function huntBerryHTML() {
@@ -9407,6 +9557,23 @@
       none: () => t.qEatNone(b), nohelp: () => t.qEatNoHelp, failed: () => t.qEatFailed(b), nobag: () => t.shEatNoBag(), wait: () => t.qEatWait, skip: () => t.qEatSkip }[s?.k];
     const names = keys.map((k) => itemName(k)).join(lang === 'zh' ? '、' : ', ');
     return tog('qberry', huntBerry, t.qEat, t.qEatTip(names)) + (say ? `<div class="cc-sub">${say()}</div>` : '');
+  }
+  // The berries: the queue's target berry switch, then a button for each of the game's buff berries, lit while kept
+  // working, the one working marked with its time left (its state on hover); under them what is due
+  function berryCard() {
+    const t = T(), B = NS.CONFIG?.BUFF_BERRIES || {}, keys = Object.keys(B).filter(keyLike);
+    if (!keys.length) return '';
+    const now = gameNow(), buffs = NS.Game?.S?.buffs || {};
+    const chips = keys.map((k) => {
+      const on = renewKeys.has(k), cur = buffs[B[k]?.family], left = cur?.key === k ? cur.until - now : 0, m = Math.ceil(left / 60000);
+      const tip = [itemName(k), left > 0 ? t.renewLeft(m) : t.renewOff, t.renewHave(heldCount(k))].join(' · ');
+      const cls = [on && 'cc-sel', left > 0 && 'cc-on'].filter(Boolean).join(' ');
+      const badge = left > 0 ? `<i>${m < 60 ? `${m}m` : `${Math.floor(m / 60)}h`}</i>` : '';
+      return `<button type="button" data-renew="${k}"${cls ? ` class="${cls}"` : ''} aria-pressed="${on}" title="${esc(tip)}"><img src="${esc(itemSrc(k))}" width="24" height="24" alt="${esc(itemName(k))}">${badge}</button>`;
+    }).join('');
+    const s = renewState, b = s ? esc(itemName(s.key)) : '';
+    const note = !s ? '' : s.k === 'soon' ? (s.start ? t.keepStart(b) : t.renewSoon(b)) : s.k === 'none' ? t.renewNone(b) : s.k === 'nobag' ? t.renewNoBag(b) : t.renewFailed(b);
+    return `<div class="cc-sec"><div class="cc-label"><span>${t.secBerries}</span>${helpBtn('berries')}</div>${huntBerryHTML()}<div class="cc-sub">${t.keepBerries}</div><div class="cc-renew">${chips}</div>${note ? `<div class="cc-sub">${note}</div>` : ''}</div>`;
   }
   function queueRow(e, qi, plan, pick) {
     const t = T(), id = e.id, mine = !!pick && pick.id === id && pick.reg === e.reg;
@@ -9459,20 +9626,28 @@
     const t = T(), { id, gem } = e, shiny = !!e.shiny, mine = !!pick && pick.gem === gem && !!pick.shiny === shiny;
     const lines = [], tips = [];
     let active = false;
+    const p = spotOf(gem);
     if (!regionOpen(e.reg)) { lines.push(`<small>${esc(regionName(e.reg))}</small>`); tips.push(t.qRegionLocked(regionName(e.reg))); }
-    else if (!dropsOn()) { lines.push(`<small>${esc(t.qDropLocked)}</small>`); tips.push(t.qDropLocked); }
+    else if (!dropsOn()) { const x = p ? t.qSpotLocked : t.qDropLocked; lines.push(`<small>${esc(x)}</small>`); tips.push(x); }
     else {
       const d = dropOf(gem), spots = plan.idx.get(qKey(e)) || [];
-      if (d && spots.length) {
-        const n = dropLeft(gem, shiny), wins = n != null ? ` · ${t.qDropLeft(num(n))}` : '';
-        const winsTip = n != null ? ` · ${t.qDropTip(num(n), d.fam.map((f) => rawName(f)).join(lang === 'zh' ? '或' : ' or '))}` : '';
+      // The wins (a drop) or tries (a spot) still to go; at a spot, one found waits to be picked up
+      const n = d ? dropLeft(gem, shiny) : p ? spotLeft(gem, shiny) : null;
+      const left = n == null ? '' : d ? t.qDropLeft(num(n)) : n ? t.qTriesLeft(num(n)) : t.qSpotWaits, wins = left ? ` · ${left}` : '';
+      const winsTip = n == null ? '' : ` · ${d ? t.qDropTip(num(n), d.fam.map((f) => rawName(f)).join(lang === 'zh' ? '或' : ' or ')) : n ? t.qTriesTip(num(n), num(+NS.Mega?.SPOT_GAP || 0)) : t.qSpotWaitsTip(tr(spotStep(p)))}`;
+      const rate = (sp) => (d ? rateText(sp) : '');
+      if (p && !spots.length && spotWaiting(gem) === undefined && !spotTeamOk(p)) {
+        // No run there tries until the team holds what the spot lists
+        const need = t.qSpotTeam(tr(spotStep(p)), p.team.map((x) => rawName(x)).join(lang === 'zh' ? '、' : ' and '));
+        lines.push(`<small class="cc-wrap">${esc(need + wins)}</small>`); tips.push(need + winsTip);
+      } else if ((d || p) && spots.length) {
         const on = spots.filter((r) => r.on).sort((a, b) => spotRate(b) - spotRate(a));
         if (mine && !pick.raid) {
           const sp = spots.find((r) => r.ch === pick.ch), where = sp ? spotWhere(sp) : placeName(pick.ch);
-          lines.push(`<small class="cc-wrap cc-hunt">${ico('play')}${esc(where + wins)}</small>`); tips.push(t.qFarmActive(where) + rateText(sp) + winsTip); active = true;
+          lines.push(`<small class="cc-wrap cc-hunt">${ico('play')}${esc(where + wins)}</small>`); tips.push(t.qFarmActive(where) + rate(sp) + winsTip); active = true;
         } else if (on.length) {
           const where = spotWhere(on[0]);
-          lines.push(`<small class="cc-wrap cc-ok">${esc(where + wins)}</small>`); tips.push(t.qFarmNow(where) + rateText(on[0]) + winsTip);
+          lines.push(`<small class="cc-wrap cc-ok">${esc(where + wins)}</small>`); tips.push((d ? t.qFarmNow : t.qTryNow)(where) + rate(on[0]) + winsTip);
         } else {
           const next = entryNext(e, spots), sp = next?.spot || spots[0], where = spotWhere(sp), at = next ? fmtAt(next.at) : '', need = offNeed(sp);
           lines.push(`<small class="cc-wrap">${condIcons(sp.when)}${esc(where)}${at ? ` · ${esc(at)}` : ''}${esc(wins)}</small>`);
@@ -9653,11 +9828,12 @@
     // Not found yet and one the queue can go for: in it, or a button that adds it
     const queued = !have && stoneQueued(s.key, shiny), can = queued || (!have && stoneCan(s.key, shiny));
     const add = can ? `<button class="cc-radd${queued ? ' cc-in' : ''}" type="button" data-stone-add="${esc(s.key)}" data-stone-shiny="${shiny ? 1 : 0}"${queued ? ' disabled' : ''}>${ico(queued ? 'check' : 'plus')}<span>${queued ? t.dexIn : t.dexAdd}</span></button>` : '';
-    // Not found yet: a line of its own with the wins still to go for the kind shown, in its chapter's Mega Raid (with
-    // when that comes up) and where wild Pokémon drop it; it stays when the row is opened
-    const raidN = have ? null : raidLeft(s.key, shiny), dropN = have ? null : dropLeft(s.key, shiny), wins = [];
+    // Not found yet: a line of its own with the wins or tries still to go for the kind shown, in its chapter's Mega Raid
+    // (with when that comes up), where wild Pokémon drop it and at its item spot; it stays when the row is opened
+    const raidN = have ? null : raidLeft(s.key, shiny), dropN = have ? null : dropLeft(s.key, shiny), spotN = have ? null : spotLeft(s.key, shiny), wins = [];
     if (raidN != null) wins.push(t.raidAt(t.winsLeftK(t.stoneWays.raid, num(raidN)), raidWhen(raidState(s.key), zoneRun?.raid === s.key && ownZone(ADV()), raidSkipped(s.key))));
     if (dropN != null) wins.push(t.winsLeftK(t.stoneWays.drop, num(dropN)));
+    if (spotN) wins.push(t.triesLeftK(t.stoneWays.spot, num(spotN)));
     // Found and still in the bag: who takes it, and for the Pokémon to catch, the button that queues it or targets its
     // shiny
     const u = have ? stoneUse(s.key, shiny) : null;
@@ -10178,6 +10354,18 @@ ${prizes}`;
     }).join('');
     return rows ? `<div class="cc-sec"><div class="cc-label"><span>${t.ugAway}</span></div>${rows}</div>` : '';
   }
+  // The fossils' next shiny (fossilShiny), the highest rate first, its regions named when the rates differ, and whether
+  // the expeditions out bring it back
+  function ugFossilHTML(st) {
+    const f = fossilShiny(st);
+    if (!f) return '';
+    const t = T(), sep = lang === 'zh' ? '、' : ', ';
+    const rows = f.groups.map((x) => {
+      const sub = [f.groups.length > 1 && esc(x.regs.map(regionName).join(sep)), x.k <= f.out && t.ugFossilOut(f.out)].filter(Boolean).join(' · ');
+      return `<div class="cc-kv"><span>${t.ugFossilNext}${sub ? `<small>${sub}</small>` : ''}</span><b${x.k <= f.out ? ' class="cc-okc"' : ''}>${t.ugFossilAt(x.k)}</b></div>`;
+    }).join('');
+    return `<div class="cc-sec"><div class="cc-label"><span>${t.ugFossil}</span><span class="cc-meta">${t.ugFossilN(f.n)}</span>${helpBtn('ugFossil')}</div>${rows}</div>`;
+  }
   function mineHTML() {
     const t = T();
     if (!ugOpen()) {
@@ -10189,7 +10377,7 @@ ${prizes}`;
     const st = ugState();
     if (!st) return `<div class="cc-sec cc-empty">${t.ugNoSave}</div>`;
     let html = '';
-    for (const part of [ugTodayHTML, ugTeamsHTML, ugAwayHTML, ugLogHTML]) {
+    for (const part of [ugTodayHTML, ugTeamsHTML, ugAwayHTML, ugFossilHTML, ugLogHTML]) {
       try { html += part(st); } catch { html += `<div class="cc-sec cc-empty">${t.unknown}</div>`; }
     }
     return html;
@@ -10529,22 +10717,7 @@ ${prizes}`;
     });
     for (let i = olds.length - 1; i >= news.length; i--) olds[i].remove();
   }
-  let lastHtml = '', lastRun = '', namesJob = null, lastRenew = '';
-  // The settings' berries kept going: a button for each of the game's buff berries, lit while kept going, with its state
-  // on hover; under them what is due
-  function renewChips(t) {
-    const B = NS?.CONFIG?.BUFF_BERRIES || {}, now = gameNow();
-    const html = Object.keys(B).filter(keyLike).map((k) => {
-      const on = renewKeys.has(k), cur = NS.Game?.S?.buffs?.[B[k]?.family], left = cur?.key === k ? cur.until - now : 0;
-      const tip = [itemName(k), left > 0 ? t.renewLeft(Math.ceil(left / 60000)) : t.renewOff, t.renewHave(heldCount(k))].join(' · ');
-      return `<button type="button" data-renew="${k}"${on ? ' class="cc-sel"' : ''} aria-pressed="${on}" title="${esc(tip)}"><img src="${esc(itemSrc(k))}" width="24" height="24" alt="${esc(itemName(k))}"></button>`;
-    }).join('');
-    if (html !== lastRenew) { els.renewBox.innerHTML = html; lastRenew = html; }
-    const s = renewState, b = s ? itemName(s.key) : '';
-    const note = !s ? '' : s.k === 'soon' ? t.renewSoon(b) : s.k === 'none' ? t.renewNone(b) : s.k === 'nobag' ? t.renewNoBag(b) : t.renewFailed(b);
-    els.renewNote.textContent = note;
-    els.renewNote.hidden = !note;
-  }
+  let lastHtml = '', lastRun = '', namesJob = null;
   function render(force) {
     if (!panel) return;
     const t = T(), mode = autoMode();
@@ -10581,7 +10754,6 @@ ${prizes}`;
     els.upd.hidden = !nv;
     if (nv) { els.upd.textContent = t.updChip(nv); els.upd.title = t.updTip(nv, VERSION); }
     panel.querySelectorAll('[data-updchk]').forEach((b) => { const on = b.dataset.updchk === '1'; b.textContent = on ? t.updOn : t.updOff; b.classList.toggle('cc-sel', on === updateCheck); });
-    renewChips(t);
     els.ver.textContent = nv ? `${VERSION} → ${nv}` : `${VERSION}${(updateCheck || updateAsked) && update?.tag && !updateFailed ? ` · ${t.updLatest}` : ''}`;
     els.updNow.textContent = updateAsking ? t.updAsking : t.updNow;
     els.updNow.disabled = updateAsking;

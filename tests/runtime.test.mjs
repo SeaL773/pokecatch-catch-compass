@@ -1225,6 +1225,92 @@ test('Mega Stones: a stone not found has a line of its own with the wins still t
   assert.match(row('lucarionite'), /<small class="cc-wrap cc-wins">超级团体战还要赢 2 场（24 小时内不出现）<\/small><\/span>.*<div class="cc-dexmore">/);
   assert.deepEqual(g.touched, []);
 });
+// Gengarite is found at Kanto's Pokémon Tower, a route step of chapter 1 here, with Gengar in the team: its count at
+// 4, 10 battles started since its last try, neither kind found or waiting
+function spotGame() {
+  const g = stoneGame({ queued: false });
+  g.run('Object.assign(NS.Mega, { SPOT_RATE: 0.01, SPOT_GAP: 15, SHINY_FIRST: 0.1 })');
+  g.state.mega = { g: {}, s: {}, wait: {}, q: { gengarite: 4 }, qb: { gengarite: 100 } };
+  g.state.stats = { battles: 110 };
+  g.ns.STORY.CHAPTERS[1].steps.push({ kind: 'route', name: 'Tour Pokémon', bg: 'cave', wild: 3 });
+  g.state.mons.push({ uid: 'gg', id: 94, reg: 'kanto', level: 50 });
+  g.state.team = ['gg'];
+  return g;
+}
+// Loads panel code into a harness, each stub (name: its line) only where the harness does not declare that name yet
+function panelLoad(g, stubs, code) {
+  g.run(Object.entries(stubs).filter(([name]) => g.run(`typeof ${name}`) === 'undefined').map(([, line]) => `${line}\n`).join('') + code);
+}
+const escLine = () => source.slice(source.indexOf('  const esc = '), source.indexOf('\n', source.indexOf('  const esc = ')));
+// The queue's row for a stone, with the panel's place names; what the harness lacks of the panel stubbed
+function stoneRowOf(g, gem) {
+  const cut = (from, to) => source.slice(source.indexOf(from), source.indexOf(to));
+  if (!g.run('typeof stoneRow === "function"')) {
+    panelLoad(g, {
+      esc: escLine(), num: 'const num = String;', ico: 'const ico = (k) => `<i data-ico="${k}"></i>`;', spr: 'const spr = (id) => `<i data-sp="${id}"></i>`;',
+      itemSrc: 'const itemSrc = (k) => k;', condIcons: "const condIcons = () => '';", offNeed: "const offNeed = (s) => [...s.when].join(' / ');",
+      spotWhere: cut('  const spotWhere = ', '  // What a legend zone waits for'),
+    }, cut('  function stoneRow(', '  const raidWhere = '));
+  }
+  return g.run(`(() => { const qi = queue.findIndex((e) => e.gem === ${JSON.stringify(gem)}), plan = queuePlan(true); return stoneRow(queue[qi], qi, plan, stoneDue() ? plan.pick : null); })()`);
+}
+test('Mega Stone at an item spot: the tries left follow the game rolls from its count, the kind found changing as they are found, one waiting counted as found', () => {
+  const g = dexTab(spotGame());
+  // From count 4, the 3rd try (number 6) finds one, the normal one by its second roll, and the 6th (9) the next
+  const rolls = { 6: [0.005, 0.5], 9: [0.005, 0.5] };
+  g.ns.Game.fixedRoll = (key, n, k = 0) => (key === 'spot:gengarite' ? rolls[n]?.[k] ?? 0.5 : 0.9);
+  assert.equal(g.run('spotLeft("gengarite")'), 3);
+  // The normal one found first, the next find is the shiny one whatever its roll
+  assert.equal(g.run('spotLeft("gengarite", true)'), 6);
+  // A second roll under SHINY_FIRST makes the first find the shiny one, and the normal one comes next
+  rolls[6][1] = 0.05; g.run('spotLeftCache.clear()');
+  assert.equal(g.run('spotLeft("gengarite", true)'), 3);
+  assert.equal(g.run('spotLeft("gengarite")'), 6);
+  const row = () => g.run('stoneHTML()').match(/<li [^>]*data-stone="gengarite".*?<\/li>/)[0];
+  assert.match(row(), /<small class="cc-wrap cc-wins">物品点还要尝试 6 次<\/small>/);
+  // The normal one waiting at the Tower: no tries for it, and the shiny one comes with the next find
+  g.state.mega.wait = { gengarite: 0 };
+  assert.equal(g.run('spotLeft("gengarite")'), 0);
+  assert.doesNotMatch(row(), /cc-wins/);
+  assert.equal(g.run('spotLeft("gengarite", true)'), 3);
+  // Found both ways: none left
+  Object.assign(g.state.mega, { wait: {}, g: { gengarite: [1, 0] }, s: { gengarite: [1, 0] } });
+  assert.equal(g.run('spotLeft("gengarite")'), null); assert.equal(g.run('spotLeft("gengarite", true)'), null);
+  assert.deepEqual(g.touched, []);
+});
+test('queue Mega Stone at an item spot: tried in its chapter while the team holds what it lists, each run played until the next one built tries; one found is picked up', () => {
+  const g = spotGame();
+  g.ns.Game.fixedRoll = () => 0.5;
+  assert.equal(g.run('enqueueStone("gengarite")'), true);
+  assert.deepEqual(JSON.parse(g.values.get('cc-queue')), [{ id: 70941, reg: 'kanto', gem: 'gengarite' }]);
+  assert.equal(g.run('JSON.stringify(queuePlan(true).pick)'), JSON.stringify({ id: 70941, reg: 'kanto', ch: 1, ph: null, zone: null, chance: 1, gem: 'gengarite' }));
+  assert.match(stoneRowOf(g, 'gengarite'), /<small class="cc-wrap cc-hunt"><i data-ico="play"><\/i>/);
+  g.run('tick()'); assert.match(g.frames.at(-1), /正在刷gengarite · /);
+  g.fire(); assert.deepEqual(g.calls, [['go', 1]]);
+  // 5 battles to go: the next run built tries once the 5th battle after this step has started
+  g.adv.nodes = [{ type: 'wild', name: 'Tour Pokémon', bg: 'cave' }, { type: 'heal' }, { type: 'wild' }, { type: 'trainer' }, { type: 'item' }, { type: 'wild' }, { type: 'trainer' }, { type: 'gym' }, { type: 'trainer' }];
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(runInfo(new Set([70941])).hits)')), [[], [], [], [], [], [], [], [70941], []]);
+  g.state.stats.battles = 113; g.adv.node = 6; g.run('lastSwitch = 0; tick()'); assert.equal(g.timers.size, 0);
+  // All 15 started: the next run tries, so it replays at once
+  g.state.stats.battles = 115; g.adv.node = 8;
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(runInfo(new Set([70941])).hits)')).flat(), []);
+  g.run('tick()'); g.fire(); assert.deepEqual(g.calls.at(-1), ['restart', 1]);
+  // Without Gengar in the team no run tries: nothing to farm, and the row says what the team needs
+  g.state.team = [];
+  assert.equal(g.run('queuePlan(true).pick'), null);
+  assert.match(stoneRowOf(g, 'gengarite'), /<small class="cc-wrap">Tour Pokémon · 队伍里要有94<\/small>/);
+  // Found by a try: it waits on its step whatever the team, and a run is played to its item step
+  g.state.mega.wait = { gengarite: 0 };
+  assert.equal(g.run('queuePlan(true).pick?.ch'), 1);
+  assert.match(stoneRowOf(g, 'gengarite'), / · 已发现，去拿<\/small>/);
+  g.adv.nodes = [{ type: 'wild', name: 'Tour Pokémon', bg: 'cave' }, { type: 'item', name: 'Tour Pokémon', find: { gem: 'gengarite' } }, { type: 'trainer' }];
+  g.adv.node = 0;
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(runInfo(new Set([70941])).hits)')), [[], [70941], []]);
+  // Picked up: the entry is done
+  Object.assign(g.state.mega, { wait: {}, g: { gengarite: [1, 0] } });
+  g.run('checkCatch()'); assert.equal(g.run('pendingQueue().length'), 0);
+  assert.deepEqual(g.touched, []);
+});
 test('queue: Pokémon and Mega Stones share one order: a stone below a Pokémon to catch waits and moved above it comes first; a run is played out past the steps of both', () => {
   const g = stoneGame({ queued: false });
   // Pidgey on a meadow early in chapter 1; Charmander, of Charizardite's family, on Route 3 later in it
@@ -2346,35 +2432,52 @@ test('queue target berry: a stone is farmed with the berry its family is met mos
   assert.notEqual(JSON.parse(g.run('JSON.stringify(huntState)'))?.k, 'soon');
   assert.deepEqual(g.touched, []);
 });
-test('berries kept going: one picked is eaten again with under 2 minutes left or within 10 minutes of running out, not another of its family nor while paused', () => {
-  const g = huntGame({ stored: { 'cc-huntBerry': 'false', 'cc-renew': '["pinap","nanab"]' }, bag: { pinap: 3, nanab: 1, bluk: 1 } });
+test('berries kept working: a lit berry goes in while its family has none working, the strongest lit one in the bag first, and again with under 2 minutes left', () => {
+  const g = huntGame({ stored: { 'cc-huntBerry': 'false', 'cc-renew': '["pinap","razz","golden"]' }, bag: { pinap: 3, razz: 2, golden: 0 } });
+  Object.assign(g.ns.CONFIG.BUFF_BERRIES, { razz: { family: 'capture', mult: 1.25, rank: 1 }, golden: { family: 'capture', mult: 1.5, rank: 2 } });
+  // Nothing working: Pinap goes in, then Razz, with no Golden Razz in the bag
+  assert.deepEqual(g.look('renewState'), { k: 'soon', key: 'pinap', start: true });
+  g.fireTimer('renewQueued');
+  assert.deepEqual(g.look('renewState'), { k: 'soon', key: 'razz', start: true });
+  g.fireTimer('renewQueued');
+  assert.deepEqual(g.clicks, ['pinap', 'razz']);
   assert.equal(g.look('renewState'), null);
-  g.state.buffs.xp = { key: 'pinap', until: g.now() + 5 * 60e3 };
+  // A Golden Razz in the bag now does not replace the Razz working
+  g.bag.golden = 1;
   assert.equal(g.look('renewState'), null);
-  g.at(g.now() + 3.5 * 60e3);
+  // Under 2 minutes left: the same again, its hour stacking on
+  g.at(g.now() + 3600e3 - 90e3);
   assert.deepEqual(g.look('renewState'), { k: 'soon', key: 'pinap' });
   g.fireTimer('renewQueued');
-  assert.deepEqual(g.clicks, ['pinap']);
   assert.equal(g.state.buffs.xp.until - g.now(), 90e3 + 3600e3);
-  assert.equal(g.look('renewState'), null);
-  // Out 9 minutes ago (a hidden page, say): eaten again; out 11 minutes ago: left for you
-  g.at(g.state.buffs.xp.until + 9 * 60e3);
-  assert.deepEqual(g.look('renewState'), { k: 'soon', key: 'pinap' });
-  g.adv.paused = true; assert.equal(g.look('renewState'), null); g.adv.paused = false;
-  g.at(g.state.buffs.xp.until + 11 * 60e3);
-  assert.equal(g.look('renewState'), null);
-  // Another berry of a family it keeps going is not renewed
+  assert.deepEqual(g.look('renewState'), { k: 'soon', key: 'razz' });
+  g.fireTimer('renewQueued');
+  // Both long run out (the page closed, say): back in, the Golden Razz ahead of the Razz
+  g.at(g.state.buffs.capture.until + 3 * 3600e3);
+  assert.deepEqual(g.look('renewState'), { k: 'soon', key: 'pinap', start: true });
+  g.fireTimer('renewQueued');
+  assert.deepEqual(g.look('renewState'), { k: 'soon', key: 'golden', start: true });
+  g.fireTimer('renewQueued');
+  assert.deepEqual(g.clicks, ['pinap', 'razz', 'pinap', 'razz', 'pinap', 'golden']);
+});
+test("berries kept working: never over another berry of the family, nor while paused or where the queue's target berry rules; one the bag lacks is said when nothing else is due", () => {
+  const g = huntGame({ stored: { 'cc-huntBerry': 'false', 'cc-renew': '["pinap","nanab"]' }, bag: { pinap: 0, nanab: 1, bluk: 1 } });
+  // Bluk eaten by hand: Nanab waits for it to run out; Pinap is due but none is held, so that is what it says
   g.state.buffs.rare = { key: 'bluk', until: g.now() + 60e3 };
-  assert.equal(g.look('renewState'), null);
-  // While the queue's target berry weighs the rare family, it leaves Nanab to it
-  g.state.buffs.rare = { key: 'nanab', until: g.now() + 60e3 };
-  assert.deepEqual(g.look('renewState'), { k: 'soon', key: 'nanab' });
+  assert.deepEqual(g.look('renewState'), { k: 'none', key: 'pinap', start: true });
+  assert.equal(g.run('renewQueued'), null);
+  // Bluk out: Nanab goes in, ahead of the Pinap the bag lacks
+  g.at(g.now() + 61e3);
+  assert.deepEqual(g.look('renewState'), { k: 'soon', key: 'nanab', start: true });
+  g.adv.paused = true; assert.equal(g.look('renewState'), null); g.adv.paused = false;
+  // The queue's target berry rules the rare family: Bluk is its pick, and Nanab is left to it
   g.run('huntBerry = true');
   assert.equal(g.look('huntState').key, 'bluk');
-  assert.equal(g.look('renewState'), null);
-  // Turned off in the settings: forgotten
+  assert.deepEqual(g.look('renewState'), { k: 'none', key: 'pinap', start: true });
+  // Turned off: forgotten
   g.run('setRenew("pinap", false)');
   assert.equal(g.values.get('cc-renew'), '["nanab"]');
+  assert.equal(g.look('renewState'), null);
 });
 test("shiny berry: none is eaten for a battle whose shiny nothing in reach catches, even with the capture berries in the bag; steering plans for the next shiny", () => {
   // The one ball misses at 103 whatever is met there (its shake rolls beat 0.6, the chance cap); a capture berry doubling
@@ -5177,6 +5280,37 @@ test('mining record: a run keeps the geodes collecting pays out: of the floors c
   const run = (k, more) => ({ k, mons: [{ id: 1 }], floors: 3, ...more });
   const kept = JSON.parse(g.run(`JSON.stringify(ugLogOf(${JSON.stringify({ teams: [], seen: [], runs: [run('a'), run('b', { g: [1, 2] }), run('c', { g: [0, 1, 0, 0, -1] }), run('d', { g: [0, 1, 0, 0, 2] })] })}).runs.map((r) => r.g))`));
   assert.deepEqual(kept, [null, null, null, [0, 1, 0, 0, 2]]);
+});
+test('Underground fossils: the next shiny is the revival the game rolls under the shiny rate of its region, from the save fossil count, for each rate among the regions that give one; what the expeditions out bring back comes first', () => {
+  const g = ugGame({ simulate: async () => ({ floors: 0 }) });
+  const L = g.ns.CONFIG.UNDERGROUND.LOOT;
+  L.ITEMS.push({ id: 'fossil', kind: 'fossil', w: [1] });
+  L.FOSSILS = { kanto: [[138, 20], [140, 20]], hoenn: [[345, 20]], kalos: [[696, 20]] };
+  g.ns.STORY.regionUnlocked = (reg) => reg !== 'hoenn';
+  // Kalos's Pokédex complete doubles its rate: revival 7 (counted from 0) is shiny only for a Kalos fossil, 9 for any
+  g.ns.Game.shinyRate = (reg) => (reg === 'kalos' ? 2 : 1) / 4096;
+  const rolls = { 7: 3 / 8192, 9: 1 / 8192 };
+  g.ns.Game.fixedRoll = (key, n) => (key === 'fossil' ? rolls[n] ?? 0.5 : 0.5);
+  const of = () => JSON.parse(g.run('JSON.stringify(fossilShiny(ugState()))'));
+  g.state.fossilN = 5;
+  assert.deepEqual(of(), { n: 5, out: 0, groups: [{ rate: 2 / 4096, regs: ['kalos'], k: 3 }, { rate: 1 / 4096, regs: ['kanto'], k: 5 }] });
+  // No count yet: the game starts it at 0
+  delete g.state.fossilN;
+  assert.deepEqual(of().groups.map((x) => x.k), [8, 10]);
+  // An expedition out brings back two, its Kanto fossil first: the Kalos rate's next shiny is among them
+  g.state.fossilN = 6;
+  g.state.under.slots = [{ id: 'e1', bay: 0, theme: 'volcanic', from: 1, start: 1000, end: 2000, mons: [{ uid: 'a', id: 289, level: 100 }],
+    res: { floors: 2, at: [20, 40], loot: [[{ k: 'fossil', id: 138, lv: 20, reg: 'kanto' }], [{ k: 'money', n: 100 }, { k: 'fossil', id: 696, lv: 20, reg: 'kalos' }]] } }];
+  assert.deepEqual(of(), { n: 6, out: 2, groups: [{ rate: 2 / 4096, regs: ['kalos'], k: 2 }, { rate: 1 / 4096, regs: ['kanto'], k: 4 }] });
+  panelLoad(g, { esc: escLine(), helpBtn: "const helpBtn = () => '';" }, source.slice(source.indexOf('  function ugFossilHTML('), source.indexOf('  function mineHTML(')));
+  assert.equal(g.run('ugFossilHTML(ugState())'), '<div class="cc-sec"><div class="cc-label"><span>化石</span><span class="cc-meta">已复活 6 只</span></div>'
+    + '<div class="cc-kv"><span>下一只异色<small>kalos · 探险中的队伍带回的 2 只里就有</small></span><b class="cc-okc">往后第 2 只</b></div>'
+    + '<div class="cc-kv"><span>下一只异色<small>kanto</small></span><b>往后第 4 只</b></div></div>');
+  // Recalled on floor 1, it brings one; back with one of its team in your PC already, collecting gives nothing
+  g.ns.Underground.progress = () => ({ floor: 1, done: true });
+  assert.equal(of().out, 1);
+  g.state.mons.push({ uid: 'a', id: 289, level: 100 });
+  assert.equal(of().out, 0);
 });
 
 // Battles on a fake game: its team rules as the game has them (one of each Pokémon, Reshiram and Zekrom kept apart from
