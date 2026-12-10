@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.32
+// @version      6.7.33
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.32';
+  const VERSION = '6.7.33';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -9967,9 +9967,10 @@ ${prizes}`;
       return sprRank(m, why ? 'cc-btcut' : out ? 'cc-btout' : '', why || (out ? t.btAwayTag : ''));
     }).join('')}${more}</span>`;
   }
-  // A raid's allies, after your two: each one's pair, set apart, with whose it is on hover
+  // A raid's allies, after your two: each one's pair, set apart, with its rank as the game gives it (a friend's, the
+  // higher of what the friend shares for raids and in their team) and whose it is on hover
   const btAllyName = (o) => (o.friend ? T().btRaidFriend(o.name) : o.name);
-  const btAlliesHTML = (keys, info) => keys.map((k) => info?.[k]).filter(Boolean).map((o) => o.mons.map((m, i) => `<span class="cc-pic${i ? '' : ' cc-btsep'}" title="${esc([`${rawName(m.id)} Lv.${+m.level || 1}`, m.shiny && T().monShiny, btAllyName(o)].filter(Boolean).join(' · '))}">${spr(m.id, 30, 26, !!m.shiny)}${shinyBadge(m)}</span>`).join('')).join('');
+  const btAlliesHTML = (keys, info) => keys.map((k) => info?.[k]).filter(Boolean).map((o) => o.mons.map((m, i) => sprRank(m, i ? '' : 'cc-btsep', btAllyName(o))).join('')).join('');
   // Of a team, those out on an expedition and when they are back: the last of their expeditions to end, or back already
   function btAwayNote(uids) {
     const t = T(), out = uids.filter((u) => !NS.Game.getMon(u) && btAwaySlot(u));
