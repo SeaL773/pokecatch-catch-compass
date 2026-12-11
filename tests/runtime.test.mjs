@@ -226,16 +226,29 @@ test('items: replays only once the run passes its last item step plus the extra 
 test('items: the extra range is rolled once per run, and a zero range replays right after the last item step', () => {
   const none = itemGame({ 'cc-extraMin': '0', 'cc-extraMax': '0' }); none.adv.node = 4; none.run('tick()');
   assert.equal(none.timers.size, 1); none.fire(); assert.deepEqual(none.calls, [['restart', 0]]);
-  const g = itemGame({ 'cc-extraMin': '1', 'cc-extraMax': '3' }); g.run('Math.random = () => .99');
+  const g = itemGame({ 'cc-extraMin': '1', 'cc-extraMax': '3' }); g.adv.nodes.push({ type: 'wild', name: 'Cave', bg: 'cave' }, { type: 'wild', name: 'Cave', bg: 'cave' }); g.run('Math.random = () => .99');
   g.adv.node = 4; g.run('tick()'); assert.match(g.frames.at(-1), /第 7 步之后重玩/);
   g.run('Math.random = () => 0'); g.adv.node = 6; g.run('tick()'); assert.equal(g.timers.size, 0);
   g.adv.node = 7; g.run('tick()'); g.fire(); assert.deepEqual(g.calls, [['restart', 0]]);
 });
-test('items: an item on the final step still waits for the extra steps after it', () => {
-  const g = itemGame(); g.adv.nodes = ['wild', 'wild', 'item'].map(type => ({ type, name: 'Cave', bg: 'cave' }));
+test("items: the extra steps end with the run, never before its last item step: past one on the next-to-last step the run replays on reaching the last", () => {
+  // At its end the game takes a run on to the next chapter (and the replay back), so it replays in the chapter instead
+  const g = itemGame(); g.adv.nodes = ['wild', 'item', 'wild'].map(type => ({ type, name: 'Cave', bg: 'cave' }));
+  g.adv.node = 1; g.run('tick()'); assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /第 2 步之后重玩/);
+  g.adv.node = 2; g.run('tick()'); g.fire(); assert.deepEqual(g.calls, [['restart', 0]]);
+  // An item on the last step is taken: the run plays it out
+  const last = itemGame(); last.adv.nodes = ['wild', 'wild', 'item'].map(type => ({ type, name: 'Cave', bg: 'cave' }));
+  last.adv.node = 2; last.run('tick()'); assert.equal(last.timers.size, 0); assert.match(last.frames.at(-1), /第 3 步之后重玩/);
+});
+test("queue: the run replays in its chapter when the extra steps after its last target would run past its last step, and never before that target", () => {
+  // Five steps, the queue's 529 met on step 4: the 2 extra steps would end past step 5, where the game takes the run on
+  // to the next chapter, so it replays on step 5
+  const g = game({ queueMode: true }), step = (id) => ({ type: 'wild', name: 'Cave', bg: 'cave', species: [id] });
+  g.adv.nodes = [step(1), step(1), step(1), step(529), step(1)];
   g.adv.node = 3; g.run('tick()'); assert.equal(g.timers.size, 0);
-  g.adv.node = 4; g.run('tick()'); assert.equal(g.timers.size, 0);
-  g.adv.node = 5; g.run('tick()'); g.fire(); assert.deepEqual(g.calls, [['restart', 0]]);
+  g.adv.node = 4; g.run('tick()'); g.fire(); assert.deepEqual(g.calls, [['restart', 0]]);
+  // Met on the last step itself, the run plays it
+  g.adv.nodes = [step(1), step(1), step(1), step(1), step(529)]; g.adv.node = 4; g.run('tick()'); assert.equal(g.timers.size, 0);
 });
 test('items: changing the extra range cancels a pending replay and recomputes the run in progress', () => {
   const g = itemGame({ 'cc-extraMin': '0', 'cc-extraMax': '0' }); g.adv.node = 4; g.run('tick()');
@@ -410,7 +423,7 @@ test('queue roamer: goes to its chapter after a bounded wait', () => {
   g.fire(); assert.deepEqual(g.calls, [['go', 1]]);
 });
 test('queue roamer: in its chapter, replays only after its step plus the extra steps', () => {
-  const g = roamQueue(); g.adv.chapter = 1; g.adv.nodes = [{ ...roamNode }, { type: 'wild', name: 'Cave', bg: 'cave' }];
+  const g = roamQueue(); g.adv.chapter = 1; g.adv.nodes = [{ ...roamNode }, ...Array.from({ length: 4 }, () => ({ type: 'wild', name: 'Cave', bg: 'cave' }))];
   g.run('tick()'); assert.equal(g.timers.size, 0);
   g.adv.node = 2; g.run('tick()'); assert.equal(g.timers.size, 0);   // 2 extra steps: step 3 is the replay point
   g.adv.node = 3; g.run('tick()'); g.fire(); assert.deepEqual(g.calls, [['restart', 1]]);
