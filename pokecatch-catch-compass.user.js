@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.57
+// @version      6.7.58
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.57';
+  const VERSION = '6.7.58';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -2930,10 +2930,17 @@
     if (!s.raid && spotRests(s.gem) && m.ch != null && m.zone == null && sameSide(m.ch, s.ch)) return false;
     return queueAt(s) < queueAt(m);
   }
+  // Whether the game still owes the time away: its catch-up held, pending or under way, or not begun yet after a start or
+  // another screen (the game stamps lastTick every few seconds while the adventure plays). The catch-up plays that time on
+  // the loops as they are while it runs, so nothing is moved, switched or eaten meanwhile.
+  function catchUpOwed() {
+    const CU = NS?.CatchUp, last = +NS?.Game?.S?.lastTick;
+    return !!(CU?.held || CU?.pending || CU?.busy) || (last > 0 && NS.Game.time() - last > 60000);
+  }
   function canAutomate() {
     if (!rulesAccepted) return false;
-    const adv = ADV(), catchUp = NS?.CatchUp, mode = moveMode();
-    if (!ownsGameLock() || !mode || !adv || document.hidden || restoring || catchUp?.held || catchUp?.pending || catchUp?.busy || adv.paused) return false;
+    const adv = ADV(), mode = moveMode();
+    if (!ownsGameLock() || !mode || !adv || document.hidden || restoring || catchUpOwed() || adv.paused) return false;
     // A horde (CONFIG.HORDE) is one battle of 5 wild Pokémon under one wild number, each caught as it falls: no move
     // cuts it short, which would hand that number back and lose the catches still to come. Only shiny steering leaving
     // a shiny still standing in it (to meet it again where a fresh run gives a target) may go.
@@ -3798,12 +3805,12 @@
     });
   }
   // The game loops the place held in alone: your loops kept the first time, and switched while they are still what
-  // steering set, so loops you change meanwhile stay
+  // steering set, so loops you change meanwhile stay. The backup is written first; a switch that fails puts it back.
   function idleLoops(key) {
     if (restoring || !ownsGameLock() || store.get(LOOP_KEY, null) || loopsAlone(key)) return;
     const loops = ADV().loops || [], b = store.get(PARK_KEY, null);
     if (!b) { if (store.set(PARK_KEY, { who: trainerKey(), loops: [...loops], set: [key] })) setLoops([key]); }
-    else if (backupFits(b, loops) && setLoops([key])) store.set(PARK_KEY, { ...b, set: [key] });
+    else if (backupFits(b, loops) && store.set(PARK_KEY, { ...b, set: [key] }) && !setLoops([key])) store.set(PARK_KEY, b);
   }
   // Steering holds no place: your loops come back while they are still what it set (backupFits)
   function releaseLoops() {
@@ -3912,11 +3919,12 @@
     tick(true);
   }
   // Picking a species from what a shiny can be steers for it alone with that shiny, counting on the draw berries its row
-  // needs (draws), which steering eats in time; picking it again cancels it
+  // needs (draws), which steering eats in time; picking it again cancels it. Another species picked for a held battle
+  // keeps it held.
   function chooseShiny(id, n, draws = []) {
     if (!Number.isInteger(id) || id <= 0 || !Number.isInteger(n) || n < 0) return;
-    const who = trainerKey(), keep = drawsOf(draws);
-    setChoice(n, choiceFor(n) !== id ? { n, id, who, ...(keep.length ? { draws: keep } : {}) } : shinyAutoPick ? { n, id: 0, who } : null);
+    const who = trainerKey(), keep = drawsOf(draws), hold = !!choiceAt(n)?.hold;
+    setChoice(n, choiceFor(n) !== id ? { n, id, who, ...(keep.length ? { draws: keep } : {}), ...(hold && { hold: true }) } : shinyAutoPick ? { n, id: 0, who } : null);
     if (landRun.n === n) landRun = { n: -1, moves: 0 };
     cancelQueued();
     tick(true);
@@ -3983,11 +3991,11 @@
   }
   function berryTick() {
     berryState = null;
-    const adv = ADV(), CU = NS.CatchUp;
-    if ((!berryAuto && !shinyAuto) || special(adv) || adv.paused || CU?.held || CU?.pending || CU?.busy) return;
+    const adv = ADV();
+    if ((!berryAuto && !shinyAuto) || special(adv) || adv.paused || catchUpOwed()) return;
     const d = berryDue();
     if (!d) return;
-    if (holding?.n === d.n && !holding.steer) return;   // a held shiny waits for its time: a berry eaten now would run out first
+    if (holding && !holding.steer && d.n >= holding.n) return;   // a held shiny's battle, and any after it, wait for it to land: a berry eaten for them now would run out first
     const key = d.f.top[0], say = (k, n = d.n) => { berryState = { k, n }; };
     if (!d.now && d.miss != null) return say('miss', d.miss);
     if (d.covered) return say('lasts');
@@ -4142,8 +4150,8 @@
   function huntTick(mode) {
     huntState = null;
     if (!huntBerry || (mode !== 'queue' && mode !== 'stones')) return;
-    const adv = ADV(), CU = NS.CatchUp;
-    if (special(adv) || adv.paused || CU?.held || CU?.pending || CU?.busy) return;
+    const adv = ADV();
+    if (special(adv) || adv.paused || catchUpOwed()) return;
     const stones = mode === 'stones', due = huntDue(stones);
     // It rules the rare family while it weighs a berry for a target in the chapter you are in
     const rules = !['skip', 'wait'].includes(due.k), say = (k) => { huntState = { ...due, k, rules }; };
@@ -4174,11 +4182,15 @@
   // left to run out. A due berry the bag lacks is said only when no other is due. The shiny berry's way: by its cell in
   // the game's Consumables box after the usual 1.5–4 second wait; two tries a time. Not while the adventure is paused,
   // nor in a family the queue's target berry rules (skip).
+  // The families only wild battles use: waiting in a League for a held shiny, where no wild battle passes, they are let run
+  // out, and kept working again once steering leaves
+  const WILD_FAMILIES = ['capture', 'dex', 'horde', 'rare', 'roam', 'shiny'];
   function renewDue(skip = null) {
     const G = NS.Game, B = NS.CONFIG?.BUFF_BERRIES || {}, now = G.time(), fams = new Map();
+    const league = idling?.kind === 'park' || idling?.kind === 'parked';
     for (const key of renewKeys) {
       const fam = B[key]?.family;
-      if (fam && fam !== skip) fams.set(fam, [...(fams.get(fam) || []), key]);
+      if (fam && fam !== skip && !(league && WILD_FAMILIES.includes(fam))) fams.set(fam, [...(fams.get(fam) || []), key]);
     }
     let lacking = null;
     for (const [fam, keys] of fams) {
@@ -4197,8 +4209,8 @@
   }
   function renewTick(skip = null) {
     renewState = null;
-    const adv = ADV(), CU = NS.CatchUp;
-    if (!renewKeys.size || adv.paused || CU?.held || CU?.pending || CU?.busy) return;
+    const adv = ADV();
+    if (!renewKeys.size || adv.paused || catchUpOwed()) return;
     const d = renewDue(skip);
     if (!d) return;
     const sig = `${d.key}:${d.until}`, say = (k) => { renewState = { k, key: d.key, ...(d.start ? { start: true } : {}) }; };
@@ -5701,8 +5713,7 @@
     if (!drops || drops.who !== who || (!special(adv) && drops.ch !== dropCh(adv.chapter))) {
       dropSeen = null;
       // A fresh start waits until the game has played any time away, which belongs to before it
-      const CU = NS.CatchUp, last = +S.lastTick;
-      if (CU?.held || CU?.pending || CU?.busy || (last > 0 && NS.Game.time() - last > 60000)) {
+      if (catchUpOwed()) {
         drops = null;
         if (before !== 'null') store.del('drops');
         return;
@@ -7977,11 +7988,10 @@
       await new Promise((r) => setTimeout(r, 1500));
       for (let i = 0; i < 1200; i++) {   // wait for the game's catch-up to finish first
         if (document.hidden || !ownsGameLock()) return;
-        const C = NS.CatchUp;
-        if (!C || !(C.held || C.pending || C.busy)) break;
+        if (!catchUpOwed()) break;
         await new Promise((r) => setTimeout(r, 500));
       }
-      if (document.hidden || !ownsGameLock()) return;
+      if (document.hidden || !ownsGameLock() || catchUpOwed()) return;
       const loops = loopList(Array.isArray(backup) ? backup : backup.loops);
       if (loops && backupFits(backup, ADV().loops || []) && !setLoops(loops)) return;
       store.del(LOOP_KEY);
@@ -11057,6 +11067,8 @@ ${prizes}`;
       if (!document.hidden && !restoring && store.get(LOOP_KEY, null)) restoreLoops();
       if (!rulesAccepted || restoring) { render(force === true); return; }
       if (document.hidden) { render(force === true); return; }   // the game is paused; onHide hands over to its own loop
+      // The game plays the time away first, on the loops as they are while it runs: nothing is steered, switched or eaten meanwhile
+      if (catchUpOwed()) { render(force === true); return; }
       // Shiny landing goes first: while it holds a run or moves for a shiny, the other modes wait
       if (shinyAuto) { try { landTick(); } catch { landing = null; } }
       // Steering holding no place puts your loops back

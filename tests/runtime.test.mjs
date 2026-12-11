@@ -3240,6 +3240,10 @@ test('shiny hold: far off, a held pick passes battles where you set, or leaves y
   assert.deepEqual(g.adv.loops, [2]); assert.equal(g.timers.size, 0);
   g.run('onHide()');
   assert.deepEqual(g.adv.loops, ['L']);
+  // Back, the game owes the time away until its catch-up has played it (its tick a minute old): the League keeps looping
+  g.state.lastTick = g.run('NS.Game.time()') - 5 * 60000;
+  g.run('tick()'); assert.deepEqual(g.adv.loops, ['L']);
+  g.state.lastTick = g.run('NS.Game.time()');
   g.run('tick()');
   assert.deepEqual(g.adv.loops, [2]); assert.equal(g.values.has('cc-parkLoops'), false);
   // A chapter set to pass battles: steering goes there, the game looping it alone
@@ -3250,6 +3254,10 @@ test('shiny hold: far off, a held pick passes battles where you set, or leaves y
   g.run('tick()');
   assert.match(g.frames.at(-1), /在.*刷场次：第 101 场是异色，还要 51 场；剩 40 场时去.+联盟挂机/);
   assert.equal(g.timers.size, 0);
+  // Hidden, the League loops; back, the game plays the time away on it first, and only then do battles pass here again
+  g.run('onHide()'); assert.deepEqual(g.adv.loops, ['L']);
+  g.ns.CatchUp.busy = true; g.run('tick()'); assert.deepEqual(g.adv.loops, ['L']);
+  g.ns.CatchUp.busy = false; g.run('tick()'); assert.deepEqual(g.adv.loops, [1]);
   // Let go, your loops come back
   g.run('holdShiny(101)');
   assert.deepEqual(g.adv.loops, [2]); assert.equal(g.values.has('cc-parkLoops'), false);
@@ -3275,6 +3283,8 @@ test('shiny hold: near, a held pick no place lands now waits in a League the gam
   assert.equal(g.timers.size, 0);
   g.run('onHide()');
   assert.deepEqual(g.adv.loops, ['L']); assert.equal(g.values.has('cc-loopsBackup'), false);
+  // Back, the game plays the time away first: steering, which knows no later moment meanwhile, lets the League loop
+  g.ns.CatchUp.busy = true; g.run('tick()'); assert.deepEqual(g.adv.loops, ['L']); g.ns.CatchUp.busy = false;
   // The last room leads back to the first while the game loops the League alone; looping more, steering goes back itself
   g.enter(4);
   g.run('tick()'); assert.equal(g.timers.size, 0);
@@ -3287,6 +3297,22 @@ test('shiny hold: near, a held pick no place lands now waits in a League the gam
   g.run('cancelQueued(); tick()');
   assert.match(g.frames.at(-1), /重开到.*41/);
   assert.deepEqual(g.adv.loops, [2]); assert.equal(g.values.has('cc-parkLoops'), false);
+  // Another species picked for the held battle keeps it held
+  g.run('chooseShiny(1, 101)');
+  assert.equal(g.run('choiceAt(101)?.hold === true'), true);
+});
+test('shiny hold: waiting in a League, the berries kept working that only wild battles use are let run out; the others are kept', () => {
+  const g = leagueGame({ 'cc-renew': '["starf","pinap"]' });
+  Object.assign(g.ns.CONFIG.BUFF_BERRIES, { starf: { family: 'shiny', mult: 2 }, pinap: { family: 'xp', mult: 2 } });
+  g.ns.Game.itemCount = (k) => ({ starf: 3, pinap: 3 })[k] || 0;
+  g.run('chooseShiny(41, 101); holdShiny(101)');
+  g.enter(3); g.run('tick()');
+  assert.match(g.frames.at(-1), /在.+联盟挂机/);
+  assert.equal(JSON.parse(g.run('JSON.stringify(renewDue())')).key, 'pinap');
+  // Night: steering leaves to land it, and the shiny berry is kept working again
+  g.setReal(g.base + 3 * g.H);
+  g.run('cancelQueued(); tick()');
+  assert.equal(JSON.parse(g.run('JSON.stringify(renewDue())')).key, 'starf');
 });
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
