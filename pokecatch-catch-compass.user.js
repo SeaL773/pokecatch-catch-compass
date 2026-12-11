@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.53
+// @version      6.7.54
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.53';
+  const VERSION = '6.7.54';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -356,9 +356,9 @@
       eggNoSave: '尚未读取存档',
       eggInc: '孵化器', eggIncEmpty: '孵化器为空', eggReady: '可孵化',
       eggNext: '下一颗', eggNoParent: '培育屋中没有可生蛋的宝可梦', eggFrom: (p) => `亲代 ${p}`, eggBerry: (n) => `靛莓果加成 ${n} 颗`,
-      eggNextShiny: '下一只异色', eggAfterShiny: '再下一只异色', eggToGo: (n) => `还差 ${n} 颗`, eggNone: '暂无',
-      eggUpcoming: (n) => `接下来 ${n} 颗`, eggShinyCount: (n) => `异色 ${n}`, eggBerryCount: (n) => `喂靛莓果 +${n}`,
-      eggBerryNext: '喂靛莓果才异色', eggBerryPill: '喂靛莓果', eggBerryNow: '现在去培育屋喂 1 颗靛莓果，这颗就是异色', eggBerryLater: '等它成为下一颗时，去培育屋喂 1 颗靛莓果',
+      eggUpcoming: (n) => `接下来 ${n} 颗`, eggNow: '现在会出',
+      eggTiers: ['必中', '喂果', '异色亲代', '亲代+果'],
+      eggTierTips: ['谁生都是异色', '喂了靛莓果就是异色', '亲代是异色才是异色', '异色亲代加靛莓果才是异色'],
       eggShiny: '异色', eggMaybe: '可能异色', eggPending: '待定',
       eggHatched: (n) => `累计孵化 ${n}`,
       eggLinked: '已绑定账号：孵化时由服务器判定是否异色，这里按本地算法推算，仅供参考',
@@ -439,7 +439,7 @@
         shList: '亮星：异色。暗星：要标题旁那种果子生效才是异色。右边是这一场选定的宝可梦。',
         shTargets: '下一只异色快到时，排在前面的目标优先。下面还可以给某一场单独选一只。添加时打开搜索框右边的「形态」，也能搜到其他形态（比如洛托姆的各种形态）。',
         shOpts: '选定一只，这一场异色就只为它安排，之后再按目标来。\n「推荐」：异色目标、攻略推荐（奖牌上是攻略名次）、游戏标「稀有」的、野外很难遇到的（「难遇」：哪里都只占不到 5% 的遭遇，悬停看最多占多少）、特殊形态，和能超级进化的宝可梦（Mega 标志：悬停看能变成哪只超级宝可梦，要先进化的也写明）。已有异色的（标着「已有」，同一进化链的也算）排在没有的后面。\n没写条件的现在就能落到；带时段、天气或潮汐图标的，要等到那个时候。\n「出现」后的百分比：这一场异色是这个形态的机会（每次重开重新抽）。列出的都抓得住。\n果子图标：要先吃这种果子，灰色表示不会替你吃。樱子果、墨莓果、蕉香果、谜芝果改变出现哪只，不改变是不是异色；包里有的，才会列出吃了它才遇到的宝可梦。',
-        eggs: '根据存档推算孵化器里的蛋、下一颗蛋和下一颗异色蛋。\n「喂靛莓果才异色」是本来不异色、喂了靛莓果（异色率 ×2）就异色的蛋：每颗新蛋用掉一次靛莓果加成，所以等它成为下一颗时喂 1 颗就够。下面的格子里虚线框、带果子的也是。',
+        eggs: '根据存档推算孵化器里的蛋、下一颗蛋和接下来的蛋。\n格子的颜色是这颗蛋要异色还差什么：必中谁生都是；喂果要喂靛莓果（异色率 ×2）；异色亲代要由异色的亲代生；亲代+果两样都要。带闪光的是按现在的亲代和靛莓果加成会出的异色，白框是下一颗。下面列出每种接下来最近的 3 颗。\n每颗新蛋用掉一次靛莓果加成，所以喂果的蛋等它成为下一颗时喂 1 颗就够。',
         slots: '数字是还要转几次。绿色：你的钱够转到那一次。小奖下面是那一转赢的代币。',
         pachi: '中间的洞有时会留住弹珠并给一件道具。第几颗给什么是定好的，这里列出接下来的奖品。',
         push: '每投 100 枚，把计量条投满的那一枚会让天上掉下一件奖品。第几件是什么、从哪里掉，都由游戏自己的固定随机数定好，所以「接下来的奖品」能列出之后每一件和还要投多少枚，金色的是大奖：稀有和传说宝石、进化道具。胡地进化石另算：除了投满计量条的那一枚，每投一枚计一次，满 2000 次就从正中间掉下；没拿到会回到展示柜，重新计数。\n奖品先落在推板上，被推下来后一路往前，从前沿掉进奖励口才算拿到。越过隔板起点后就换不了道：在奖励口那一路的「肯定能拿到」，在中间或两边的「拿不到了」，在那之前都「还没定」。「肯定能拿到」的不用再推：币堆往前走时，它自己会掉进奖励口。在游戏的推币模型里，硬币一直落在正中间时，150 枚内 36 次有 34 次掉进去；改落在它正后方只有 16 次，返还的代币还少近一半。\n用游戏自己的推币模型模拟：硬币一直落在正中间，会把推板上的奖品挤到墙边、掉进侧洞，982 件一件没拿到。所以「自动投币」时，硬币落在还没定的奖品后面：奖品在奖励口那一路，就落在它正后方；不在，就落在它远离奖励口的那一侧（只推它时偏 18 px，轮流推时偏 10 px），把它往奖励口挤。台面上只有一件时，模拟里 30 件拿到 28 件；有好几件时轮流推，约 7 成能拿到。这期间每枚只返还约两成代币。设了目标就只推目标，否则先推大奖。这一枚怎么弹都落不到那里时，落在能落到的最近处；那样会把奖品往反方向推时，就落在正中间。没有可推的奖品时也落在正中间：落点在正中间左右 7% 以内，每枚约返还 3.5 代币（三分之一），越往两边越少，贴边不到 1 代币。\n「设为目标」：台面上还没定的奖品和接下来的大奖都能设，可以设好几个。之后只推目标：同一种有好几件时推最前面那件，几个目标轮流推。游戏记下拿到一个就划掉一个，全部拿到后自动投币停止。台面上有还没定的奖品时，「算概率」在本机复制这张台模拟几次（不花代币）：按现在的目标和每轮枚数一直投，直到这些奖品都定下来，看每一件推进奖励口的比例，以及平均花掉、返还多少代币。模拟次数少，结果只是大概；到限额还没定的不算拿到。每次模拟都推了它、却一次也没推进去的奖品（约 0%），自动投币就不再推它，改推别的或落在正中间，直到它被挤开 20 px 以上或重新算概率；模拟里没推过的奖品，显示的是不推它时的概率。打开「自动投币」时，台面上有还没定的奖品，就先这样算一遍再投（算的时候不投币；已经算好、台面也没变的不重算）；换了一张台，或者等着算的时候改了目标，也会先重算。改了目标，已经算好的结果仍然保留，只标为仅供参考。\n硬币下落时弹 8 次，往哪边弹由这张台自己的随机数决定。推币机一打开就开始跟着这些随机数，之后每一枚落在哪里都能提前算准；第一枚落下后，投币口的位置也校准到分毫不差。「自动投币」一轮投「每轮投币」那么多枚（按一下换一档，和游戏的 ×N 一样）：每轮先等 1.5–4 秒，再逐枚在硬币正好会落在该落位置的那一刻点一下台面，每枚之前都看一下保留代币。没跟上时（比如脚本加载前已经投过币），改在投币口经过那里时投，落点会偏一些。每轮枚数只影响快慢：枚数多，停顿少、投得快；每枚的落点和返还都一样。游戏自己的 ×N 只管它的「发射」一次投几枚、两枚隔多久（×1 隔 0.26 秒，×100 隔 0.035 秒），×100 时投币口还会移动快一倍；脚本投的两枚之间也至少隔这么久。每枚都是 10 代币，没有倍率。脚本一直是点台面、一枚一枚地投，所以把游戏的 ×N 调到 ×100，同样的枚数用时约减半：在游戏的推币模型里每轮 10 枚、各投 400 枚，模拟 8 次，×100 平均 388 秒，×1 要 742 秒；每枚的返还（21.4% 对 22.1%）和拿到的奖品（8 件对 11 件）差别都在模拟误差之内，并不更省。只是 ×100 时，游戏自己的「发射」按一下就是 100 枚。\n「落点」后面的百分比和条：最近 20 枚能核对的落点里，和算出来的完全一样的占多少；绿色 90% 以上，黄色 60% 以上，红色更低。连续 3 枚对不上就是跟丢了：之后用接下来的落点自动找回（「重新校准中」），连续两枚都对上就回到「精确」，不用刷新。投币口的位置也丢了时（「不精确」），才要刷新页面后再打开推币机。\n「累计」和「本次」是游戏自己记的投币数和返还的代币。',
@@ -647,9 +647,9 @@
       eggNoSave: 'No save yet',
       eggInc: 'Incubator', eggIncEmpty: 'Incubator is empty', eggReady: 'Ready',
       eggNext: 'Next egg', eggNoParent: 'Nothing here can breed', eggFrom: (p) => `from ${p}`, eggBerry: (n) => `Belue ×2: ${n} left`,
-      eggNextShiny: 'Next shiny', eggAfterShiny: 'Shiny after that', eggToGo: (n) => `${n} to go`, eggNone: 'None soon',
-      eggUpcoming: (n) => `Next ${n}`, eggShinyCount: (n) => `${n} shiny`, eggBerryCount: (n) => `+${n} with Belue`,
-      eggBerryNext: 'Shiny with a Belue Berry', eggBerryPill: 'Belue', eggBerryNow: 'Feed one Belue Berry at the daycare now and this egg is shiny', eggBerryLater: 'Once it is the next egg, feed one Belue Berry at the daycare',
+      eggUpcoming: (n) => `Next ${n}`, eggNow: 'Shiny now',
+      eggTiers: ['Sure', 'Berry', 'Shiny parent', 'Both'],
+      eggTierTips: ['Shiny whoever lays it', 'Shiny with a Belue Berry fed', 'Shiny only from a shiny parent', 'Shiny with a shiny parent and a Belue Berry'],
       eggShiny: 'Shiny', eggMaybe: 'Shiny?', eggPending: 'Pending',
       eggHatched: (n) => `${n} hatched`,
       eggLinked: 'Linked account: the server decides shiny at hatching; these marks follow the local formula, for reference only',
@@ -730,7 +730,7 @@
         shList: 'Bright star: shiny. Dim star: shiny only with the berry named in the header working. On the right: the Pokémon picked for that battle.',
         shTargets: 'When a shiny is near, earlier targets go first. Below, you can also pick one for a single battle. To add another form (Rotom’s, say), turn on Forms beside the search.',
         shOpts: 'Pick one, and that shiny is steered for it alone; then your targets take over again.\nWorth it: your shiny targets, guide picks (the medal is the guide rank), Pokémon the game ranks Rare, those the wild rarely gives (Scarce: under 5% of encounters wherever met; hover it for the most), special forms, and those that Mega Evolve, as they are or once evolved (the Mega symbol: hover it for which Mega). Shinies you already own (marked owned, family included) come after those you don’t.\nA row with no condition can be landed now; one with a time, weather or tide icon needs that condition first.\nThe chance after the name: how likely the shiny shows as that form (redrawn on each restart). Every row listed is caught.\nA berry icon means eat that berry first; greyed, it won’t be eaten for you. Cheri, Bluk, Nanab and Enigma Berries change which Pokémon appears, not whether it’s shiny; a Pokémon only one of them brings is listed while that berry is in your bag.',
-        eggs: 'The eggs in the incubator, the next egg and the next shiny egg, worked out from your save.\nShiny with a Belue Berry is an egg that is not shiny as things stand but would be with a Belue Berry fed (shiny rate ×2). Each new egg uses up one Belue charge, so one berry fed once it is the next egg is enough. In the grid, such eggs have a dashed frame and the berry.',
+        eggs: 'The eggs in the incubator, the next egg and the ones after it, worked out from your save.\nThe colour of a cell is what that egg takes to be shiny: Sure, whoever lays it; Berry, a Belue Berry fed (shiny rate ×2); Shiny parent, a shiny parent laying it; Both, the two together. A sparkle marks an egg shiny with the parents and Belue charges as they are; the outlined one is next. Below, the next three of each.\nEach new egg uses up one Belue charge, so for a Berry egg one berry fed once it is the next egg is enough.',
         slots: 'Numbers are spins to go. Green: your money lasts that long. Under the small win: the coins that spin pays.',
         pachi: 'The middle hole sometimes keeps a ball and gives an item. What each kept ball gives is fixed, so the next prizes are listed here.',
         push: 'Every 100 medals, the one that fills the gauge brings a prize down from the sky. Which prize comes and where it falls is set ahead by the game\'s own fixed random numbers, so Prizes to come lists each next one and the medals until it; the gold ones are jackpots: rare and legendary gems and evolution items. Alakazite counts apart: every medal counts once, except one that fills the gauge, and at 2,000 it falls from the middle; lost, it goes back to its case and the count starts over.\nA prize lands on the plate, is pushed off it, then moves forward until it drops off the front: into a paying bin, it is won. Past the start of the fences it cannot change lanes, so one in a paying lane is Sure to be won, one in the middle or at a side is Lost, and before that it is Not settled yet. A prize Sure to be won needs no pushing: it drops in as the pile moves forward. In the game\'s model, with medals landing in the middle it dropped in within 150 medals in 34 of 36 runs; with medals landing straight behind it, in 16, bringing back about half the coins.\nIn runs of the game\'s own pusher model, medals that always land in the middle crowd the prizes on the plate to a wall and into a side hole: none of 982 was won. So Auto drop lands medals behind a prize not settled yet: straight behind it in a paying lane, else to its side away from the lane (18 px when it is pushed alone, 10 px in turn), crowding it toward the lane. With one prize on the table, 28 of 30 were won; with several, pushed in turn, about 7 in 10. Meanwhile medals bring back only about a fifth of their cost. With goals, only the goals are pushed; else jackpots first. When no bounces can bring a medal there, it lands as close as one can, or in the middle if that would push the prize the wrong way. With no prize to push, medals land in the middle too: hundreds landing within 7% of it brought back about 3.5 coins each, a third of their cost; further out it falls, to under 1 coin by the walls.\nSet as goal, on a prize on the table not settled yet or a jackpot to come, as many as you like: only goals are pushed from then on, the frontmost of each kind, several in turn. Each one the game counts won is crossed off; once all are, Auto drop stops. With prizes on the table not settled yet, Work out odds plays a copy of the table a few times on your device, spending no coins: dropping with the current goals and medals per round till those prizes are settled, the share of runs that bring each one to a paying bin, and the coins spent and back on average. With so few runs it is a rough figure; a prize not settled at the limit does not count as won. A prize every run pushed but none got in (about 0%) is left alone by Auto drop, which pushes another or drops in the middle, until it is moved 20 px or more or the odds are worked out again; for a prize no run pushed, the odds shown are those of leaving it alone. Switched on with prizes on the table not settled yet, Auto drop works the odds out this way first and only then drops (none while it does; odds worked out on a table unchanged since are kept); on another table, or when goals change while it waits, it works them out again first. Changing goals keeps the odds already worked out, marked out of date.\nA dropped medal bounces 8 times, each way set by the table\'s own random numbers. Followed from when the pusher opens, they tell exactly where each medal will land; once the first medal lands, the launcher\'s position is exact too. Auto drop goes in rounds of Medals per round (press to change, like the game\'s ×N): each round waits 1.5–4 s, then taps the table for each medal on the frame whose medal lands on its spot, checking the coins you keep before each. Without the draws (medals dropped before the script loaded, say) the tap goes as the launcher passes that spot, and the landing strays a little. Medals per round only sets the pace: more per round, fewer waits; each medal lands and pays the same. The game\'s own ×N only sets how many medals its Launch drops and how far apart (0.26 s at ×1 down to 0.035 s at ×100), and at ×100 the launcher sweeps twice as fast; the script\'s medals keep at least that gap too. Every medal costs 10 coins, with no multiplier. The script always taps the table, one medal at a time, so with the game\'s ×N at ×100 the same medals take about half the time: in the game\'s pusher model, 8 runs of 400 medals, 10 a round, took 388 s on average at ×100 against 742 s at ×1, with coins back (21.4% against 22.1%) and prizes won (8 against 11) within the noise of so few runs, so no saving per medal. At ×100, though, the game\'s own Launch drops 100 medals a press.\nThe share after Landing, with its bar: of the last 20 landings that could be checked, how many fell exactly where worked out; green from 90%, yellow from 60%, red below. Three misses in a row lose the draws: the next landings find them again on their own ("recalibrating"), and two fits in a row make it exact again, with no reload. Only when the launcher\'s position is lost too ("not exact") reload the page, then open the Coin Pusher.\n"All time" and "This session" are the game\'s own count of medals dropped and coins won.',
@@ -5637,7 +5637,7 @@
   const EGG_BERRY = 2;          // Ditto ate a Belue Berry: rate x2
   // v0.5.22 QUEST_EGG exceptions, keyed by the HABITATS quest recorded in adv.gifts.
   const EGG_QUEST_EGG = { 442: 'spiritomb', 479: 'rotom-tv', 47901: 'rotom-heat', 47902: 'rotom-wash', 47903: 'rotom-frost', 47904: 'rotom-fan', 47905: 'rotom-mow' };
-  const EGG_GRID = 20;
+  const EGG_GRID = 60, EGG_KEY = 3, EGG_SEARCH = 30000;   // eggs drawn, eggs per tier in the key, eggs searched for it
   const eggPension = () => NS.CONFIG?.PENSION || {};
   const eggBase = (id) => { try { return NS.FORMS?.baseOf?.(id) ?? id; } catch { return id; } };
   // The egg a form lays (Burmy's cloaks, Rotom's appliances, Deerling's seasons, Flabébé's flowers, Pumpkaboo's sizes)
@@ -5729,15 +5729,10 @@
     if (!p) return false;
     return st.roll(k) < (p.shiny ? EGG_PARENT : EGG_BASE) * (k - st.next < st.charges ? EGG_BERRY : 1);
   }
-  // Egg k shiny only with a Belue Berry on it: no charge fed so far reaches it (each egg laid takes one while any is
-  // left), and its roll falls between its rate and the doubled one. One berry fed while it is the next egg does it.
-  function eggBerryOnly(st, k) {
-    if (k - st.next < st.charges) return false;
-    const p = eggParentAt(st, k);
-    if (!p) return false;
-    const rate = p.shiny ? EGG_PARENT : EGG_BASE, r = st.roll(k);
-    return r >= rate && r < rate * EGG_BERRY;
-  }
+  // What egg k takes to be shiny from its own roll, whoever lays it (Egg Stargazing's tiers): 0 nothing, 1 a Belue
+  // Berry, 2 a shiny parent, 3 both; -1 more than these
+  const EGG_TIERS = [EGG_BASE, EGG_BASE * EGG_BERRY, EGG_PARENT, EGG_PARENT * EGG_BERRY];
+  const eggTier = (st, k) => { const r = st.roll(k); return EGG_TIERS.findIndex((m) => r < m); };
   const eggRateOf = (sp, bx) => Math.max(sp ? (+sp === 2 ? EGG_PARENT : EGG_PARENT_OLD) : 0, EGG_BASE) * (bx ? EGG_BERRY : 1);
   // The local formula for an egg already laid (the game's own fallback when it does not ask the server).
   // An egg without a number (laid before numbered eggs) rolls on a hash the game does not expose: unknown.
@@ -5749,12 +5744,6 @@
     if ('shiny' in e) return !!e.shiny;
     if (st.server && Number.isInteger(e.k)) return null;
     return eggFormulaShiny(st, e);
-  }
-  // Counts steps instead of comparing k with from + limit, so even a huge egg number terminates
-  function eggFindNext(st, test, n = 1, from = st.next, limit = 30000) {
-    const out = [];
-    for (let i = 0; out.length < n && i < limit; i++) if (test(from + i)) out.push(from + i);
-    return out;
   }
 
   // Server check: a hatched Pokémon keeps its egg's number and inputs (ek, esp, ebx); es exists only when the
@@ -5810,7 +5799,7 @@
 
   // Plain data for the Eggs tab; null without a save. Shiny fields: true/false, or null when unknown (a linked egg the
   // server has not settled). A linked game's marks are for reference only; check is its server check (eggCheckSamples).
-  // berry: shiny only with a Belue Berry fed for it (eggBerryOnly).
+  // tier: what an upcoming egg takes to be shiny (eggTier); tiers: the next EGG_KEY eggs of each tier.
   function eggView() {
     const st = eggRead();
     if (!st) return null;
@@ -5828,7 +5817,7 @@
           shiny, guess: shiny === null ? eggFormulaShiny(st, e) : null,
         };
       }),
-      nextEgg: null, nextShiny: null, nextBerry: null, upcoming: [],
+      nextEgg: null, upcoming: [], tiers: EGG_TIERS.map(() => []),
     };
     const p0 = eggParentAt(st, st.next);
     if (!p0) return view;
@@ -5836,13 +5825,13 @@
     view.nextEgg = { ...egg(st.next, p0), shiny: eggWillBeShiny(st, st.next) };
     for (let i = 0; i < EGG_GRID; i++) {
       const k = st.next + i;
-      view.upcoming.push({ ...egg(k, eggParentAt(st, k)), shiny: eggWillBeShiny(st, k), berry: eggBerryOnly(st, k) });
+      view.upcoming.push({ ...egg(k, eggParentAt(st, k)), shiny: eggWillBeShiny(st, k), tier: eggTier(st, k) });
     }
-    // false: none within the search bound. The berry one may be the next egg itself.
-    const ks = eggFindNext(st, (k) => eggWillBeShiny(st, k), 1, st.next + 1)[0];
-    view.nextShiny = ks === undefined ? false : { ...egg(ks, eggParentAt(st, ks)), toGo: ks - st.next + 1 };
-    const kb = eggFindNext(st, (k) => eggBerryOnly(st, k), 1)[0];
-    view.nextBerry = kb === undefined ? false : { ...egg(kb, eggParentAt(st, kb)), toGo: kb - st.next + 1 };
+    // The key, in one pass ahead; counting steps, so even a huge egg number ends
+    for (let i = 0, left = EGG_TIERS.length * EGG_KEY; left && i < EGG_SEARCH; i++) {
+      const ks = view.tiers[eggTier(st, st.next + i)];
+      if (ks && ks.length < EGG_KEY) { ks.push(st.next + i); left--; }
+    }
     return view;
   }
 
@@ -8560,10 +8549,6 @@
 #cc-panel .cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px}
 #cc-panel .cc-cell{position:relative;height:38px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--card2);border:1px solid transparent}
 #cc-panel .cc-cell img{max-width:none;max-height:none;flex:none}
-#cc-panel .cc-cell.cc-shiny{border-color:rgba(255,182,72,.7);background:rgba(255,182,72,.08)}
-#cc-panel .cc-cell>.cc-spark{position:absolute;top:2px;right:2px;width:10px;height:10px}
-#cc-panel .cc-cell.cc-berry{border:1px dashed rgba(140,170,255,.75);background:rgba(140,170,255,.07)}
-#cc-panel .cc-cell>.cc-eggb{position:absolute;top:1px;right:1px;width:14px;height:14px;image-rendering:pixelated}
 #cc-panel .cc-cell>small{position:absolute;left:4px;bottom:2px;font:11px/1 "Jersey 10",system-ui;color:var(--faint)}
 #cc-panel .cc-cell.cc-top{border-color:rgba(246,196,69,.75);background:rgba(246,196,69,.1)}
 #cc-panel .cc-cell.cc-top>small{color:var(--acc)}
@@ -8584,6 +8569,20 @@
 #cc-panel .cc-bar{height:5px;margin-top:6px;border-radius:99px;background:var(--bg);overflow:hidden}
 #cc-panel .cc-bar>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#f6c445,#ffd978)}
 #cc-panel .cc-eggno{display:flex;align-items:flex-end;gap:10px;margin-bottom:10px}
+#cc-panel .cc-eggs{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:3px}
+#cc-panel .cc-egg{position:relative;height:20px;display:grid;place-items:center;border-radius:4px;background:var(--card2);color:var(--faint);font:14px/1 "Jersey 10",system-ui}
+#cc-panel .cc-egg.cc-cur{outline:1px solid var(--text);outline-offset:1px}
+#cc-panel .cc-egg>.cc-spark{position:absolute;top:-5px;right:-4px;width:11px;height:11px}
+#cc-panel .cc-et0{background:#f4c430}
+#cc-panel .cc-et1{background:#8b7be8}
+#cc-panel .cc-et2{background:#45c4d9}
+#cc-panel .cc-et3{background:linear-gradient(135deg,#8b7be8 50%,#45c4d9 50%)}
+#cc-panel .cc-egg.cc-et0,#cc-panel .cc-egg.cc-et1,#cc-panel .cc-egg.cc-et2,#cc-panel .cc-egg.cc-et3{color:#141826}
+#cc-panel .cc-eggkey{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px;margin-top:10px}
+#cc-panel .cc-eggkey span{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--soft);white-space:nowrap}
+#cc-panel .cc-eggkey i{width:9px;height:9px;border-radius:2px;flex:none}
+#cc-panel .cc-eggkey b{display:block;font:24px/1.1 "Jersey 10",system-ui;margin-top:2px}
+#cc-panel .cc-eggkey small{display:block;font:15px/1 "Jersey 10",system-ui;color:var(--dim);word-spacing:3px}
 #cc-panel .cc-ugs{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid transparent;border-radius:10px;background:var(--card2)}
 #cc-panel .cc-ugs+.cc-ugs{margin-top:8px}
 #cc-panel .cc-ugs.cc-next{border-color:rgba(246,196,69,.7);background:rgba(246,196,69,.07)}
@@ -10759,8 +10758,6 @@ ${prizes}`;
     const row = (sprite, name, line, tail = '') => `<li class="cc-qi cc-ri"><span class="cc-sp">${sprite}</span><span class="cc-qn"><b>${name}</b><small>${line}</small></span>${tail}</li>`;
     // Unlinked games settle shiny locally (solid); a linked game's marks are guesses until the server answers
     const shinyPill = (settled) => `<span class="cc-pill ${settled ? 'cc-shiny' : 'cc-gold'}">${settled ? t.eggShiny : t.eggMaybe}</span>`;
-    const lays = (e) => row(spr(e.species, 32, 28, e.shiny === true), nameOf(e.species), t.eggFrom(nameOf(e.parent)) + (e.toGo ? ` · ${t.eggToGo(e.toGo)}` : ''),
-      e.shiny === true && !e.toGo ? shinyPill(!v.linked) : '');
     // A linked game: the server decides shiny, so the marks here are for reference; the help says when it last disagreed
     const tag = v.linked ? `<span class="cc-pill">${t.eggLinkedTag}</span>` : '';
     const help = helpBtn('eggs', t.help.eggs + (v.linked ? '\n' + t.eggLinked + (v.check ? '\n' + t.eggCheckNote(v.check.last, v.check.since) : '') : ''));
@@ -10775,23 +10772,17 @@ ${prizes}`;
 
     if (!v.nextEgg) h += card(t.eggNext, '', `<div class="cc-empty">${t.eggNoParent}</div>`);
     else {
-      h += card(t.eggNext, v.charges ? t.eggBerry(v.charges) : '', `<div class="cc-eggno"><b class="cc-big">#${v.nextEgg.k}</b></div><ol class="cc-q">${lays(v.nextEgg)}</ol>`);
-      if (v.nextShiny) h += card(v.nextEgg.shiny ? t.eggAfterShiny : t.eggNextShiny, '',
-        `<div class="cc-eggno"><b class="cc-big">#${v.nextShiny.k}</b></div><ol class="cc-q">${lays({ ...v.nextShiny, shiny: true })}</ol>`);
-      else if (v.nextShiny === false) h += card(t.eggNextShiny, '', `<div class="cc-empty">${t.eggNone}</div>`);
-      // The next egg only a Belue Berry makes shiny, and when to feed it: now when it is the next egg, else once it is
-      if (v.nextBerry) {
-        const b = v.nextBerry, pill = `<span class="cc-pill cc-gold">${t.eggBerryPill}</span>`;
-        h += card(t.eggBerryNext, '', `<div class="cc-eggno"><b class="cc-big">#${b.k}</b></div><ol class="cc-q">${row(spr(b.species, 32, 28, true), nameOf(b.species), t.eggFrom(nameOf(b.parent)) + (b.toGo > 1 ? ` · ${t.eggToGo(b.toGo)}` : ''), pill)}</ol>`
-          + `<div class="cc-sub">${b.toGo > 1 ? t.eggBerryLater : t.eggBerryNow}</div>`);
-      }
-      const berryImg = `<img class="cc-eggb" src="${esc(itemSrc('belue-berry'))}" alt="">`;
-      const cells = v.upcoming.map((e) => {
-        const tip = esc(`#${e.k} · ${rawName(e.parent)} → ${rawName(e.species)}${e.berry ? ` · ${t.eggBerryNext}` : ''}`);
-        return `<span class="cc-cell${e.shiny ? ' cc-shiny' : e.berry ? ' cc-berry' : ''}" title="${tip}">${spr(e.species, 28, 24, !!(e.shiny || e.berry))}${e.shiny ? spark() : e.berry ? berryImg : ''}</span>`;
+      const e = v.nextEgg;
+      h += card(t.eggNext, v.charges ? t.eggBerry(v.charges) : '', `<div class="cc-eggno"><b class="cc-big">#${e.k}</b></div><ol class="cc-q">${
+        row(spr(e.species, 32, 28, e.shiny), nameOf(e.species), t.eggFrom(nameOf(e.parent)), e.shiny ? shinyPill(!v.linked) : '')}</ol>`);
+      // Egg Stargazing's grid: each egg's number in its tier's colour, a sparkle on the ones shiny as things stand and the
+      // next one outlined; under it, the next eggs of each tier
+      const cells = v.upcoming.map((u) => {
+        const tip = esc(`#${u.k} · ${rawName(u.parent)} → ${rawName(u.species)}${u.tier >= 0 ? ` · ${t.eggTiers[u.tier]}` : ''}${u.shiny ? ` · ${t.eggShiny}` : ''}`);
+        return `<span class="cc-egg${u.tier >= 0 ? ` cc-et${u.tier}` : ''}${u.k === e.k ? ' cc-cur' : ''}" title="${tip}">${u.k}${u.shiny ? spark() : ''}</span>`;
       }).join('');
-      const shinies = v.upcoming.filter((e) => e.shiny).length, berries = v.upcoming.filter((e) => e.berry).length;
-      h += card(t.eggUpcoming(v.upcoming.length), [t.eggShinyCount(shinies), berries ? t.eggBerryCount(berries) : ''].filter(Boolean).join(' · '), `<div class="cc-grid">${cells}</div>`);
+      const key = v.tiers.map((ks, i) => `<div title="${esc(t.eggTierTips[i])}"><span><i class="cc-et${i}"></i>${t.eggTiers[i]}</span><b>${ks.length ? `#${ks[0]}` : '—'}</b><small>${ks.slice(1).join(' ')}</small></div>`).join('');
+      h += card(t.eggUpcoming(v.upcoming.length), `${spark()} ${t.eggNow}`, `<div class="cc-eggs">${cells}</div><div class="cc-eggkey">${key}</div>`);
     }
     return h;
   }

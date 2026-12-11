@@ -4661,7 +4661,7 @@ function eggTab(g) {
   panelLoad(g, {
     esc: escLine(), num: 'const num = (n) => String(n);', nameOf: 'const nameOf = (id) => String(id);',
     spr: "const spr = (id, w, h, shiny) => `<i data-sp=\"${id}\"${shiny ? ' data-shiny' : ''}></i>`;",
-    spark: "const spark = () => '<i data-spark></i>';", itemSrc: 'const itemSrc = (k) => k;',
+    spark: "const spark = () => '<i data-spark></i>';",
     helpBtn: 'const helpBtn = (k, text = \'\') => `<button data-help="${k}" data-text="${esc(text)}"></button>`;',
   }, source.slice(source.indexOf('  function eggHTML()'), source.indexOf('  // The page drawn anew goes into the panel')));
   return g;
@@ -4693,7 +4693,7 @@ test('eggs: a lone Ditto, noEgg and prohibited species cannot become a parent', 
   const g = eggGame([{ id: 132, uid: 'first' }, { id: 132, uid: 'blocked', noEgg: true }, { id: 137, uid: 'porygon' }]);
   assert.deepEqual(Array.from(g.run('eggRead().parents')), []);
   const v = g.run('eggView()');
-  assert.equal(v.noParent, true); assert.equal(v.nextEgg, null); assert.equal(v.nextShiny, null);
+  assert.equal(v.noParent, true); assert.equal(v.nextEgg, null);
   assert.equal(v.upcoming.length, 0);
 });
 test('eggs: quest parents require the saved quest reward, not dex ownership or shiny status', () => {
@@ -4783,27 +4783,27 @@ test('eggs: berry charges double the rate only for the next bx eggs', () => {
   assert.equal(g.run('eggRateOf(1, 0)'), 0.1);
   assert.equal(g.run('eggRateOf(0, 0)'), 1 / 512);
 });
-test('eggs: an egg only a Belue Berry makes shiny is told before any is fed; one fed once it is the next egg does it', () => {
-  // Egg 5 plain, egg 6 between the rate and twice it, egg 7 under the rate; no berry fed yet
-  const shinyRoll = { 6: 1.5 / 512, 7: 0.5 / 512 };
-  const g = eggGame([{ id: 132 }, { id: 6 }], { patch: (s) => { s.pension.bx = 0; } });
-  g.ns.Game.fixedRoll = (key, n, slot = 0) => (slot ? 0 : shinyRoll[n] ?? 0.5);
-  const view = () => g.run('eggView()');
-  let v = view();
-  assert.deepEqual(Array.from(v.upcoming.slice(0, 3), (e) => [e.k, e.shiny, e.berry]), [[5, false, false], [6, false, true], [7, true, false]]);
-  assert.deepEqual([v.nextBerry.k, v.nextBerry.toGo, v.nextBerry.species], [6, 2, 4]);
-  // A berry fed now goes to egg 5, the next one, so egg 6 still needs its own
-  g.state.pension.bx = 1;
-  v = view();
-  assert.deepEqual(Array.from(v.upcoming.slice(0, 2), (e) => [e.shiny, e.berry]), [[false, false], [false, true]]);
-  // Two reach it: shiny as things stand, and no egg ahead needs a berry
-  g.state.pension.bx = 2;
-  v = view();
-  assert.equal(v.upcoming[1].shiny, true); assert.equal(v.nextBerry, false);
-  // Egg 5 laid: egg 6 is the next one, and a berry fed now is its own
-  Object.assign(g.state.pension, { laid: 6, bx: 0 });
-  v = view();
-  assert.deepEqual([v.nextBerry.k, v.nextBerry.toGo], [6, 1]);
+test("eggs: an egg's colour is what it takes to be shiny from its own roll; the sparkle follows the parents and Belue charges in place", () => {
+  // Eggs 5 to 9: under the base rate, under twice it, under the shiny-parent rate, under twice that, above them all
+  const rolls = { 5: 0.5 / 512, 6: 1.5 / 512, 7: 0.03, 8: 0.1, 9: 0.5 };
+  const g = eggGame([{ id: 132 }, { id: 6 }]);
+  g.ns.Game.fixedRoll = (key, n, slot = 0) => (slot ? 0 : rolls[n] ?? 0.5);
+  const shiny = (bx, parentShiny) => {
+    g.state.pension.bx = bx;
+    g.state.pension.mons[1].mon.shiny = parentShiny;
+    return Array.from(g.run('eggView()').upcoming.slice(0, 5), (e) => e.shiny);
+  };
+  const v = g.run('eggView()');
+  assert.deepEqual(Array.from(v.upcoming.slice(0, 5), (e) => [e.k, e.tier]), [[5, 0], [6, 1], [7, 2], [8, 3], [9, -1]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(v.tiers)), [[5], [6], [7], [8]]);
+  // One Belue charge reaches egg 5 only, two egg 6 too; a shiny parent brings egg 7, and four charges with it egg 8
+  assert.deepEqual(shiny(1, false), [true, false, false, false, false]);
+  assert.deepEqual(shiny(2, false), [true, true, false, false, false]);
+  assert.deepEqual(shiny(2, true), [true, true, true, false, false]);
+  assert.deepEqual(shiny(4, true), [true, true, true, true, false]);
+  // The key starts at the next egg: with egg 5 laid, no Sure egg is left in reach
+  g.state.pension.laid = 6;
+  assert.deepEqual(JSON.parse(JSON.stringify(g.run('eggView()').tiers)), [[], [6], [7], [8]]);
 });
 test('eggs: new quest parents change future parent slots and rates, not laid eggs or samples, and the save is untouched', () => {
   const g = eggGame([{ id: 132 }, { id: 6 }, { id: 442, shiny: true }], { linked: true, patch: (s) => {
@@ -4851,21 +4851,23 @@ test('eggs: malformed save entries are dropped before they reach the tab or its 
   assert.equal(g.run('eggSt.next'), 7);   // hatched plus every saved egg entry, as the game counts them
   assert.equal(g.run('eggSt.isOpen(25)'), true);
   assert.doesNotThrow(() => g.run('eggCheckSamples(eggSt)'));
-  assert.equal(g.run(`eggFindNext(eggSt, () => false, 1, ${Number.MAX_SAFE_INTEGER - 5}, 100).length`), 0);
   const v = g.run('eggView()');
   assert.deepEqual(JSON.parse(JSON.stringify(v.incubator)), [{ k: null, id: 25, left: 0, ready: true, pct: 100, shiny: null, guess: null }]);
   assert.equal(v.charges, 0); assert.equal(v.hatched, 4); assert.equal(v.next, 7);
 });
-test('eggs: no save gives null; the next-shiny search stops at its bound', () => {
+test('eggs: no save gives null; the key stops at its search bound, even at a huge egg number', () => {
   const g = eggGame([{ id: 132 }, { id: 6 }]);
   g.ns.Game.fixedRoll = (key, n, slot = 0) => (slot ? 0 : 0.99);
-  const v = g.run('eggView()');
-  assert.equal(v.nextEgg.shiny, false); assert.equal(v.nextShiny, false);
-  assert.equal(v.upcoming.length, 20); assert.ok(v.upcoming.every((e) => e.parent === 6 && e.species === 4 && e.shiny === false));
+  let v = g.run('eggView()');
+  assert.equal(v.nextEgg.shiny, false); assert.deepEqual(JSON.parse(JSON.stringify(v.tiers)), [[], [], [], []]);
+  assert.equal(v.upcoming.length, 60); assert.ok(v.upcoming.every((e) => e.parent === 6 && e.species === 4 && e.shiny === false && e.tier === -1));
+  g.state.pension.laid = Number.MAX_SAFE_INTEGER - 5;
+  v = g.run('eggView()');
+  assert.equal(v.next, Number.MAX_SAFE_INTEGER - 5); assert.deepEqual(JSON.parse(JSON.stringify(v.tiers)), [[], [], [], []]);
   g.ns.Game.S = null;
   assert.equal(g.run('eggView()'), null);
 });
-test('eggs: the view lists the incubator, the next egg, the next shiny and the next 20', () => {
+test('eggs: the view lists the incubator, the next egg and the next 60 with what each takes to be shiny', () => {
   const now = Date.now();
   const g = eggGame([{ id: 132 }, { id: 6, shiny: true }], { patch: (s) => {
     s.pension.eggs = [{ id: 4, k: 3, laidAt: now - 1800e3, hatchAt: now + 1800e3 }, { id: 4, k: 4, so: 1, laidAt: now - 7200e3, hatchAt: now - 1 }];
@@ -4878,8 +4880,8 @@ test('eggs: the view lists the incubator, the next egg, the next shiny and the n
   assert.equal(a.ready, false); assert.ok(Math.abs(a.pct - 50) <= 1); assert.equal(a.shiny, false);
   assert.equal(b.ready, true); assert.equal(b.shiny, true);
   assert.deepEqual({ ...v.nextEgg }, { k: 5, parent: 6, parentShiny: true, species: 4, shiny: false });
-  assert.deepEqual({ ...v.nextShiny }, { k: 8, parent: 6, parentShiny: true, species: 4, toGo: 4 });
-  assert.deepEqual(Array.from(v.upcoming, (e) => e.k), Array.from({ length: 20 }, (_, i) => 5 + i));
+  assert.deepEqual(JSON.parse(JSON.stringify(v.tiers)), [[], [], [8], []]);
+  assert.deepEqual(Array.from(v.upcoming, (e) => e.k), Array.from({ length: 60 }, (_, i) => 5 + i));
   assert.deepEqual(Array.from(v.upcoming.filter((e) => e.shiny), (e) => e.k), [8]);
 });
 test('eggs: a linked account keeps its guesses after the server disagrees and notes the last mismatch', () => {
@@ -4891,11 +4893,11 @@ test('eggs: a linked account keeps its guesses after the server disagrees and no
   let v = g.run('eggView()');
   assert.equal(v.linked, true); assert.equal(v.check, null);
   assert.equal(v.incubator[0].shiny, null); assert.equal(v.incubator[0].guess, true);
-  assert.equal(v.nextEgg.shiny, true); assert.equal(v.nextShiny.k, 6);
+  assert.equal(v.nextEgg.shiny, true); assert.deepEqual(Array.from(v.tiers[2]), [5, 6, 7]);
   g.state.mons.push({ uid: 'm1', id: 4, ek: 2, esp: 2, ebx: 0, es: 0, shiny: false });   // formula said shiny, server said no
   v = g.run('eggView()');
   assert.deepEqual({ ...v.check }, { last: 2, since: 0 });
-  assert.equal(v.incubator[0].guess, true); assert.equal(v.nextEgg.shiny, true); assert.equal(v.nextShiny.k, 6);
+  assert.equal(v.incubator[0].guess, true); assert.equal(v.nextEgg.shiny, true);
   assert.ok(v.upcoming.every((e) => e.shiny === true));
   const row = JSON.parse(g.values.get('eggq-check')).by[g.run('eggRead().me')].m1;
   assert.deepEqual({ ...row, at: 0 }, { k: 2, id: 4, g: 0, p: 1, s: 0, at: 0 });

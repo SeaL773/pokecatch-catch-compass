@@ -73,7 +73,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </tr>
 </table>
 
-Also in the panel: **Eggs** on the Shiny tab, the eggs in your incubator and the next ones the daycare lays, with the next egg a Belue Berry would make shiny and when to feed it. With a linked account the server decides shiny at hatching, so these marks are for reference only. Each section's **?** explains it.
+Also in the panel: **Eggs** on the Shiny tab, the eggs in your incubator and the next ones the daycare lays, each marked with what it takes to be shiny (a Belue Berry, a shiny parent or both), the shiny ones with a sparkle. With a linked account the server decides shiny at hatching, so these marks are for reference only. Each section's **?** explains it.
 
 ## Install
 
