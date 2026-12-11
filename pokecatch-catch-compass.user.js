@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.55
+// @version      6.7.56
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.55';
+  const VERSION = '6.7.56';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -330,7 +330,7 @@
       shGoWait: (place, who) => `去${place}守着这只异色：${who}`, shWait: (n, k, j, who) => `第 ${n} 场还要 ${k} 场，${j ? `到还差 ${j} 场时重开` : '到下一场就是它时重开'}：${who}`, shKeep: '这一轮的野生打完了，重开本章接着守',
       shParkGo: (place, at, who) => `${who}要到 ${at} 才落得到，先去${place}挂机`, shParked: (n, k, place, at, who) => `在${place}挂机，${at} 再去抓${who}：第 ${n} 场异色还要 ${k} 场`,
       shHold: '等条件再抓', shHoldTip: (a) => `这一场异色只留给选定的这只，等它的时段或天气到了再抓：离它超过 ${a} 场时，在「刷场次」选的章节打（选「原地」就不动）；剩 ${a} 场时还落不到，就去联盟挂机（联盟只有训练家，不用掉场次），到时再回来抓。期间游戏只循环那个章节或联盟，之后恢复你的循环；切到后台时只循环联盟，不涨场次（后台的时间由游戏自己补算，脚本管不了）。`,
-      shIdleWild: '刷场次', shIdleStay: '原地', shIdleLeague: '挂机', shFarming: (place, s) => `在${place}刷场次：${s}`, shFarmGo: (place, who) => `异色留给${who}，先去${place}刷场次`,
+      shIdleWild: '刷场次', shIdleStay: '原地', shIdleLeague: '联盟挂机', shFarming: (place, s) => `在${place}刷场次：${s}`, shFarmGo: (place, who) => `异色留给${who}，先去${place}刷场次`,
       shReroll: (n, place) => `这只异色是${n}，不是目标；重开到${place}再遇一次`, shHere: (n) => `异色${n}出现了，交给游戏捕捉`,
       shNoWay: (n) => `第 ${n} 场在已解锁的地图里出不了抓得到的目标，照常进行`, shGaveUp: (n, k) => `第 ${n} 场已重开 ${k} 次仍没对上，这一只不再安排`,
       shGot: (n) => `抓到了异色${n}！已从异色目标里移除`, shCapOff: '游戏的自动捕捉没开，异色出现了也不会抓',
@@ -626,7 +626,7 @@
       shGoWait: (place, who) => `Moving to ${place} to wait for the shiny: ${who}`, shWait: (n, k, j, who) => `Battle ${n} in ${k}; ${j ? `restarting when ${j} remain` : 'restarting right before it'}: ${who}`, shKeep: "This run's wild battles are done; restarting the chapter to keep waiting",
       shParkGo: (place, at, who) => `${who} is in reach only from ${at}: idling in the ${place} meanwhile`, shParked: (n, k, place, at, who) => `Idling in the ${place}; at ${at}, on to ${who}: shiny battle ${n}, ${k} to go`,
       shHold: 'Wait for its time', shHoldTip: (a) => `Keeps this shiny for the pick alone, caught once its time of day or weather comes. More than ${a} battles off, steering plays the chapter set under Battles at (Stay put leaves you be); within ${a}, while the pick cannot land, it idles in a League (only trainers there, so no battles are used up) and comes back for it then. Meanwhile the game loops only that chapter or League, and your loops come back after; with the tab hidden only the League loops, so no battles pass (the game works out a hidden tab's time itself, out of the script's reach).`,
-      shIdleWild: 'Battles at', shIdleStay: 'Stay put', shIdleLeague: 'Wait in', shFarming: (place, s) => `Playing battles at ${place}: ${s}`, shFarmGo: (place, who) => `Keeping the shiny for ${who}: off to ${place} to play battles`,
+      shIdleWild: 'Battles at', shIdleStay: 'Stay put', shIdleLeague: 'League to wait in', shFarming: (place, s) => `Playing battles at ${place}: ${s}`, shFarmGo: (place, who) => `Keeping the shiny for ${who}: off to ${place} to play battles`,
       shReroll: (n, place) => `This shiny is ${n}, not a target; restarting at ${place} to meet it again`, shHere: (n) => `A shiny ${n} is here; the game's capture takes over`,
       shNoWay: (n) => `Battle ${n} gives no catchable target in any unlocked chapter; the run carries on`, shGaveUp: (n, k) => `Battle ${n} still missed after ${k} restarts; leaving this one`,
       shGot: (n) => `Caught a shiny ${n}! Removed from the shiny targets`, shCapOff: "The game's auto capture is off, so a shiny would not be caught",
@@ -3768,6 +3768,8 @@
   // The chapters battles can pass in: unlocked, with wild battles, no League
   const wildChapters = (adv = ADV()) => (NS.STORY.CHAPTERS || []).flatMap((c, i) => (i <= (adv.unlocked | 0) && c && !c.league && (c.steps || []).some((s) => s.kind === 'route' && s.wild !== 0) ? [i] : []));
   const holdWild = (adv = ADV()) => (idleWild != null && wildChapters(adv).includes(idleWild) ? idleWild : null);
+  // The chapter a region picked to pass battles in gives: the one set when it is there, else the one you are in, else its first
+  const wildIn = (reg, adv = ADV()) => { const chs = wildChapters(adv).filter((ch) => regionOfCh(ch) === reg); return [idleWild, adv.chapter].find((ch) => chs.includes(ch)) ?? chs[0] ?? null; };
   // Whether the game loops that place alone, so a run there played out starts it again (a League: from its first room)
   const loopsAlone = (key, adv = ADV()) => { const l = adv.loops || []; return l.length > 0 && l.every((k) => k === key); };
   // Where steering holds battle n's shiny for your held pick (plan): far off, in the chapter set to pass battles in
@@ -8660,8 +8662,9 @@
 #cc-panel .cc-num{width:40px;height:28px;padding:0 4px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--text);font:18px/1 "Jersey 10",system-ui;-moz-appearance:textfield}
 #cc-panel .cc-num::-webkit-outer-spin-button,#cc-panel .cc-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #cc-panel .cc-num:focus{outline:none;border-color:var(--acc)}
-#cc-panel .cc-dd{min-width:0;max-width:62%;height:28px;padding:0 4px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit}
-#cc-panel .cc-dd:focus{outline:none;border-color:var(--acc)}
+#cc-panel .cc-idle{display:grid;gap:6px;margin-top:8px}
+#cc-panel .cc-idle>span{font-size:12.5px;color:var(--soft)}
+#cc-panel .cc-idle>.cc-seg{margin:0}
 #cc-panel .cc-stat{padding:0 2px;min-height:16px;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cc-panel .cc-stat.cc-gold{color:var(--acc);font-weight:600}
 #cc-panel .cc-tog{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 10px 6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
@@ -9133,12 +9136,6 @@
       if (keep.value !== '') setPushKeep(keep.value);
       keep.value = pushKeep; render(true);
     });
-    // Where a held shiny passes battles and waits
-    body.addEventListener('change', (e) => {
-      const w = e.target.closest?.('[data-idle-wild]'), l = e.target.closest?.('[data-idle-league]');
-      if (w) setIdle('idleWild', w.value === '' ? null : +w.value);
-      else if (l) setIdle('idleLeague', +l.value);
-    });
     // A click may open the pusher (its table's first frame is watched), and its ×N button changes how fast the launcher
     // sweeps: seen before the game's own handler
     document.addEventListener('click', pushClick, true);
@@ -9176,6 +9173,15 @@
       if (optView) { shinyOptAll = optView.dataset.shoptView === 'all'; store.set('shinyOptAll', shinyOptAll); shinyOptPage = 0; render(true); return; }
       const optN = e.target.closest('[data-shopt-n]');
       if (optN) { shinyOptN = +optN.dataset.shoptN; shinyOptPage = 0; render(true); return; }
+      // Where a held shiny passes battles (Stay put, or a region and then its chapter) and the League it waits in
+      const idle = e.target.closest('[data-idle-reg],[data-idle-wild],[data-idle-league]');
+      if (idle) {
+        const d = idle.dataset;
+        if (d.idleReg != null) setIdle('idleWild', d.idleReg === '' ? null : wildIn(d.idleReg));
+        else if (d.idleWild != null) setIdle('idleWild', +d.idleWild);
+        else setIdle('idleLeague', +d.idleLeague);
+        return;
+      }
       if (e.target.closest('[data-drops-toggle]')) { dropsOpen = !dropsOpen; store.set('dropsOpen', dropsOpen); render(true); return; }
       if (e.target.closest('[data-drops-reset]')) { try { resetDrops(); } catch {} render(true); return; }
       const uga = e.target.closest('[data-ug-apply]');
@@ -10247,14 +10253,18 @@
       const missLine = [...why].map(([k, names]) => `<div class="cc-missline">${esc(MISS[k](wn, names))}</div>`).join('');
       // The pick shows as its row; a line names it, to cancel, while that row is on another page or not listed
       const offPage = chosen != null && !pageRows.some((o) => o.base === r.pick);
-      // A pick of yours can be held (holdFor): its switch, and once on, where battles pass and the League waited in
+      // A pick of yours can be held (holdFor): its switch, and once on, where battles pass (Stay put, or a region and
+      // then its chapter) and the League waited in, as the Battles page's region buttons
       const own = choiceAt(wn), leagues = own?.id && !own.auto ? leaguesOpen() : [], held = leagues.length > 0 && !!own.hold;
       const deadTip = held && dead === 'later' && pickLater(wn, sel.mult) ? t.shPickParkTip(LAND_AHEAD, leagueName(holdLeague()[0])) : t.shPickDeadTip;
-      const opt = (v, text, on) => `<option value="${v}"${on ? ' selected' : ''}>${esc(text)}</option>`;
-      const lsel = held ? (leagues.find((L) => L[0] === idleLeague) || leagues[0])[0] : null, wsel = held ? holdWild() : null;
-      const holdUi = !leagues.length ? '' : tog('shhold', held, t.shHold, t.shHoldTip(LAND_AHEAD), ` data-shn="${wn}"`) + (!held ? ''
-        : `<div class="cc-poprow"><span>${t.shIdleWild}</span><select class="cc-dd" data-idle-wild>${opt('', t.shIdleStay, wsel == null)}${wildChapters().map((ch) => opt(ch, placeName(ch), ch === wsel)).join('')}</select></div>`
-          + `<div class="cc-poprow"><span>${t.shIdleLeague}</span><select class="cc-dd" data-idle-league>${leagues.map((L) => opt(L[0], leagueName(L[0]), L[0] === lsel)).join('')}</select></div>`);
+      let holdUi = leagues.length ? tog('shhold', held, t.shHold, t.shHoldTip(LAND_AHEAD), ` data-shn="${wn}"`) : '';
+      if (held) {
+        const idleSeg = (attr, items, on) => `<div class="cc-seg cc-wide cc-turns">${items.map(([k, label]) => `<button type="button" ${attr}="${esc(String(k))}"${k === on ? ' class="cc-sel"' : ''}>${esc(label)}</button>`).join('')}</div>`;
+        const wild = wildChapters(), wsel = holdWild(), wreg = wsel == null ? '' : regionOfCh(wsel), lsel = (leagues.find((L) => L[0] === idleLeague) || leagues[0])[0];
+        holdUi += `<div class="cc-idle"><span>${t.shIdleWild}</span>${idleSeg('data-idle-reg', [['', t.shIdleStay], ...[...new Set(wild.map(regionOfCh))].map((k) => [k, regionName(k)])], wreg)}`
+          + (wsel == null ? '' : idleSeg('data-idle-wild', wild.filter((ch) => regionOfCh(ch) === wreg).map((ch) => [ch, chapterName(ch)]), wsel))
+          + `<span>${t.shIdleLeague}</span>${idleSeg('data-idle-league', leagues.map((L) => [L[0], regionName(regionOfCh(L[0]))]), lsel)}</div>`;
+      }
       const pick = (offPage ? sub(`${esc((choiceAt(wn)?.auto ? t.shPickedAuto : t.shPicked)(rawName(chosen)))}${dead ? ` · <b class="cc-warn">${dead === 'later' ? t.shPickWait : t.shPickDead}</b>` : ''} <button class="cc-link" type="button" data-shchoose="${chosen}" data-shn="${wn}">${t.shUnchoose}</button>`) : '')
         + (dead ? `<div class="cc-missline">${esc(MISS[dead](wn, [rawName(chosen)]))}</div>${sub(esc(deadTip))}` : '')
         + holdUi
