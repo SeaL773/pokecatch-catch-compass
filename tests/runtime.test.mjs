@@ -3345,6 +3345,24 @@ test('names: a form goes by its own name as the game writes it, not by its speci
   const name = (id) => vm.runInContext(`rawName(${id})`, ctx);
   assert.deepEqual([646, 64601, 64101, 64801, 49302, 20102, 90025, 70061, 73821].map(name), ['酋雷姆', '暗黑酋雷姆', '龙卷云 (灵兽形态)', '美洛耶塔 (舞步形态)', '阿尔宙斯 (水)', '未知图腾 C', '皮卡丘', '超级喷火龙X', '原始盖欧卡']);
 });
+test('search: with the Forms switch on, a species is followed by those of its forms whose name or number holds the search (Heat Rotom under "洛托姆" or "加热"); off, by none', () => {
+  const cut = (from, to) => source.slice(source.indexOf(from), source.indexOf(to));
+  const pokemon = { 6: ['喷火龙'], 25: ['皮卡丘'], 479: ['洛托姆'] };
+  const LIST = [{ id: 47901, base: 479, form: 'Forme Chaleur' }, { id: 47902, base: 479, form: 'Forme Lavage' }, { id: 70061, base: 6, form: 'Méga X', tag: 'MX', mega: true }];
+  const ctx = vm.createContext({
+    lang: 'zh', T: () => ({ typeNames: {}, megaNames: { M: '超级{name}', XY: '超级{name}{xy}', P: '原始{name}' } }),
+    window: { I18N_DATA: { 'zh-Hans': { pokemon } }, I18N: { 'zh-Hans': { 'Forme Chaleur': '加热形态', 'Forme Lavage': '清洗形态' } } },
+    NS: { FORMS: { LIST, baseOf: (id) => LIST.find((f) => f.id === id)?.base ?? id }, POKEDEX: [6, 25, 479, 47901, 47902, 70061].map((id) => ({ id })) },
+  });
+  vm.runInContext(`${namesSection}\n${cut('  function dexBase(mon)', '  // The regions a scope takes in')}\n${cut("  // Each species' other forms", '  // A Mega (or Primal) form:')}`, ctx);
+  vm.runInContext('loadNames("zh")', ctx);
+  const hits = (q, forms) => Array.from(vm.runInContext(`searchHits(${JSON.stringify(q)}, ${forms ? 'formsByBase()' : 'null'})`, ctx));
+  assert.deepEqual(hits('洛托姆', false), [479]);
+  assert.deepEqual(hits('洛托姆', true), [479, 47901, 47902]);
+  assert.deepEqual(hits('加热', true), [47901]);
+  assert.deepEqual(hits(' 47902 ', true), [47902]);
+  assert.deepEqual(hits('喷火龙', true), [6, 70061]);
+});
 test('names: in a language the game has not loaded, form labels come from its pack, fetched once and kept', async () => {
   const names = namesSection;
   // A pack with names enough to be kept (a cache of 100 or fewer is taken for a broken one)

@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.51
+// @version      6.7.52
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.51';
+  const VERSION = '6.7.52';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -437,7 +437,7 @@
         stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的，名字后面有绿色的球；下面一行是怎么拿到，点一行看全部途径。\n还没拿到的，再下一行是这一种（普通或异色）在超级团体战和野生掉落各还要赢几场，括号里是团体战什么时候出现。团体战每章一场，不定时出现，每次一小时，有的还要特定天气；Boss 有时是异色，打赢异色 Boss 才掉异色石。胜场记在存档里，这一小时打不完，下次出现接着算。\n野生掉落或章节超级团体战给的，可以加入追捕页的队列；卡洛斯联盟前加入的，等打完联盟才开始。\n拿到了还没用掉的（筛选「待使用」），再下一行是谁能用它，按游戏自己的规则：同色（升过阶的也行），不在培育屋、地下大洞穴或交换中。有能超级进化的，写等级最高的那只；只是暂时不在，写它在哪里；已经有这只超级宝可梦（同色），这块就用不上；一只都没有，写还需要哪一只：普通石可以把它（或它的低阶）加入队列，但已有这种宝可梦时队列不会再抓；异色石按「设为目标」，把这只宝可梦设为异色页的目标。',
         shNext: '每场野生战斗都有编号，编号决定这一场是不是异色、球能不能抓住。战斗打到一半重开或换章，编号不算用掉。',
         shList: '亮星：异色。暗星：要标题旁那种果子生效才是异色。右边是这一场选定的宝可梦。',
-        shTargets: '下一只异色快到时，排在前面的目标优先。下面还可以给某一场单独选一只。',
+        shTargets: '下一只异色快到时，排在前面的目标优先。下面还可以给某一场单独选一只。添加时打开搜索框右边的「形态」，也能搜到其他形态（比如洛托姆的各种形态）。',
         shOpts: '选定一只，这一场异色就只为它安排，之后再按目标来。\n「推荐」：异色目标、攻略推荐（奖牌上是攻略名次）、游戏标「稀有」的、野外很难遇到的（「难遇」：哪里都只占不到 5% 的遭遇，悬停看最多占多少）、特殊形态，和能超级进化的宝可梦（Mega 标志：悬停看能变成哪只超级宝可梦，要先进化的也写明）。已有异色的（标着「已有」，同一进化链的也算）排在没有的后面。\n没写条件的现在就能落到；带时段、天气或潮汐图标的，要等到那个时候。\n「出现」后的百分比：这一场异色是这个形态的机会（每次重开重新抽）。列出的都抓得住。\n果子图标：要先吃这种果子，灰色表示不会替你吃。樱子果、墨莓果、蕉香果、谜芝果改变出现哪只，不改变是不是异色；包里有的，才会列出吃了它才遇到的宝可梦。',
         eggs: '根据存档推算孵化器里的蛋、下一颗蛋和下一颗异色蛋。\n「喂靛莓果才异色」是本来不异色、喂了靛莓果（异色率 ×2）就异色的蛋：每颗新蛋用掉一次靛莓果加成，所以等它成为下一颗时喂 1 颗就够。下面的格子里虚线框、带果子的也是。',
         slots: '数字是还要转几次。绿色：你的钱够转到那一次。小奖下面是那一转赢的代币。',
@@ -728,7 +728,7 @@
         stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A green ball after the name marks the ones found; the line below says how to get it, and a click on a row shows every way.\nFor one not found yet, the next line has the wins still to go for that kind in its Mega Raid and where wild Pokémon drop it, with when the raid comes up in brackets. There is one raid per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. Wins are kept in your save: a raid not finished within its hour goes on from there the next time it comes up.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s queue; added before the Kalos League, it starts once the League is won.\nFor one found and not used yet (the Unused status), the next line says who can take it, by the game’s own rules: its colour, ranked or not, not at the Daycare, out in the Underground or in a trade. Of those that can Mega Evolve now, the highest level; else one only away for now, and where; with that Mega of that colour owned already, the stone has no use; with none at all, the one still needed: for a normal stone it (or its lower form) can be queued, though not while you hold that species, which the queue counts as done; for a shiny stone, Target it makes that Pokémon a target on the Shiny tab.',
         shNext: 'Every wild battle gets a number, and the number decides whether it is shiny and whether the ball holds. Leaving mid-battle doesn’t use the number up.',
         shList: 'Bright star: shiny. Dim star: shiny only with the berry named in the header working. On the right: the Pokémon picked for that battle.',
-        shTargets: 'When a shiny is near, earlier targets go first. Below, you can also pick one for a single battle.',
+        shTargets: 'When a shiny is near, earlier targets go first. Below, you can also pick one for a single battle. To add another form (Rotom’s, say), turn on Forms beside the search.',
         shOpts: 'Pick one, and that shiny is steered for it alone; then your targets take over again.\nWorth it: your shiny targets, guide picks (the medal is the guide rank), Pokémon the game ranks Rare, those the wild rarely gives (Scarce: under 5% of encounters wherever met; hover it for the most), special forms, and those that Mega Evolve, as they are or once evolved (the Mega symbol: hover it for which Mega). Shinies you already own (marked owned, family included) come after those you don’t.\nA row with no condition can be landed now; one with a time, weather or tide icon needs that condition first.\nThe chance after the name: how likely the shiny shows as that form (redrawn on each restart). Every row listed is caught.\nA berry icon means eat that berry first; greyed, it won’t be eaten for you. Cheri, Bluk, Nanab and Enigma Berries change which Pokémon appears, not whether it’s shiny; a Pokémon only one of them brings is listed while that berry is in your bag.',
         eggs: 'The eggs in the incubator, the next egg and the next shiny egg, worked out from your save.\nShiny with a Belue Berry is an egg that is not shiny as things stand but would be with a Belue Berry fed (shiny rate ×2). Each new egg uses up one Belue charge, so one berry fed once it is the next egg is enough. In the grid, such eggs have a dashed frame and the berry.',
         slots: 'Numbers are spins to go. Green: your money lasts that long. Under the small win: the coins that spin pays.',
@@ -1875,6 +1875,17 @@
     }
     if (dexForms) for (const r of regions) out.push(...(regionForms.get(r.key) || []));
     return out;
+  }
+  // Each species' other forms in the game's Pokédex (dexBase), in its order, Megas and patterns included: what the
+  // search lists under a species with its Forms switch on
+  function formsByBase() {
+    const map = new Map();
+    for (const mon of NS.POKEDEX || []) {
+      if (!Number.isInteger(mon?.id)) continue;
+      const base = dexBase(mon);
+      if (base !== mon.id) map.set(base, [...(map.get(base) || []), mon.id]);
+    }
+    return map;
   }
   // A Mega (or Primal) form: reached with a stone, or given by the Legendary Mega Raid, never met in the wild
   const isMegaId = (id) => { try { return !!NS.FORMS?.isMega?.(id); } catch { return false; } };
@@ -8095,6 +8106,22 @@
     return id === 666 && d[id] && NS?.FORMS?.vivillonPool ? `${d[id]} (${T().vivBase})` : d[id] || formName(id, d);
   };
   const nameOf = (id) => esc(rawName(id));
+  // The search's suggestions, the first max: species by name or number in the Pokédex's order, each followed, given the
+  // species' other forms (formsByBase), by those whose name or number holds the search too. A form's name holds its
+  // species' ("rotom" finds Rotom and its forms, "heat" Heat Rotom).
+  function searchHits(text, forms = null, max = 8) {
+    const q = String(text).trim().toLowerCase(), d = nameDict[lang], hits = new Set();
+    if (!q || !d) return [];
+    const has = (id, name) => String(name).toLowerCase().includes(q) || String(id) === q;
+    for (const k in d) {
+      const id = +k;
+      if (!id || id > 9999) continue;
+      if (has(id, d[k])) hits.add(id);
+      if (forms) for (const f of forms.get(id) || []) if (has(f, rawName(f))) hits.add(f);
+      if (hits.size >= max) break;
+    }
+    return [...hits].slice(0, max);
+  }
 
   // ---------- Static sprites: trim transparent padding so they render larger ----------
   const sprites = new Map(), spriteJobs = new Map();
@@ -8732,8 +8759,9 @@
 @media (prefers-reduced-motion:reduce){#cc-panel,#cc-panel *,#cc-toast{transition:none!important}}
 `;
 
-  let btn, panel, body, statEl, qtop, sugEl, searchEl;
+  let btn, panel, body, statEl, qtop, sugEl, searchEl, formsEl;
   let shSearchOpen = false;   // the shiny tab's search, opened by its Add chip
+  let searchForms = false;   // the search's Forms switch: other forms listed too, as in the Pokédex
   const els = {};
   const MODES = ['off', 'chapter', 'items', 'steps', 'queue'];
   // A newer release on GitHub: the latest release's tag, asked without cookies or referrer and kept in the store. While
@@ -8790,7 +8818,7 @@
 <div class="cc-head"><img class="cc-logo" src="${PX.emblem}" alt=""><b class="cc-title" data-t="title"></b><span class="cc-gap"></span><button class="cc-runchip" type="button" data-run hidden></button><button class="cc-runchip cc-updchip" type="button" data-upd hidden></button><button class="cc-iconbtn" type="button" data-set>${ico('sliders')}</button><button class="cc-iconbtn" type="button" data-x aria-label="close">${ico('x')}</button></div>
 <nav class="cc-tabs">${TABS.map(([k, label, src]) => `<button type="button" data-tab="${k}"><span class="cc-tabi">${pxi(src, 32)}</span><span data-t="${label}"></span></button>`).join('')}</nav>
 <div class="cc-risk" data-risk hidden><b data-t="riskTitle"></b><p data-t="riskText"></p><button type="button" class="cc-link" data-riskok data-t="riskOk"></button></div>
-<div class="cc-qtop" hidden><input class="cc-search" type="search" autocomplete="off"><div class="cc-sugs" hidden></div></div>
+<div class="cc-qtop" hidden><div class="cc-dexbar"><input class="cc-search" type="search" autocomplete="off"><label class="cc-dexforms"><input type="checkbox" data-q-forms>${ico('check')}<span data-t="dexForms"></span></label></div><div class="cc-sugs" hidden></div></div>
 <div class="cc-dextop" data-for="dex"><div class="cc-seg cc-wide cc-views"><button type="button" data-dexview="mons" data-t="dexMons"></button><button type="button" data-dexview="stones" data-t="dexStones"></button></div><div class="cc-dexbar"><input class="cc-search" type="search" autocomplete="off" data-dex-q><label class="cc-dexforms"><input type="checkbox" data-dex-forms>${ico('check')}<span data-t="dexForms"></span></label></div><div class="cc-dexbar"><select data-dex-scope></select><select data-dex-filter></select><select data-dex-type></select></div><div class="cc-dexbar" data-stonebar><input class="cc-search" type="search" autocomplete="off" data-stone-q><span class="cc-seg" role="group"><button type="button" data-stonekind="normal"><span></span></button><button type="button" data-stonekind="shiny">${spark()}<span></span></button></span></div><div class="cc-dexbar" data-stonebar><select data-stone-scope></select><select data-stone-filter></select><select data-stone-way></select></div></div>
 <div class="cc-body"></div>
 <div class="cc-foot">
@@ -8817,6 +8845,7 @@
     qtop = panel.querySelector('.cc-qtop');
     sugEl = panel.querySelector('.cc-sugs');
     searchEl = panel.querySelector('.cc-search');
+    formsEl = panel.querySelector('[data-q-forms]');
     els.run = panel.querySelector('[data-run]');
     els.set = panel.querySelector('[data-set]');
     els.upd = panel.querySelector('[data-upd]');
@@ -9236,16 +9265,8 @@
   // ---------- Queue: search to add ----------
   function wireSearch() {
     const show = () => {
-      const q = searchEl.value.trim().toLowerCase();
-      const d = nameDict[lang];
-      if (!q || !d) { sugEl.hidden = true; sugEl.innerHTML = ''; return; }
-      const hits = [];
-      for (const k in d) {
-        const id = +k;
-        if (!id || id > 9999) continue;
-        if (String(d[k]).toLowerCase().includes(q) || String(id) === q) hits.push(id);
-        if (hits.length >= 8) break;
-      }
+      const hits = searchHits(searchEl.value, searchForms ? formsByBase() : null);
+      if (!hits.length) { sugEl.hidden = true; sugEl.innerHTML = ''; return; }
       // A shiny target is the species' best form; the row names it when that is a lower one. A form no wild battle gives
       // (noHunt) cannot be added, here as in the Pokédex, nor can a queue entry for one a form you hold evolves into,
       // never met itself (evolveHeld); a shiny target saved before stays removable.
@@ -9256,11 +9277,12 @@
       };
       const can = (id) => (tab === 'shiny' ? !noHunt(id) || shinyPicks.has(id) : !noHunt(id) && !evolveHeld(id));
       sugEl.innerHTML = hits.map((id) => `<button class="cc-sug" type="button"${can(id) ? ` data-add="${id}"` : ' disabled'}><span class="cc-sp">${spr(id, 26, 22)}</span>${nameOf(id)}<small>${label(id)}</small></button>`).join('');
-      sugEl.hidden = !hits.length;
+      sugEl.hidden = false;
       hydrate(sugEl);
     };
     searchEl.addEventListener('input', show);
     searchEl.addEventListener('focus', show);
+    formsEl.addEventListener('change', () => { searchForms = formsEl.checked; searchEl.focus(); show(); });
     searchEl.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { searchEl.value = ''; show(); }
       if (e.key === 'Enter') { const first = sugEl.querySelector('[data-add]'); if (first) first.click(); }
@@ -10843,6 +10865,8 @@ ${prizes}`;
     if (qtop.hidden) sugEl.hidden = true;
     if (tab === 'dex') dexControls();
     searchEl.placeholder = tab === 'shiny' ? t.shSearch : t.qSearch;
+    formsEl.checked = searchForms;
+    formsEl.parentElement.title = t.dexFormsTip;
     const fresh = notice && Date.now() - noticeAt < 20000;
     const stat = (fresh && notice) || status || (replays ? t.restarted(replays) : '');
     statEl.textContent = stat;
