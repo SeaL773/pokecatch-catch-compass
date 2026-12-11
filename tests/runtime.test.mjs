@@ -3220,8 +3220,8 @@ test('shiny pick: one the shiny can be only later is never picked for you; picke
 });
 // Kanto's League after the story's chapters, unlocked: two rooms (3, 4), each a Pokémon Center and its member, the first
 // League in story order. At night the cave's table gives 41, so steering can land it there then.
-function leagueGame() {
-  const g = laterGame(), ST = g.ns.STORY, room = () => ({ league: true, steps: [{ kind: 'heal', name: 'Plateau' }, { kind: 'gym', name: 'Salle 4' }] });
+function leagueGame(stored = {}) {
+  const g = laterGame(stored), ST = g.ns.STORY, room = () => ({ league: true, steps: [{ kind: 'heal', name: 'Plateau' }, { kind: 'gym', name: 'Salle 4' }] });
   ST.CHAPTERS.push(room(), room());
   ST.leagueOf = (ch) => (ST.CHAPTERS[ch]?.league ? [3, 4] : null);
   g.adv.unlocked = 4;
@@ -3264,6 +3264,10 @@ test('shiny hold: near, a held pick no place lands now waits in a League the gam
   assert.deepEqual(g.adv.loops, ['L']);
   assert.deepEqual(JSON.parse(g.values.get('cc-parkLoops')), { who: '1:7', loops: [2], set: ['L'] });
   g.fire(); assert.deepEqual(g.goes(), [['go', 3]]);
+  // A reload keeps it held
+  const again = leagueGame(Object.fromEntries(g.values));
+  again.run('tick()');
+  assert.match(again.frames.at(-1), /41要到 .*\d\d:\d\d 才落得到，先去.+联盟挂机/);
   // A room short of the last waits, and a hidden tab leaves the League's loop be
   g.enter(3);
   g.run('tick()');
