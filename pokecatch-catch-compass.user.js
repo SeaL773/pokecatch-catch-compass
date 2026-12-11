@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.52
+// @version      6.7.53
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.52';
+  const VERSION = '6.7.53';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -361,9 +361,9 @@
       eggBerryNext: '喂靛莓果才异色', eggBerryPill: '喂靛莓果', eggBerryNow: '现在去培育屋喂 1 颗靛莓果，这颗就是异色', eggBerryLater: '等它成为下一颗时，去培育屋喂 1 颗靛莓果',
       eggShiny: '异色', eggMaybe: '可能异色', eggPending: '待定',
       eggHatched: (n) => `累计孵化 ${n}`,
-      eggLinked: '已绑定账号：异色由服务器判定，此处仅为本地预测',
-      eggPredOff: '服务器结果与本地算法不符，已关闭异色预测',
-      eggLinkedTag: '本地预测', eggPredOffTag: '预测已关',
+      eggLinked: '已绑定账号：孵化时由服务器判定是否异色，这里按本地算法推算，仅供参考',
+      eggCheckNote: (k, n) => `最近一次与服务器不符：第 ${k} 颗蛋；此后相符的异色蛋 ${n} 颗`,
+      eggLinkedTag: '仅供参考',
       ugLocked: (b) => `获得${b}后开放`, ugNoSave: '先在游戏里打开一次地下通道',
       ugToday: '今天', ugLeft: (n, of) => `还能派 ${n}/${of} 次`,
       ugBay: (b) => `${b} 号栏位`, ugFree: '空闲', ugBack: '已回来，可领取', ugFloor: (f, of) => `第 ${f}/${of} 层`, ugIn: (d) => `${d}后回来`,
@@ -652,9 +652,9 @@
       eggBerryNext: 'Shiny with a Belue Berry', eggBerryPill: 'Belue', eggBerryNow: 'Feed one Belue Berry at the daycare now and this egg is shiny', eggBerryLater: 'Once it is the next egg, feed one Belue Berry at the daycare',
       eggShiny: 'Shiny', eggMaybe: 'Shiny?', eggPending: 'Pending',
       eggHatched: (n) => `${n} hatched`,
-      eggLinked: 'Linked account: the server decides shiny; marks here are local guesses',
-      eggPredOff: "Server results don't match the formula; shiny guesses are off",
-      eggLinkedTag: 'Local guess', eggPredOffTag: 'Guesses off',
+      eggLinked: 'Linked account: the server decides shiny at hatching; these marks follow the local formula, for reference only',
+      eggCheckNote: (k, n) => `Last mismatch with the server: egg #${k}; shiny eggs matched since: ${n}`,
+      eggLinkedTag: 'Reference only',
       ugLocked: (b) => `Opens after the ${b}`, ugNoSave: 'Open the Underground once in the game first',
       ugToday: 'Today', ugLeft: (n, of) => `${n} of ${of} left`,
       ugBay: (b) => `Bay ${b}`, ugFree: 'Free', ugBack: 'Back, ready to collect', ugFloor: (f, of) => `floor ${f}/${of}`, ugIn: (d) => `back in ${d}`,
@@ -5779,7 +5779,8 @@
   const eggHatchedMons = (s) => [...new Map([...eggArr(s.mons), ...eggArr(s.pension?.mons).map((x) => x && x.mon),
     ...eggArr(s.under?.slots).flatMap((x) => eggArr(x && x.mons)), s.tradeOut?.mon, ...eggArr(s.mktOut).map((x) => x && x.mon)]
     .filter((m) => m && typeof m === 'object' && Number.isInteger(m.ek) && !m.ot).map((m) => [m.uid ?? m, m])).values()];
-  // Logs this trainer's new hatches the server decided, and returns how many of all its logged ones the formula got wrong
+  // Logs this trainer's new hatches the server decided. Returns the newest logged egg the formula got wrong and how
+  // many shiny ones it has called right since, or null when it never was wrong.
   function eggCheckSamples(st) {
     const log = eggLoadCheck();
     const mine = log.by[st.me] || (log.by[st.me] = {});
@@ -5801,19 +5802,22 @@
       }
       try { localStorage.setItem(EGG_CHECK_KEY, JSON.stringify(log)); } catch {}
     }
-    return Object.values(mine).filter((r) => r.p !== r.s).length;
+    const rows = Object.values(mine), bad = rows.filter((r) => r.p !== r.s).map((r) => r.k);
+    if (!bad.length) return null;
+    const last = Math.max(...bad);
+    return { last, since: rows.filter((r) => r.k > last && r.s).length };
   }
 
-  // Plain data for the Eggs tab; null without a save. Shiny fields: true/false, or null when unknown
-  // (a linked egg the server has not settled, or predictions off because the server disagreed). berry: shiny only with
-  // a Belue Berry fed for it (eggBerryOnly).
+  // Plain data for the Eggs tab; null without a save. Shiny fields: true/false, or null when unknown (a linked egg the
+  // server has not settled). A linked game's marks are for reference only; check is its server check (eggCheckSamples).
+  // berry: shiny only with a Belue Berry fed for it (eggBerryOnly).
   function eggView() {
     const st = eggRead();
     if (!st) return null;
-    const predOff = st.server && eggCheckSamples(st) > 0;
+    const check = st.server ? eggCheckSamples(st) : null;
     const now = gameNow();
     const view = {
-      linked: st.server, predOff, next: st.next, charges: eggCount(st.charges) ?? 0,
+      linked: st.server, check, next: st.next, charges: eggCount(st.charges) ?? 0,
       hatched: eggCount(+st.save.stats?.hatched), noParent: !st.parents.length,
       incubator: st.eggs.map((e) => {
         const hatchAt = +e.hatchAt || 0, span = hatchAt - (+e.laidAt || 0), left = Math.max(0, hatchAt - now);
@@ -5821,7 +5825,7 @@
         return {
           k: Number.isInteger(e.k) ? e.k : null, id: e.id, left, ready: left <= 0,
           pct: span > 0 ? Math.max(0, Math.min(100, Math.round((1 - left / span) * 100))) : 100,
-          shiny, guess: shiny === null && !predOff ? eggFormulaShiny(st, e) : null,
+          shiny, guess: shiny === null ? eggFormulaShiny(st, e) : null,
         };
       }),
       nextEgg: null, nextShiny: null, nextBerry: null, upcoming: [],
@@ -5829,18 +5833,16 @@
     const p0 = eggParentAt(st, st.next);
     if (!p0) return view;
     const egg = (k, p) => ({ k, parent: p.id, parentShiny: !!p.shiny, species: eggSpeciesOf(st, p.id, k) });
-    view.nextEgg = { ...egg(st.next, p0), shiny: predOff ? null : eggWillBeShiny(st, st.next) };
+    view.nextEgg = { ...egg(st.next, p0), shiny: eggWillBeShiny(st, st.next) };
     for (let i = 0; i < EGG_GRID; i++) {
       const k = st.next + i;
-      view.upcoming.push({ ...egg(k, eggParentAt(st, k)), shiny: predOff ? null : eggWillBeShiny(st, k), berry: !predOff && eggBerryOnly(st, k) });
+      view.upcoming.push({ ...egg(k, eggParentAt(st, k)), shiny: eggWillBeShiny(st, k), berry: eggBerryOnly(st, k) });
     }
     // false: none within the search bound. The berry one may be the next egg itself.
-    if (!predOff) {
-      const ks = eggFindNext(st, (k) => eggWillBeShiny(st, k), 1, st.next + 1)[0];
-      view.nextShiny = ks === undefined ? false : { ...egg(ks, eggParentAt(st, ks)), toGo: ks - st.next + 1 };
-      const kb = eggFindNext(st, (k) => eggBerryOnly(st, k), 1)[0];
-      view.nextBerry = kb === undefined ? false : { ...egg(kb, eggParentAt(st, kb)), toGo: kb - st.next + 1 };
-    }
+    const ks = eggFindNext(st, (k) => eggWillBeShiny(st, k), 1, st.next + 1)[0];
+    view.nextShiny = ks === undefined ? false : { ...egg(ks, eggParentAt(st, ks)), toGo: ks - st.next + 1 };
+    const kb = eggFindNext(st, (k) => eggBerryOnly(st, k), 1)[0];
+    view.nextBerry = kb === undefined ? false : { ...egg(kb, eggParentAt(st, kb)), toGo: kb - st.next + 1 };
     return view;
   }
 
@@ -10759,9 +10761,9 @@ ${prizes}`;
     const shinyPill = (settled) => `<span class="cc-pill ${settled ? 'cc-shiny' : 'cc-gold'}">${settled ? t.eggShiny : t.eggMaybe}</span>`;
     const lays = (e) => row(spr(e.species, 32, 28, e.shiny === true), nameOf(e.species), t.eggFrom(nameOf(e.parent)) + (e.toGo ? ` · ${t.eggToGo(e.toGo)}` : ''),
       e.shiny === true && !e.toGo ? shinyPill(!v.linked) : '');
-    // A linked game: the server decides shiny and the marks here are guesses, switched off once its results disagree
-    const tag = v.predOff ? `<span class="cc-pill cc-bad">${t.eggPredOffTag}</span>` : v.linked ? `<span class="cc-pill">${t.eggLinkedTag}</span>` : '';
-    const help = helpBtn('eggs', t.help.eggs + (v.predOff ? '\n' + t.eggPredOff : v.linked ? '\n' + t.eggLinked : ''));
+    // A linked game: the server decides shiny, so the marks here are for reference; the help says when it last disagreed
+    const tag = v.linked ? `<span class="cc-pill">${t.eggLinkedTag}</span>` : '';
+    const help = helpBtn('eggs', t.help.eggs + (v.linked ? '\n' + t.eggLinked + (v.check ? '\n' + t.eggCheckNote(v.check.last, v.check.since) : '') : ''));
 
     const inc = v.incubator.map((e) => {
       const pill = e.shiny === true ? shinyPill(true) : e.shiny === false ? '' : e.guess ? shinyPill(false) : `<span class="cc-pill">${t.eggPending}</span>`;
@@ -10789,7 +10791,7 @@ ${prizes}`;
         return `<span class="cc-cell${e.shiny ? ' cc-shiny' : e.berry ? ' cc-berry' : ''}" title="${tip}">${spr(e.species, 28, 24, !!(e.shiny || e.berry))}${e.shiny ? spark() : e.berry ? berryImg : ''}</span>`;
       }).join('');
       const shinies = v.upcoming.filter((e) => e.shiny).length, berries = v.upcoming.filter((e) => e.berry).length;
-      h += card(t.eggUpcoming(v.upcoming.length), v.predOff ? '' : [t.eggShinyCount(shinies), berries ? t.eggBerryCount(berries) : ''].filter(Boolean).join(' · '), `<div class="cc-grid">${cells}</div>`);
+      h += card(t.eggUpcoming(v.upcoming.length), [t.eggShinyCount(shinies), berries ? t.eggBerryCount(berries) : ''].filter(Boolean).join(' · '), `<div class="cc-grid">${cells}</div>`);
     }
     return h;
   }

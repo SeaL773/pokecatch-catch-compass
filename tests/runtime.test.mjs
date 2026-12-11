@@ -4656,6 +4656,16 @@ function eggGame(mons, { linked = false, patch = () => {}, stored = {}, more } =
   return g;
 }
 const eggSaveText = (g) => JSON.stringify(g.state);
+// The Eggs tab drawn as the panel draws it, the panel's sprites and help button stubbed
+function eggTab(g) {
+  panelLoad(g, {
+    esc: escLine(), num: 'const num = (n) => String(n);', nameOf: 'const nameOf = (id) => String(id);',
+    spr: "const spr = (id, w, h, shiny) => `<i data-sp=\"${id}\"${shiny ? ' data-shiny' : ''}></i>`;",
+    spark: "const spark = () => '<i data-spark></i>';", itemSrc: 'const itemSrc = (k) => k;',
+    helpBtn: 'const helpBtn = (k, text = \'\') => `<button data-help="${k}" data-text="${esc(text)}"></button>`;',
+  }, source.slice(source.indexOf('  function eggHTML()'), source.indexOf('  // The page drawn anew goes into the panel')));
+  return g;
+}
 test('eggs: rolls come from fixedRoll("egg", k, slot) on the live save', () => {
   const g = eggGame([{ id: 132 }, { id: 6 }]);
   g.run('var eggSt = eggRead()');
@@ -4809,7 +4819,7 @@ test('eggs: new quest parents change future parent slots and rates, not laid egg
   assert.equal(g.run('eggFormulaShiny(eggSt, { k: 5 })'), false);
   assert.equal(g.run('eggResult(eggSt, { k: 5, sp: 2, bx: 1 })'), null);
   assert.equal(g.run('eggResult(eggSt, { k: 5, sp: 2, bx: 1, so: 0 })'), false);
-  assert.equal(g.run('eggCheckSamples(eggSt)'), 0);
+  assert.equal(g.run('eggCheckSamples(eggSt)'), null);
   assert.equal(g.run('Object.keys(eggLoadCheck().by[eggSt.me]).length'), 1);
   g.run('eggView()');
   assert.equal(eggSaveText(g), before);
@@ -4863,7 +4873,7 @@ test('eggs: the view lists the incubator, the next egg, the next shiny and the n
   // A parent roll of 0 picks the only parent, Charizard; egg 8 is the first one under the shiny-parent rate
   g.ns.Game.fixedRoll = (key, n, slot = 0) => (slot ? 0 : n === 8 ? 0.01 : 0.5);
   const v = g.run('eggView()');
-  assert.equal(v.linked, false); assert.equal(v.predOff, false); assert.equal(v.charges, 1);
+  assert.equal(v.linked, false); assert.equal(v.check, null); assert.equal(v.charges, 1);
   const [a, b] = v.incubator;
   assert.equal(a.ready, false); assert.ok(Math.abs(a.pct - 50) <= 1); assert.equal(a.shiny, false);
   assert.equal(b.ready, true); assert.equal(b.shiny, true);
@@ -4872,23 +4882,29 @@ test('eggs: the view lists the incubator, the next egg, the next shiny and the n
   assert.deepEqual(Array.from(v.upcoming, (e) => e.k), Array.from({ length: 20 }, (_, i) => 5 + i));
   assert.deepEqual(Array.from(v.upcoming.filter((e) => e.shiny), (e) => e.k), [8]);
 });
-test('eggs: a linked account guesses until the server disagrees, then turns predictions off', () => {
+test('eggs: a linked account keeps its guesses after the server disagrees and notes the last mismatch', () => {
   const now = Date.now();
   const g = eggGame([{ id: 132 }, { id: 6, shiny: true }], { linked: true, patch: (s) => {
     s.pension.eggs = [{ id: 4, k: 3, sp: 2, laidAt: now, hatchAt: now + 60e3 }];
   } });
   g.ns.Game.fixedRoll = (key, n, slot = 0) => (slot ? 0 : 0.01);
   let v = g.run('eggView()');
-  assert.equal(v.linked, true); assert.equal(v.predOff, false);
+  assert.equal(v.linked, true); assert.equal(v.check, null);
   assert.equal(v.incubator[0].shiny, null); assert.equal(v.incubator[0].guess, true);
   assert.equal(v.nextEgg.shiny, true); assert.equal(v.nextShiny.k, 6);
   g.state.mons.push({ uid: 'm1', id: 4, ek: 2, esp: 2, ebx: 0, es: 0, shiny: false });   // formula said shiny, server said no
   v = g.run('eggView()');
-  assert.equal(v.predOff, true); assert.equal(v.nextShiny, null);
-  assert.equal(v.incubator[0].guess, null); assert.equal(v.nextEgg.shiny, null);
-  assert.ok(v.upcoming.every((e) => e.shiny === null));
+  assert.deepEqual({ ...v.check }, { last: 2, since: 0 });
+  assert.equal(v.incubator[0].guess, true); assert.equal(v.nextEgg.shiny, true); assert.equal(v.nextShiny.k, 6);
+  assert.ok(v.upcoming.every((e) => e.shiny === true));
   const row = JSON.parse(g.values.get('eggq-check')).by[g.run('eggRead().me')].m1;
   assert.deepEqual({ ...row, at: 0 }, { k: 2, id: 4, g: 0, p: 1, s: 0, at: 0 });
+  // A later shiny both called counts toward the note the help shows beside the reference tag
+  g.state.mons.push({ uid: 'm2', id: 4, ek: 4, esp: 2, ebx: 0, es: 0, shiny: true });
+  v = g.run('eggView()');
+  assert.deepEqual({ ...v.check }, { last: 2, since: 1 });
+  const html = eggTab(g).run('eggHTML()');
+  assert.ok(html.includes(g.run('T().eggLinkedTag'))); assert.ok(html.includes(g.run('T().eggCheckNote(2, 1)')));
 });
 test('eggs: Egg Stargazing check records carry over; one cap, other trainers go first, malformed rows dropped', () => {
   const by = { 'other:1': {}, '1:2': { bad: { k: '<img>', id: 25, at: 1 } } };
@@ -4897,7 +4913,7 @@ test('eggs: Egg Stargazing check records carry over; one cap, other trainers go 
   const g = eggGame([{ id: 6 }], { linked: true, patch: (s) => { s.mons = [{ id: 6, uid: 'new', ek: 9, es: 1, esp: 0 }]; },
     stored: { 'eggq-check': JSON.stringify({ v: 1, by }) } });
   const v = g.run('eggView()');
-  assert.equal(v.predOff, true); assert.equal(g.run('eggCheckSamples(eggRead())'), 5);
+  assert.deepEqual({ ...v.check }, { last: 4, since: 0 });
   const log = JSON.parse(g.values.get('eggq-check'));
   assert.equal(log.v, 1);
   assert.equal(Object.keys(log.by['other:1']).length, 4979);
