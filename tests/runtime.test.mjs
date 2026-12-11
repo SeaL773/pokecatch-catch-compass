@@ -4956,6 +4956,37 @@ test('underground teams: a Pokémon another of its kind matches or beats in leve
   assert.deepEqual(Array.from(out.rows[0].teams, (t) => [ugUids(t), t.floors]), [[['x', 'y', 'z'], 60], [['w', 'x2', 'y2'], 43]]);
   assert.ok(plays.every((t) => !(t.includes('x2') && (t.includes('y') || t.includes('z'))) && !(t.includes('y2') && (t.includes('x') || t.includes('z')))));
 });
+test('underground teams: Pokémon on a Candy Factory run are recommended as usual, faded with why on hover, and their bay sends them once the run ends', async () => {
+  // Dialga and Ho-Oh go deepest but are on a Candy Factory run, with Reshiram, which went underground earlier today.
+  // Bay 0 is free and goes to Volcanic next.
+  const mons = [['dialga', 483, 10], ['hooh', 250, 10], ['reshiram', 643, 10], ['w1', 1, 3], ['w2', 2, 2], ['w3', 3, 1]].map(([uid, id, floors]) => ({ uid, id, power: 100 * floors, floors }));
+  const g = ugGame({ simulate: async (team) => ({ floors: team.reduce((sum, m) => sum + m.floors, 0) }), mons, under: { used: { reshiram: 1 }, next: { 0: 'volcanic' } } });
+  g.state.candy = { run: { mons: ['dialga', 'hooh', 'reshiram'].map((src) => ({ uid: `c:${src}`, src })) } };
+  g.state.eventTeams = {};
+  g.ns.Game.eventTeam = (key) => (g.state.eventTeams[key] ||= []);
+  g.document.querySelector = () => null;
+  // The teams take them as they will go once the run ends, and so does what to send; Reshiram, gone today, is left
+  const out = await ugTeamsOf(g);
+  assert.deepEqual(Array.from(out.rows[0].teams, (t) => [ugUids(t), t.floors]), [[['dialga', 'hooh', 'w1'], 23]]);
+  assert.deepEqual(ugSteps(out.plan), [[0, 'volcanic', 0]]);
+  // While the run lasts they show faded, why on hover: the bay does not send now, and its Apply waits, saying why
+  // (working it out again would find them again)
+  g.run(source.slice(source.indexOf('  function ugOut('), source.indexOf('  // A team as tiles')));
+  const why = () => ['dialga', 'hooh', 'w1'].map((uid) => g.run(`ugOut(ugState(), NS.Game.getMon('${uid}'), ugCandy())`));
+  const goNow = () => Array.from(g.run('(() => { const st = ugState(); return ugGoNow(st, ugBays(st), ugLive(st)).map((x) => x.bay); })()'));
+  const candy = g.run('T().ugOutCandy');
+  assert.deepEqual(why(), [candy, candy, '']);
+  assert.deepEqual(goNow(), []);
+  assert.equal(g.run('ugApply(0)'), false);
+  g.run(`${escSource}\nconst doneHTML = (s) => s;\n${ugApplySource}`);
+  assert.deepEqual(Array.from(g.run('ugApplyHTML(ugState(), ugLive(ugState()).by.get(0), false)')), [`<button type="button" class="cc-radd" disabled title="${candy}">${g.run('T().btApply')}</button>`, '']);
+  // The run ends: the same plan sends them now, and Apply puts them in
+  g.state.candy.run = null;
+  assert.deepEqual(why(), ['', '', '']);
+  assert.deepEqual(goNow(), [0]);
+  assert.equal(g.run('ugApply(0)'), true);
+  assert.deepEqual(Array.from(g.state.eventTeams['under:0']).sort(), ['dialga', 'hooh', 'w1']);
+});
 test('underground teams: three that go deep only together are found when alone each falls to the same guard', async () => {
   // Alone every Pokémon falls on floor 9; together a three gets 30 floors deeper for each part of the tunnel it covers.
   // The six strongest cover one part, the two weakest the others: only one of the six with both of those covers all.
