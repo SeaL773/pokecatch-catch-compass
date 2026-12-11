@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.54
+// @version      6.7.55
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -125,7 +125,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.54';
+  const VERSION = '6.7.55';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -304,7 +304,7 @@
       shCatchBerry: (b) => `需先使用${b}`, shCatchLack: (b) => `需先使用${b}，背包里没有`, shCatchEat: (b) => `届时自动使用${b}`, shDrawEat: (b) => `选定后届时自动使用${b}`,
       shStepHere: (n, s, k) => (k > 0 ? `第 ${n} 场异色在第 ${s} 步，还剩 ${k} 步` : `第 ${n} 场异色在本步`), shNotRun: (n) => `第 ${n} 场异色不在本轮`, shShiny: '异色',
       shTargets: '异色目标', shSearch: '搜索宝可梦，设为异色目标', shOwned: '已有异色', shHave: '已有', shOwnedFam: (n) => `已有异色${n}（同一进化链，进化或孵蛋就有）`, shAdd: '添加',
-      shAuto: '异色定位', shAutoTip: (a) => `异色定位：下一只异色还有 ${a} 场以内时，换到能让它落在目标上的章节，在合适的时候重开（需打开游戏的自动捕捉）。要吃果子才抓得住或才出现时，到时替你吃一颗。`,
+      shAuto: '异色定位', shAutoTip: (a) => `异色定位：下一只异色还有 ${a} 场以内时，换到能让它落在目标上的章节，在合适的时候重开（需打开游戏的自动捕捉）。要吃果子才抓得住或才出现时，到时替你吃一颗。选定后打开「等条件再抓」，这一场异色就只留给它：没到它的时段或天气时，先去联盟挂机等着。`,
       shAutoPick: '自动选定', shAutoPickTip: (a) => `自动选定：下一只异色还有 ${a} 场以内、你没选、目标也落不到时，从「推荐」里选攻略名次最高、抓得住的那只（不选要吃樱子果、墨莓果、蕉香果或谜芝果的）。可以改选或取消。`,
       shCanBe: (n) => `第 ${n} 场可捕获`, shCanBeNone: (n) => `第 ${n} 场在可安排的范围内无可捕获的宝可梦`, shWhenBerry: (b) => `（需${b}）`,
       shNoneWhy: (n, k, more) => ({ none: `异色定位能去的章节里，第 ${n} 场都不是异色。`, late: `第 ${n} 场太近，重开也赶不上。`, ball: `第 ${n} 场投球抓不住：能安排到的宝可梦这一场都抓不住，吃捕获果子也不行。` })[k] + (more ? '可以点上面别的场次看看。' : ''),
@@ -319,13 +319,18 @@
       shMissBall: (n, names) => `${names.join('、')}：第 ${n} 场投球无法捕获`, shMissLate: (n, names) => `${names.join('、')}：第 ${n} 场已来不及安排`,
       shMissLater: (n, names) => `${names.join('、')}：第 ${n} 场现在落不到，要等它那一行标的时段或天气`, shPickWait: '待条件', shClear: '无天气', shLaterFrom: (a) => `${a} 起`, shLaterSpan: (a, b) => `${a}–${b}`,
       shFresh: (a, b) => (a === b ? `重开后第 ${a} 场` : `重开后第 ${a}–${b} 场`), shFreshNow: '立即重开即可',
-      shFar: (n, k, a, to) => `第 ${n} 场是异色，还要 ${k} 场；${to != null ? `剩 ${a} 场时去${to}守着` : `剩 ${a} 场以内才开始安排`}`, shFarBerry: (n, k, a, b, to) => `第 ${n} 场吃了${b}是异色，还要 ${k} 场；${to != null ? `剩 ${a} 场时去${to}守着` : `剩 ${a} 场以内才开始安排`}`,
+      shFar: (n, k, then) => `第 ${n} 场是异色，还要 ${k} 场；${then}`, shFarBerry: (n, k, b, then) => `第 ${n} 场吃了${b}是异色，还要 ${k} 场；${then}`,
+      shFarAt: (a) => `剩 ${a} 场以内才开始安排`, shFarGo: (a, to) => `剩 ${a} 场时去${to}守着`, shFarPark: (a, place, at) => `剩 ${a} 场时去${place}挂机，等到 ${at}`,
       shChoose: '选定', shUnchoose: '取消', shChoiceOff: '开启「异色定位」后生效',
       shPicked: (n) => `已选定${n}`, shPickedAuto: (n) => `已自动选定${n}`,
       shPickDead: '失效', shPickDeadTip: '这一场先按异色目标安排；条件恢复后自动换回，也可以改选或取消',
+      shPickParkTip: (a, place) => `异色还剩 ${a} 场时先去${place}挂机（联盟只有训练家，不用掉场次），到它那一行的时段再回来抓；也可以改选或取消`,
       shThisRun: (s) => `本轮第 ${s} 步`, shMorePlaces: (k) => `另 ${k} 处`, shGotPick: (n) => `抓到了异色${n}！`,
       shStay: (n, s, who) => `第 ${n} 场在本轮第 ${s} 步：${who}`, shMove: (place, who) => `重开到${place}：${who}`,
       shGoWait: (place, who) => `去${place}守着这只异色：${who}`, shWait: (n, k, j, who) => `第 ${n} 场还要 ${k} 场，${j ? `到还差 ${j} 场时重开` : '到下一场就是它时重开'}：${who}`, shKeep: '这一轮的野生打完了，重开本章接着守',
+      shParkGo: (place, at, who) => `${who}要到 ${at} 才落得到，先去${place}挂机`, shParked: (n, k, place, at, who) => `在${place}挂机，${at} 再去抓${who}：第 ${n} 场异色还要 ${k} 场`,
+      shHold: '等条件再抓', shHoldTip: (a) => `这一场异色只留给选定的这只，等它的时段或天气到了再抓：离它超过 ${a} 场时，在「刷场次」选的章节打（选「原地」就不动）；剩 ${a} 场时还落不到，就去联盟挂机（联盟只有训练家，不用掉场次），到时再回来抓。期间游戏只循环那个章节或联盟，之后恢复你的循环；切到后台时只循环联盟，不涨场次（后台的时间由游戏自己补算，脚本管不了）。`,
+      shIdleWild: '刷场次', shIdleStay: '原地', shIdleLeague: '挂机', shFarming: (place, s) => `在${place}刷场次：${s}`, shFarmGo: (place, who) => `异色留给${who}，先去${place}刷场次`,
       shReroll: (n, place) => `这只异色是${n}，不是目标；重开到${place}再遇一次`, shHere: (n) => `异色${n}出现了，交给游戏捕捉`,
       shNoWay: (n) => `第 ${n} 场在已解锁的地图里出不了抓得到的目标，照常进行`, shGaveUp: (n, k) => `第 ${n} 场已重开 ${k} 次仍没对上，这一只不再安排`,
       shGot: (n) => `抓到了异色${n}！已从异色目标里移除`, shCapOff: '游戏的自动捕捉没开，异色出现了也不会抓',
@@ -438,7 +443,7 @@
         shNext: '每场野生战斗都有编号，编号决定这一场是不是异色、球能不能抓住。战斗打到一半重开或换章，编号不算用掉。',
         shList: '亮星：异色。暗星：要标题旁那种果子生效才是异色。右边是这一场选定的宝可梦。',
         shTargets: '下一只异色快到时，排在前面的目标优先。下面还可以给某一场单独选一只。添加时打开搜索框右边的「形态」，也能搜到其他形态（比如洛托姆的各种形态）。',
-        shOpts: '选定一只，这一场异色就只为它安排，之后再按目标来。\n「推荐」：异色目标、攻略推荐（奖牌上是攻略名次）、游戏标「稀有」的、野外很难遇到的（「难遇」：哪里都只占不到 5% 的遭遇，悬停看最多占多少）、特殊形态，和能超级进化的宝可梦（Mega 标志：悬停看能变成哪只超级宝可梦，要先进化的也写明）。已有异色的（标着「已有」，同一进化链的也算）排在没有的后面。\n没写条件的现在就能落到；带时段、天气或潮汐图标的，要等到那个时候。\n「出现」后的百分比：这一场异色是这个形态的机会（每次重开重新抽）。列出的都抓得住。\n果子图标：要先吃这种果子，灰色表示不会替你吃。樱子果、墨莓果、蕉香果、谜芝果改变出现哪只，不改变是不是异色；包里有的，才会列出吃了它才遇到的宝可梦。',
+        shOpts: '选定一只，这一场异色就只为它安排，之后再按目标来。\n「推荐」：异色目标、攻略推荐（奖牌上是攻略名次）、游戏标「稀有」的、野外很难遇到的（「难遇」：哪里都只占不到 5% 的遭遇，悬停看最多占多少）、特殊形态，和能超级进化的宝可梦（Mega 标志：悬停看能变成哪只超级宝可梦，要先进化的也写明）。已有异色的（标着「已有」，同一进化链的也算）排在没有的后面。\n没写条件的现在就能落到；带时段、天气或潮汐图标的，要等到那个时候。选定这样一只再打开「等条件再抓」，会先去联盟挂机，不用掉场次，到时再回来抓。\n「出现」后的百分比：这一场异色是这个形态的机会（每次重开重新抽）。列出的都抓得住。\n果子图标：要先吃这种果子，灰色表示不会替你吃。樱子果、墨莓果、蕉香果、谜芝果改变出现哪只，不改变是不是异色；包里有的，才会列出吃了它才遇到的宝可梦。',
         eggs: '根据存档推算孵化器里的蛋、下一颗蛋和接下来的蛋。\n格子的颜色是这颗蛋要异色还差什么：必中谁生都是；喂果要喂靛莓果（异色率 ×2）；异色亲代要由异色的亲代生；亲代+果两样都要。带闪光的是按现在的亲代和靛莓果加成会出的异色，白框是下一颗。下面列出每种接下来最近的 3 颗。\n每颗新蛋用掉一次靛莓果加成，所以喂果的蛋等它成为下一颗时喂 1 颗就够。',
         slots: '数字是还要转几次。绿色：你的钱够转到那一次。小奖下面是那一转赢的代币。',
         pachi: '中间的洞有时会留住弹珠并给一件道具。第几颗给什么是定好的，这里列出接下来的奖品。',
@@ -595,7 +600,7 @@
       shCatchBerry: (b) => `needs a ${b} first`, shCatchLack: (b) => `needs a ${b} first; none in the bag`, shCatchEat: (b) => `eats a ${b} in time`, shDrawEat: (b) => `eats a ${b} in time once picked`,
       shStepHere: (n, s, k) => (k > 0 ? `Shiny battle ${n} at step ${s}, ${k} to go` : `Shiny battle ${n} is at this step`), shNotRun: (n) => `Shiny battle ${n} is not on this run`, shShiny: 'Shiny',
       shTargets: 'Shiny targets', shSearch: 'Search a Pokémon to target its shiny', shOwned: 'shiny owned', shHave: 'owned', shOwnedFam: (n) => `Shiny ${n} owned (same family: it evolves or breeds into this one)`, shAdd: 'Add',
-      shAuto: 'Steer to shinies', shAutoTip: (a) => `Steer to shinies: when the next shiny is within ${a} wild battles, moves to a chapter where it lands on a target and restarts at the right moment (the game's auto capture must be on). When a berry is needed to catch it or make it appear, eats one in time.`,
+      shAuto: 'Steer to shinies', shAutoTip: (a) => `Steer to shinies: when the next shiny is within ${a} wild battles, moves to a chapter where it lands on a target and restarts at the right moment (the game's auto capture must be on). When a berry is needed to catch it or make it appear, eats one in time. Turn on Wait for its time under a pick, and that shiny is kept for it alone, idling in a League until its time of day or weather.`,
       shAutoPick: 'Pick for me', shAutoPickTip: (a) => `Pick for me: when the next shiny is within ${a} wild battles, has no pick and lands on no target, picks the top-ranked one in Worth it that can be caught (never one needing a Cheri, Bluk, Nanab or Enigma Berry). Change or cancel it anytime.`,
       shCanBe: (n) => `What battle ${n} can catch`, shCanBeNone: (n) => `Battle ${n} catches nothing anywhere still in reach`, shWhenBerry: (b) => ` (with a ${b})`,
       shNoneWhy: (n, k, more) => ({ none: `No chapter steering can go to makes battle ${n} a shiny.`, late: `Battle ${n} is too close for a restart to reach.`, ball: `The one ball misses at battle ${n}: nothing steering can put there would be caught, capture berries included.` })[k] + (more ? ' Try another battle above.' : ''),
@@ -610,13 +615,18 @@
       shMissBall: (n, names) => `${names.join(', ')}: the one ball does not hold at battle ${n}`, shMissLate: (n, names) => `${names.join(', ')}: battle ${n} is too close to steer`,
       shMissLater: (n, names) => `${names.join(', ')}: battle ${n} cannot be it now, only at the time of day or weather its row shows`, shPickWait: 'waits for its time', shClear: 'No weather', shLaterFrom: (a) => `from ${a}`, shLaterSpan: (a, b) => `${a}–${b}`,
       shFresh: (a, b) => (a === b ? `battle ${a} after a restart` : `battles ${a}–${b} after a restart`), shFreshNow: 'restart now',
-      shFar: (n, k, a, to) => `Battle ${n} is shiny, ${k} to go; ${to != null ? `moving to ${to} within ${a}` : `steering starts within ${a}`}`, shFarBerry: (n, k, a, b, to) => `Battle ${n} is shiny with a ${b}, ${k} to go; ${to != null ? `moving to ${to} within ${a}` : `steering starts within ${a}`}`,
+      shFar: (n, k, then) => `Battle ${n} is shiny, ${k} to go; ${then}`, shFarBerry: (n, k, b, then) => `Battle ${n} is shiny with a ${b}, ${k} to go; ${then}`,
+      shFarAt: (a) => `steering starts within ${a}`, shFarGo: (a, to) => `moving to ${to} within ${a}`, shFarPark: (a, place, at) => `idling in the ${place} within ${a} until ${at}`,
       shChoose: 'Pick', shUnchoose: 'Cancel', shChoiceOff: 'Takes effect with Steer to shinies on',
       shPicked: (n) => `Picked: ${n}`, shPickedAuto: (n) => `Picked for you: ${n}`,
       shPickDead: 'not catchable now', shPickDeadTip: 'Meanwhile steering goes for your targets; the pick takes over again once conditions allow, or pick another, or cancel',
+      shPickParkTip: (a, place) => `With ${a} battles to go, steering idles in the ${place} (only trainers there, so no battles are used up) and comes back for it at the time its row shows; or pick another, or cancel`,
       shThisRun: (s) => `step ${s} of this run`, shMorePlaces: (k) => `+${k} more`, shGotPick: (n) => `Caught a shiny ${n}!`,
       shStay: (n, s, who) => `Battle ${n} lands on step ${s} of this run: ${who}`, shMove: (place, who) => `Restarting at ${place}: ${who}`,
       shGoWait: (place, who) => `Moving to ${place} to wait for the shiny: ${who}`, shWait: (n, k, j, who) => `Battle ${n} in ${k}; ${j ? `restarting when ${j} remain` : 'restarting right before it'}: ${who}`, shKeep: "This run's wild battles are done; restarting the chapter to keep waiting",
+      shParkGo: (place, at, who) => `${who} is in reach only from ${at}: idling in the ${place} meanwhile`, shParked: (n, k, place, at, who) => `Idling in the ${place}; at ${at}, on to ${who}: shiny battle ${n}, ${k} to go`,
+      shHold: 'Wait for its time', shHoldTip: (a) => `Keeps this shiny for the pick alone, caught once its time of day or weather comes. More than ${a} battles off, steering plays the chapter set under Battles at (Stay put leaves you be); within ${a}, while the pick cannot land, it idles in a League (only trainers there, so no battles are used up) and comes back for it then. Meanwhile the game loops only that chapter or League, and your loops come back after; with the tab hidden only the League loops, so no battles pass (the game works out a hidden tab's time itself, out of the script's reach).`,
+      shIdleWild: 'Battles at', shIdleStay: 'Stay put', shIdleLeague: 'Wait in', shFarming: (place, s) => `Playing battles at ${place}: ${s}`, shFarmGo: (place, who) => `Keeping the shiny for ${who}: off to ${place} to play battles`,
       shReroll: (n, place) => `This shiny is ${n}, not a target; restarting at ${place} to meet it again`, shHere: (n) => `A shiny ${n} is here; the game's capture takes over`,
       shNoWay: (n) => `Battle ${n} gives no catchable target in any unlocked chapter; the run carries on`, shGaveUp: (n, k) => `Battle ${n} still missed after ${k} restarts; leaving this one`,
       shGot: (n) => `Caught a shiny ${n}! Removed from the shiny targets`, shCapOff: "The game's auto capture is off, so a shiny would not be caught",
@@ -729,7 +739,7 @@
         shNext: 'Every wild battle gets a number, and the number decides whether it is shiny and whether the ball holds. Leaving mid-battle doesn’t use the number up.',
         shList: 'Bright star: shiny. Dim star: shiny only with the berry named in the header working. On the right: the Pokémon picked for that battle.',
         shTargets: 'When a shiny is near, earlier targets go first. Below, you can also pick one for a single battle. To add another form (Rotom’s, say), turn on Forms beside the search.',
-        shOpts: 'Pick one, and that shiny is steered for it alone; then your targets take over again.\nWorth it: your shiny targets, guide picks (the medal is the guide rank), Pokémon the game ranks Rare, those the wild rarely gives (Scarce: under 5% of encounters wherever met; hover it for the most), special forms, and those that Mega Evolve, as they are or once evolved (the Mega symbol: hover it for which Mega). Shinies you already own (marked owned, family included) come after those you don’t.\nA row with no condition can be landed now; one with a time, weather or tide icon needs that condition first.\nThe chance after the name: how likely the shiny shows as that form (redrawn on each restart). Every row listed is caught.\nA berry icon means eat that berry first; greyed, it won’t be eaten for you. Cheri, Bluk, Nanab and Enigma Berries change which Pokémon appears, not whether it’s shiny; a Pokémon only one of them brings is listed while that berry is in your bag.',
+        shOpts: 'Pick one, and that shiny is steered for it alone; then your targets take over again.\nWorth it: your shiny targets, guide picks (the medal is the guide rank), Pokémon the game ranks Rare, those the wild rarely gives (Scarce: under 5% of encounters wherever met; hover it for the most), special forms, and those that Mega Evolve, as they are or once evolved (the Mega symbol: hover it for which Mega). Shinies you already own (marked owned, family included) come after those you don’t.\nA row with no condition can be landed now; one with a time, weather or tide icon needs that condition first. Pick one of those and turn on Wait for its time, and steering idles in a League meanwhile, using up no battles, then comes back for it.\nThe chance after the name: how likely the shiny shows as that form (redrawn on each restart). Every row listed is caught.\nA berry icon means eat that berry first; greyed, it won’t be eaten for you. Cheri, Bluk, Nanab and Enigma Berries change which Pokémon appears, not whether it’s shiny; a Pokémon only one of them brings is listed while that berry is in your bag.',
         eggs: 'The eggs in the incubator, the next egg and the ones after it, worked out from your save.\nThe colour of a cell is what that egg takes to be shiny: Sure, whoever lays it; Berry, a Belue Berry fed (shiny rate ×2); Shiny parent, a shiny parent laying it; Both, the two together. A sparkle marks an egg shiny with the parents and Belue charges as they are; the outlined one is next. Below, the next three of each.\nEach new egg uses up one Belue charge, so for a Berry egg one berry fed once it is the next egg is enough.',
         slots: 'Numbers are spins to go. Green: your money lasts that long. Under the small win: the coins that spin pays.',
         pachi: 'The middle hole sometimes keeps a ball and gives an item. What each kept ball gives is fixed, so the next prizes are listed here.',
@@ -3675,7 +3685,7 @@
     return draws.length && ![plan.stay, plan.move, plan.later].some((o) => o?.g > 0) ? landWith(adv, w, live, next, ids, draws) : plan;
   }
   function landWith(adv, w, live, next, ids, draws) {
-    const n = next.n, plan = { n, w, live, ids, draws, berry: next.berry, far: n - w > LAND_AHEAD, stay: null, move: null, later: null, goal: new Set(ids) };
+    const n = next.n, plan = { n, w, live, ids, draws, berry: next.berry, mult: next.mult, far: n - w > LAND_AHEAD, stay: null, move: null, later: null, goal: new Set(ids) };
     const at = live || plan.far ? null : numberedAhead(adv).find((x) => x.n === n);
     if (at && shinyAt(n, regionOfCh(adv.chapter), next.mult)) plan.stay = { i: at.i, ...landOdds(adv.nodes[at.i], adv.chapter, n, draws) };
     // A move now puts the shiny at index d of the fresh run, a restart once j battles are left at index j
@@ -3726,6 +3736,80 @@
     if (stay && stay.g > 0 && stay.g >= (move?.g || 0) - LAND_MARGIN) return { kind: 'stay', o: stay };
     return move ? { kind: 'move', ch: move.ch, o: move } : { kind: 'none' };
   }
+  // ---------- Holding a shiny ----------
+  // A pick of yours you hold (Wait for its time) keeps its shiny for it whatever it takes. Further than LAND_AHEAD
+  // battles off, steering plays the chapter you set to pass battles in (idleWild; none leaves you be). Within them, while
+  // no place lands the pick now but a time ahead in the next 24 hours does (shinyLater), it idles in a League, whose
+  // rooms hold only trainers and so take no wild number: the one you are in, else the one you set (idleLeague), else the
+  // first unlocked (Kanto's). Then it lands the pick as any. A run played to its end takes you on to the next looped
+  // chapter or the next one, and a hidden tab is played on by the game's catch-up, which nothing can steer, so meanwhile
+  // the game loops the place held in alone, and the League while the tab is hidden. Your loops are kept (PARK_KEY) and
+  // put back once steering lets go, while they are still what it set; should they change meanwhile, steering takes you
+  // from the League's last room back to its first itself.
+  const PARK_KEY = 'parkLoops';
+  let idleWild = store.get('idleWild', null), idleLeague = store.get('idleLeague', null);
+  let holding = null;   // this tick's held shiny: its battle (n), the League's loop key, and whether steering lands it now
+  let idling = null;    // this tick's place held in (holdFor)
+  const heldAt = (n) => { const c = choiceAt(n); return c?.id && c.hold && !c.auto ? c : null; };
+  // The pick's earliest moment ahead for battle n, its one ball holding or a capture berry eaten for it; else null
+  const pickLater = (n, mult = 1) => { const id = choiceFor(n); return id == null ? null : shinyLater(n, mult).find((x) => x.id === id && (x.ok || x.eat)) || null; };
+  // The Leagues unlocked, each as its rooms' chapters, in story order
+  function leaguesOpen(adv = ADV()) {
+    const out = [];
+    try { NS.STORY.CHAPTERS.forEach((c, i) => { const L = c?.league && i <= (adv.unlocked | 0) ? NS.STORY.leagueOf(i) : null; if (L?.[0] === i) out.push(L); }); } catch {}
+    return out;
+  }
+  function holdLeague(adv = ADV()) {
+    try { const here = NS.STORY.leagueOf(adv.chapter); if (here?.length) return here; } catch {}
+    const open = leaguesOpen(adv);
+    return open.find((L) => L[0] === idleLeague) || open[0] || null;
+  }
+  const leagueName = (ch) => T().btLeagueName(regionName(regionOfCh(ch)));
+  // The chapters battles can pass in: unlocked, with wild battles, no League
+  const wildChapters = (adv = ADV()) => (NS.STORY.CHAPTERS || []).flatMap((c, i) => (i <= (adv.unlocked | 0) && c && !c.league && (c.steps || []).some((s) => s.kind === 'route' && s.wild !== 0) ? [i] : []));
+  const holdWild = (adv = ADV()) => (idleWild != null && wildChapters(adv).includes(idleWild) ? idleWild : null);
+  // Whether the game loops that place alone, so a run there played out starts it again (a League: from its first room)
+  const loopsAlone = (key, adv = ADV()) => { const l = adv.loops || []; return l.length > 0 && l.every((k) => k === key); };
+  // Where steering holds battle n's shiny for your held pick (plan): far off, in the chapter set to pass battles in
+  // (farm: going; farming: there); near, while no place lands the pick now but a time ahead does, in the League (park:
+  // going; parked: short of its last room, or there while the game loops it alone). Null otherwise.
+  function holdFor(plan) {
+    const L = !plan.live && heldAt(plan.n) ? holdLeague() : null;
+    if (!L) return null;
+    const adv = ADV();
+    if (plan.far) {
+      const ch = holdWild(adv);
+      return ch == null ? null : { kind: ch === adv.chapter ? 'farming' : 'farm', ch, key: NS.Adventure.loopKey(ch) };
+    }
+    const o = pickLater(plan.n, plan.mult), key = NS.Adventure.loopKey(L[0]);
+    return o ? { kind: L.includes(adv.chapter) && (adv.chapter !== L.at(-1) || loopsAlone(key, adv)) ? 'parked' : 'park', ch: L[0], key, o } : null;
+  }
+  // A move to the place held in is checked again when it fires, like landMove's; it counts toward no tries
+  function holdMove(plan, a) {
+    const { n, far } = plan;
+    schedule('go', a.ch, () => {
+      const p = landPlan();
+      if (!p || p.n !== n || p.far !== far || (!far && landAct(p).kind !== 'none')) return false;
+      const b = holdFor(p);
+      return b?.kind === a.kind && b.ch === a.ch;
+    });
+  }
+  // The game loops the place held in alone: your loops kept the first time, and switched while they are still what
+  // steering set, so loops you change meanwhile stay
+  function idleLoops(key) {
+    if (restoring || !ownsGameLock() || store.get(LOOP_KEY, null) || loopsAlone(key)) return;
+    const loops = ADV().loops || [], b = store.get(PARK_KEY, null);
+    if (!b) { if (store.set(PARK_KEY, { who: trainerKey(), loops: [...loops], set: [key] })) setLoops([key]); }
+    else if (backupFits(b, loops) && setLoops([key])) store.set(PARK_KEY, { ...b, set: [key] });
+  }
+  // Steering holds no place: your loops come back while they are still what it set (backupFits)
+  function releaseLoops() {
+    const b = store.get(PARK_KEY, null);
+    if (!b || restoring || !ADV()) return;
+    const loops = loopList(b.loops);
+    if (loops && backupFits(b, ADV().loops || []) && !setLoops(loops)) return;
+    store.del(PARK_KEY);
+  }
   // Hold this run while the shiny lands on a target, move where it does, or get ready for a landing still ahead. Other
   // modes wait meanwhile.
   function landTick() {
@@ -3748,21 +3832,49 @@
     if (!plan) return;
     if (landRun.n !== plan.n) landRun = { n: plan.n, moves: 0 };
     if (plan.far) {
-      const to = plan.later && plan.later.ch !== adv.chapter ? placeName(plan.later.ch) : null;
-      status = plan.berry ? t.shFarBerry(plan.n, plan.n - plan.w, LAND_AHEAD, itemName(plan.berry), to) : t.shFar(plan.n, plan.n - plan.w, LAND_AHEAD, to);
+      // A held pick no place lands now waits in the League within LAND_AHEAD, named here with when; far off, battles
+      // pass in the chapter set for it, the other modes waiting
+      const held = !plan.live && heldAt(plan.n), L = held ? holdLeague() : null;
+      if (L) holding = { n: plan.n, league: NS.Adventure.loopKey(L[0]), steer: false };
+      const later = L && ![plan.move, plan.later].some((o) => o?.g > 0) ? pickLater(plan.n, plan.mult) : null;
+      const then = later ? t.shFarPark(LAND_AHEAD, leagueName(L[0]), fmtAt(later.at))
+        : plan.later && plan.later.ch !== adv.chapter ? t.shFarGo(LAND_AHEAD, placeName(plan.later.ch)) : t.shFarAt(LAND_AHEAD);
+      status = plan.berry ? t.shFarBerry(plan.n, plan.n - plan.w, itemName(plan.berry), then) : t.shFar(plan.n, plan.n - plan.w, then);
+      const h = L ? holdFor(plan) : null;
+      if (!h) return;
+      landing = plan; idling = h; idleLoops(h.key);
+      if (h.kind === 'farming') { cancelQueued(); status = t.shFarming(placeName(h.ch), status); }
+      else { status = t.shFarmGo(placeName(h.ch), rawName(held.id)); holdMove(plan, h); }
       return;
     }
     if (ADV().capture?.on === false) { status = t.shCapOff; return; }
     if (landRun.moves >= LAND_TRIES) { status = t.shGaveUp(plan.n, landRun.moves); return; }
     let a = landAct(plan);
-    // A pick no place can catch now gives way to the targets, and takes over again as soon as it can be caught
-    if (a.kind === 'none' && choiceFor(plan.n) && shinyPicks.size) {
-      pickOff = plan.n;
-      const alt = landPlan();
-      if (alt && !alt.far) { plan = alt; a = landAct(alt); }
+    // A held pick no place can catch now waits in a League while a time ahead gives it (holdFor); any other gives way to
+    // the targets, and takes over again as soon as it can be caught. Held, its shiny stays its own meanwhile: a hidden
+    // tab loops the League (onHide) and no berry is eaten for it early (berryTick).
+    const held = !plan.live && heldAt(plan.n), L = held ? holdLeague() : null, lk = L ? NS.Adventure.loopKey(L[0]) : null;
+    let hold = L && a.kind !== 'none' ? { n: plan.n, league: lk, steer: true } : null;
+    if (a.kind === 'none' && choiceFor(plan.n)) {
+      const h = L ? holdFor(plan) : null;
+      if (h) { a = h; hold = { n: plan.n, league: lk, steer: false }; }
+      else if (shinyPicks.size) {
+        pickOff = plan.n;
+        const alt = landPlan();
+        if (alt && !alt.far) { plan = alt; a = landAct(alt); }
+      }
     }
     if (a.kind === 'none') { status = t.shNoWay(plan.n); return; }
-    landing = plan;
+    landing = plan; holding = hold;
+    if (a.kind === 'park' || a.kind === 'parked') {
+      idling = a;
+      idleLoops(a.key);
+      const place = leagueName(a.ch), at = fmtAt(a.o.at), who = rawName(a.o.id);
+      if (a.kind === 'parked') { cancelQueued(); status = t.shParked(plan.n, plan.n - plan.w, place, at, who); return; }
+      status = t.shParkGo(place, at, who);
+      holdMove(plan, a);
+      return;
+    }
     try { catchTick(plan, a.o); } catch { catchState = null; }
     try { drawTick(plan); } catch { drawState = null; }
     if (a.kind === 'here' || a.kind === 'stay' || a.kind === 'wait') {
@@ -3803,6 +3915,23 @@
     const who = trainerKey(), keep = drawsOf(draws);
     setChoice(n, choiceFor(n) !== id ? { n, id, who, ...(keep.length ? { draws: keep } : {}) } : shinyAutoPick ? { n, id: 0, who } : null);
     if (landRun.n === n) landRun = { n: -1, moves: 0 };
+    cancelQueued();
+    tick(true);
+  }
+  // Holding a pick of yours keeps its shiny for it whatever it takes (holdFor); again lets it go
+  function holdShiny(n) {
+    const c = choiceAt(n);
+    if (!c?.id || c.auto) return;
+    const { hold, ...rest } = c;
+    setChoice(n, hold ? rest : { ...rest, hold: true });
+    cancelQueued();
+    tick(true);
+  }
+  // Where held shinies pass battles (idleWild; none: where you are) and wait (idleLeague)
+  function setIdle(key, v) {
+    v = Number.isInteger(v) ? v : null;
+    if (key === 'idleWild') idleWild = v; else idleLeague = v;
+    store.set(key, v);
     cancelQueued();
     tick(true);
   }
@@ -3855,6 +3984,7 @@
     if ((!berryAuto && !shinyAuto) || special(adv) || adv.paused || CU?.held || CU?.pending || CU?.busy) return;
     const d = berryDue();
     if (!d) return;
+    if (holding?.n === d.n && !holding.steer) return;   // a held shiny waits for its time: a berry eaten now would run out first
     const key = d.f.top[0], say = (k, n = d.n) => { berryState = { k, n }; };
     if (!d.now && d.miss != null) return say('miss', d.miss);
     if (d.covered) return say('lasts');
@@ -7816,6 +7946,10 @@
   function onHide() {
     cancelQueued();
     if (!rulesAccepted || !NS || !ADV() || !ownsGameLock() || store.get(LOOP_KEY, null)) return;
+    // A held shiny: the game's catch-up, which nothing can steer, plays only the League, where no battle passes; a place
+    // steering holds in otherwise keeps its loop
+    if (holding) { try { idleLoops(holding.league); } catch {} return; }
+    if (store.get(PARK_KEY, null)) return;
     let ch = null;
     try { ch = huntingChapter(); } catch {}
     if (ch == null) return;
@@ -8240,7 +8374,7 @@
   // A (?) button: its text is the language's help entry, or one passed in that depends on the state
   const helpBtn = (k, text = '') => `<button class="cc-help" type="button" data-help="${k}"${text ? ` data-text="${esc(text)}"` : ''} aria-label="?">${ico('help')}</button>`;
   // A switch row: what it does (its tip on hover), lit while on; its click goes by data-act
-  const tog = (act, on, label, tip = '') => `<button class="cc-tog${on ? ' cc-on' : ''}" type="button" data-act="${act}" aria-pressed="${on}"${tip ? ` title="${esc(tip)}"` : ''}><span>${label}</span><span class="cc-switch"><i></i></span></button>`;
+  const tog = (act, on, label, tip = '', attrs = '') => `<button class="cc-tog${on ? ' cc-on' : ''}" type="button" data-act="${act}"${attrs} aria-pressed="${on}"${tip ? ` title="${esc(tip)}"` : ''}><span>${label}</span><span class="cc-switch"><i></i></span></button>`;
   // The game's own breakpoint: below it, its menu becomes a bar along the bottom
   const PHONE = '(max-width: 640px)';
   const CSS = `
@@ -8526,6 +8660,8 @@
 #cc-panel .cc-num{width:40px;height:28px;padding:0 4px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--text);font:18px/1 "Jersey 10",system-ui;-moz-appearance:textfield}
 #cc-panel .cc-num::-webkit-outer-spin-button,#cc-panel .cc-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #cc-panel .cc-num:focus{outline:none;border-color:var(--acc)}
+#cc-panel .cc-dd{min-width:0;max-width:62%;height:28px;padding:0 4px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit}
+#cc-panel .cc-dd:focus{outline:none;border-color:var(--acc)}
 #cc-panel .cc-stat{padding:0 2px;min-height:16px;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cc-panel .cc-stat.cc-gold{color:var(--acc);font-weight:600}
 #cc-panel .cc-tog{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 10px 6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
@@ -8997,6 +9133,12 @@
       if (keep.value !== '') setPushKeep(keep.value);
       keep.value = pushKeep; render(true);
     });
+    // Where a held shiny passes battles and waits
+    body.addEventListener('change', (e) => {
+      const w = e.target.closest?.('[data-idle-wild]'), l = e.target.closest?.('[data-idle-league]');
+      if (w) setIdle('idleWild', w.value === '' ? null : +w.value);
+      else if (l) setIdle('idleLeague', +l.value);
+    });
     // A click may open the pusher (its table's first frame is watched), and its ×N button changes how fast the launcher
     // sweeps: seen before the game's own handler
     document.addEventListener('click', pushClick, true);
@@ -9070,6 +9212,7 @@
         if (act.dataset.act === 'shauto') setShinyAuto(!shinyAuto);
         else if (act.dataset.act === 'shberry') setBerryAuto(!berryAuto);
         else if (act.dataset.act === 'shautopick') setShinyAutoPick(!shinyAutoPick);
+        else if (act.dataset.act === 'shhold') holdShiny(+act.dataset.shn);
         else if (act.dataset.act === 'qberry') setHuntBerry(!huntBerry);
         else if (act.dataset.act === 'pushauto') { setPushAuto(!pushAuto); render(true); }
         return;
@@ -10104,8 +10247,17 @@
       const missLine = [...why].map(([k, names]) => `<div class="cc-missline">${esc(MISS[k](wn, names))}</div>`).join('');
       // The pick shows as its row; a line names it, to cancel, while that row is on another page or not listed
       const offPage = chosen != null && !pageRows.some((o) => o.base === r.pick);
+      // A pick of yours can be held (holdFor): its switch, and once on, where battles pass and the League waited in
+      const own = choiceAt(wn), leagues = own?.id && !own.auto ? leaguesOpen() : [], held = leagues.length > 0 && !!own.hold;
+      const deadTip = held && dead === 'later' && pickLater(wn, sel.mult) ? t.shPickParkTip(LAND_AHEAD, leagueName(holdLeague()[0])) : t.shPickDeadTip;
+      const opt = (v, text, on) => `<option value="${v}"${on ? ' selected' : ''}>${esc(text)}</option>`;
+      const lsel = held ? (leagues.find((L) => L[0] === idleLeague) || leagues[0])[0] : null, wsel = held ? holdWild() : null;
+      const holdUi = !leagues.length ? '' : tog('shhold', held, t.shHold, t.shHoldTip(LAND_AHEAD), ` data-shn="${wn}"`) + (!held ? ''
+        : `<div class="cc-poprow"><span>${t.shIdleWild}</span><select class="cc-dd" data-idle-wild>${opt('', t.shIdleStay, wsel == null)}${wildChapters().map((ch) => opt(ch, placeName(ch), ch === wsel)).join('')}</select></div>`
+          + `<div class="cc-poprow"><span>${t.shIdleLeague}</span><select class="cc-dd" data-idle-league>${leagues.map((L) => opt(L[0], leagueName(L[0]), L[0] === lsel)).join('')}</select></div>`);
       const pick = (offPage ? sub(`${esc((choiceAt(wn)?.auto ? t.shPickedAuto : t.shPicked)(rawName(chosen)))}${dead ? ` · <b class="cc-warn">${dead === 'later' ? t.shPickWait : t.shPickDead}</b>` : ''} <button class="cc-link" type="button" data-shchoose="${chosen}" data-shn="${wn}">${t.shUnchoose}</button>`) : '')
-        + (dead ? `<div class="cc-missline">${esc(MISS[dead](wn, [rawName(chosen)]))}</div>${sub(esc(t.shPickDeadTip))}` : '')
+        + (dead ? `<div class="cc-missline">${esc(MISS[dead](wn, [rawName(chosen)]))}</div>${sub(esc(deadTip))}` : '')
+        + holdUi
         + (chosen != null && !shinyAuto ? sub(esc(t.shChoiceOff), ' cc-warn') : '');
       const awayAt = shinyElsewhere(wn, sel.mult);
       const label = (r.all ? t.shCanBe(wn) : t.shCanBeNone(wn)) + (sel.berry ? t.shWhenBerry(esc(itemName(sel.berry))) : '') + (awayAt ? esc(t.shWhenAway(awayAt.map(regionName))) : '');
@@ -10881,7 +11033,7 @@ ${prizes}`;
   }
 
   function tick(force) {
-    landing = null;
+    landing = holding = idling = null;
     if (!ownsGameLock()) { cancelQueued(); if (pushAuto || pushPend) pushFail('lock'); render(force === true); return; }
     status = '';
     if (NS && ADV() && NS.STORY?.CHAPTERS) {
@@ -10896,6 +11048,8 @@ ${prizes}`;
       if (document.hidden) { render(force === true); return; }   // the game is paused; onHide hands over to its own loop
       // Shiny landing goes first: while it holds a run or moves for a shiny, the other modes wait
       if (shinyAuto) { try { landTick(); } catch { landing = null; } }
+      // Steering holding no place puts your loops back
+      if (!idling) { try { releaseLoops(); } catch {} }
       try { berryTick(); } catch { berryState = null; }
       let mode = null;
       try {

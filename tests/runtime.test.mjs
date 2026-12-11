@@ -3203,7 +3203,7 @@ test('shiny pick: a draw berry working now counts in the next 24 hours only unti
   assert.deepEqual(later, [[1, 1.5], [60, 1.5]]);
   assert.deepEqual(JSON.parse(g.run('JSON.stringify(shinyRows(101, 1, true, false).rows.map((r) => r.id))')), [444]);
 });
-test('shiny pick: one the shiny can be only later is never picked for you; picked, the targets steer until its time comes, then it takes over', () => {
+test('shiny pick: one the shiny can be only later is never picked for you; picked with no League to wait in, the targets steer until its time comes, then it takes over', () => {
   const auto = laterGame({ 'cc-shinyPicks': '[]', 'cc-shinyAutoPick': 'true' });
   auto.run('shinyRecs = () => [{ target: 41, id: 41, rank: 1 }, { target: 1, id: 1, rank: 4 }]');
   auto.run('tick()');
@@ -3217,6 +3217,72 @@ test('shiny pick: one the shiny can be only later is never picked for you; picke
   g.setReal(g.base + 3 * g.H);
   g.run('cancelQueued(); tick()');
   assert.match(g.frames.at(-1), /第 101 场在本轮第 2 步：41/);
+});
+// Kanto's League after the story's chapters, unlocked: two rooms (3, 4), each a Pokémon Center and its member, the first
+// League in story order. At night the cave's table gives 41, so steering can land it there then.
+function leagueGame() {
+  const g = laterGame(), ST = g.ns.STORY, room = () => ({ league: true, steps: [{ kind: 'heal', name: 'Plateau' }, { kind: 'gym', name: 'Salle 4' }] });
+  ST.CHAPTERS.push(room(), room());
+  ST.leagueOf = (ch) => (ST.CHAPTERS[ch]?.league ? [3, 4] : null);
+  g.adv.unlocked = 4;
+  g.ns.Adventure.zonePool = (node) => (g.ns.DAYTIME.phase().key === 'night' && node.bg === 'cave' ? [41] : node.species || [1]).map((id) => ({ id, on: true, pct: 10 }));
+  const enter = (ch) => { g.adv.chapter = ch; g.adv.nodes = [{ type: 'heal', name: 'Plateau' }, { type: 'gym', name: 'Salle 4' }]; g.adv.node = 0; };
+  return { ...g, enter, goes: () => g.calls.filter((c) => c[0] === 'go') };
+}
+test('shiny hold: far off, a held pick passes battles where you set, or leaves you be, the League looping alone while the tab is hidden', () => {
+  const g = leagueGame();
+  g.state.wildN = 50;
+  g.run('chooseShiny(41, 101); tick()');
+  assert.match(g.frames.at(-1), /还要 51 场；剩 40 场以内才开始安排/);
+  // Held: within 40 it waits in the League; with no chapter set you are left be, but a hidden tab loops the League
+  g.run('holdShiny(101)');
+  assert.match(g.frames.at(-1), /还要 51 场；剩 40 场时去.+联盟挂机，等到 .*\d\d:\d\d/);
+  assert.deepEqual(g.adv.loops, [2]); assert.equal(g.timers.size, 0);
+  g.run('onHide()');
+  assert.deepEqual(g.adv.loops, ['L']);
+  g.run('tick()');
+  assert.deepEqual(g.adv.loops, [2]); assert.equal(g.values.has('cc-parkLoops'), false);
+  // A chapter set to pass battles: steering goes there, the game looping it alone
+  g.run("setIdle('idleWild', 1)");
+  assert.match(g.frames.at(-1), /异色留给41，先去.*刷场次/);
+  assert.deepEqual(g.adv.loops, [1]);
+  g.fire(); assert.deepEqual(g.goes(), [['go', 1]]);
+  g.run('tick()');
+  assert.match(g.frames.at(-1), /在.*刷场次：第 101 场是异色，还要 51 场；剩 40 场时去.+联盟挂机/);
+  assert.equal(g.timers.size, 0);
+  // Let go, your loops come back
+  g.run('holdShiny(101)');
+  assert.deepEqual(g.adv.loops, [2]); assert.equal(g.values.has('cc-parkLoops'), false);
+});
+test('shiny hold: near, a held pick no place lands now waits in a League the game loops alone until its time, then lands; a plain one gives way', () => {
+  const g = leagueGame();
+  g.run('chooseShiny(41, 101); tick()');
+  assert.match(g.frames.at(-1), /重开到.*333/);
+  // Held: off to the League's first room, the game looping it alone and your loops kept
+  g.run('holdShiny(101)');
+  assert.match(g.frames.at(-1), /41要到 .*\d\d:\d\d 才落得到，先去.+联盟挂机/);
+  assert.deepEqual(g.adv.loops, ['L']);
+  assert.deepEqual(JSON.parse(g.values.get('cc-parkLoops')), { who: '1:7', loops: [2], set: ['L'] });
+  g.fire(); assert.deepEqual(g.goes(), [['go', 3]]);
+  // A room short of the last waits, and a hidden tab leaves the League's loop be
+  g.enter(3);
+  g.run('tick()');
+  assert.match(g.frames.at(-1), /在.+联盟挂机，.*\d\d:\d\d 再去抓41：第 101 场异色还要 1 场/);
+  assert.equal(g.timers.size, 0);
+  g.run('onHide()');
+  assert.deepEqual(g.adv.loops, ['L']); assert.equal(g.values.has('cc-loopsBackup'), false);
+  // The last room leads back to the first while the game loops the League alone; looping more, steering goes back itself
+  g.enter(4);
+  g.run('tick()'); assert.equal(g.timers.size, 0);
+  g.adv.loops = ['L', 2];
+  g.run('tick()'); g.fire();
+  assert.deepEqual(g.goes(), [['go', 3], ['go', 3]]);
+  // Night: the cave gives 41, so steering leaves to land it and puts your loops back
+  g.adv.loops = ['L']; g.enter(3);
+  g.setReal(g.base + 3 * g.H);
+  g.run('cancelQueued(); tick()');
+  assert.match(g.frames.at(-1), /重开到.*41/);
+  assert.deepEqual(g.adv.loops, [2]); assert.equal(g.values.has('cc-parkLoops'), false);
 });
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
