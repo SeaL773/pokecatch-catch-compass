@@ -431,7 +431,9 @@
       btNoMons: '没有能在这里出战的宝可梦', btFail: '计算失败，再试一次', btNone: '现在没有可以计算的对战',
       btUpdWait: '刷新游戏后才能计算',
       btBanNote: (p, was, n) => `禁用招式后 ${p}%（不禁用 ${was}%，另测 ${n} 场）`, btBanDmg: (n, m) => `${n} 只用 ${m}`, btBanSt: (n, m) => `${n} 的变化招式只用 ${m}`,
-      btBanOn: '这场对战进行时自动禁用，离开后还原', btBanAfter: '应用后，这场对战进行时自动禁用，离开后还原', btBanSet: '应用禁用',
+      btBanOn: '已禁用：这几只在所有对战里都不用这些招式，直到还原', btBanAfter: '「应用禁用」换上这支队伍并设一次禁用，之后所有对战都生效，可随时还原', btBanSet: '应用禁用', btBanUndo: '还原禁用',
+      btBanAlso: (s) => `它们的其他队伍（现在 → 禁用后）：${s}`, btBanAlsoOne: (n, was, p) => `${n} ${was}% → ${p}%`, btBanMain: '有的在主队伍里：章节、道馆等也会带着禁用',
+      btBanMore: (n) => `另有 ${n} 支队伍（联盟、团体战等）也有它们，没有测算`, btBanMine: (s) => `「应用禁用」设的禁用：${s}`,
       btOpenNow: '开放中', btSealed: '封印未解', btTier: (r) => `精英 ${r}`, btLeagueName: (r) => `${r}联盟`,
       btChroma: (catching, p) => (catching ? `精英 ✦ · 每赢一次 ${p}% 抓到` : '精英 ✦'),
       btMegaWeek: '本周传说超级团体战', btMch: (c) => `超级团体战 · ${c}`, btMchTrainer: (who, c) => `训练家挑战 · ${who} · ${c}`, btShinyBoss: '异色',
@@ -481,7 +483,7 @@
         ugFossil: '复活的化石是不是异色，由存档里的化石计数事先定好，所以能算出往后第几只是异色。',
         ugGeode: '晶洞开出哪颗宝石，由存档里这一档已开的数量事先定好，所以能列出接下来每一颗。宝石从你拥有的宝可梦的属性里抽，抓到新属性后可能会变。金框比晶洞高一档，蓝框还会掉超级进化石，绿框是手上的晶洞现在开就会得到的。',
         ugPlan: '用游戏自己的模拟（不存档）为每条通道找出最强的两队。灰色的现在派不出去，鼠标移上去看原因。',
-        battle: '「计算」在存档副本上模拟这场对战，找出 PC 里胜率最高的队伍。「应用」像在游戏里选队一样换上它，道馆换的是主队伍。传说区域、精英和超级团体战还会试禁用招式（只留能让对手中毒、灼伤或麻痹的招式），明显更好、另测 120 场仍然更好才列出，胜率按那 120 场算；应用后，这场对战进行时工具替你设好禁用，离开后还原。你自己设的禁用不会被改；中途手动改了某只的禁用，工具就不再管它。',
+        battle: '「计算」在存档副本上模拟这场对战，找出 PC 里胜率最高的队伍。「应用」像在游戏里选队一样换上它，道馆换的是主队伍。传说区域、精英和超级团体战还会试禁用招式（只留能让对手中毒、灼伤或麻痹的招式），明显更好、另测 120 场仍然更好才列出，胜率按那 120 场算；同时列出这几只还在哪些队伍里，以及禁用后那边的胜率。「应用禁用」换上队伍并设一次禁用，和在招式界面手动设一样；之后它们在所有对战里都不用这些招式，工具不会再自动改动，「还原禁用」改回原来的设置（之后手动改过的不动）。追捕队列换队时不设禁用。',
       },
     },
     en: {
@@ -731,7 +733,9 @@
       btNoMons: 'No Pokémon can fight here', btFail: 'Could not work it out; try again', btNone: 'No fight to work out right now',
       btUpdWait: 'Reload the game to work it out',
       btBanNote: (p, was, n) => `With moves banned ${p}% (${was}% without, on ${n} other runs)`, btBanDmg: (n, m) => `${n} uses only ${m}`, btBanSt: (n, m) => `${n} uses only ${m} of its status moves`,
-      btBanOn: 'Banned while this fight is played, put back after', btBanAfter: 'Once applied, banned while this fight is played, put back after', btBanSet: 'Apply bans',
+      btBanOn: 'Banned: these Pokémon leave those moves out of every fight until put back', btBanAfter: 'Apply bans puts this team in and sets the bans once; they then hold in every fight until put back', btBanSet: 'Apply bans', btBanUndo: 'Put back',
+      btBanAlso: (s) => `Their other teams (now → with the bans): ${s}`, btBanAlsoOne: (n, was, p) => `${n} ${was}% → ${p}%`, btBanMain: 'Some are in your main team: chapter fights and gyms play with the bans too',
+      btBanMore: (n) => `${n} more team${n === 1 ? ' holds' : 's hold'} them too (leagues, raids…), not worked out`, btBanMine: (s) => `Set by Apply bans: ${s}`,
       btOpenNow: 'Open now', btSealed: 'Still sealed', btTier: (r) => `Elite ${r}`, btLeagueName: (r) => `${r} League`,
       btChroma: (catching, p) => (catching ? `Elite ✦ · ${p}% to catch per win` : 'Elite ✦'),
       btMegaWeek: 'Legendary Mega Raid of the week', btMch: (c) => `Mega Raid · ${c}`, btMchTrainer: (who, c) => `Trainer challenge · ${who} · ${c}`, btShinyBoss: 'shiny',
@@ -781,7 +785,7 @@
         ugFossil: 'Whether a revived fossil is shiny is fixed in advance by the fossil count in your save, so the next shiny is known.',
         ugGeode: 'Which gem a geode gives is fixed in advance by how many of that kind you have opened, so each one to come is listed. Gems are drawn from the types of the Pokémon you own, so a new type caught can change them. Gold: a tier above its geode; blue: a Mega Stone too; green: what the geodes you hold give now.',
         ugPlan: 'Uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. Faded ones cannot go now: hover for why.',
-        battle: 'Work it out simulates the fight on a copy of your save and finds the best team in your PC. Apply puts it in as the game’s team picker does; for a gym, as your main team. For legend zones, Elite and Mega Raids it also tries banning moves (keeping only those that can poison, burn or paralyse the foe) and lists the bans when they clearly help and still do on 120 other runs, with the chances on those runs; once applied, the panel sets them while that fight is played and puts them back after. Bans you set yourself are left alone, and a Pokémon whose bans you change meanwhile is left to you.',
+        battle: 'Work it out simulates the fight on a copy of your save and finds the best team in your PC. Apply puts it in as the game’s team picker does; for a gym, as your main team. For legend zones, Elite and Mega Raids it also tries banning moves (keeping only those that can poison, burn or paralyse the foe) and lists the bans when they clearly help and still do on 120 other runs, with the chances on those runs, and where else those Pokémon fight with their chances there with the bans. Apply bans puts the team in and sets the bans once, as the game’s moves screen does; from then on those Pokémon leave the moves out of every fight, and the panel never changes them on its own. Put back gives them the bans they had (unless you changed them since). The hunt queue puts teams in without bans.',
       },
     },
   };
@@ -7296,8 +7300,6 @@
   // own starts and candidates (yours at their levels) are tried too.
   async function btSearch(f, job, use = {}) {
     const G = NS.Game, A = NS.Adventure, base = use.play ? null : JSON.parse(JSON.stringify(G.S)), box = use.box || null;
-    // Weighed with your own bans, not those set while a fight is played (banTick)
-    if (base) banUnset(base);
     const when = btWhen(f);
     if (Number.isNaN(when)) return { shut: true, at: Date.now() };
     const { mons, play, score } = use.play || btPlayer(f, job, base, null, when);
@@ -7398,8 +7400,9 @@
     let bar = cur;
     if (cur && full.length > now.length) { const filled = await final(full); if (!beats(cur, filled)) bar = filled; }
     if (bar && !beats(top, bar)) top = bar;
-    // Moves set aside for the best (btBanTry): a fight with one foe, played with your box as it is
-    if (base && !box && !cost && btBanFight(f) && top.wins < nf) {
+    // Moves set aside for the best (btBanTry): a fight with one foe, played with your box as it is; not for the queue,
+    // which puts teams in without them
+    if (base && !box && !cost && !use.home && btBanFight(f) && top.wins < nf) {
       const ban = await btBanTry(f, job, base, mons, top.uids, nf, when, top.wins);
       if (ban) top = { ...top, ban };
     }
@@ -7479,8 +7482,8 @@
     return out;
   }
   // The cuts kept for a team (as above), each Pokémon as mons holds it, from the shown runs it wins without (was):
-  // { bans: uid → { ban: all it sets aside, its own too, k, keep }, wins, was: of the n runs past the shown ones }; else
-  // null
+  // { bans: uid → { ban: all it would set aside, its own too; cut: those cut; k, keep }, wins, was: of the n runs past
+  // the shown ones; also, main, more: where else those Pokémon fight (btBanAlso) }; else null
   async function btBanTry(f, job, base, mons, team, nf, when, was) {
     const t0 = Date.now(), own = (u) => strList(mons.get(u)?.ban);
     const ways = team.map((u) => [u, mons.get(u) ? btBanWays(f, mons.get(u), own(u)) : []]);
@@ -7506,92 +7509,84 @@
     if (!Object.keys(cut).length) return null;
     const n = 2 * nf, fresh = await wins(cut, BT_BAN_FRESH, n), plain = await wins({}, BT_BAN_FRESH, n);
     if (fresh < plain + BT_BAN_SURE) return null;
-    const bans = Object.fromEntries(Object.entries(cut).map(([u, w]) => [u, { ban: [...new Set([...own(u), ...w.ban])], k: w.k, keep: w.keep }]));
-    return { bans, wins: fresh, was: plain, n };
+    const bans = Object.fromEntries(Object.entries(cut).map(([u, w]) => [u, { ban: [...new Set([...own(u), ...w.ban])], cut: w.ban, k: w.k, keep: w.keep }]));
+    return { bans, wins: fresh, was: plain, n, ...(await btBanAlso(f, job, base, cut, nf)) };
   }
-  // ---- Bans set while a fight is played ----
-  // Apply on a best team holding bans (btBanTry) keeps them as that fight's plan (banPlans, by its kind and zone, a
-  // chapter's Mega Raid by its raid; with the team put in), and each tick (banTick) sets them on those Pokémon while that
-  // fight is under way with that team: the adventure in its zone, in an Elite tier of it (the ✦ step too) or not as the
-  // plan's. Once it is not, each gets back the bans it had (banOwn: what it had and what was set). A plan holds for each
-  // tier of an Elite area while its team stays the area's, and goes once that team is changed. A ban changed by hand
-  // meanwhile is yours: kept, and that Pokémon left alone.
-  const banKey = (f) => (f.kind === 'mch' ? `mch:${f.mch}` : `${btElite(f) ? 'elite' : f.kind}:${f.id}`);
-  const banSame = (a, b) => { const x = strList(a), y = strList(b); return x.length === y.length && x.every((k) => y.includes(k)); };
-  function banPlansOf(v) {
-    const out = {};
-    for (const [k, p] of Object.entries(v && typeof v === 'object' ? v : {})) {
-      if (!p || typeof p !== 'object' || !Number.isFinite(+p.zone) || typeof p.team !== 'string') continue;
-      const bans = {};
-      for (const [u, b] of Object.entries(p.bans && typeof p.bans === 'object' ? p.bans : {})) {
-        const ban = strList(b?.ban);
-        if (ban.length) bans[u] = { ban, k: b.k === 's' ? 's' : 'd', keep: strList(b.keep) };
+  // Where else the Pokémon cut fight, taking the bans with them: each other team holding any with a fight listed. A
+  // zone's (a legend's zone, its Elite tiers and Mega Raids share one) has its fight (an Elite tier first) played on nf
+  // runs as that team is sent now, with and without the cut, while BT_BAN_MS have not gone; one not sending any of them
+  // is left out. The others are counted, not worked out (more: leagues, raids, zones past the time). Also whether any is
+  // in the main team (main: chapter fights, gyms, zones with no team of their own).
+  async function btBanAlso(f, job, base, cut, nf) {
+    const G = NS.Game, t0 = Date.now(), uids = Object.keys(cut), fights = btFights(), also = [];
+    let more = 0;
+    for (const [k, list] of Object.entries(G.S.eventTeams || {})) {
+      if (k === f.team || !strList(list).some((u) => uids.includes(u))) continue;
+      const xs = fights.filter((x) => x.team === k);
+      if (!xs.length) continue;
+      const ys = xs.filter(btBanFight), x = ys.find((y) => y.kind === 'elite') || ys[0];
+      const when = x && Date.now() - t0 <= BT_BAN_MS ? btWhen(x) : NaN;
+      if (Number.isNaN(when)) { more++; continue; }
+      try {
+        const P = btPlayer(x, job, base, null, when), team = btTeamNow(x).filter((u) => P.mons.has(u));
+        if (!team.some((u) => cut[u])) continue;
+        const held = new Map(P.mons);
+        for (const u of team) if (cut[u]) held.set(u, { ...P.mons.get(u), ban: [...new Set([...strList(P.mons.get(u).ban), ...cut[u].ban])] });
+        job.total += 2 * nf;
+        const was = (await P.play.final(team, nf)).wins, wins = (await btPlayer(x, job, base, held, when).play.final(team, nf)).wins;
+        also.push({ foe: x.foe, wins, was, n: nf });
+      } catch (e) {
+        if (job.stop) throw e;
+        more++;
       }
-      if (Object.keys(bans).length) out[k] = { zone: +p.zone, elite: !!p.elite, mch: typeof p.mch === 'string' ? p.mch : null, team: p.team, uids: strList(p.uids), bans };
     }
-    return out;
+    return { also, main: strList(G.S.team).some((u) => uids.includes(u)), more };
   }
-  function banOwnOf(v) {
+  // ---- Bans set by Apply bans ----
+  // Apply bans (btApply with bans) puts the best team in and sets on those Pokémon the bans it was worked out with,
+  // once, as the game's moves screen sets bans. Nothing changes them after: those Pokémon fight so everywhere (the card
+  // says where else, btBanAlso). banSet keeps what each had and what was set, so Put back gives each what it had while
+  // its bans are still those set; one changed by hand since is yours, and left as you set it.
+  const banSame = (a, b) => { const x = strList(a), y = strList(b); return x.length === y.length && x.every((k) => y.includes(k)); };
+  function banSetOf(v) {
     const out = {};
-    for (const [u, o] of Object.entries(v && typeof v === 'object' ? v : {})) if (o && typeof o === 'object') out[u] = { was: strList(o.was), set: strList(o.set) };
+    for (const [u, o] of Object.entries(v && typeof v === 'object' ? v : {})) {
+      if (o && typeof o === 'object') out[u] = { was: strList(o.was), set: strList(o.set), k: o.k === 's' ? 's' : 'd', keep: strList(o.keep) };
+    }
     return out;
   }
-  let banPlans = banPlansOf(store.get('banPlans', {})), banOwn = banOwnOf(store.get('banOwn', {}));
-  // A fight's plan once a team is put in (btApply): its bans, with the fight's team as the game now holds it; none, a
-  // team put in without
-  function banPlan(f, bans) {
-    const k = banKey(f), uids = strList(NS.Game.S.eventTeams?.[f.team]);
-    if (bans && Object.keys(bans).length && uids.length) banPlans[k] = { zone: f.id, elite: btElite(f), mch: f.mch || null, team: f.team, uids, bans };
-    else if (k in banPlans) delete banPlans[k];
-    else return;
-    store.set('banPlans', banPlans);
-  }
-  const banTeam = (p) => { const held = strList(NS.Game.S.eventTeams?.[p.team]); return held.length === p.uids.length && held.every((u) => p.uids.includes(u)); };
-  // The plan of the fight under way
-  function banNow() {
-    const z = ADV()?.zone;
-    if (z?.id == null) return null;
-    return Object.values(banPlans).find((p) => p.zone === z.id && p.elite === !!z.elite && p.mch === (z.mch || null)) || null;
-  }
-  // A copy of the save with the bans set for a fight put back as you had them
-  function banUnset(state) {
-    for (const m of [...(state.mons || []), ...(state.under?.slots || []).flatMap((s) => (Array.isArray(s?.mons) ? s.mons : []))]) {
-      const o = m && banOwn[m.uid];
-      if (o && banSame(m.ban, o.set)) { if (o.was.length) m.ban = [...o.was]; else delete m.ban; }
-    }
-  }
-  // As the game's moves screen sets them: none left, no list; saved, and its screens told
+  let banSet = banSetOf(store.get('banSet', {}));
+  // Each Pokémon's bans as when worked out, or those to set: else its chances were of other bans
+  const banFits = (bans) => Object.entries(bans).every(([u, w]) => {
+    const b = strList(NS.Game.getMon(u)?.ban);
+    return banSame(b, w.ban) || banSame(b, w.ban.filter((k) => !w.cut.includes(k)));
+  });
+  // As the game's moves screen sets them (none left, no list); saved by the caller, then its screens told (banTold)
   const banPut = (m, list) => { m.ban = list.length ? [...list] : undefined; };
-  function banTick() {
-    if (!Object.keys(banPlans).length && !Object.keys(banOwn).length) return;
-    const G = NS.Game;
-    let plans = false, owned = false;
-    // A ban changed by hand since it was set is yours: that Pokémon is left out of every plan. One out on an expedition
-    // waits; one gone is forgotten.
-    for (const [u, o] of Object.entries(banOwn)) {
+  const banTold = (uids) => { for (const u of uids) try { window.dispatchEvent(new CustomEvent('mon-moves', { detail: u })); } catch {} };
+  // Sets the bans, giving those Pokémon changed; one already holding them is left as it is
+  function banApply(bans) {
+    const G = NS.Game, done = [];
+    for (const [u, o] of Object.entries(banSet)) { const m = G.getMon(u); if (m && !banSame(m.ban, o.set)) delete banSet[u]; }
+    for (const [u, w] of Object.entries(bans)) {
       const m = G.getMon(u);
-      if (m ? banSame(m.ban, o.set) : btAwaySlot(u)) continue;
-      delete banOwn[u]; owned = true;
-      if (m) for (const p of Object.values(banPlans)) if (p.bans[u]) { delete p.bans[u]; plans = true; }
+      if (!m || banSame(m.ban, w.ban)) continue;
+      banSet[u] = { was: banSet[u]?.was || strList(m.ban), set: [...w.ban], k: w.k, keep: w.keep };
+      banPut(m, w.ban); done.push(u);
     }
-    for (const [k, p] of Object.entries(banPlans)) if (!Object.keys(p.bans).length || !banTeam(p)) { delete banPlans[k]; plans = true; }
-    const want = banNow()?.bans || {}, set = [];
-    for (const [u, o] of Object.entries(banOwn)) {
-      const m = G.getMon(u);
-      if (!m || (want[u] && banSame(want[u].ban, o.set))) continue;
-      banPut(m, o.was); delete banOwn[u]; owned = true; set.push(u);
-    }
-    for (const [u, w] of Object.entries(want)) {
-      const m = G.getMon(u);
-      if (!m || banOwn[u] || banSame(m.ban, w.ban)) continue;
-      banOwn[u] = { was: strList(m.ban), set: [...w.ban] };
-      banPut(m, w.ban); owned = true; set.push(u);
-    }
-    if (plans) store.set('banPlans', banPlans);
-    if (owned) store.set('banOwn', banOwn);
-    if (!set.length) return;
-    G.save();
-    for (const u of set) try { window.dispatchEvent(new CustomEvent('mon-moves', { detail: u })); } catch {}
+    store.set('banSet', banSet);
+    return done;
+  }
+  // Those of uids whose bans are still those Apply bans set
+  const banMine = (uids) => uids.filter((u) => { const o = banSet[u], m = o && NS.Game.getMon(u); return !!m && banSame(m.ban, o.set); });
+  // Put back: each of those gets the bans it had
+  function banUndo(uids) {
+    const done = banMine(uids);
+    for (const u of done) { banPut(NS.Game.getMon(u), banSet[u].was); delete banSet[u]; }
+    store.set('banSet', banSet);
+    if (!done.length) return;
+    NS.Game.save();
+    banTold(done);
   }
   // ---- The gym planner ----
   // Pokémon trained up to a level cap, as copies: one below it at the cap (the game gives no experience past it), then
@@ -8031,22 +8026,23 @@
   // Puts the best team in as the game's own team pickers do: the fight's team in place (the main team for a gym), saved;
   // for a raid its allies picked too, and for Arceus today's pick marked made, so the game keeps it rather than putting
   // its own in when its page opens. For a gym planned, its trained team (which: 'trained') can go in instead, to be
-  // trained: the team in place then shows as that team plays at its levels now.
-  function btApply(key, which = 'best') {
+  // trained: the team in place then shows as that team plays at its levels now. With bans (Apply bans) the best team's
+  // moves set aside are set too (banApply); the queue puts teams in without.
+  function btApply(key, which = 'best', bans = false) {
     const G = NS.Game, f = btFights().find((x) => x.key === key), r = btRes[key], pick = which === 'trained' ? r?.trainedNow : r?.best;
     if (!f || !pick || btJob || btBusy(f)) return false;
-    const uids = pick.uids;
+    const uids = pick.uids, cuts = bans ? pick.ban?.bans : null;
     if (uids.some((u) => !G.getMon(u) && btAwaySlot(u))) return false;
     if (!uids.every((u) => { const m = G.getMon(u); return m && btCan(f, m); }) || !btFits(f, uids)
       || (f.kind === 'raid' && !r.best.allies.every((k) => f.offers.some((o) => o.key === k)))
-      || (f.kind === 'wb' && uids.some((u) => f.used.includes(u)))) { r.stale = true; return false; }
+      || (f.kind === 'wb' && uids.some((u) => f.used.includes(u))) || (cuts && !banFits(cuts))) { r.stale = true; return false; }
     const list = f.kind === 'gym' ? G.S.team : G.eventTeam(f.team);
     list.splice(0, list.length, ...uids);
     if (f.kind === 'raid') (G.S.raids.pick ||= {})[f.reg] = [...r.best.allies];
     if (f.kind === 'wb') (G.S.wb ||= {}).pick = `${f.st.n}:${f.st.day}`;
+    const set = cuts ? banApply(cuts) : [];
     G.save();
-    // Its bans kept as the fight's plan, or a plan of the team before dropped
-    if (btBanFight(f)) banPlan(f, pick.ban?.bans || null);
+    banTold(set);
     btRaidMemo = null;
     try { NS.App.refresh(); } catch {}
     if (f.kind === 'raid') try { NS.Raids.emit(); } catch {}
@@ -9552,7 +9548,9 @@
       if (btc) { btCompute(btc.dataset.btCalc); render(true); return; }
       if (e.target.closest('[data-bt-stop]')) { if (btJob) btJob.stop = true; render(true); return; }
       const bta = e.target.closest('[data-bt-apply]');
-      if (bta) { btApply(bta.dataset.btApply, bta.dataset.btWhich || 'best'); render(true); return; }
+      if (bta) { btApply(bta.dataset.btApply, bta.dataset.btWhich || 'best', bta.dataset.btBans === '1'); render(true); return; }
+      const btu = e.target.closest('[data-bt-unban]');
+      if (btu) { banUndo(btu.dataset.btUnban.split(' ').filter(Boolean)); render(true); return; }
       const btv = e.target.closest('[data-bt-view]');
       if (btv) { btView = oneOf(btv.dataset.btView, BT_VIEWS, 'raid'); store.set('btView', btView); render(true); return; }
       const btr = e.target.closest('[data-bt-reg]');
@@ -11294,34 +11292,41 @@ ${prizes}`;
       if (r.trained) rows += btTrainedRowHTML(f, r, split);
       const notes = (r.when ? `<div class="cc-btc">${t.btAtOpen}</div>` : '') + (r.stale ? `<div class="cc-btc cc-btlo">${t.btStale}</div>` : '')
         + (moved ? `<div class="cc-btc cc-btlo">${t.btMoved}</div>` : '');
-      body = notes + (r.best.ban ? btBanHTML(f, r, put) : '') + (r.plan ? btPlanHTML(f, r) : '');
+      body = notes + btBanHTML(f, r) + (r.plan ? btPlanHTML(f, r) : '');
     }
+    // Not worked out (results go with the page): the bans Apply bans set on the team held, with Put back
+    else if (btBanFight(f)) body = btBanHTML(f, null);
     // A gym's leader's team, its levels on the sprites, under the level cap there, heading the rows
     if (f.kind === 'gym') rows = btLineHTML(t.btFoeTeam, `<span class="cc-btl">${esc(t.btCap(f.cap))}</span>`, `<span class="cc-ugsp">${btGymTeam(f).map(([id, lv]) => `<span class="cc-pic" title="${esc(`${rawName(id)} Lv.${lv}`)}">${spr(id, 30, 26)}<i class="cc-lvb">${lv}</i></span>`).join('')}</span>`) + rows;
     return `<div class="cc-bt"><div class="cc-bth"><span class="cc-sp">${img ? `<img src="${esc(img)}" width="28" height="28" alt=""${imgTip ? ` title="${esc(imgTip)}"` : ''}>` : icon != null ? spr(icon, 32, 28, shiny) : ''}</span>${badge}<span class="cc-btname"><b>${name}</b><small>${sub}</small></span>${btn}</div>${rows ? `<div class="cc-btg">${rows}</div>` : ''}${body}</div>`;
   }
-  // Apply for a team (which: the best, or a gym planner's trained one), waiting for the fight, run or raid under way and
-  // for Pokémon out on an expedition, saying why on hover
-  function btApplyHTML(f, uids, which = 'best', label = T().btApply) {
+  // Apply for a team (which: the best, or a gym planner's trained one; with bans, Apply bans), waiting for the fight, run
+  // or raid under way and for Pokémon out on an expedition, saying why on hover
+  function btApplyHTML(f, uids, which = 'best', label = T().btApply, bans = false) {
     const t = T(), busy = btBusy(f), away = btAwayNote(uids), why = busy ? (f.kind === 'candy' ? t.btRunning : f.kind === 'raid' ? t.btRaidBusy : t.btFighting) : away;
-    return `<button type="button" class="cc-radd" data-bt-apply="${esc(f.key)}"${which === 'best' ? '' : ` data-bt-which="${which}"`}${busy || away || btJob ? ' disabled' : ''}${why ? ` title="${esc(why)}"` : ''}>${label}</button>`;
+    return `<button type="button" class="cc-radd" data-bt-apply="${esc(f.key)}"${which === 'best' ? '' : ` data-bt-which="${which}"`}${bans ? ' data-bt-bans="1"' : ''}${busy || away || btJob ? ' disabled' : ''}${why ? ` title="${esc(why)}"` : ''}>${label}</button>`;
   }
-  // The moves the best team sets aside (btBanTry): its chance so beside its chance without, the moves each of those
-  // Pokémon keeps, and whether they are set for this fight (its plan holding them, with that team still the fight's);
-  // with the best team in place but not its bans, Apply keeps them. A move named in the panel's language (its pack's
+  // The moves the best team sets aside (btBanTry): its chance so beside its chance without (on runs of their own), the
+  // moves each of those Pokémon keeps, where else they fight and how the bans go there (btBanAlso), then Apply bans (the
+  // team put in too) or, once they are set, Put back. Without, or with the fight not worked out (r null), the bans Apply
+  // bans set on the teams shown or held (banMine), with Put back. A move named in the panel's language (its pack's
   // moves), else as the game names it.
   const moveName = (k) => panelMoves()?.[k] || tr(NS.MOVES?.[k]?.name || k);
-  function btBanHTML(f, r, put) {
-    const t = T(), b = r.best.ban, p = banPlans[banKey(f)], sep = lang === 'zh' ? '、' : ', ';
-    const pct = (w) => Math.round((100 * w) / Math.max(1, b.n));
-    const on = !!p && banTeam(p) && r.best.uids.every((u) => p.uids.includes(u)) && Object.keys(p.bans).length === Object.keys(b.bans).length
-      && Object.entries(b.bans).every(([u, w]) => banSame(p.bans[u]?.ban, w.ban));
-    const who = Object.entries(b.bans).map(([u, w]) => {
-      const m = btMon(u);
-      return esc((w.k === 's' ? t.btBanSt : t.btBanDmg)(m ? rawName(m.id) : u, w.keep.map(moveName).join(sep)));
-    }).join('<br>');
-    const end = on ? doneHTML(t.btApplied) : put ? btApplyHTML(f, r.best.uids, 'best', t.btBanSet) : '';
-    return `<div class="cc-btban"><div class="cc-btc">${esc(t.btBanNote(pct(b.wins), pct(b.was), b.n))}<br>${who}<br>${on ? t.btBanOn : t.btBanAfter}</div>${end}</div>`;
+  function btBanHTML(f, r) {
+    const t = T(), b = r?.best.ban, sep = lang === 'zh' ? '、' : ', ';
+    const keeps = (u, w) => { const m = btMon(u); return (w.k === 's' ? t.btBanSt : t.btBanDmg)(m ? rawName(m.id) : u, w.keep.map(moveName).join(sep)); };
+    const mine = banMine(r ? [...new Set([...(r.now?.held || r.now?.uids || []), ...r.best.uids])] : btHeld(f));
+    const undo = mine.length ? `<button type="button" class="cc-radd" data-bt-unban="${esc(mine.join(' '))}">${t.btBanUndo}</button>` : '';
+    const block = (lines, end) => `<div class="cc-btban"><div class="cc-btc">${lines.map(esc).join('<br>')}</div>${end}</div>`;
+    if (!b) return mine.length ? block([t.btBanMine(mine.map((u) => keeps(u, banSet[u])).join(lang === 'zh' ? '；' : '; '))], undo) : '';
+    const pct = (w, n) => Math.round((100 * w) / Math.max(1, n));
+    const on = Object.entries(b.bans).every(([u, w]) => banSame(NS.Game.getMon(u)?.ban, w.ban));
+    const lines = [t.btBanNote(pct(b.wins, b.n), pct(b.was, b.n), b.n), ...Object.entries(b.bans).map(([u, w]) => keeps(u, w))];
+    if (b.also.length) lines.push(t.btBanAlso(b.also.map((a) => t.btBanAlsoOne(rawName(a.foe), pct(a.was, a.n), pct(a.wins, a.n))).join(sep)));
+    if (b.main) lines.push(t.btBanMain);
+    if (b.more) lines.push(t.btBanMore(b.more));
+    lines.push(on ? t.btBanOn : t.btBanAfter);
+    return block(lines, on ? undo || doneHTML(t.btApplied) : btApplyHTML(f, r.best.uids, 'best', t.btBanSet, true));
   }
   // A gym planner's teams trained to the level cap, under their own heading, as the card's rows at their levels now are:
   // the team in place's, when the team worked out with was not the best trained (kept through Apply, which makes the
@@ -11617,8 +11622,6 @@ ${prizes}`;
       if (document.hidden) { render(force === true); return; }   // the game is paused; onHide hands over to its own loop
       // The game plays the time away first, on the loops as they are while it runs: nothing is steered, switched or eaten meanwhile
       if (catchUpOwed()) { render(force === true); return; }
-      // The bans of the fight under way set, and those of one left put back (banTick)
-      try { banTick(); } catch {}
       // Shiny landing goes first: while it holds a run or moves for a shiny, the other modes wait
       if (shinyAuto) { try { landTick(); } catch { landing = null; } }
       // On another screen at a gym yet to be beaten the game stops the adventure and plays the time away once you are
