@@ -73,7 +73,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </tr>
 </table>
 
-Also in the panel: **Eggs** on the Shiny tab, the eggs in your incubator and the next ones the daycare lays, each marked with what it takes to be shiny (a Belue Berry, a shiny parent or both), the shiny ones with a sparkle. With a linked account the server decides shiny at hatching, so these marks are for reference only. Each section's **?** explains it.
+Also in the panel: **Eggs** on the Shiny tab, the eggs in your incubator and the next ones the daycare lays, each marked with what it takes to be shiny (a Belue Berry, a shiny parent or both), the shiny ones with a sparkle. With a linked account the server decides shiny at hatching, which cannot be forecast, so only who lays what is shown. Each section's **?** explains it.
 
 ## Install
 
@@ -100,7 +100,7 @@ Automatic actions wait until you acknowledge the current rules, even if you enab
 | **Step N** | Replays the chapter after step N. In a League, steps count across the whole League and it starts again at the first room. |
 | **Queue** | Goes to the best chapter for the first Pokémon or Mega Stone in your queue it can get now, replays until it is caught or found, then takes the next. |
 
-On the **Shiny** tab, **Steer to shinies** moves you so the next wild shiny lands on a target or the Pokémon you picked for it, **Pick for me** picks one when you have not, and **Eat a Starf Berry when it's time** eats a shiny berry in time for the battles only it makes shiny, except one whose shiny can't be caught anywhere in reach, even with the capture berries in your bag. Under a pick of yours, **Wait for its time** keeps that shiny for it whatever it takes: more than 40 battles off, steering plays the chapter you set to pass battles, or leaves you be; within 40, while the pick's time of day, weather or tide has not come, it idles in the League you set (Kanto's by default), where only trainers are fought and no battle is used up, then comes back for it. Meanwhile the game loops only that chapter or League, and only the League while the tab is hidden; your loops are put back after.
+On the **Shiny** tab, **Steer to shinies** moves you so the next wild shiny lands on a target or the Pokémon you picked for it, **Pick for me** picks one when you have not, and **Eat a Starf Berry when it's time** eats a shiny berry in time for the battles only it makes shiny, except one whose shiny can't be caught anywhere in reach, even with the capture berries in your bag. Under a pick of yours, **Wait for its time** keeps that shiny for it whatever it takes: more than 40 battles off, steering plays the chapter you set to pass battles, or leaves you be; within 40, while the pick's time of day, weather or tide has not come, it idles in the League you set (Kanto's by default), where only trainers are fought and no battle is used up, then comes back for it. Meanwhile the game loops only that chapter or League, and only the League while the tab is hidden or the game waits at a gym you have not beaten while you are on another screen; your loops are put back after.
 
 Mega Stones in the queue are taken in its order as well. A stone's chapter Mega Raid comes first: when it is up, the fight is simulated, the best team is put in, and the raid is left for the hour when that team wins less often than the queue's min. win rate, set on the **Battles** tab's Mega or Legends view (30% by default), or loses too many times in a row. Otherwise the stone is farmed where it drops. A stone found at an item spot is tried for as each run of its chapter starts, while your team holds the Pokémon the spot asks for and its weather or time holds, at least 15 battles apart: the queue replays once that many have started, and once the stone is found, walks to its step to pick it up. The queue does not change your team for it.
 
@@ -132,8 +132,9 @@ Every move waits a random 1.5–4 seconds and uses the game's own controls. Berr
 
 - **No button after a game update:** check for updates in your manager, then refresh the game. The browser console says why the script stopped.
 - **Installed while the game was open:** refresh, so the script starts before the game.
+- **The game is open in another tab:** the tools run in the tab that has the game; the panel in the other tab saves no changes.
 - **Coming from Catch Compass:** nothing to do; the update renames it and keeps your settings, targets and queue.
-- **Coming from Egg Stargazing:** uninstall it. Its egg records carry over to **Eggs**.
+- **Coming from Egg Stargazing:** uninstall it and use **Eggs** instead.
 - Something else? [Open an issue](https://github.com/SeaL773/pokecatch-tools/issues).
 
 ## License
