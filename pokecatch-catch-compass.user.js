@@ -453,6 +453,7 @@
       btRaidNoAllies: '在游戏里打开一次这场团体战',
       btRaidFriend: (s) => `好友 ${s}`, btRaidWon: (w, n, turns) => `${n} 场赢 ${w} 场，平均 ${turns} 回合打倒首领`, btRaidBusy: '正在打这场团体战，离开后再应用',
       btWbDay: (d, n) => `护盾第 ${d}/${n} 天`, btWbBoost: (x) => `×${x}`, btWbLeft: (n) => `今天剩 ${n} 次`, btWbCap: (left) => `还能抓 ${left}`,
+      btWbCaught: (w) => `这一期已抓到 · 下一期 ${w}`, btWbOver: (w) => `捕获已结束 · 下一期 ${w}`, btWbGone: (w) => `护盾撑住了 · 下一期 ${w}`, btWbSoon: (w) => `${w} 开始`,
       btWbNoLeft: '今天的攻击已用完', btWbDmg: (n) => `伤害 ${n}`, btWbTip: (lo, hi, s) => `实际在 ${lo} 到 ${hi} 之间（游戏随机 ±10%）；这支队伍撑 ${s} 秒`,
       btWbGame: '游戏自选', btWbNext: (k) => `第 ${k} 次`, btWbTotal: (k, total) => `今天 ${k} 次合计伤害 ${total}`, btWbGameTotal: (n) => `全按游戏自选是 ${n}`,
       help: {
@@ -748,6 +749,7 @@
       btRaidNoAllies: 'Open this raid in the game once',
       btRaidFriend: (s) => `friend ${s}`, btRaidWon: (w, n, turns) => `Won ${w} of ${n}, the boss down in ${turns} turns on average`, btRaidBusy: 'This raid is under way; apply once you leave it',
       btWbDay: (d, n) => `shield day ${d}/${n}`, btWbBoost: (x) => `×${x}`, btWbLeft: (n) => `${n} left today`, btWbCap: (left) => `catchable for ${left}`,
+      btWbCaught: (w) => `caught this edition · next edition ${w}`, btWbOver: (w) => `capture over · next edition ${w}`, btWbGone: (w) => `the shield held · next edition ${w}`, btWbSoon: (w) => `starts ${w}`,
       btWbNoLeft: 'No attacks left today', btWbDmg: (n) => `${n} damage`, btWbTip: (lo, hi, s) => `${lo} to ${hi} as the game rolls it (±10%); this team holds ${s} s`,
       btWbGame: 'Game’s pick', btWbNext: (k) => `Attack ${k}`, btWbTotal: (k, total) => `Today’s ${k} attacks: ${total} damage`, btWbGameTotal: (n) => `The game’s own picks: ${n}`,
       help: {
@@ -11123,6 +11125,25 @@ ${prizes}`;
     const sub = [t.btDrawSub(d.lane.length), d.rerolled ? t.btDrawRerolled : d.reroll ? t.btDrawReroll : ''].filter(Boolean).join(' · ');
     return `<div class="cc-bt"><div class="cc-bth" title="${esc(t.btDrawTip)}"><span class="cc-sp"><img src="assets/ui/shiny-charm.png" width="28" height="28" alt=""></span><span class="cc-btname"><b>${t.btDraw}</b><small>${sub}</small></span></div><div class="cc-draw">${d.lane.map(tile).join('')}</div></div>`;
   }
+  // Arceus with no fight to work out, as the game's Event page still shows it: caught this edition, the capture over
+  // or the shield held, each with when the next edition starts, or the first edition to come once the game shows it;
+  // the capture time left should its capture fight be missing. Nothing while the game knows of no edition.
+  function btWbIdleHTML() {
+    const t = T(), WB = NS.WorldBoss, S = NS.Game.S;
+    let st, caught = false;
+    try { if (!WB?.open?.()) return ''; st = WB.state(); caught = !!WB.caught(st); } catch { return ''; }
+    if (!st || st.phase === 'soon' || st.phase === 'shield') return '';
+    const loc = lang === 'zh' ? 'zh-CN' : 'en-US';
+    const at = (ms) => { const d = new Date(ms); return `${d.toLocaleDateString(loc, { weekday: 'short' })} ${d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`; };
+    let sub;
+    if (st.phase === 'calm') {
+      if (!st.next || !(S.wb?.live || S.seen?.[493] || S.dex?.[493])) return '';
+      sub = t.btWbSoon(at(st.next));
+    } else if (st.phase === 'capture' && !caught) sub = t.btWbCap(ugHM(st.captureEnd - gameNow()));
+    else if (!st.next) return '';
+    else sub = (caught ? t.btWbCaught : st.phase === 'gone' ? t.btWbGone : t.btWbOver)(at(st.next));
+    return `<div class="cc-bt"><div class="cc-bth"><span class="cc-sp">${spr(493, 32, 28)}</span><span class="cc-btname"><b>${nameOf(493)}</b><small>${esc(sub)}</small></span></div></div>`;
+  }
   // The Battles page: tabs for the kinds of fight (the game's Event page as one, the Mega Raids as one) and, for legend
   // zones and Elite legends, for the regions in the game's order, then the fights of the tab picked. A tab holding the
   // fight being worked out carries a dot, as the others wait. Today's draw heads the Events tab, there with it alone
@@ -11155,7 +11176,9 @@ ${prizes}`;
     const min = (view === 'mega' && list.some((f) => f.kind === 'mch')) || (view === 'zone' && list.length) ? raidMinHTML() : '';
     const head = tabs ? (all ? `<div class="cc-label"><span></span>${all}</div>` : '') : `<div class="cc-label"><span>${title}</span>${helpBtn('battle')}${all}</div>`;
     const unloaded = list.some(btUnloaded) ? `<div class="cc-btc cc-btnoday">${t.btNoDay}</div>` : '';
-    return `${tabs}<div class="cc-sec">${head}${min}${regs}${view === 'raid' ? btDrawHTML(draw) : ''}${list.map(btRowHTML).join('')}${unloaded}</div>`;
+    // Arceus keeps its place after the draw when it has no fight to work out
+    const wbIdle = view === 'raid' && !list.some((f) => f.kind === 'wb' || f.kind === 'wbz') ? btWbIdleHTML() : '';
+    return `${tabs}<div class="cc-sec">${head}${min}${regs}${view === 'raid' ? btDrawHTML(draw) : ''}${wbIdle}${list.map(btRowHTML).join('')}${unloaded}</div>`;
   }
 
   // Eggs: the incubator, the next egg, and the next shiny egg of each tier

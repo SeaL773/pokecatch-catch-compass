@@ -7137,7 +7137,7 @@ test('Arceus: today\'s attacks left are planned together, past the cap the stron
   assert.deepEqual([g.state.wb.pick, g.state.wb.n, JSON.stringify(g.state.wb.used)], ['4:1', 1, '{"r":1}']);
   assert.ok(g.calls.some((c) => c[0] === 'save'));
 });
-test('Arceus: once its shield is down its capture fight is worked out as the game\'s legend zone of it, with that zone\'s team; the copy plays Arceus as a spirit, so no Ball is thrown; caught, it is gone', () => {
+test('Arceus: once its shield is down its capture fight is worked out as the game\'s legend zone of it, with that zone\'s team; the copy plays Arceus as a spirit, so no Ball is thrown; caught, its fight is gone', () => {
   const g = wbGame({ mons: [] });
   const zone = { id: 493, wb: true, region: 'sinnoh', level: 100, zone: 'Salle Originelle', bg: 'mountain', dex: [387, 493] };
   let caught = false;
@@ -7150,4 +7150,42 @@ test('Arceus: once its shield is down its capture fight is worked out as the gam
   assert.deepEqual([node.type, node.id, node.zone, node.spirit], ['static', 493, 493, true]);
   caught = true;
   assert.equal(g.run('btFights().some((x) => x.kind === "wbz" || x.kind === "wb")'), false);
+});
+test('Arceus: with no fight to work out, the Events page still shows it as the game does, with the next edition: caught this edition, the capture over, the shield held, or the first edition once the game shows it; nothing while it can be fought or before the game knows of an edition', () => {
+  const g = wbGame({ mons: [] });
+  g.run(`${g.run('typeof esc') === 'function' ? '' : escSource}\nconst nameOf = (id) => String(id), spr = () => '', sprRank = () => '', doneHTML = (s) => s, num = String, ugHM = () => '1:00';\n${btRowSource}`);
+  let st = null, caught = false;
+  Object.assign(g.ns.WorldBoss, { state: () => st, caught: () => caught, catchable: () => st?.phase === 'capture' && !caught });
+  // The next edition as its weekday and time apart, zh spacing its numbers
+  const next = Date.UTC(2026, 11, 18, 17, 0), when = '(周. \\d\\d:\\d\\d)', whenEn = '([A-Z][a-z]{2} \\d\\d:\\d\\d)';
+  const card = () => g.run('btWbIdleHTML()'), sub = () => /<small>([^<]*)<\/small>/.exec(card())?.[1] ?? null;
+  // Caught this edition, while the capture still runs and once it is over; a card to read, with nothing to press
+  st = { phase: 'capture', n: 4, captureEnd: Date.now() + 3600e3, next }; caught = true;
+  assert.match(sub(), new RegExp(`^这一期已抓到 · 下一期 ${when}$`));
+  assert.match(card(), /<b>493<\/b>/);
+  assert.doesNotMatch(card(), /<button/);
+  st = { phase: 'over', n: 4, captureEnd: Date.now() - 3600e3, next };
+  assert.match(sub(), new RegExp(`^这一期已抓到 · 下一期 ${when}$`));
+  caught = false;
+  assert.match(sub(), new RegExp(`^捕获已结束 · 下一期 ${when}$`));
+  st = { phase: 'gone', n: 4, next };
+  assert.match(sub(), new RegExp(`^护盾撑住了 · 下一期 ${when}$`));
+  g.run('lang = "en"');
+  assert.match(sub(), new RegExp(`^the shield held · next edition ${whenEn}$`));
+  g.run('lang = "zh"');
+  // Still catchable with its capture fight missing: the capture time left
+  st = { phase: 'capture', n: 4, captureEnd: Date.now() + 3600e3, next };
+  assert.equal(sub(), '还能抓 1:00');
+  // The first edition to come, once the game shows it: Arceus seen
+  st = { phase: 'calm', n: 0, next };
+  assert.equal(card(), '');
+  g.state.seen = { 493: 1 };
+  assert.match(sub(), new RegExp(`^${when} 开始$`));
+  // Its shield's row stands for it while it can be hit; nothing before the game knows of an edition, or before Sinnoh's
+  // League is beaten
+  for (const phase of ['shield', 'soon']) { st = { phase, n: 4, day: 0, boost: 1, next }; assert.equal(card(), ''); }
+  st = { phase: 'gone', n: 4, next };
+  g.ns.WorldBoss.open = () => false;
+  assert.equal(card(), '');
+  assert.deepEqual(g.wbCalls, []);
 });

@@ -86,7 +86,7 @@ Every move waits a random 1.5–4 seconds and uses the game's own controls.
 - **No save edits of its own.** Changes go through the game's own controls; **Apply** sets a team the way the game's team pickers do.
 - **Advice only where it says so.** Slots and pachinko never spin; the Coin Pusher drops only while **Auto drop** is on; Mining never sends; fights are worked out on a copy of your save in the game's sandbox, and the copy is never saved or sent.
 - **Own storage.** Settings and the queue live under `cc-*` keys, plus a few shared with Egg Stargazing.
-- **Network.** Only the game's own files, and a check for new releases on GitHub at most every 6 hours (turn it off in Settings). No analytics; `@grant none`.
+- **Network.** Only the game's own files, and a check for new releases on GitHub at most every 6 hours. No analytics; `@grant none`.
 - **Checked builds only.** After a game update it stays off until a compatible version is out.
 
 ## Troubleshooting
