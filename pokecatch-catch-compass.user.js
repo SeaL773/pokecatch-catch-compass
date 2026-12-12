@@ -2,9 +2,9 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.8.1
-// @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
-// @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
+// @version      6.9.0
+// @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record and the next gems of each geode, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC and the moves worth banning, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
+// @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍、挖矿记录和晶洞接下来开出的宝石、传说/精英/道馆/超级团体战的胜率、PC 里的最佳队伍和值得禁用的招式，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
 // @author       SeaL773
 // @copyright    2026, SeaL773 (https://github.com/SeaL773)
@@ -151,7 +151,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.8.1';
+  const VERSION = '6.9.0';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -385,7 +385,7 @@
       puOdds: '算概率', puCalcing: '计算中…', puOddsWait: '等投币和奖励落定…', puOddsSync: '投币口还没对上', puStale: '台面已变，结果仅供参考',
       puChance: (p) => `推进去约 ${p}%`,
       puChanceIdle: (p) => `不推它时约 ${p}%`, puHopeless: '推进去约 0%，不推它了',
-      puGem: (type, tier) => `${type}宝石（${['常见', '少见', '稀有', '传说'][tier] || ''}）`,
+      puGem: (type, tier) => `${type}宝石（${['常见', '少见', '稀有', '传说', '至尊'][tier] || ''}）`,
       eggNoSave: '尚未读取存档',
       eggInc: '孵化器', eggIncEmpty: '孵化器为空', eggReady: '可孵化',
       eggNext: '下一颗', eggNoParent: '培育屋中没有可生蛋的宝可梦', eggFrom: (p) => `亲代 ${p}`, eggBerry: (n) => `靛莓果加成 ${n} 颗`, eggGifts: (n) => `赠送蛋 ${n} 颗排在前面`,
@@ -420,6 +420,7 @@
       ugFloors: (fs) => `${fs}\u00a0层`,
       ugStill: '还会拿到', ugGot: '带回',
       ugFossil: '化石', ugFossilN: (n) => `已复活 ${n} 只`, ugFossilNext: '下一只异色', ugFossilAt: (k) => (k === 1 ? '就是下一只' : `往后第 ${k} 只`),
+      ugGeodeNext: '晶洞接下来开出', ugGeodeHeld: (n) => `持有 ${n} 个`,
       ugFossilOut: (n) => `探险中的队伍带回的 ${n} 只里就有`,
       btLegends: '传说', btElite: '精英·传说', btLeague: '精英·联盟', btGyms: '开荒', btMega: '超级团体战',
       btTabs: { raid: '活动', zone: '传说', elite: '精英', mega: '超级', league: '联盟', gym: '开荒' },
@@ -429,6 +430,8 @@
       btAwayIn: (s, d) => `${s} 在地下探险，${d}后回来，领取后才能应用`, btAwayBack: (s) => `${s} 已探险回来，领取后才能应用`, btAwayTag: '探险中',
       btNoMons: '没有能在这里出战的宝可梦', btFail: '计算失败，再试一次', btNone: '现在没有可以计算的对战',
       btUpdWait: '刷新游戏后才能计算',
+      btBanNote: (p, was, n) => `禁用招式后 ${p}%（不禁用 ${was}%，另测 ${n} 场）`, btBanDmg: (n, m) => `${n} 只用 ${m}`, btBanSt: (n, m) => `${n} 的变化招式只用 ${m}`,
+      btBanOn: '这场对战进行时自动禁用，离开后还原', btBanAfter: '应用后，这场对战进行时自动禁用，离开后还原', btBanSet: '应用禁用',
       btOpenNow: '开放中', btSealed: '封印未解', btTier: (r) => `精英 ${r}`, btLeagueName: (r) => `${r}联盟`,
       btChroma: (catching, p) => (catching ? `精英 ✦ · 每赢一次 ${p}% 抓到` : '精英 ✦'),
       btMegaWeek: '本周传说超级团体战', btMch: (c) => `超级团体战 · ${c}`, btMchTrainer: (who, c) => `训练家挑战 · ${who} · ${c}`, btShinyBoss: '异色',
@@ -476,8 +479,9 @@
         push: '下一件奖品是什么、从哪里掉，由游戏的固定随机数定好，所以能列出接下来每一件和还要投多少枚。胡地进化石另算，每计满 3300 枚从正中间掉下。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。',
         ugFossil: '复活的化石是不是异色，由存档里的化石计数事先定好，所以能算出往后第几只是异色。',
+        ugGeode: '晶洞开出哪颗宝石，由存档里这一档已开的数量事先定好，所以能列出接下来每一颗。宝石从你拥有的宝可梦的属性里抽，抓到新属性后可能会变。金框比晶洞高一档，蓝框还会掉超级进化石，绿框是手上的晶洞现在开就会得到的。',
         ugPlan: '用游戏自己的模拟（不存档）为每条通道找出最强的两队。灰色的现在派不出去，鼠标移上去看原因。',
-        battle: '「计算」在存档副本上模拟这场对战，找出 PC 里胜率最高的队伍。「应用」像在游戏里选队一样换上它，道馆换的是主队伍。',
+        battle: '「计算」在存档副本上模拟这场对战，找出 PC 里胜率最高的队伍。「应用」像在游戏里选队一样换上它，道馆换的是主队伍。传说区域、精英和超级团体战还会试禁用招式（只留能让对手中毒、灼伤或麻痹的招式），明显更好、另测 120 场仍然更好才列出，胜率按那 120 场算；应用后，这场对战进行时工具替你设好禁用，离开后还原。你自己设的禁用不会被改；中途手动改了某只的禁用，工具就不再管它。',
       },
     },
     en: {
@@ -681,7 +685,7 @@
       puOdds: 'Work out odds', puCalcing: 'Working out…', puOddsWait: 'Waiting for medals and bonuses to land…', puOddsSync: 'The launcher is out of sync', puStale: 'The table has changed; this estimate is out of date',
       puChance: (p) => `about ${p}% won`,
       puChanceIdle: (p) => `about ${p}% won unpushed`, puHopeless: 'about 0% won, left alone',
-      puGem: (type, tier) => `${['Common', 'Uncommon', 'Rare', 'Legendary'][tier] || ''} ${type} Gem`,
+      puGem: (type, tier) => `${['Common', 'Uncommon', 'Rare', 'Legendary', 'Supreme'][tier] || ''} ${type} Gem`,
       eggNoSave: 'No save yet',
       eggInc: 'Incubator', eggIncEmpty: 'Incubator is empty', eggReady: 'Ready',
       eggNext: 'Next egg', eggNoParent: 'Nothing here can breed', eggFrom: (p) => `from ${p}`, eggBerry: (n) => `Belue ×2: ${n} left`, eggGifts: (n) => `${n} gift ${n === 1 ? 'egg' : 'eggs'} ahead`,
@@ -716,6 +720,7 @@
       ugFloors: (fs, n) => `${n > 1 ? 'floors' : 'floor'} ${fs}`,
       ugStill: 'Still to come', ugGot: 'Bringing back',
       ugFossil: 'Fossils', ugFossilN: (n) => `${n} revived`, ugFossilNext: 'Next shiny', ugFossilAt: (k) => (k === 1 ? 'the next one' : `the ${ordinal(k)} from now`),
+      ugGeodeNext: 'Next from geodes', ugGeodeHeld: (n) => `${n} held`,
       ugFossilOut: (n) => `among the ${n} the expeditions out bring back`,
       btLegends: 'Legends', btElite: 'Elite legends', btLeague: 'Elite leagues', btGyms: 'Next gyms', btMega: 'Mega Raids',
       btTabs: { raid: 'Events', zone: 'Legends', elite: 'Elite', mega: 'Mega', league: 'Leagues', gym: 'Next gyms' },
@@ -725,6 +730,8 @@
       btAwayIn: (s, d) => `${s} out on an expedition, back in ${d}; Apply once collected`, btAwayBack: (s) => `${s} back from the expedition; Apply once collected`, btAwayTag: 'On an expedition',
       btNoMons: 'No Pokémon can fight here', btFail: 'Could not work it out; try again', btNone: 'No fight to work out right now',
       btUpdWait: 'Reload the game to work it out',
+      btBanNote: (p, was, n) => `With moves banned ${p}% (${was}% without, on ${n} other runs)`, btBanDmg: (n, m) => `${n} uses only ${m}`, btBanSt: (n, m) => `${n} uses only ${m} of its status moves`,
+      btBanOn: 'Banned while this fight is played, put back after', btBanAfter: 'Once applied, banned while this fight is played, put back after', btBanSet: 'Apply bans',
       btOpenNow: 'Open now', btSealed: 'Still sealed', btTier: (r) => `Elite ${r}`, btLeagueName: (r) => `${r} League`,
       btChroma: (catching, p) => (catching ? `Elite ✦ · ${p}% to catch per win` : 'Elite ✦'),
       btMegaWeek: 'Legendary Mega Raid of the week', btMch: (c) => `Mega Raid · ${c}`, btMchTrainer: (who, c) => `Trainer challenge · ${who} · ${c}`, btShinyBoss: 'shiny',
@@ -772,8 +779,9 @@
         push: 'The game fixes ahead which prize comes next and where it falls, so each one to come and the medals until it are listed. Alakazite counts apart and falls from the middle every 3,300 medals.',
         ugToday: 'Expeditions refill at midnight Paris time; each Pokémon can go once a day.',
         ugFossil: 'Whether a revived fossil is shiny is fixed in advance by the fossil count in your save, so the next shiny is known.',
+        ugGeode: 'Which gem a geode gives is fixed in advance by how many of that kind you have opened, so each one to come is listed. Gems are drawn from the types of the Pokémon you own, so a new type caught can change them. Gold: a tier above its geode; blue: a Mega Stone too; green: what the geodes you hold give now.',
         ugPlan: 'Uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. Faded ones cannot go now: hover for why.',
-        battle: 'Work it out simulates the fight on a copy of your save and finds the best team in your PC. Apply puts it in as the game’s team picker does; for a gym, as your main team.',
+        battle: 'Work it out simulates the fight on a copy of your save and finds the best team in your PC. Apply puts it in as the game’s team picker does; for a gym, as your main team. For legend zones, Elite and Mega Raids it also tries banning moves (keeping only those that can poison, burn or paralyse the foe) and lists the bans when they clearly help and still do on 120 other runs, with the chances on those runs; once applied, the panel sets them while that fight is played and puts them back after. Bans you set yourself are left alone, and a Pokémon whose bans you change meanwhile is left to you.',
       },
     },
   };
@@ -6032,6 +6040,37 @@
   const ugBand = (floor) => { let band = 0; UGC().LOOT.BANDS.forEach((from, i) => { if (floor >= from) band = i; }); return band; };
   // The Supreme Geode (the Mega Geode before v0.6.2) drops only while Mega Evolution is open in the game (Mega.open, a pure getter)
   const ugMegaOpen = () => { try { return !!NS.Mega?.open?.(); } catch { return false; } };
+  // The gems the next n geodes of a tier bring (game v0.6.x), as the game's Underground.openGeode draws them, read only.
+  // The count of that tier opened (S.under.opened) fixes each: fixedRoll('geode'+tier, count, t) under GEODE_UP[t] takes
+  // it a tier up from t (up to legendary), then slot 9 picks among that tier's gems of the species you own
+  // (Underground.gemKinds, the tier below when it has none: a catch of a new type can change them). A Supreme one gives a
+  // Mega Stone besides while Mega Evolution is open and Kalos is done: under MEGA_STONES.RATE (slot 20) one of those not
+  // found both ways (slot 21; those the geodes before give count as found), the shiny one when the normal one is found,
+  // else by slot 22 under Mega.SHINY_FIRST. Each { key: the gem's (type:tier), tier, stone: { key, shiny } or null }.
+  function ugGeodeNext(tier, n) {
+    const G = NS.Game, U = NS.Underground, C = UGC();
+    if (!C || typeof G.fixedRoll !== 'function' || typeof U?.gemKinds !== 'function') return [];
+    const kinds = U.gemKinds() || [], up = C.GEODE_UP || [], from = Math.max(0, Math.floor(+G.S.under?.opened?.[tier] || 0));
+    const M = NS.Mega, S = C.MEGA_STONES, got = new Set(), out = [];
+    const stones = tier === 4 && !!S && !!M?.byKey && ugMegaOpen() && !!G.regionDone?.('kalos');
+    const has = (k, shiny) => got.has(`${k}:${shiny}`) || !!M.found(k, shiny);
+    for (let i = 0; i < n; i++) {
+      const roll = (s) => G.fixedRoll('geode' + tier, from + i, s);
+      let q = tier;
+      while (q < 3 && roll(q) < (+up[q] || 0)) q++;
+      while (q > 0 && !kinds[q]?.length) q--;
+      if (!kinds[q]?.length) break;
+      const g = { key: kinds[q][Math.floor(roll(9) * kinds[q].length)], tier: q, stone: null };
+      const left = stones ? (S.KEYS || []).filter((k) => M.byKey[k] && !(has(k, false) && has(k, true))) : [];
+      if (left.length && roll(20) < S.RATE) {
+        const k = left[Math.min(left.length - 1, Math.floor(roll(21) * left.length))];
+        g.stone = { key: k, shiny: has(k, false) ? true : has(k, true) ? false : roll(22) < M.SHINY_FIRST };
+        got.add(`${k}:${g.stone.shiny}`);
+      }
+      out.push(g);
+    }
+    return out;
+  }
   // What a start floor multiplies the loot by: its bonus times the game's LOOT_MULT
   const ugBonus = (start) => (+UGC().START_BONUS?.[start] || 1) * (+UGC().LOOT_MULT || 1);
   // S.under as the game reads it today: on a new day (midnight in Paris) the count and who went start over, which the
@@ -7257,6 +7296,8 @@
   // own starts and candidates (yours at their levels) are tried too.
   async function btSearch(f, job, use = {}) {
     const G = NS.Game, A = NS.Adventure, base = use.play ? null : JSON.parse(JSON.stringify(G.S)), box = use.box || null;
+    // Weighed with your own bans, not those set while a fight is played (banTick)
+    if (base) banUnset(base);
     const when = btWhen(f);
     if (Number.isNaN(when)) return { shut: true, at: Date.now() };
     const { mons, play, score } = use.play || btPlayer(f, job, base, null, when);
@@ -7357,6 +7398,11 @@
     let bar = cur;
     if (cur && full.length > now.length) { const filled = await final(full); if (!beats(cur, filled)) bar = filled; }
     if (bar && !beats(top, bar)) top = bar;
+    // Moves set aside for the best (btBanTry): a fight with one foe, played with your box as it is
+    if (base && !box && !cost && btBanFight(f) && top.wins < nf) {
+      const ban = await btBanTry(f, job, base, mons, top.uids, nf, when, top.wins);
+      if (ban) top = { ...top, ban };
+    }
     return { now: cur, best: top, pool: pool.length, at: Date.now(), when };
   }
   // The Pokémon of a copy of the save (base) holding only a team: the team's (mons: uids to Pokémon), fresh, and your
@@ -7393,12 +7439,159 @@
     };
     const play = (team, from, n) => at(team, btSeq(from, n));
     play.at = at;
-    play.final = async (team, nf) => {
-      const rs = await play(team, 1000, nf);
+    play.final = async (team, nf, from = 1000) => {
+      const rs = await play(team, from, nf);
       return { uids: team, wins: rs.filter((r) => r.win).length, n: nf, prog: rs.reduce((s, r) => s + r.prog, 0) / nf, steps: btWonSteps(rs), floor: rs.reduce((s, r) => s + (r.floor || 0), 0) / nf, top: Math.max(0, ...rs.map((r) => r.floor || 0)) };
     };
     const score = async (team, from, n) => { const rs = await play(team, from, n); return { s: rs.reduce((s, r) => s + (r.win ? 1 : r.prog / 2), 0) / n, steps: btWonSteps(rs) }; };
     return { mons, play, score };
+  }
+  // ---- Move bans (game v0.6.x) ----
+  // On its moves screen a Pokémon can have moves set aside (S.mons[].ban; a team's copy reads its own Pokémon's): the
+  // game leaves them out of every battle that Pokémon plays (Game.learnOf), unless that leaves it no damaging move it
+  // knows, when it plays them all. It hits with its most effective damaging move, and now and then uses a status move
+  // first while the foe can get that status: so against a boss a weaker move that can burn or poison it can do more,
+  // the boss's health worn down each turn and its attack cut. Once the best team of a fight with one foe is found (a
+  // legend zone, an Elite tier, a Mega Raid), each of its Pokémon in turn tries its damaging moves cut to those that can
+  // burn or poison this foe, and its status moves cut to those that burn or poison, or to those that paralyse (other
+  // cuts did no better on the game's legends). Of a Pokémon's cuts the one winning most of the shown runs is kept when
+  // it wins BT_BAN_GAIN more than without, those of the Pokémon before kept and the bans each holds already as well;
+  // none starts once BT_BAN_MS have gone. Picked as the best of the shown runs, they can be ahead there by luck: so
+  // those kept are played again on twice as many runs past them (from BT_BAN_FRESH) beside the team without, and offered
+  // only when they win BT_BAN_SURE more there, with their chances on those runs.
+  const BT_BAN_GAIN = 3, BT_BAN_SURE = 5, BT_BAN_MS = 20000, BT_BAN_FRESH = 2000, BT_BAN_DOT = ['burn', 'poison'];
+  const btBanFight = (f) => (f.kind === 'zone' || f.kind === 'elite' || f.kind === 'mraid' || f.kind === 'mch') && f.foe != null;
+  const strList = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  // The cuts a Pokémon can try against a fight's foe, its own bans (own) left as they are: each the moves it sets aside
+  // (ban) and those it keeps (keep), of its damaging moves (k 'd') or of its status moves (k 's'); none cutting nothing
+  function btBanWays(f, m, own = []) {
+    const G = NS.Game, ST = NS.STATUS, foe = { id: f.foe };
+    if (!ST?.MOVES || typeof ST.canGet !== 'function' || typeof G.learnAllOf !== 'function' || typeof G.movePower !== 'function') return [];
+    const fx = (k) => ST.MOVES[k] || null, gets = (s) => { try { return !!ST.canGet(foe, s); } catch { return false; } };
+    const hits = (k) => { try { return G.movePower(k, m) > 0; } catch { return false; } };
+    let known;
+    try { known = [...new Set((G.learnAllOf(m) || []).filter((x) => x[0] <= (+m.level || 1)).map((x) => x[1]))].filter((k) => !own.includes(k)); } catch { return []; }
+    const dmg = known.filter(hits), st = known.filter((k) => !hits(k) && fx(k)), out = [];
+    for (const [k, list, want] of [['d', dmg, BT_BAN_DOT], ['s', st, BT_BAN_DOT], ['s', st, ['paralysis']]]) {
+      const keep = list.filter((x) => want.includes(fx(x)?.[0]) && gets(fx(x)[0]));
+      if (keep.length && keep.length < list.length) out.push({ k, ban: list.filter((x) => !keep.includes(x)), keep });
+    }
+    return out;
+  }
+  // The cuts kept for a team (as above), each Pokémon as mons holds it, from the shown runs it wins without (was):
+  // { bans: uid → { ban: all it sets aside, its own too, k, keep }, wins, was: of the n runs past the shown ones }; else
+  // null
+  async function btBanTry(f, job, base, mons, team, nf, when, was) {
+    const t0 = Date.now(), own = (u) => strList(mons.get(u)?.ban);
+    const ways = team.map((u) => [u, mons.get(u) ? btBanWays(f, mons.get(u), own(u)) : []]);
+    const tries = ways.reduce((s, [, w]) => s + w.length, 0);
+    if (!tries) return null;
+    job.total = job.runs + (tries + 4) * nf;
+    // Each set of cuts on a player of its own, as a player keeps a team's runs whatever its Pokémon hold
+    const wins = async (cut, from, n = nf) => {
+      const held = new Map(mons);
+      for (const [u, w] of Object.entries(cut)) held.set(u, { ...mons.get(u), ban: [...own(u), ...w.ban] });
+      return (await btPlayer(f, job, base, held, when).play.final(team, n, from)).wins;
+    };
+    let cut = {}, now = was;
+    for (const [u, list] of ways) {
+      let pick = null;
+      for (const w of list) {
+        if (Date.now() - t0 > BT_BAN_MS) break;
+        const c = { ...cut, [u]: w }, n = await wins(c, 1000);
+        if (!pick || n > pick.n) pick = { c, n };
+      }
+      if (pick && pick.n >= now + BT_BAN_GAIN) { cut = pick.c; now = pick.n; }
+    }
+    if (!Object.keys(cut).length) return null;
+    const n = 2 * nf, fresh = await wins(cut, BT_BAN_FRESH, n), plain = await wins({}, BT_BAN_FRESH, n);
+    if (fresh < plain + BT_BAN_SURE) return null;
+    const bans = Object.fromEntries(Object.entries(cut).map(([u, w]) => [u, { ban: [...new Set([...own(u), ...w.ban])], k: w.k, keep: w.keep }]));
+    return { bans, wins: fresh, was: plain, n };
+  }
+  // ---- Bans set while a fight is played ----
+  // Apply on a best team holding bans (btBanTry) keeps them as that fight's plan (banPlans, by its kind and zone, a
+  // chapter's Mega Raid by its raid; with the team put in), and each tick (banTick) sets them on those Pokémon while that
+  // fight is under way with that team: the adventure in its zone, in an Elite tier of it (the ✦ step too) or not as the
+  // plan's. Once it is not, each gets back the bans it had (banOwn: what it had and what was set). A plan holds for each
+  // tier of an Elite area while its team stays the area's, and goes once that team is changed. A ban changed by hand
+  // meanwhile is yours: kept, and that Pokémon left alone.
+  const banKey = (f) => (f.kind === 'mch' ? `mch:${f.mch}` : `${btElite(f) ? 'elite' : f.kind}:${f.id}`);
+  const banSame = (a, b) => { const x = strList(a), y = strList(b); return x.length === y.length && x.every((k) => y.includes(k)); };
+  function banPlansOf(v) {
+    const out = {};
+    for (const [k, p] of Object.entries(v && typeof v === 'object' ? v : {})) {
+      if (!p || typeof p !== 'object' || !Number.isFinite(+p.zone) || typeof p.team !== 'string') continue;
+      const bans = {};
+      for (const [u, b] of Object.entries(p.bans && typeof p.bans === 'object' ? p.bans : {})) {
+        const ban = strList(b?.ban);
+        if (ban.length) bans[u] = { ban, k: b.k === 's' ? 's' : 'd', keep: strList(b.keep) };
+      }
+      if (Object.keys(bans).length) out[k] = { zone: +p.zone, elite: !!p.elite, mch: typeof p.mch === 'string' ? p.mch : null, team: p.team, uids: strList(p.uids), bans };
+    }
+    return out;
+  }
+  function banOwnOf(v) {
+    const out = {};
+    for (const [u, o] of Object.entries(v && typeof v === 'object' ? v : {})) if (o && typeof o === 'object') out[u] = { was: strList(o.was), set: strList(o.set) };
+    return out;
+  }
+  let banPlans = banPlansOf(store.get('banPlans', {})), banOwn = banOwnOf(store.get('banOwn', {}));
+  // A fight's plan once a team is put in (btApply): its bans, with the fight's team as the game now holds it; none, a
+  // team put in without
+  function banPlan(f, bans) {
+    const k = banKey(f), uids = strList(NS.Game.S.eventTeams?.[f.team]);
+    if (bans && Object.keys(bans).length && uids.length) banPlans[k] = { zone: f.id, elite: btElite(f), mch: f.mch || null, team: f.team, uids, bans };
+    else if (k in banPlans) delete banPlans[k];
+    else return;
+    store.set('banPlans', banPlans);
+  }
+  const banTeam = (p) => { const held = strList(NS.Game.S.eventTeams?.[p.team]); return held.length === p.uids.length && held.every((u) => p.uids.includes(u)); };
+  // The plan of the fight under way
+  function banNow() {
+    const z = ADV()?.zone;
+    if (z?.id == null) return null;
+    return Object.values(banPlans).find((p) => p.zone === z.id && p.elite === !!z.elite && p.mch === (z.mch || null)) || null;
+  }
+  // A copy of the save with the bans set for a fight put back as you had them
+  function banUnset(state) {
+    for (const m of [...(state.mons || []), ...(state.under?.slots || []).flatMap((s) => (Array.isArray(s?.mons) ? s.mons : []))]) {
+      const o = m && banOwn[m.uid];
+      if (o && banSame(m.ban, o.set)) { if (o.was.length) m.ban = [...o.was]; else delete m.ban; }
+    }
+  }
+  // As the game's moves screen sets them: none left, no list; saved, and its screens told
+  const banPut = (m, list) => { m.ban = list.length ? [...list] : undefined; };
+  function banTick() {
+    if (!Object.keys(banPlans).length && !Object.keys(banOwn).length) return;
+    const G = NS.Game;
+    let plans = false, owned = false;
+    // A ban changed by hand since it was set is yours: that Pokémon is left out of every plan. One out on an expedition
+    // waits; one gone is forgotten.
+    for (const [u, o] of Object.entries(banOwn)) {
+      const m = G.getMon(u);
+      if (m ? banSame(m.ban, o.set) : btAwaySlot(u)) continue;
+      delete banOwn[u]; owned = true;
+      if (m) for (const p of Object.values(banPlans)) if (p.bans[u]) { delete p.bans[u]; plans = true; }
+    }
+    for (const [k, p] of Object.entries(banPlans)) if (!Object.keys(p.bans).length || !banTeam(p)) { delete banPlans[k]; plans = true; }
+    const want = banNow()?.bans || {}, set = [];
+    for (const [u, o] of Object.entries(banOwn)) {
+      const m = G.getMon(u);
+      if (!m || (want[u] && banSame(want[u].ban, o.set))) continue;
+      banPut(m, o.was); delete banOwn[u]; owned = true; set.push(u);
+    }
+    for (const [u, w] of Object.entries(want)) {
+      const m = G.getMon(u);
+      if (!m || banOwn[u] || banSame(m.ban, w.ban)) continue;
+      banOwn[u] = { was: strList(m.ban), set: [...w.ban] };
+      banPut(m, w.ban); owned = true; set.push(u);
+    }
+    if (plans) store.set('banPlans', banPlans);
+    if (owned) store.set('banOwn', banOwn);
+    if (!set.length) return;
+    G.save();
+    for (const u of set) try { window.dispatchEvent(new CustomEvent('mon-moves', { detail: u })); } catch {}
   }
   // ---- The gym planner ----
   // Pokémon trained up to a level cap, as copies: one below it at the cap (the game gives no experience past it), then
@@ -7852,6 +8045,8 @@
     if (f.kind === 'raid') (G.S.raids.pick ||= {})[f.reg] = [...r.best.allies];
     if (f.kind === 'wb') (G.S.wb ||= {}).pick = `${f.st.n}:${f.st.day}`;
     G.save();
+    // Its bans kept as the fight's plan, or a plan of the team before dropped
+    if (btBanFight(f)) banPlan(f, pick.ban?.bans || null);
     btRaidMemo = null;
     try { NS.App.refresh(); } catch {}
     if (f.kind === 'raid') try { NS.Raids.emit(); } catch {}
@@ -8089,15 +8284,15 @@
     }
     return out;
   }
-  // A language file's dictionary and item names; null when it has no dictionary (not a language file)
+  // A language file's dictionary, move names and item names; null when it has no dictionary (not a language file)
   function packTextsOf(txt) {
     const at = txt.indexOf(PACK_MARK), eq = at < 0 ? -1 : txt.indexOf('={', at + PACK_MARK.length);
     const dict = eq < 0 ? null : packDict(txt, eq + 1);
     let any = false;
     for (const k in dict) { any = true; break; }
     if (!any) return null;
-    const it = txt.indexOf('items:{', Math.max(0, txt.indexOf('moves:{')));
-    return { dict, items: it >= 0 && it < at ? packDict(txt, it + 6) : null };
+    const mv = txt.indexOf('moves:{'), it = txt.indexOf('items:{', Math.max(0, mv));
+    return { dict, moves: mv >= 0 && mv < at ? packDict(txt, mv + 6) : null, items: it >= 0 && it < at ? packDict(txt, it + 6) : null };
   }
   // The language the game plays in now (its pack key; fr has none)
   const gameLangKey = () => { try { const k = NS?.I18n?.lang; return typeof k === 'string' ? k : null; } catch { return null; } };
@@ -8106,6 +8301,7 @@
   // A panel language's dictionary and item names: the game's own when it loaded that pack, else those read from its file
   const panelDict = (l) => window.I18N?.[NAME_LANG[l]] || packTexts[l]?.dict || null;
   const panelItems = () => window.I18N_DATA?.[NAME_LANG[lang]]?.items || packTexts[lang]?.items || null;
+  const panelMoves = () => window.I18N_DATA?.[NAME_LANG[lang]]?.moves || packTexts[lang]?.moves || null;
   // The French source of a string the game wrote in its own language (its weathers, day phases and items are replaced
   // at start): found back through the game's dictionary; null for a French string the dictionary has as a key
   let gameRev = { d: null, m: null };
@@ -8821,6 +9017,7 @@
 #cc-panel .cc-cell.cc-top{border-color:rgba(246,196,69,.75);background:rgba(246,196,69,.1)}
 #cc-panel .cc-cell.cc-top>small{color:var(--acc)}
 #cc-panel .cc-cell.cc-stone{border-color:rgba(140,190,255,.5)}
+#cc-panel .cc-cell.cc-have{border-color:var(--good)}
 #cc-panel .cc-cell.cc-eggcell{height:auto;flex-direction:column;gap:2px;padding:4px 0 3px}
 #cc-panel .cc-cell.cc-eggcell>small{position:static}
 #cc-panel .cc-egggrid{grid-template-columns:repeat(8,minmax(0,1fr))}
@@ -8951,6 +9148,7 @@
 #cc-panel .cc-seg+.cc-bt{margin-top:8px}
 #cc-panel .cc-btc{font-size:11.5px;color:var(--dim)}
 #cc-panel .cc-btlo{color:var(--bad)}
+#cc-panel .cc-btban{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #cc-panel .cc-lvb{position:absolute;left:-2px;bottom:-3px;min-width:13px;padding:0 2px;border-radius:4px;background:rgba(14,18,28,.9);color:var(--dim);font:700 9.5px/13px system-ui,sans-serif;font-style:normal;text-align:center;pointer-events:none}
 #cc-panel .cc-lvb.cc-lvup{color:var(--acc)}
 #cc-panel .cc-btsec{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
@@ -10859,6 +11057,26 @@ ${prizes}`;
     }).join('');
     return `<div class="cc-sec"><div class="cc-label"><span>${t.ugFossil}</span><span class="cc-meta">${t.ugFossilN(f.n)}</span>${helpBtn('ugFossil')}</div>${rows}</div>`;
   }
+  // The next UG_GEODE_SHOW gems of each geode the game has (ugGeodeNext; the Supreme one while Mega Evolution is open):
+  // those the geodes you hold give now marked, as are a gem a tier above its geode and a Mega Stone besides (shown for
+  // it); what each gives on hover
+  const UG_GEODE_SHOW = 8;
+  function ugGeodeHTML() {
+    const t = T(), X = NS.Game.S.under, names = UGC()?.LOOT?.GEODES || [];
+    const rows = UG_GEODES.map((_, i) => {
+      if (!names[i] || (i === 4 && !ugMegaOpen())) return '';
+      const next = ugGeodeNext(i, UG_GEODE_SHOW), held = Math.max(0, Math.floor(+X?.geodes?.[i] || 0));
+      if (!next.length) return '';
+      const cells = next.map((g, k) => {
+        const type = g.key.split(':')[0], gem = t.puGem(t.typeNames[type] || type, g.tier);
+        const tip = g.stone ? `${gem} · ${g.stone.shiny ? t.stoneShinyName(itemName(g.stone.key)) : itemName(g.stone.key)}` : gem;
+        const cls = [k < held && 'cc-have', g.stone ? 'cc-stone' : g.tier > i && 'cc-top'].filter(Boolean).map((c) => ' ' + c).join('');
+        return `<span class="cc-cell${cls}" title="${esc(tip)}"><img src="${esc(itemSrc(g.stone ? g.stone.key : `gem-${type}`))}" width="24" height="24" alt=""><small>${k + 1}</small></span>`;
+      }).join('');
+      return `<div class="cc-kv"><span>${esc(ugGeodeName(i))}</span>${held ? `<b>${t.ugGeodeHeld(held)}</b>` : ''}</div><div class="cc-grid">${cells}</div>`;
+    }).join('');
+    return rows ? `<div class="cc-sec"><div class="cc-label"><span>${t.ugGeodeNext}</span>${helpBtn('ugGeode')}</div>${rows}</div>` : '';
+  }
   function mineHTML() {
     const t = T();
     if (!ugOpen()) {
@@ -10870,7 +11088,7 @@ ${prizes}`;
     const st = ugState();
     if (!st) return `<div class="cc-sec cc-empty">${t.ugNoSave}</div>`;
     let html = '';
-    for (const part of [ugTodayHTML, ugTeamsHTML, ugFossilHTML, ugLogHTML]) {
+    for (const part of [ugTodayHTML, ugTeamsHTML, ugFossilHTML, ugGeodeHTML, ugLogHTML]) {
       try { html += part(st); } catch { html += `<div class="cc-sec cc-empty">${t.unknown}</div>`; }
     }
     return html;
@@ -11059,7 +11277,8 @@ ${prizes}`;
       // place when worked out (r.was, kept by Apply), so Apply changes what they hold and not the card's shape. The team
       // in place shows as the game holds it, those its rules leave out faded, who and why on hover; a fight shut now was
       // played as when it opens.
-      const sent = r.now?.uids || [], lost = !btDaily(f) && !r.best.wins, raid = f.kind === 'raid';
+      // A best winning none of the runs but with moves set aside is offered as one winning some
+      const sent = r.now?.uids || [], lost = !btDaily(f) && !r.best.wins && !r.best.ban, raid = f.kind === 'raid';
       const cut = new Map((r.now?.held || []).filter((u) => !sent.includes(u) && btMon(u)).map((u) => [u, btCutWhy(f, sent, u)]));
       // A raid's team is your two and its allies' pairs
       const team = (x) => (raid ? btTeamHTML(x.uids, null, btAlliesHTML(x.allies, r.allies)) : x === r.now ? btTeamHTML(x.held || x.uids, cut) : btTeamHTML(x.uids));
@@ -11075,7 +11294,7 @@ ${prizes}`;
       if (r.trained) rows += btTrainedRowHTML(f, r, split);
       const notes = (r.when ? `<div class="cc-btc">${t.btAtOpen}</div>` : '') + (r.stale ? `<div class="cc-btc cc-btlo">${t.btStale}</div>` : '')
         + (moved ? `<div class="cc-btc cc-btlo">${t.btMoved}</div>` : '');
-      body = notes + (r.plan ? btPlanHTML(f, r) : '');
+      body = notes + (r.best.ban ? btBanHTML(f, r, put) : '') + (r.plan ? btPlanHTML(f, r) : '');
     }
     // A gym's leader's team, its levels on the sprites, under the level cap there, heading the rows
     if (f.kind === 'gym') rows = btLineHTML(t.btFoeTeam, `<span class="cc-btl">${esc(t.btCap(f.cap))}</span>`, `<span class="cc-ugsp">${btGymTeam(f).map(([id, lv]) => `<span class="cc-pic" title="${esc(`${rawName(id)} Lv.${lv}`)}">${spr(id, 30, 26)}<i class="cc-lvb">${lv}</i></span>`).join('')}</span>`) + rows;
@@ -11083,9 +11302,26 @@ ${prizes}`;
   }
   // Apply for a team (which: the best, or a gym planner's trained one), waiting for the fight, run or raid under way and
   // for Pokémon out on an expedition, saying why on hover
-  function btApplyHTML(f, uids, which = 'best') {
+  function btApplyHTML(f, uids, which = 'best', label = T().btApply) {
     const t = T(), busy = btBusy(f), away = btAwayNote(uids), why = busy ? (f.kind === 'candy' ? t.btRunning : f.kind === 'raid' ? t.btRaidBusy : t.btFighting) : away;
-    return `<button type="button" class="cc-radd" data-bt-apply="${esc(f.key)}"${which === 'best' ? '' : ` data-bt-which="${which}"`}${busy || away || btJob ? ' disabled' : ''}${why ? ` title="${esc(why)}"` : ''}>${t.btApply}</button>`;
+    return `<button type="button" class="cc-radd" data-bt-apply="${esc(f.key)}"${which === 'best' ? '' : ` data-bt-which="${which}"`}${busy || away || btJob ? ' disabled' : ''}${why ? ` title="${esc(why)}"` : ''}>${label}</button>`;
+  }
+  // The moves the best team sets aside (btBanTry): its chance so beside its chance without, the moves each of those
+  // Pokémon keeps, and whether they are set for this fight (its plan holding them, with that team still the fight's);
+  // with the best team in place but not its bans, Apply keeps them. A move named in the panel's language (its pack's
+  // moves), else as the game names it.
+  const moveName = (k) => panelMoves()?.[k] || tr(NS.MOVES?.[k]?.name || k);
+  function btBanHTML(f, r, put) {
+    const t = T(), b = r.best.ban, p = banPlans[banKey(f)], sep = lang === 'zh' ? '、' : ', ';
+    const pct = (w) => Math.round((100 * w) / Math.max(1, b.n));
+    const on = !!p && banTeam(p) && r.best.uids.every((u) => p.uids.includes(u)) && Object.keys(p.bans).length === Object.keys(b.bans).length
+      && Object.entries(b.bans).every(([u, w]) => banSame(p.bans[u]?.ban, w.ban));
+    const who = Object.entries(b.bans).map(([u, w]) => {
+      const m = btMon(u);
+      return esc((w.k === 's' ? t.btBanSt : t.btBanDmg)(m ? rawName(m.id) : u, w.keep.map(moveName).join(sep)));
+    }).join('<br>');
+    const end = on ? doneHTML(t.btApplied) : put ? btApplyHTML(f, r.best.uids, 'best', t.btBanSet) : '';
+    return `<div class="cc-btban"><div class="cc-btc">${esc(t.btBanNote(pct(b.wins), pct(b.was), b.n))}<br>${who}<br>${on ? t.btBanOn : t.btBanAfter}</div>${end}</div>`;
   }
   // A gym planner's teams trained to the level cap, under their own heading, as the card's rows at their levels now are:
   // the team in place's, when the team worked out with was not the best trained (kept through Apply, which makes the
@@ -11381,6 +11617,8 @@ ${prizes}`;
       if (document.hidden) { render(force === true); return; }   // the game is paused; onHide hands over to its own loop
       // The game plays the time away first, on the loops as they are while it runs: nothing is steered, switched or eaten meanwhile
       if (catchUpOwed()) { render(force === true); return; }
+      // The bans of the fight under way set, and those of one left put back (banTick)
+      try { banTick(); } catch {}
       // Shiny landing goes first: while it holds a run or moves for a shiny, the other modes wait
       if (shinyAuto) { try { landTick(); } catch { landing = null; } }
       // On another screen at a gym yet to be beaten the game stops the adventure and plays the time away once you are

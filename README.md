@@ -46,7 +46,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </tr>
 </table>
 
-The Shiny tab also has **Eggs**: the next shiny egg, or with a linked account the next 16 eggs. Each section's **?** explains it in full.
+The Shiny tab also has **Eggs**: the next shiny egg, or with a linked account the next 16 eggs. **Mining** also lists the gems each geode gives next, and **Battles** the moves worth banning in a fight. Each section's **?** explains it in full.
 
 ## Install
 
@@ -70,8 +70,9 @@ Choose a mode on the **Hunt** tab's **Auto** card. The status bar at the top sho
 | **Steer to shinies** | Shiny | Lands the next wild shiny on the one you picked |
 | **Berries** | Hunt · Berries | Eats rarity berries for the target and keeps buff berries on |
 | **Auto drop** | Casino · Coin Pusher | Drops coins on the landing, for the prize set as your goal |
+| **Move bans** | Battles · Apply bans | Sets a team's bans while that fight is played, and puts yours back after |
 
-Every move waits a random 1.5–4 seconds and uses the game's own controls.
+Every move waits a random 1.5–4 seconds and uses the game's own controls. Move bans are the exception: they are set as the fight starts, the way the game's moves screen sets them.
 
 ## Good to know
 
@@ -83,7 +84,7 @@ Every move waits a random 1.5–4 seconds and uses the game's own controls.
 
 ## Privacy
 
-- **No save edits of its own.** Changes go through the game's own controls; **Apply** sets a team the way the game's team pickers do.
+- **No save edits of its own.** Changes go through the game's own controls; **Apply** sets a team the way the game's team pickers do, and **Apply bans** sets bans the way the game's moves screen does.
 - **Advice only where it says so.** Slots and pachinko never spin; the Coin Pusher drops only while **Auto drop** is on; Mining never sends; fights are worked out on a copy of your save in the game's sandbox, and the copy is never saved or sent.
 - **Own storage.** Settings and the queue live under `cc-*` keys, plus a few shared with Egg Stargazing.
 - **Network.** Only the game's own files, and a check for new releases on GitHub at most every 6 hours. No analytics; `@grant none`.

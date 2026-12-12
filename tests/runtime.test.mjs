@@ -5722,6 +5722,32 @@ test('Underground fossils: the next shiny is the revival the game rolls under th
   g.state.mons.push({ uid: 'a', id: 289, level: 100 });
   assert.equal(of().out, 0);
 });
+test('Underground geodes: the next gems of a tier are drawn as the game opens them, from the count opened: a tier up under GEODE_UP, the tier below when one has no gems, and a Supreme one with a Mega Stone not yet found both ways', () => {
+  // The game's fixedRoll as a table (0.5 where none is given)
+  const rolls = {
+    // The 6th common geode goes up to uncommon (0.05 under 0.1) and no further (0.5 not under 0.06): the last uncommon gem
+    'geode0:5:0': 0.05, 'geode0:5:1': 0.5, 'geode0:5:9': 0.99,
+    // The 7th stays common: the first common gem
+    'geode0:6:0': 0.2, 'geode0:6:9': 0,
+    // The first Supreme one gives a stone (0.05 under RATE), the first not found both ways: a, its normal one found, so
+    // the shiny one; the second gives one too, a found both ways by then, so b, the normal one (0.9 not under SHINY_FIRST)
+    'geode4:0:9': 0, 'geode4:0:20': 0.05, 'geode4:0:21': 0,
+    'geode4:1:9': 0.5, 'geode4:1:20': 0.05, 'geode4:1:21': 0, 'geode4:1:22': 0.9,
+  };
+  const g = ugGame({ simulate: async () => ({ floors: 0 }), mega: true, under: { opened: [5, 0, 0, 0, 0], geodes: [1, 0, 0, 0, 2] },
+    ug: { GEODE_UP: [0.1, 0.06, 0.03], MEGA_STONES: { KEYS: ['a', 'b'], RATE: 0.1 } } });
+  Object.assign(g.ns.Game, { fixedRoll: (name, n, slot) => rolls[`${name}:${n}:${slot}`] ?? 0.5, regionDone: (r) => r === 'kalos' });
+  g.ns.Underground.gemKinds = () => [['bug:0', 'fire:0'], ['water:1', 'rock:1'], [], ['ice:3'], ['dragon:4', 'fairy:4']];
+  Object.assign(g.ns.Mega, { byKey: { a: {}, b: {} }, found: (k, shiny) => k === 'a' && !shiny, SHINY_FIRST: 0.5 });
+  const next = (tier, n) => JSON.parse(JSON.stringify(g.run(`ugGeodeNext(${tier}, ${n})`)));
+  assert.deepEqual(next(0, 2), [{ key: 'rock:1', tier: 1, stone: null }, { key: 'bug:0', tier: 0, stone: null }]);
+  // No rare gem to draw: an uncommon one (0.5 of two)
+  assert.deepEqual(next(2, 1), [{ key: 'rock:1', tier: 1, stone: null }]);
+  assert.deepEqual(next(4, 2), [{ key: 'dragon:4', tier: 4, stone: { key: 'a', shiny: true } }, { key: 'fairy:4', tier: 4, stone: { key: 'b', shiny: false } }]);
+  // Mega Evolution not open: no stone
+  g.ns.Mega.open = () => false;
+  assert.equal(next(4, 1)[0].stone, null);
+});
 
 // Battles on a fake game: its team rules as the game has them (one of each Pokémon, Reshiram and Zekrom kept apart from
 // Kyurem, one legendary in Elite, one Mega to a team: Pokémon with an id from 70000 are Megas), and an engine where a run
@@ -5935,6 +5961,73 @@ test('battles: when no team wins, the team from the box coming closest is still 
   assert.deepEqual(Array.from(res.best.uids), ['kyurem', 'f1', 'f2', 'f3', 'f4', 'f5']);
   assert.equal(g.run('btApply("zone:145")'), true);
   assert.deepEqual(Array.from(g.state.eventTeams['zone:145']), ['kyurem', 'f1', 'f2', 'f3', 'f4', 'f5']);
+});
+// Move bans on the fake engine: Charizard's flamethrower can burn the legend and its slash cannot. Banned slash, it hits
+// with flamethrower only, which adds bonus(seed) to the team's power on that run; fire-blast it learns past its level,
+// and will-o-wisp it has banned already. The legend can get any status.
+function banGame(bonus) {
+  const need = (seed) => (seed % 2 ? 100 : 130);
+  const g = battleGame({ need, mods: () => ({ STATUS: { MOVES: { flamethrower: ['burn', 10], 'will-o-wisp': ['burn', 85], 'fire-blast': ['burn', 10] }, canGet: () => true } }),
+    rule: (team, seed) => {
+      const mons = g.ns.Game.S.mons, power = team.reduce((s, u) => s + (mons.find((m) => m.uid === u)?.power || 0), 0);
+      return power + (team.includes('fire') && mons.find((m) => m.uid === 'fire')?.ban?.includes('slash') ? bonus(seed) : 0) >= need(seed);
+    },
+    mons: [{ uid: 'fire', id: 6, power: 60, level: 50, ban: ['will-o-wisp'] }, ...fillers().slice(0, 5)] });
+  Object.assign(g.ns.Game, {
+    learnAllOf: (m) => (m.id === 6 ? [[1, 'slash'], [1, 'flamethrower'], [1, 'will-o-wisp'], [60, 'fire-blast']] : [[1, 'tackle']]),
+    movePower: (k) => ({ slash: 70, flamethrower: 90, 'fire-blast': 110, tackle: 40 })[k] || 0,
+  });
+  return g;
+}
+test('battles: moves set aside for the best team are offered when it wins more with them, on the shown runs and on fresh ones, with the bans it holds kept; a cut doing better on the shown runs only is not', async () => {
+  // The six (110 power) win the odd runs only; Charizard banning slash wins them all
+  const r = await battleOf(banGame(() => 30));
+  assert.equal(r.best.wins, 30);
+  assert.deepEqual(JSON.parse(JSON.stringify(r.best.ban)), { bans: { fire: { ban: ['will-o-wisp', 'slash'], k: 'd', keep: ['flamethrower'] } }, wins: 120, was: 60, n: 120 });
+  // Banning slash wins the shown runs (from 1000) by luck, and past them no more than without
+  const lucky = await battleOf(banGame((seed) => (seed < 2000 ? 30 : 0)));
+  assert.equal(lucky.best.ban, undefined);
+});
+test('battles: Apply keeps a best team\'s bans for its fight, set while that fight is played with that team and yours put back after; an Elite tier of the zone is another fight, a team changed drops them, and a ban changed by hand is left alone', async () => {
+  const g = banGame(() => 30), fire = () => g.state.mons.find((m) => m.uid === 'fire'), ban = () => Array.from(fire().ban || []);
+  await battleOf(g);
+  assert.equal(g.run('btApply("zone:145")'), true);
+  g.run('banTick()');
+  assert.deepEqual(ban(), ['will-o-wisp']);
+  // In the zone's fight: set, and saved
+  const saves = g.calls.length;
+  g.state.adv.zone = { id: 145 };
+  g.run('banTick()');
+  assert.deepEqual(ban(), ['will-o-wisp', 'slash']);
+  assert.ok(g.calls.slice(saves).some((c) => c[0] === 'save'));
+  g.state.adv.zone = { id: 145, elite: 1 };
+  g.run('banTick()');
+  assert.deepEqual(ban(), ['will-o-wisp']);
+  g.state.adv.zone = { id: 145 };
+  g.run('banTick()');
+  g.state.adv.zone = null;
+  g.run('banTick()');
+  assert.deepEqual(ban(), ['will-o-wisp']);
+  // The zone's team changed in the game: the plan goes
+  const team = g.state.eventTeams['zone:145'];
+  team.splice(0, 1, 'f6');
+  g.state.adv.zone = { id: 145 };
+  g.run('banTick()');
+  assert.deepEqual(ban(), ['will-o-wisp']);
+  assert.deepEqual(JSON.parse(g.values.get('cc-banPlans')), {});
+  // Applied again, then changed by hand in the fight: kept as set, in the fight and after
+  g.state.adv.zone = null;
+  assert.equal(g.run('btApply("zone:145")'), true);
+  g.state.adv.zone = { id: 145 };
+  g.run('banTick()');
+  assert.deepEqual(ban(), ['will-o-wisp', 'slash']);
+  fire().ban = ['slash'];
+  g.run('banTick()');
+  g.state.adv.zone = null;
+  g.run('banTick()');
+  g.state.adv.zone = { id: 145 };
+  g.run('banTick()');
+  assert.deepEqual(ban(), ['slash']);
 });
 test('battles: a team in place short of a full one stays the best as it is when filled up it wins fewer of the same runs', async () => {
   // Five in place reach the 140 every run asks; the one Pokémon left in the box drags any team it joins below it
