@@ -549,7 +549,7 @@
       dexAdd: 'Queue', dexIn: 'Queued', cardAdd: 'Add to queue', cardIn: 'In queue',
       dexScope: 'Pokédex scope', dexNational: 'National', dexCurrent: 'Current region', dexOpen: 'Opened regions', dexLocked: 'not open', dexFilter: 'Status',
       dexAll: 'All statuses', dexMissing: 'Missing', dexHeld: 'Owned', dexLost: 'No longer owned', dexNever: 'Never registered', dexApart: 'In your other PC', dexOtherForm: 'Owned in another form',
-      dexForms: 'Forms', dexFormsTip: 'List other forms too', dexSearch: 'Search a name or number', dexFilters: 'Filter',
+      dexForms: 'Forms', dexFormsTip: 'List other forms too', dexSearch: 'Name or number', dexFilters: 'Filter',
       dexReg: 'Registered', dexRegHeld: 'Registered · owned', dexHeldN: (n) => `${n} owned`, dexListed: (n) => `${n} listed`, dexMons: 'Pokémon', dexStones: 'Mega Stones',
       stoneGot: 'Found', stoneShiny: 'Shiny stone found', stoneNoWay: 'No known way yet', stoneWay: 'Way to get it', stoneNone: 'No Mega Stone matches',
       stoneMissing: 'Not found', stoneListed: (n) => `${n} listed`, stoneUnused: 'Unused', stoneCan: (n, lv) => `Can Mega Evolve: ${n} Lv.${lv}`, stoneHeldMega: (n) => `${n} owned already`,
@@ -8675,7 +8675,7 @@
 #cc-panel .cc-qi.cc-after{box-shadow:inset 0 -2px 0 var(--acc)}
 #cc-panel .cc-grip{align-self:stretch;display:flex;align-items:center;justify-content:center;color:var(--faint);cursor:grab;user-select:none;touch-action:none}
 #cc-panel .cc-grip .cc-ico{stroke-width:3.4}
-@media (pointer:coarse){#cc-panel .cc-qi[data-qi]{grid-template-columns:30px 36px minmax(0,1fr) auto}#cc-panel .cc-grip .cc-ico{width:20px;height:20px}#cc-panel .cc-help{width:30px;height:30px}}
+@media (pointer:coarse){#cc-panel .cc-qi[data-qi]{grid-template-columns:30px 36px minmax(0,1fr) auto}#cc-panel .cc-grip .cc-ico{width:20px;height:20px}#cc-panel .cc-help{width:30px;height:30px}#cc-panel .cc-stepseg .cc-stepin{width:26px;height:26px}#cc-panel .cc-link,#cc-panel .cc-foldbtn{position:relative}#cc-panel .cc-link::after{content:"";position:absolute;inset:-2px}#cc-panel .cc-foldbtn::after{content:"";position:absolute;inset:-7px -2px}}
 #cc-panel .cc-sp{display:flex;align-items:center;justify-content:center}
 #cc-panel .cc-sp>.cc-spark{width:18px;height:18px}
 #cc-panel .cc-optlist{margin-top:10px}
@@ -8683,10 +8683,15 @@
 #cc-panel .cc-sp img[data-spr],#cc-panel .cc-sug img,#cc-panel .cc-chip img{max-width:none;max-height:none;flex:none}
 #cc-panel .cc-qn{min-width:0}
 #cc-panel .cc-qn b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cc-panel .cc-qn b.cc-oname{display:flex;align-items:baseline}
+#cc-panel .cc-qn b.cc-oname>*{flex:none}
+#cc-panel .cc-qn b.cc-oname>.cc-nm{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#cc-panel .cc-qn b.cc-oname>.cc-dim{margin-left:4px}
 #cc-panel .cc-qn small{display:block;margin-top:1px;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cc-panel .cc-qn small.cc-ok{color:var(--good)}
 #cc-panel .cc-qn small.cc-hunt{color:var(--acc)}
 #cc-panel .cc-qn small.cc-wrap{white-space:normal}
+#cc-panel .cc-dexrow .cc-qn small:not(.cc-wrap){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}
 #cc-panel .cc-qn small .cc-ico{width:11px;height:11px;vertical-align:-1px;margin-right:2px}
 #cc-panel .cc-qn small .cc-px{vertical-align:-2px;margin-right:2px}
 #cc-panel .cc-qn img.cc-phq{width:11px;height:11px;vertical-align:-1px;margin-right:3px}
@@ -8755,7 +8760,7 @@
 #cc-panel .cc-seg button .cc-spark{width:12px;height:12px}
 #cc-panel .cc-tog+.cc-poprow{margin-top:8px}
 #cc-panel .cc-num.cc-pct{width:52px}
-#cc-panel .cc-mode button{flex:1 1 0;min-width:0;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
+#cc-panel .cc-mode button{flex:1 1 0;min-width:max-content;padding:0 4px}
 #cc-panel .cc-mode button[data-mode="off"].cc-sel{background:var(--card2);color:var(--text)}
 #cc-panel .cc-mode.cc-paused .cc-sel{background:rgba(255,182,72,.12);color:var(--shiny);box-shadow:inset 0 0 0 1px var(--shiny)}
 #cc-panel .cc-mode .cc-stepseg{flex:1 1 0;min-width:0;gap:4px;padding:0 4px}
@@ -8851,9 +8856,9 @@
 #cc-panel .cc-ugmem b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:500}
 #cc-panel .cc-ugmem small{display:flex;flex-wrap:wrap;gap:0 4px;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
 #cc-panel .cc-ugmem em{font-style:normal;color:var(--acc)}
-#cc-panel .cc-ugtm{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:3px 8px;min-width:0}
+#cc-panel .cc-ugtm{display:grid;grid-template-columns:minmax(34px,auto) minmax(0,1fr) auto;align-items:center;gap:3px 8px;min-width:0}
 #cc-panel .cc-ugtm+.cc-ugtm{margin-top:4px}
-#cc-panel .cc-ugk{grid-row:span 2;align-self:start;padding-top:6px;font-size:12px;font-weight:600;color:var(--soft)}
+#cc-panel .cc-ugk{grid-row:span 2;align-self:start;padding-top:6px;font-size:12px;font-weight:600;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
 #cc-panel .cc-ugnm{min-width:0;font-size:12px;color:var(--soft)}
 #cc-panel .cc-ugnm:last-child{grid-column:span 2}
 #cc-panel .cc-ugnm i{font-style:normal;white-space:nowrap}
@@ -8945,7 +8950,7 @@
 #cc-panel .cc-btpn b{display:flex;align-items:center;gap:6px;min-width:0;font-weight:600;white-space:nowrap}
 #cc-panel .cc-btpn small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--dim)}
 #cc-panel .cc-pv+.cc-pv{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-#cc-panel .cc-pvh{display:flex;align-items:baseline;gap:8px;min-width:0;margin-bottom:2px}
+#cc-panel .cc-pvh{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;min-width:0;margin-bottom:2px}
 #cc-panel .cc-pvh b{flex:none;font-weight:600}
 #cc-panel .cc-pvh small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--dim)}
 #cc-panel .cc-pvr{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:8px;margin-top:4px;font-size:12px}
@@ -9000,7 +9005,7 @@
 #cc-panel .cc-tabs{display:flex;gap:4px;padding:0 6px 6px}
 #cc-panel .cc-tabs button{flex:1 1 0;flex-direction:row;gap:6px;height:44px}
 #cc-panel .cc-tabs button>span:last-child{display:none}
-#cc-panel .cc-tabs button.cc-sel{flex:2.2 1 0}
+#cc-panel .cc-tabs button.cc-sel{flex:2.5 1 0}
 #cc-panel .cc-tabs button.cc-sel>span:last-child{display:block;font-size:12.5px}
 #cc-panel .cc-qtop{padding:6px 6px 0}
 #cc-panel .cc-sugs{left:6px;right:6px;top:44px}
@@ -9010,8 +9015,6 @@
 #cc-panel .cc-statebar{gap:6px;padding:4px 4px 4px 6px}
 #cc-panel .cc-statei{width:24px;height:24px}
 #cc-panel .cc-statei .cc-px{transform:scale(.75)}
-#cc-panel .cc-statet{flex-direction:row;align-items:baseline;gap:6px}
-#cc-panel .cc-statet>b{flex:none;max-width:45%}
 #cc-panel .cc-power{height:30px;padding:0 8px}
 #cc-panel .cc-mode button,#cc-panel .cc-mode .cc-stepseg{height:34px}
 #cc-panel .cc-pop{top:40px}
@@ -10429,7 +10432,7 @@
         const berry = o.ok ? '' : `<img class="cc-bi${o.eat ? '' : ' cc-need'}" src="${esc(itemSrc(o.berry))}" width="16" height="16" alt="" title="${esc(btip)}">`;
         // A shiny held of it, or of its family (which evolves or breeds into it), marked plainly
         const ot = ownedTip(o.id), owned = ot ? `<span class="cc-shown" title="${esc(ot)}">${spark()}${t.shHave}</span>` : '';
-        return `<li class="cc-qi cc-ri${on ? ' cc-chosen' : ''}"><span class="cc-sp">${spr(o.id, 32, 28, true)}</span><span class="cc-qn"><b>${nameOf(o.id)}${o.target != null ? `<span class="cc-chip-n">${o.target + 1}</span>` : ''} <span class="cc-dim" title="${esc(t.shOptShareTip(rawName(o.id)))}">${t.shOptShare(pctText(o.p))}</span></b><small class="cc-wrap" title="${esc(full)}">${rank}${scarce}${form}${mega}${draws}${berry}${owned}${cue}${place}${o.places > 1 ? ` · ${nw(t.shMorePlaces(o.places - 1))}` : ''}</small></span><button class="cc-radd cc-pick${on ? ' cc-in' : ''}" type="button" data-shchoose="${on ? chosen : o.id}" data-shn="${wn}"${!on && o.draws ? ` data-shdraw="${esc(o.draws.join(','))}"` : ''} title="${label}">${ico(on ? 'x' : 'check')}<span>${label}</span></button></li>`;
+        return `<li class="cc-qi cc-ri${on ? ' cc-chosen' : ''}"><span class="cc-sp">${spr(o.id, 32, 28, true)}</span><span class="cc-qn"><b class="cc-oname"><span class="cc-nm">${nameOf(o.id)}</span>${o.target != null ? `<span class="cc-chip-n">${o.target + 1}</span>` : ''}<span class="cc-dim" title="${esc(t.shOptShareTip(rawName(o.id)))}">${t.shOptShare(pctText(o.p))}</span></b><small class="cc-wrap" title="${esc(full)}">${rank}${scarce}${form}${mega}${draws}${berry}${owned}${cue}${place}${o.places > 1 ? ` · ${nw(t.shMorePlaces(o.places - 1))}` : ''}</small></span><button class="cc-radd cc-pick${on ? ' cc-in' : ''}" type="button" data-shchoose="${on ? chosen : o.id}" data-shn="${wn}"${!on && o.draws ? ` data-shdraw="${esc(o.draws.join(','))}"` : ''} title="${label}">${ico(on ? 'x' : 'check')}<span>${label}</span></button></li>`;
       }).join('');
       const pager = pages > 1 ? `<div class="cc-pages"><button class="cc-radd" type="button" data-shopt-page="-1"${shinyOptPage ? '' : ' disabled'} aria-label="${t.dexPrev}">${ico('left')}</button><span>${t.dexPage(shinyOptPage + 1, pages)}</span><button class="cc-radd" type="button" data-shopt-page="1"${shinyOptPage < pages - 1 ? '' : ' disabled'} aria-label="${t.dexNext}">${ico('right')}</button></div>` : '';
       // Why this battle cannot land a species anywhere in reach: only at another time of day, weather or tide, a place
