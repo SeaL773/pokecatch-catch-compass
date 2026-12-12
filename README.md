@@ -54,7 +54,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </td>
 <td valign="top">
 <img src="docs/casino-en.png" width="100%" alt="Casino tab, Slots: a card per bet with its cost per spin, the spins to the next 777, BAR and small win, and how many spins your money covers">
-<p><b>Casino</b><br>The slot results of every bet ahead, and what the pachinko's middle hole gives next.</p>
+<p><b>Casino</b><br>The slot results of every bet ahead, and what the pachinko's middle hole gives next and has given you so far.</p>
 </td>
 </tr>
 <tr>
@@ -73,7 +73,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </tr>
 </table>
 
-Also in the panel: **Eggs** on the Shiny tab: the eggs in your incubator, the next egg the daycare lays, and the next shiny egg for each way to make one (a Belue Berry, a shiny parent or both). With a linked account the server decides shiny at hatching, which cannot be forecast, so only who lays what is shown. Each section's **?** explains it.
+Also in the panel: **Eggs** on the Shiny tab: the eggs in your incubator, the next egg the daycare lays, and the next shiny egg for each way to make one (a Belue Berry, a shiny parent or both). With a linked account the server decides shiny at hatching, which cannot be forecast, so the next 15 eggs are shown by who lays what instead. Each section's **?** explains it.
 
 ## Install
 
@@ -102,7 +102,7 @@ Choose a mode on the **Hunt** tab's **Auto** card. The bar under the panel's hea
 | **Replay chapter**, **Step N** | Replays the chapter after step N. In a League, steps count across the whole League and it starts again at the first room. |
 | **Hunt queue** | Goes to the best chapter for the first Pokémon or Mega Stone in your queue it can get now, replays until it is caught or found, then takes the next. |
 
-On the **Shiny** tab, **Steer to shinies** moves you so the next wild shiny lands on a target or the Pokémon you picked for it, **Pick for me** picks one when you have not, and **Eat a Starf Berry when it's time** eats a shiny berry in time for the battles only it makes shiny, except one whose shiny can't be caught anywhere in reach, even with the capture berries in your bag. Under a pick of yours, **Wait for its time** keeps that shiny for it whatever it takes: more than 40 battles off, steering plays the chapter you set to pass battles, or leaves you be; within 40, while the pick's time of day, weather or tide has not come, it idles in the League you set (Kanto's by default), where only trainers are fought and no battle is used up, then comes back for it. Meanwhile the game loops only that chapter or League, and only the League while the tab is hidden or the game waits at a gym you have not beaten while you are on another screen; your loops are put back after.
+On the **Shiny** tab, **Steer to shinies** moves you so the next wild shiny lands on a target or the Pokémon you picked for it, **Pick for me** picks one when you have not, and **Auto-eat**, the one with the Starf Berry icon, eats a shiny berry in time for the battles only it makes shiny, except one whose shiny can't be caught anywhere in reach, even with the capture berries in your bag. Under a pick of yours, **Wait for its time** keeps that shiny for it whatever it takes: more than 40 battles off, steering plays the chapter you set to pass battles, or leaves you be; within 40, while the pick's time of day, weather or tide has not come, it idles in the League you set (Kanto's by default), where only trainers are fought and no battle is used up, then comes back for it. Meanwhile the game loops only that chapter or League, and only the League while the tab is hidden or the game waits at a gym you have not beaten while you are on another screen; your loops are put back after.
 
 Mega Stones in the queue are taken in its order as well. A stone's chapter Mega Raid comes first: when it is up, the fight is simulated, the best team is put in, and the raid is left for the hour when that team wins less often than the **Queue min. win rate** (30% by default), or loses too many times in a row. Set it under the queue on the **Hunt** tab while the queue holds a Mega Stone or a legendary zone's Pokémon, or on the **Battles** tab's Mega or Legends view. Otherwise the stone is farmed where it drops. A stone found at an item spot is tried for as each run of its chapter starts, while your team holds the Pokémon the spot asks for and its weather or time holds, at least 15 battles apart: the queue replays once that many have started, and once the stone is found, walks to its step to pick it up. The queue does not change your team for it.
 

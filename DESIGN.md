@@ -453,14 +453,14 @@ Each entry is a Sub-card (10 px radius, 1 px clear edge, at least 48 px tall): d
 ### The 自动 card
 The Hunt tab's first card. A wide segmented control [关 | 重玩本章 | 追捕队列]: a Card track (3 px padding, 10 px radius, Hairline edge) with 28 px options in Label type. The chosen option is Coin Gold with Gold Ink, except 关, which shows as a Sub-card fill with Text so off never looks like an action. Choosing 重玩本章 opens a second row [抓到目标后 | 拿到道具后 | 第 N 步], where N is a 20 px Jersey 10 input on a dark inset. While paused, the paused mode stays chosen as an amber tint: Shiny Tint with Shiny Amber text and a 1 px amber inset ring, no solid fill. Pressing it resumes.
 
-### Buttons: the queue button and the Pokédex link
-One button shape for actions in rows and cards: 32 px tall, 10 px padding, 9 px radius, Card fill, Hairline Strong edge, Label type, a 14 px glyph with a 4 px gap. Hover turns the edge Coin Gold; pressing fills Sub-card; disabled sits at 55 %. `queueBtn` reads "+ 加入", and once added "✓ 已加入" in Coin Gold with a gold edge; pressing it again takes the Pokémon out, and every place that Pokémon appears updates together. `dexLink` is the same button as a 32 px square holding the game's 20 px Pokédex icon, opening that Pokémon's entry.
+### Buttons: the queue button
+One button shape for actions in rows and cards: 32 px tall, 10 px padding, 9 px radius, Card fill, Hairline Strong edge, Label type, a 14 px glyph with a 4 px gap. Hover turns the edge Coin Gold; pressing fills Sub-card; disabled sits at 55 %. `queueBtn` reads "+ 加入", and once added "✓ 已加入" in Coin Gold with a gold edge; pressing it again takes the Pokémon out, and every place that Pokémon appears updates together.
 
 ### Segmented controls
 The same track as the 自动 card for views and filters (宝可梦 | 超级石, 野生 | 孵蛋, the Game Corner's three machines, the battle groups). View switches stand 32 px tall. Where a view has no card title of its own (对战, the coin pusher), the segment row and its help button share one line, the help button at the end. A segment that is computing shows a 6 px dot after its label.
 
 ### Switch rows
-A full-width Sub-card (42 px minimum, 10 px radius, Hairline edge) with the label and a 38 × 22 px switch: a Night Ground pill with a Hairline Strong inset and a 16 px Text Dim thumb. On, the row takes a gold edge and a faint gold fill, the track turns Coin Gold and the Gold Ink thumb slides 16 px. Sub-switches appear only while their parent is on.
+A full-width Sub-card (42 px minimum, 10 px radius, Hairline edge) with the label and a 38 × 22 px switch: a Night Ground pill with a Hairline Strong inset and a 16 px Text Dim thumb. On, the row takes a gold edge and a faint gold fill, the track turns Coin Gold and the Gold Ink thumb slides 16 px. Options that only refine a switch sit under it as pill toggles in one row, never as more switch rows: 30 px full-radius pills in Label type (Sub-card fill, Hairline Strong edge, Text Dim), led by a game icon where one fits (the Starf Berry on 自动使用); on, a gold edge, a faint gold fill, Coin Gold text and a check glyph. Sub-switches and pill toggles appear while their parent is on; one left on stays visible so it can be turned off.
 
 ### Pills and chips
 Pills are 20 px full-radius labels in Caption type at 600: neutral on Neutral Pill, or a signal colour on its wash. Target chips are 32 px pills with a sprite; the add chip is dashed until active. Rarity badges are 16 px outlined tags in their category hue.
@@ -478,7 +478,7 @@ The chapter's run as cells, one per step: 22 px tall, 5 px radius, Sub-card. A s
 One Sub-card per bet (10 px padding, Hairline edge): the multiplier (×1, ×5…) in Figure Large Coin Gold with the cost per spin in Caption, then one line per payout: the symbol (777 in Jersey 10 Jackpot Red, BAR on its white plate, a Pokémon trio as three sprites with its +N reward in Coin Gold), and the spins until it hits in Figure Medium (Go Green when affordable, Text Faint when far off) with the unit in Text Faint. A hairline footer says how many spins the player can afford. Bets the player cannot afford fade to 55 %. On phones the cards become one table with Figure Small cells.
 
 ### Drop tiles and figures
-Drop tiles pair a 32 px item icon with a Figure Medium count and a Caption name. The hero figure (Figure Hero) leads views that exist for one number. Progress is a 6 px pill track in Sub-card filled with a gold gradient.
+Drop tiles pair a 32 px item icon with a Figure Medium count and a Caption name. Prize counts are one row of item icons, each with ×N, best first. Item grids show what comes next in order: 38 px Sub-card cells (8 px radius) with a 24 px item icon and the order number in Jersey 10 at 11 px at the bottom left; good prizes take a gold edge on a gold wash, and after a … cell the good prizes further on continue in the same grid. Egg cells stack the 30 px sprite over its number. The hero figure (Figure Hero) leads views that exist for one number. Progress is a 6 px pill track in Sub-card filled with a gold gradient.
 
 ### Popover, tip, toast and notices
 Settings is a 270 px Popover with the Popover lift. Help tips are Popover-coloured, up to 300 px wide, in Body Small and Text Soft. The toast drops in from the top of the page (Card-like fill, Coin Gold edge, 600 13 px text) and leaves after a moment. The game-rules notice is a gold-edged block with a faint gold fill and a Coin Gold title. The update chip in the header is a 24 px gold pill with a glowing dot.
@@ -497,7 +497,7 @@ Colour, border, background and icon-filter changes ease over 150 ms; the toast a
 - **Do** set the figure that is the answer in Jersey 10 and everything else in the UI font.
 - **Do** build content as cards (#161b29, 12 px radius, 4 % white rim) holding raised sub-cards (#1e2436, 10 px radius).
 - **Do** keep Coin Gold (#f6c445) for chosen, targeted, queued, focus and progress, with Gold Ink (#1a1405) on gold fills.
-- **Do** use `queueBtn` ("+ 加入" / "✓ 已加入") and `dexLink` wherever a Pokémon can be queued or looked up.
+- **Do** use `queueBtn` ("+ 加入" / "✓ 已加入") wherever a Pokémon can be queued.
 - **Do** lead with the status bar's one line of state and next move, and keep each fact in one place.
 - **Do** keep help tips to one or two sentences behind the card's help button.
 

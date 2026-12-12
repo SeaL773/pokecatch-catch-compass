@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.61
+// @version      6.8.0
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -151,7 +151,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.61';
+  const VERSION = '6.8.0';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -194,7 +194,7 @@
       modeTips: { chapter: '走过本章最后一个目标后重玩', items: '拿完本轮道具后重玩；本章还有特殊道具（如断牙、金刚宝珠）时，只等能出它的道具点', steps: (n) => `走到第 ${num(n)} 步后重玩`, queue: '按队列顺序跨章节追捕' },
       modeStepA: '第', modeStepB: '步', stepNum: '第几步后重玩', setTitle: '设置', setLang: '语言', extra: '重玩前追加', extraUnit: '步',
       pause: '暂停', resume: '继续', autoOff: '自动已关', autoPaused: '已暂停', lastRun: (m) => `上次：${m}`, offHere: '这里能抓',
-      offNext: (n, what) => `队列 ${num(n)}${what ? ` · ${what}` : ''}`, nextHit: (n, s, d) => `第 ${num(s)} 步 ${n} · 还剩 ${num(d)} 步`, shinyWatch: '等待下一只异色', showDex: '在图鉴中查看',
+      offNext: (n, what) => `队列 ${num(n)}${what ? ` · ${what}` : ''}`, nextHit: (n, s, d) => `第 ${num(s)} 步 ${n} · 还剩 ${num(d)} 步`, shinyWatch: '等待下一只异色',
       setVer: '版本', setAuthor: '原作者', setStar: '去 GitHub 点个 Star', updLatest: '已是最新', updNotes: '更新内容', updNow: '检查更新', updAsking: '检查中…',
       secBerries: '果子', keepBerries: '保持生效', renewLeft: (m) => `生效中，剩 ${m} 分钟`, renewOff: '没在生效', renewHave: (n) => `背包 ${n} 个`,
       renewSoon: (b) => `即将再吃一颗${b}续上`, keepStart: (b) => `即将吃${b}`, renewNone: (b) => `背包里没有${b}了`, renewNoBag: (b) => `该吃${b}了，需在冒险页面`, renewFailed: (b) => `吃${b}失败，这次不再尝试`,
@@ -324,9 +324,9 @@
       shOnlyBerry: (b) => `需${b}生效`, shBerryHave: (b, n) => `${b} ×${n}`,
       shOnlyIn: (regs) => `仅在${regs.join('、')}为异色`, shWhenAway: (regs) => `（仅在${regs.join('、')}为异色）`,
       shAwayFirst: (k, regs) => `更早一只还要 ${k} 场，仅在${regs.join('、')}为异色`,
-      shEat: (b) => `自动使用${b}`, shEatTip: (b) => `自动使用${b}：只有${b}生效才是异色的那一场，按「后续野生异色」里写的时间吃一颗；生效中的那颗撑得到就不吃，那一场的异色在能安排到的地方都抓不住（算上背包里的捕获果子）也不吃。`,
-      shEatAt: (b, n) => `第 ${n} 场后使用${b}`, shEatLasts: (b, n) => `当前${b}可持续到第 ${n} 场`, shEatSoon: (b, n) => `即将为第 ${n} 场使用${b}`,
-      shEatNone: (b) => `${b}已用完`, shEatNoBag: () => '需在冒险页面使用', shEatFailed: (b, n) => `第 ${n} 场使用${b}失败，本场不再尝试`, shEatMiss: (b, n) => `第 ${n} 场的异色抓不住，不使用${b}`,
+      shEatShort: '自动使用', shEatLeft: (b, k) => `当前${b}还能管 ${k} 场`, shEatTip: (b) => `自动使用${b}：只有${b}生效才是异色的那一场，按「后续野生异色」里写的时间吃一颗；生效中的那颗撑得到就不吃，那一场的异色在能安排到的地方都抓不住（算上背包里的捕获果子）也不吃。`,
+      shEatAt: (b, n) => `第 ${num(n)} 场后使用${b}`, shEatLasts: (b, n) => `当前${b}可持续到第 ${num(n)} 场`, shEatSoon: (b, n) => `即将为第 ${num(n)} 场使用${b}`,
+      shEatNone: (b) => `${b}已用完`, shEatNoBag: () => '需在冒险页面使用', shEatFailed: (b, n) => `第 ${num(n)} 场使用${b}失败，本场不再尝试`, shEatMiss: (b, n) => `第 ${num(n)} 场的异色抓不住，不使用${b}`,
       shAhead: '场后为异色', shNextUp: '下一场即为异色',
       shPlainNext: (k, b) => `不用${b}：还要 ${k} 场`,
       shSeqLabel: '后续野生异色', shAbout: (s) => `约 ${s}后`,
@@ -335,7 +335,7 @@
       shTargets: '异色目标', shSearch: '搜索宝可梦，设为异色目标', shOwned: '已有异色', shHave: '已有', shOwnedFam: (n) => `已有异色${n}（同一进化链，进化或孵蛋就有）`, shAdd: '添加',
       shAuto: '异色定位', shAutoTip: (a) => `异色定位：下一只异色还有 ${a} 场以内时，换到能让它落在目标上的章节，在合适的时候重开（需打开游戏的自动捕捉）。要吃果子才抓得住或才出现时，到时替你吃一颗。选定后打开「等条件再抓」，这一场异色就只留给它：没到它的时段或天气时，先去联盟挂机等着。`,
       shAutoPick: '自动选定', shAutoPickTip: (a) => `自动选定：下一只异色还有 ${a} 场以内、你没选、目标也落不到时，从「推荐」里选攻略名次最高、抓得住的那只（不选要吃樱子果、墨莓果、蕉香果或谜芝果的）。可以改选或取消。`,
-      shCanBe: '能抓到', shCanBeNone: '这一场抓不到', shBattle: (n) => `第 ${n} 场`, shNoCatch: '抓不到', shNoCatchTip: '能安排到的地方现在都抓不住这只异色',
+      shCanBe: '可以是哪只', shCanBeNone: '这一场抓不到', shBattle: (n) => `第 ${n} 场`, shNoCatch: '抓不到', shNoCatchTip: '能安排到的地方现在都抓不住这只异色',
       shNoneWhy: (k) => ({ none: '能去的章节里都不是异色', late: '太近了，重开也赶不上', ball: '投球抓不住，吃捕获果子也不行' })[k],
       shOptWorth: (k) => `推荐 ${k}`, shOptAll: (k) => `全部 ${k}`, shOptNoWorth: (k) => `本场没有目标或推荐的宝可梦；「全部」中有 ${k} 种`,
       shOptRec: (k, to) => `攻略推荐第 ${k} 名${to ? `，进化为${to}` : ''}`,
@@ -348,7 +348,7 @@
       shMissBall: (names) => `${names.join('、')}：这一场投球无法捕获`, shMissLate: (names) => `${names.join('、')}：这一场已来不及安排`,
       shMissLater: (names) => `${names.join('、')}：这一场现在落不到，要等它那一行标的时段或天气`, shPickWait: '待条件', shClear: '无天气', shLaterFrom: (a) => `${a} 起`, shLaterSpan: (a, b) => `${a}–${b}`,
       shFresh: (a, b) => (a === b ? `重开后第 ${a} 场` : `重开后第 ${a}–${b} 场`), shFreshNow: '立即重开即可',
-      shFar: (n, k, then) => `第 ${n} 场是异色，还要 ${k} 场；${then}`, shFarBerry: (n, k, b, then) => `第 ${n} 场吃了${b}是异色，还要 ${k} 场；${then}`,
+      shFar: (n, k, then) => `第 ${num(n)} 场是异色，还要 ${num(k)} 场；${then}`, shFarBerry: (n, k, b, then) => `第 ${num(n)} 场吃了${b}是异色，还要 ${num(k)} 场；${then}`,
       shFarAt: (a) => `剩 ${a} 场以内才开始安排`, shFarGo: (a, to) => `剩 ${a} 场时去${to}守着`, shFarPark: (a, place, at) => `剩 ${a} 场时去${place}挂机，等到 ${at}`,
       shChoose: '选定', shUnchoose: '取消', shChoiceOff: '开启「异色定位」后生效',
       shPicked: (n) => `已选定${n}`, shPickedAuto: (n) => `已自动选定${n}`,
@@ -367,8 +367,8 @@
       shinyWild: '野生', shinyEggs: '孵蛋',
       slWallet: (m, c) => `${m} ₽ · ${c} 币`, slCost: (c) => `每转 ${c} ₽`, slTabCost: (c) => `每转 ${c} ₽ × 倍率`, slSpins: () => '转', slSmall: '小奖', slAfford: (n) => `可转 ${n} 次`, slAffordH: '可转',
       csSlots: '老虎机', csPachi: '弹珠台',
-      pcTop: '后续好奖品', pcNext: (n) => `后续 ${n} 次进洞`,
-      pcAt: (n) => `第 ${n} 次进洞`, pcNoTop: (n) => `后续 ${n} 次进洞内没有`, pcStone: '进化石',
+      pcWon: '奖励统计', pcBalls: (n) => `进洞 ${n} 次`, pcWonNone: '还没有拿到奖品', pcNext: '后续进洞',
+      pcAt: (n) => `第 ${n} 次进洞`, pcStone: '进化石',
       csPush: '推币机', puLocked: '打败卡洛斯联盟后开放推币机。', puClosed: '在游戏城打开推币机',
       puLand: '落点', puExact: '精确', puCal: '校准中', puRough: '不精确', puRecover: '重新校准中',
       puReload: '刷新页面再打开推币机，落点才精确', puAll: '累计', puNow: '本次', puBack: (n, c, p) => `投 ${n} 枚 · 返还 ${c} 代币（${p}%）`,
@@ -389,12 +389,11 @@
       eggNoSave: '尚未读取存档',
       eggInc: '孵化器', eggIncEmpty: '孵化器为空', eggReady: '可孵化',
       eggNext: '下一颗', eggNoParent: '培育屋中没有可生蛋的宝可梦', eggFrom: (p) => `亲代 ${p}`, eggBerry: (n) => `靛莓果加成 ${n} 颗`, eggGifts: (n) => `赠送蛋 ${n} 颗排在前面`,
-      eggByTier: '各档下一颗异色蛋',
+      eggByTier: '各档下一颗异色蛋', eggLater: (n) => `接下来 ${n} 颗`,
       eggTiers: ['必中', '喂果', '异色亲代', '亲代+果'],
       eggTierTips: ['谁生都是异色', '喂了靛莓果就是异色', '亲代是异色才是异色', '异色亲代加靛莓果才是异色'],
       eggShiny: '异色', eggPending: '待定',
       eggHatched: (n) => `累计孵化 ${n}`,
-      eggLinked: '已绑定账号：蛋是否异色由服务器在孵化时决定，这里只显示谁生蛋、生什么',
       ugLocked: (b) => `获得${b}后开放`, ugNoSave: '在游戏里打开地下通道',
       ugToday: '今天', ugLeft: (n, of) => `还能派 ${n}/${of} 次`,
       ugBay: (b) => `${b} 号栏位`, ugFree: '空闲', ugBack: '已回来，可领取', ugFloor: (f, of) => `第 ${f}/${of} 层`, ugIn: (d) => `${d}后回来`,
@@ -472,7 +471,7 @@
         shOpts: '选定一只，这一场异色就只为它安排，之后再按目标来。\n「推荐」：异色目标、攻略推荐（奖牌上是攻略名次）、游戏标「稀有」的、野外很难遇到的（「难遇」：哪里都只占不到 5% 的遭遇，悬停看最多占多少）、特殊形态，和能超级进化的宝可梦（Mega 标志：悬停看能变成哪只超级宝可梦，要先进化的也写明）。已有异色的（标着「已有」，同一进化链的也算）排在没有的后面。\n没写条件的现在就能落到；带时段、天气或潮汐图标的，要等到那个时候。选定这样一只再打开「等条件再抓」，会先去联盟挂机，不用掉场次，到时再回来抓。\n「出现」后的百分比：这一场异色是这个形态的机会（每次重开重新抽）。列出的都抓得住。\n果子图标：要先吃这种果子，灰色表示不会替你吃。樱子果、墨莓果、蕉香果、谜芝果改变出现哪只，不改变是不是异色；包里有的，才会列出吃了它才遇到的宝可梦。',
         eggs: '根据存档推算孵化器里的蛋和下一颗蛋。每颗新蛋用掉一次靛莓果加成，所以「喂果」的蛋等它成为下一颗时喂 1 颗就够。',
         slots: '数字是到下一次中奖还要转几次。绿色表示你的钱够转到那一次。',
-        pachi: '中间的洞留住弹珠时会给一件道具，第几颗给什么是定好的。',
+        pachi: '中间的洞留住弹珠时会给一件道具，第几颗给什么是定好的。金框是好奖品，「…」后面是更往后的好奖品。',
         push: '下一件奖品是什么、从哪里掉，由游戏的固定随机数定好，所以能列出接下来每一件和还要投多少枚。胡地进化石另算，每计满 3300 枚从正中间掉下。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。',
         ugFossil: '复活的化石是不是异色，由存档里的化石计数事先定好，所以能算出往后第几只是异色。',
@@ -490,7 +489,7 @@
       modeTips: { chapter: 'Replay after passing the chapter’s last target', items: 'Replay after this run’s items; while the chapter has a special item (such as the Broken Tusks or the Adamant Orb), only its item steps count', steps: (n) => `Replay after step ${num(n)}`, queue: 'Hunt the queue in order, across chapters' },
       modeStepA: 'Step', modeStepB: '', stepNum: 'Replay after this step', setTitle: 'Settings', setLang: 'Language', extra: 'Extra steps before a replay', extraUnit: '',
       pause: 'Pause', resume: 'Resume', autoOff: 'Auto off', autoPaused: 'Paused', lastRun: (m) => `Last: ${m}`, offHere: 'catchable here',
-      offNext: (n, what) => `Queue ${num(n)}${what ? ` · ${what}` : ''}`, nextHit: (n, s, d) => `${n} at step ${num(s)} · ${num(d)} to go`, shinyWatch: 'Waiting for the next shiny', showDex: 'Show in Dex',
+      offNext: (n, what) => `Queue ${num(n)}${what ? ` · ${what}` : ''}`, nextHit: (n, s, d) => `${n} at step ${num(s)} · ${num(d)} to go`, shinyWatch: 'Waiting for the next shiny',
       setVer: 'Version', setAuthor: 'Original author', setStar: 'Star it on GitHub', updLatest: 'Up to date', updNotes: "What's new", updNow: 'Check now', updAsking: 'Checking…',
       secBerries: 'Berries', keepBerries: 'Keep on', renewLeft: (m) => `working, ${m} min left`, renewOff: 'not working now', renewHave: (n) => `${n} in the bag`,
       renewSoon: (b) => `eating another ${b} to keep it going`, keepStart: (b) => `eating a ${b}`, renewNone: (b) => `no ${b} left in the bag`, renewNoBag: (b) => `a ${b} is due; it goes in on the Adventure screen`, renewFailed: (b) => `eating a ${b} did not work; not trying again this time`,
@@ -620,9 +619,9 @@
       shOnlyBerry: (b) => `shiny only while a ${b} is active`, shBerryHave: (b, n) => `${b} ×${n}`,
       shOnlyIn: (regs) => `shiny only in ${regs.join(', ')}`, shWhenAway: (regs) => ` (shiny only in ${regs.join(', ')})`,
       shAwayFirst: (k, regs) => `An earlier one, ${k} to go, is shiny only in ${regs.join(', ')}`,
-      shEat: (b) => `Eat a ${b} when it's time`, shEatTip: (b) => `Eat a ${b} when it's time: for a battle only the ${b} makes shiny, eats one at the time its row under Wild shinies ahead gives. Not while the active one lasts until then, nor for a shiny that can't be caught anywhere in reach, even with the capture berries in your bag.`,
-      shEatAt: (b, n) => `eats a ${b} after battle ${n}`, shEatLasts: (b, n) => `the active ${b} lasts until battle ${n}`, shEatSoon: (b, n) => `eating a ${b} for battle ${n}`,
-      shEatNone: (b) => `no ${b} left`, shEatNoBag: () => 'eats on the Adventure screen', shEatFailed: (b, n) => `eating a ${b} for battle ${n} did not work; not trying again for it`, shEatMiss: (b, n) => `battle ${n}'s shiny can't be caught anywhere in reach: no ${b} eaten for it`,
+      shEatShort: 'Auto-eat', shEatLeft: (b, k) => `The active ${b} covers the next ${k} battles`, shEatTip: (b) => `Eat a ${b} when it's time: for a battle only the ${b} makes shiny, eats one at the time its row under Wild shinies ahead gives. Not while the active one lasts until then, nor for a shiny that can't be caught anywhere in reach, even with the capture berries in your bag.`,
+      shEatAt: (b, n) => `eats a ${b} after battle ${num(n)}`, shEatLasts: (b, n) => `the active ${b} lasts until battle ${num(n)}`, shEatSoon: (b, n) => `eating a ${b} for battle ${num(n)}`,
+      shEatNone: (b) => `no ${b} left`, shEatNoBag: () => 'eats on the Adventure screen', shEatFailed: (b, n) => `eating a ${b} for battle ${num(n)} did not work; not trying again for it`, shEatMiss: (b, n) => `battle ${num(n)}'s shiny can't be caught anywhere in reach: no ${b} eaten for it`,
       shAhead: 'wild battles to go', shNextUp: 'The next wild battle is shiny',
       shPlainNext: (k, b) => `Without a ${b}: ${k} to go`,
       shSeqLabel: 'Wild shinies ahead', shAbout: (s) => `in about ${s}`,
@@ -644,7 +643,7 @@
       shMissBall: (names) => `${names.join(', ')}: the one ball does not hold in this battle`, shMissLate: (names) => `${names.join(', ')}: this battle is too close to steer`,
       shMissLater: (names) => `${names.join(', ')}: this battle cannot be it now, only at the time of day or weather its row shows`, shPickWait: 'waits for its time', shClear: 'No weather', shLaterFrom: (a) => `from ${a}`, shLaterSpan: (a, b) => `${a}–${b}`,
       shFresh: (a, b) => (a === b ? `battle ${a} after a restart` : `battles ${a}–${b} after a restart`), shFreshNow: 'restart now',
-      shFar: (n, k, then) => `Battle ${n} is shiny, ${k} to go; ${then}`, shFarBerry: (n, k, b, then) => `Battle ${n} is shiny with a ${b}, ${k} to go; ${then}`,
+      shFar: (n, k, then) => `Battle ${num(n)} is shiny, ${num(k)} to go; ${then}`, shFarBerry: (n, k, b, then) => `Battle ${num(n)} is shiny with a ${b}, ${num(k)} to go; ${then}`,
       shFarAt: (a) => `steering starts within ${a}`, shFarGo: (a, to) => `moving to ${to} within ${a}`, shFarPark: (a, place, at) => `idling in the ${place} within ${a} until ${at}`,
       shChoose: 'Pick', shUnchoose: 'Cancel', shChoiceOff: 'Takes effect with Steer to shinies on',
       shPicked: (n) => `Picked: ${n}`, shPickedAuto: (n) => `Picked for you: ${n}`,
@@ -663,8 +662,8 @@
       shinyWild: 'Wild', shinyEggs: 'Eggs',
       slWallet: (m, c) => `${m} ₽ · ${c} coins`, slCost: (c) => `${c} ₽/spin`, slTabCost: (c) => `${c} ₽ × bet per spin`, slSpins: (n) => (n === 1 ? 'spin' : 'spins'), slSmall: 'Small', slAfford: (n) => `can afford ${n}`, slAffordH: 'Afford',
       csSlots: 'Slots', csPachi: 'Pachinko',
-      pcTop: 'Good items from the middle hole', pcNext: (n) => `The hole's next ${n} items`,
-      pcAt: (n) => `${ordinal(n)} ball it keeps`, pcNoTop: (n) => `none in the next ${n} balls it keeps`, pcStone: 'Evolution stone',
+      pcWon: 'Prizes won', pcBalls: (n) => `${n} kept`, pcWonNone: 'Nothing won yet', pcNext: 'Next kept balls',
+      pcAt: (n) => `${ordinal(n)} ball it keeps`, pcStone: 'Evolution stone',
       csPush: 'Coin Pusher', puLocked: 'The Coin Pusher opens once you beat the Kalos League.', puClosed: 'Open the Coin Pusher in the Game Corner',
       puLand: 'Landing', puExact: 'exact', puCal: 'calibrating', puRough: 'not exact', puRecover: 'recalibrating',
       puReload: 'Reload the page, then open the Coin Pusher, to make it exact', puAll: 'All time', puNow: 'This session', puBack: (n, c, p) => `${n} dropped · ${c} coins back (${p}%)`,
@@ -685,12 +684,11 @@
       eggNoSave: 'No save yet',
       eggInc: 'Incubator', eggIncEmpty: 'Incubator is empty', eggReady: 'Ready',
       eggNext: 'Next egg', eggNoParent: 'Nothing here can breed', eggFrom: (p) => `from ${p}`, eggBerry: (n) => `Belue ×2: ${n} left`, eggGifts: (n) => `${n} gift ${n === 1 ? 'egg' : 'eggs'} ahead`,
-      eggByTier: 'Next shiny egg by tier',
+      eggByTier: 'Next shiny egg by tier', eggLater: (n) => `Next ${n} eggs`,
       eggTiers: ['Sure', 'Berry', 'Shiny parent', 'Both'],
       eggTierTips: ['Shiny whoever lays it', 'Shiny with a Belue Berry fed', 'Shiny only from a shiny parent', 'Shiny with a shiny parent and a Belue Berry'],
       eggShiny: 'Shiny', eggPending: 'Pending',
       eggHatched: (n) => `${n} hatched`,
-      eggLinked: 'Linked account: the server decides at hatching whether an egg is shiny; only who lays what is shown',
       ugLocked: (b) => `Opens after the ${b}`, ugNoSave: 'Open the Underground in the game',
       ugToday: 'Today', ugLeft: (n, of) => `${n} of ${of} left`,
       ugBay: (b) => `Bay ${b}`, ugFree: 'Free', ugBack: 'Back, ready to collect', ugFloor: (f, of) => `floor ${f}/${of}`, ugIn: (d) => `back in ${d}`,
@@ -768,7 +766,7 @@
         shOpts: 'Pick one, and that shiny is steered for it alone; then your targets take over again.\nWorth it: your shiny targets, guide picks (the medal is the guide rank), Pokémon the game ranks Rare, those the wild rarely gives (Scarce: under 5% of encounters wherever met; hover it for the most), special forms, and those that Mega Evolve, as they are or once evolved (the Mega symbol: hover it for which Mega). Shinies you already own (marked owned, family included) come after those you don’t.\nA row with no condition can be landed now; one with a time, weather or tide icon needs that condition first. Pick one of those and turn on Wait for its time, and steering idles in a League meanwhile, using up no battles, then comes back for it.\nThe chance after the name: how likely the shiny shows as that form (redrawn on each restart). Every row listed is caught.\nA berry icon means eat that berry first; greyed, it won’t be eaten for you. Cheri, Bluk, Nanab and Enigma Berries change which Pokémon appears, not whether it’s shiny; a Pokémon only one of them brings is listed while that berry is in your bag.',
         eggs: 'The eggs in the incubator and the next egg, worked out from your save. Each new egg uses up one Belue charge, so for a Berry egg one berry fed once it is the next egg is enough.',
         slots: 'Numbers are spins until each win. Green: your money lasts that long.',
-        pachi: 'The middle hole sometimes keeps a ball and gives an item; what each kept ball gives is fixed.',
+        pachi: 'The middle hole sometimes keeps a ball and gives an item; what each kept ball gives is fixed. Gold marks a good prize; after the “…” come good prizes further on.',
         push: 'The game fixes ahead which prize comes next and where it falls, so each one to come and the medals until it are listed. Alakazite counts apart and falls from the middle every 3,300 medals.',
         ugToday: 'Expeditions refill at midnight Paris time; each Pokémon can go once a day.',
         ugFossil: 'Whether a revived fossil is shiny is fixed in advance by the fossil count in your save, so the next shiny is known.',
@@ -5888,7 +5886,7 @@
   // game's data, read live: its PENSION config, its pre-evolutions (Game.PREVO), form eggs (FORMS.LIST) and regions
   // (STORY.REGIONS). Since v0.5.192 a game linked to an account asks the server whether a numbered egg is shiny when it
   // hatches (Cloud.eggOpen), which nothing here can foresee: for one, only who lays what is forecast.
-  const EGG_SEARCH = 30000;   // eggs searched for the next of each tier
+  const EGG_SEARCH = 30000, EGG_LATER = 15;   // eggs searched for the next of each tier; eggs a linked game lists after the next
   const eggPension = () => NS.CONFIG?.PENSION || {};
   // The game's egg shiny rates: base, a shiny parent (one laid by an older version), a Belue Berry's factor
   const eggRates = () => {
@@ -5977,8 +5975,9 @@
   }
 
   // Plain data for the Eggs tab; null without a save. Shiny fields: true/false, or null when unknown (an egg a linked
-  // game has yet to ask the server about). A linked game gets who lays what only: no shiny forecast, no tiers.
-  // tiers: the next egg of each tier (what it takes to be shiny: eggTier), null when none within EGG_SEARCH.
+  // game has yet to ask the server about). A linked game gets who lays what only: no shiny forecast, no tiers, and the
+  // EGG_LATER eggs after the next one (later). tiers: the next egg of each tier (what it takes to be shiny: eggTier), null
+  // when none within EGG_SEARCH.
   function eggView() {
     const st = eggRead();
     if (!st) return null;
@@ -5994,12 +5993,19 @@
           shiny: eggResult(st, e),
         };
       }),
-      nextEgg: null, tiers: st.server ? [] : st.tiers.map(() => null),
+      nextEgg: null, later: [], tiers: st.server ? [] : st.tiers.map(() => null),
     };
     const p0 = eggParentAt(st, st.next);
     if (!p0) return view;
     view.nextEgg = { k: st.next, parent: p0.id, parentShiny: !!p0.shiny, species: eggSpeciesOf(st, p0.id, st.next), shiny: st.server ? null : eggWillBeShiny(st, st.next) };
-    if (st.server) return view;
+    if (st.server) {
+      // A linked game: who lays the EGG_LATER eggs after the next one, and what (no shiny forecast)
+      for (let k = st.next + 1; k <= st.next + EGG_LATER; k++) {
+        const p = eggParentAt(st, k);
+        view.later.push({ k, parent: p.id, species: eggSpeciesOf(st, p.id, k) });
+      }
+      return view;
+    }
     // The first of each tier, in one pass ahead; counting steps, so even a huge egg number ends
     for (let i = 0, left = view.tiers.length; left && i < EGG_SEARCH; i++) {
       const tier = eggTier(st, st.next + i);
@@ -8436,8 +8442,6 @@
     const t = T(), on = !!source.queued || inQueue(add);
     return `<button type="button" class="cc-radd cc-qadd${on ? ' cc-in' : ''}" data-queue-row="${id}" data-queue-id="${add}" aria-pressed="${on}"${on ? ` title="${esc(t.aRemove)}"` : ''}>${ico(on ? 'check' : 'plus')}${on ? t.dexIn : t.dexAdd}</button>`;
   }
-  // Opens the Pokédex on this Pokémon (or form), its row open
-  const dexLink = (id) => `<button type="button" class="cc-radd cc-dexlink" data-show-dex="${id}" aria-label="${esc(T().showDex)}" title="${esc(T().showDex)}">${pxi(PX.dex, 20)}</button>`;
   // The Hunt tab's first card: off, replay this chapter (by one of three conditions) or hunt the queue. While paused, the
   // paused choice stays selected in amber, and pressing it resumes
   function autoCardHTML() {
@@ -8689,7 +8693,6 @@
 #cc-panel .cc-radd .cc-ico{width:14px;height:14px}
 #cc-panel .cc-radd.cc-in{border-color:rgba(246,196,69,.5);color:var(--acc)}
 #cc-panel .cc-qadd{flex:none}
-#cc-panel .cc-dexlink{flex:none;width:32px;padding:0}
 #cc-panel .cc-radd:disabled{opacity:.55;cursor:default}
 #cc-panel .cc-radd.cc-pick{min-width:76px}
 #cc-panel .cc-dexrow .cc-radd{min-width:80px}
@@ -8729,8 +8732,11 @@
 #cc-panel .cc-seg.cc-turns{flex-wrap:wrap}
 #cc-panel .cc-seg.cc-turns button{flex:1 0 auto;padding:0 8px}
 #cc-panel .cc-seg.cc-turns .cc-ico{width:13px;height:13px;stroke-width:3}
-#cc-panel .cc-seg.cc-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-#cc-panel .cc-seg.cc-grid3 button{padding:0 6px}
+#cc-panel .cc-seg.cc-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#cc-panel .cc-seg.cc-grid2 button{justify-content:flex-start;gap:3px;padding:0 8px}
+#cc-panel .cc-turns .cc-tl{flex:1;min-width:0;overflow:hidden;text-align:left}
+#cc-panel .cc-turns .cc-ts{flex:none;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px}
+#cc-panel .cc-turns .cc-ts img{width:14px;height:14px}
 #cc-panel .cc-seg+.cc-seg{margin-top:6px}
 #cc-panel .cc-views button{height:32px}
 #cc-panel .cc-dexbar .cc-seg{flex:none;padding:2px}
@@ -8759,6 +8765,13 @@
 #cc-panel .cc-tog:hover{border-color:var(--line2)}
 #cc-panel .cc-tog.cc-on{border-color:rgba(246,196,69,.55);background:rgba(246,196,69,.08)}
 #cc-panel .cc-tog+.cc-tog,#cc-panel .cc-sub+.cc-tog{margin-top:6px}
+#cc-panel .cc-ptogs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#cc-panel .cc-ptog{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--card2);color:var(--dim);font:inherit;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+#cc-panel .cc-ptog:hover{color:var(--text)}
+#cc-panel .cc-ptog.cc-on{border-color:rgba(246,196,69,.55);background:rgba(246,196,69,.08);color:var(--acc)}
+#cc-panel .cc-ptog:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#cc-panel .cc-ptog .cc-ico{width:13px;height:13px;stroke-width:3}
+#cc-panel .cc-ptog .cc-hb{width:18px;height:18px;margin-left:-4px;image-rendering:pixelated}
 #cc-panel .cc-switch{position:relative;width:38px;height:22px;flex:none}
 #cc-panel .cc-switch i{position:absolute;inset:0;border-radius:999px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line2);transition:background .15s,box-shadow .15s}
 #cc-panel .cc-switch i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--dim);box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .15s,background .15s}
@@ -8782,6 +8795,9 @@
 #cc-panel .cc-cell.cc-top{border-color:rgba(246,196,69,.75);background:rgba(246,196,69,.1)}
 #cc-panel .cc-cell.cc-top>small{color:var(--acc)}
 #cc-panel .cc-cell.cc-stone{border-color:rgba(140,190,255,.5)}
+#cc-panel .cc-cell.cc-eggcell{height:auto;flex-direction:column;gap:2px;padding:4px 0 3px}
+#cc-panel .cc-cell.cc-eggcell>small{position:static}
+#cc-panel .cc-cellgap{display:flex;align-items:center;justify-content:center;height:38px;font:15px/1 "Jersey 10",system-ui;color:var(--faint)}
 #cc-panel .cc-pqty{height:28px;min-width:56px}
 #cc-panel .cc-label .cc-podds{margin-left:auto;height:24px;padding:0 8px}
 #cc-panel .cc-pkeeprow{margin-top:8px}
@@ -9258,13 +9274,6 @@
       }
       const add = e.target.closest('[data-queue-row]');
       if (add) { toggleQueueRow(+add.dataset.queueRow, +add.dataset.queueId); return; }
-      const link = e.target.closest('[data-show-dex]');
-      if (link) {
-        const id = +link.dataset.showDex;
-        dexView = 'mons'; store.set('dexView', dexView); dexScope = 'national'; dexFilter = 'all';
-        dexForms = dexBase({ id, num: NS.Game.DEX?.[id]?.num }) !== id; dexQuery = `#${id}`; dexPage = 0; dexOpen = id;
-        goTab('dex'); return;
-      }
       const page = e.target.closest('[data-dex-page]');
       if (page) { dexPage = Math.max(0, dexPage + +page.dataset.dexPage); dexOpen = null; body.scrollTop = 0; render(true); return; }
       const card = e.target.closest('[data-dex-card]');
@@ -10317,11 +10326,13 @@
     try { have = f.top ? Math.max(0, +NS.Game.itemCount(f.top[0]) || 0) : 0; } catch {}
     const EAT = { lasts: t.shEatLasts, at: t.shEatAt, soon: t.shEatSoon, none: t.shEatNone, failed: t.shEatFailed, nobag: t.shEatNoBag, miss: t.shEatMiss };
     const berry = f.top ? esc(itemName(f.top[0])) : '';
-    // The switches: steering, and only while it is on, picking for you and the shiny berry (which, once on, also runs
-    // without steering, so it stays in view while it is on)
+    // The switches: steering as the one switch row; under it, while it is on, two small toggles: picking for you and the
+    // shiny berry (which, once on, also runs without steering, so it stays in view while it is on)
     const steerTip = t.shAutoTip(LAND_AHEAD) + '\n' + t.shAutoPickTip(LAND_AHEAD) + (f.top ? '\n' + t.shEatTip(itemName(f.top[0])) : '');
-    let steer = tog('shauto', shinyAuto, t.shAuto) + (shinyAuto && catchState ? sub(EAT[catchState.k](esc(itemName(catchState.key)), catchState.n)) : '')
-      + (shinyAuto && drawState ? sub(EAT[drawState.k](esc(itemName(drawState.key)), drawState.n)) : '') + (shinyAuto ? tog('shautopick', shinyAutoPick, t.shAutoPick) : '');
+    const steer = tog('shauto', shinyAuto, t.shAuto) + (shinyAuto && catchState ? sub(EAT[catchState.k](esc(itemName(catchState.key)), catchState.n)) : '')
+      + (shinyAuto && drawState ? sub(EAT[drawState.k](esc(itemName(drawState.key)), drawState.n)) : '');
+    const pill = (act, on, label, tip) => `<button type="button" class="cc-ptog${on ? ' cc-on' : ''}" data-act="${act}" aria-pressed="${on}" title="${esc(tip)}">${on ? ico('check') : ''}${label}</button>`;
+    let pills = shinyAuto ? pill('shautopick', shinyAutoPick, t.shAutoPick, t.shAutoPickTip(LAND_AHEAD)) : '', pillSub = '';
     // The list for the region you are in, with the shinies only another opened region gives up to its last row: the first
     // SHINY_LIST of them
     const list = shinyList(f).slice(0, SHINY_LIST);
@@ -10334,22 +10345,26 @@
       };
       const bIco = (k, label) => `<img class="cc-hb" src="${esc(itemSrc(k))}" alt="${esc(label)}" title="${esc(label)}">`;
       // A row: how far away, with the Pokémon picked for it; the battle's own number in its tooltip. Its action column
-      // keeps both slots on every row: the shiny berry it needs, then the pick (with its Pokédex link) or that nothing in
-      // reach would catch it
+      // keeps both slots on every row: the shiny berry it needs, then the pick or that nothing in reach would catch it
       const rows = list.map((h) => {
         const k = h.n - f.w, c = choiceAt(h.n), mult = h.plain || !f.top ? 1 : +f.top[1].mult || 1;
         const more = h.plain ? (pace ? t.shAbout(hm(k / pace * HOUR)) : '') : tip(h);
         const where = h.away?.length ? `<small class="cc-warn">${esc(t.shOnlyIn(h.away.map(regionName)))}</small>` : '';
-        const pk = c?.id ? `<span class="cc-picked" title="${esc((c.auto ? t.shPickedAuto : t.shPicked)(rawName(c.id)))}">${spr(c.id, 30, 26, true)}</span>${dexLink(c.id)}`
+        const pk = c?.id ? `<span class="cc-picked" title="${esc((c.auto ? t.shPickedAuto : t.shPicked)(rawName(c.id)))}">${spr(c.id, 30, 26, true)}</span>`
           : shCatches(h.n, mult) ? '' : `<span class="cc-nocatch" title="${esc(t.shNoCatchTip)}">${t.shNoCatch}</span>`;
         const bi = h.plain || !f.top ? '' : bIco(f.top[0], t.shOnlyBerry(itemName(f.top[0])));
         return `<li class="cc-qi cc-ri" title="${esc(t.shBattle(num(h.n)))}"><span class="cc-sp">${spark()}</span><span class="cc-qn"><b>${t.shToGo(num(k))}${c?.id ? ` · ${nameOf(c.id)}` : ''}</b>${more ? `<small>${more}</small>` : ''}${where}</span><span class="cc-tail"><span class="cc-tslot">${bi}</span><span class="cc-tslot cc-tpick">${pk}</span></span></li>`;
       }).join('');
       const state = f.active ? bIco(f.active, itemName(f.active)) + t.shBerryOn(esc(itemName(f.active)), Math.ceil(f.left / 60000)) : f.top ? bIco(f.top[0], itemName(f.top[0])) + t.shBerryHave(berry, num(have)) : '';
-      if (f.top && (shinyAuto || berryAuto)) steer += tog('shberry', berryAuto, t.shEat(berry)) + (berryAuto && berryState ? sub(EAT[berryState.k](berry, berryState.n)) : '');
+      // The berry's toggle: its icon and a short label, the full tip and how long the active one still covers as its title
+      if (f.top && (shinyAuto || berryAuto)) {
+        const lasts = berryAuto && berryState?.k === 'lasts', eatTip = t.shEatTip(itemName(f.top[0])) + (lasts ? '\n' + t.shEatLeft(itemName(f.top[0]), num(berryState.n - f.w)) : '');
+        pills += pill('shberry', berryAuto, `<img class="cc-hb" src="${esc(itemSrc(f.top[0]))}" alt="">${t.shEatShort}`, eatTip);
+        if (berryAuto && berryState && !lasts) pillSub = sub(EAT[berryState.k](berry, berryState.n));
+      }
       seq = `<div class="cc-sec"><div class="cc-label"><span>${t.shSeqLabel}</span>${state ? `<span class="cc-meta">${state}</span>` : ''}${helpBtn('shList')}</div><ol class="cc-q">${rows}</ol></div>`;
     }
-    const switches = `<div class="cc-sec"><div class="cc-label"><span>${t.autoLabel}</span>${helpBtn('shSteer', steerTip)}</div>${steer}</div>`;
+    const switches = `<div class="cc-sec"><div class="cc-label"><span>${t.autoLabel}</span>${helpBtn('shSteer', steerTip)}</div>${steer}${pills ? `<div class="cc-ptogs">${pills}</div>` : ''}${pillSub}</div>`;
     const ownedTip = (id) => { const held = shinyFamilyHeld(id); return held == null ? '' : held === id ? t.shOwned : t.shOwnedFam(rawName(held)); };
     const chips = [...shinyPicks].map((id, i) => `<button class="cc-chip" type="button" data-shpick="${id}" title="${esc([rawName(id), ownedTip(id)].filter(Boolean).join(' · '))}">${shinyPicks.size > 1 ? `<b class="cc-chip-n">${i + 1}</b>` : ''}<span class="cc-sp">${spr(id, 22, 20, true)}</span>${nameOf(id)}${ico('x')}</button>`).join('');
     const addChip = `<button class="cc-chip cc-add${shSearchOpen ? ' cc-on' : ''}" type="button" data-shadd aria-expanded="${shSearchOpen}">${ico('plus')}${t.shAdd}</button>`;
@@ -10451,7 +10466,9 @@
       const label = (r.all ? t.shCanBe : t.shCanBeNone) + (sel.berry ? ` <img class="cc-hb" src="${esc(itemSrc(sel.berry))}" alt="${bTip}" title="${bTip}">` : '') + (awayAt ? esc(t.shWhenAway(awayAt.map(regionName))) : '');
       // Each battle to choose by how far it is; its own number and its needs in its tooltip
       const turnTip = (x) => { const a = shinyElsewhere(x.n, x.mult); return [t.shBattle(num(x.n)), x.berry ? t.shOnlyBerry(itemName(x.berry)) : '', a ? t.shOnlyIn(a.map(regionName)) : ''].filter(Boolean).join(' · '); };
-      const turnSeg = turns.length > 1 ? `<div class="cc-seg cc-wide cc-turns cc-grid3">${turns.map((x) => `<button type="button" data-shopt-n="${x.n}"${x === sel ? ' class="cc-sel"' : ''} title="${esc(turnTip(x))}">${t.shToGo(num(x.n - f.w))}${x.berry ? `<img src="${esc(itemSrc(x.berry))}" width="14" height="14" alt="">` : ''}${choiceFor(x.n) ? ico('check') : ''}</button>`).join('')}</div>` : '';
+      // Two to a row, each the same: how far, left, then the berry it needs and a pick's check in slots kept when empty,
+      // so each column lines up
+      const turnSeg = turns.length > 1 ? `<div class="cc-seg cc-wide cc-turns cc-grid2">${turns.map((x) => `<button type="button" data-shopt-n="${x.n}"${x === sel ? ' class="cc-sel"' : ''} title="${esc(turnTip(x))}"><span class="cc-tl">${t.shToGo(num(x.n - f.w))}</span><span class="cc-ts">${x.berry ? `<img src="${esc(itemSrc(x.berry))}" width="14" height="14" alt="">` : ''}</span><span class="cc-ts">${choiceFor(x.n) ? ico('check') : ''}</span></button>`).join('')}</div>` : '';
       const seg = r.all ? `<div class="cc-seg cc-wide">${[[false, t.shOptWorth(r.worth)], [true, t.shOptAll(r.all)]].map(([v, l]) => `<button type="button" data-shopt-view="${v ? 'all' : 'worth'}"${v === shinyOptAll ? ' class="cc-sel"' : ''}>${l}</button>`).join('')}</div>` : '';
       // Nothing to list says why, pointing to the other battles above when there are any
       const none = r.all || r.failed ? '' : `<div class="cc-empty">${esc(t.shNoneWhy(shinyNoneWhy(r)))}</div>`;
@@ -10505,15 +10522,23 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     const table = `<table class="cc-btab"><thead><tr><th></th><th>${L7}</th><th>${LBAR}</th><th>${LSM}</th><th>${t.slAffordH}</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
     return `<div class="cc-sec"><div class="cc-label"><span>${t.slWallet(big(money), big(coins))}</span><span class="cc-meta cc-btab-cost">${t.slTabCost(num(bet))}</span>${helpBtn('slots')}</div><div class="cc-bets">${cards.join('')}</div>${table}</div>`;
   }
+  // The prizes the pachinko gave, by the game's own count (only its prizes add to casino.n.items), the best tier
+  // first; then one grid: the next kept balls, and after a gap the good prizes further on
   function pachiHTML() {
     const t = T(), f = pachiForecast();
     const name = (b) => (b.id ? itemName(b.id) : t.pcStone);
     const icon = (b) => (b.id ? `<img src="${esc(itemSrc(b.id))}" width="24" height="24" alt="">` : '');
-    const top = f.top.length ? f.top.map((b) => `<div class="cc-kv"><span>${t.pcAt(b.at)}</span><b>${icon(b)}${esc(name(b))}</b></div>`).join('')
-      : `<div class="cc-empty">${t.pcNoTop(PACHI_SCAN)}</div>`;
-    const cells = f.next.map((b) => `<span class="cc-cell${b.top ? ' cc-top' : b.stone ? ' cc-stone' : ''}" title="${esc(`${t.pcAt(b.at)} · ${name(b)}`)}">${icon(b)}<small>${b.at}</small></span>`).join('');
-    return `<div class="cc-sec"><div class="cc-label"><span>${t.pcTop}</span>${helpBtn('pachi')}</div>${top}</div>
-<div class="cc-sec"><div class="cc-label"><span>${t.pcNext(f.next.length)}</span></div><div class="cc-grid">${cells}</div></div>`;
+    let won = {};
+    try { won = NS.Game.S.casino?.n?.items || {}; } catch {}
+    const tierOf = new Map(PACHI_BOX.flatMap((tier, i) => tier.map(([k]) => [k, i])));
+    const tier = (id) => tierOf.get(id) ?? (/-stone$/.test(id) ? tierOf.get('stone') : /^exp-candy-/.test(id) ? 1 : -1);
+    const haul = Object.entries(won).filter(([id, n]) => id && +n > 0).sort(([a, x], [b, y]) => tier(b) - tier(a) || y - x)
+      .map(([id, n]) => `<span class="cc-ugi" title="${esc(itemName(id))}"><img src="${esc(itemSrc(id))}" alt="${esc(itemName(id))}"><small>×${num(n)}</small></span>`).join('');
+    const cell = (b) => `<span class="cc-cell${b.top ? ' cc-top' : b.stone ? ' cc-stone' : ''}" title="${esc(`${t.pcAt(b.at)} · ${name(b)}`)}">${icon(b)}<small>${b.at}</small></span>`;
+    const later = f.top.filter((b) => b.at > f.next.length);
+    const cells = f.next.map(cell).join('') + (later.length ? `<span class="cc-cellgap" aria-hidden="true">…</span>${later.map(cell).join('')}` : '');
+    return `<div class="cc-sec"><div class="cc-label"><span>${t.pcWon}</span><span class="cc-meta">${t.pcBalls(num(f.boxes))}</span></div>${haul ? `<div class="cc-ugl">${haul}</div>` : `<div class="cc-empty">${t.pcWonNone}</div>`}</div>
+<div class="cc-sec"><div class="cc-label"><span>${t.pcNext}</span>${helpBtn('pachi')}</div><div class="cc-grid">${cells}</div></div>`;
   }
   // The coin pusher: whether the landing is exact, what the pusher paid back by the game's own count, the drops and the
   // goals, the prizes on the table (sure once past the fences), and the prizes to come with the medals until each, the
@@ -11142,8 +11167,11 @@ ${prizes}`;
         h += card(t.eggByTier, '', `<div class="cc-eggkey">${key}</div>`);
       }
     }
-    // A linked game: the server decides shiny at hatching, which nothing here forecasts
-    if (v.linked) h += `<div class="cc-sec cc-empty">${t.eggLinked}</div>`;
+    // A linked game: the eggs after the next one, who lays what, as the pachinko's grid draws its balls
+    if (v.later.length) {
+      const cells = v.later.map((e) => `<span class="cc-cell cc-eggcell" title="${esc(`#${e.k} · ${rawName(e.species)} · ${t.eggFrom(rawName(e.parent))}`)}">${spr(e.species, 30, 26)}<small>#${e.k}</small></span>`).join('');
+      h += card(t.eggLater(v.later.length), '', `<div class="cc-grid">${cells}</div>`);
+    }
     return h;
   }
 

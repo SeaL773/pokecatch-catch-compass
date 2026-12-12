@@ -5141,7 +5141,7 @@ test('eggs: the view lists the incubator, the next egg and the next egg of each 
   assert.deepEqual({ ...v.nextEgg }, { k: 5, parent: 6, parentShiny: true, species: 4, shiny: false });
   assert.deepEqual(Array.from(v.tiers), [null, null, 8, null]);
 });
-test('eggs: a linked account is shown who lays what, with no shiny forecast; the tab says the server decides', () => {
+test('eggs: a linked account is shown who lays what, with no shiny forecast; the tab lists the 15 eggs after the next', () => {
   const now = Date.now();
   const g = eggGame([{ id: 132 }, { id: 6, shiny: true }], { linked: true, patch: (s) => {
     s.pension.eggs = [{ id: 4, k: 3, sp: 2, laidAt: now, hatchAt: now + 60e3 }, { id: 4, k: 4, sp: 2, so: 1, laidAt: now - 60e3, hatchAt: now - 1 }];
@@ -5152,8 +5152,11 @@ test('eggs: a linked account is shown who lays what, with no shiny forecast; the
   assert.deepEqual(Array.from(v.incubator, (e) => e.shiny), [null, true], "one still to ask the server, one it answered");
   assert.deepEqual({ ...v.nextEgg }, { k: 5, parent: 6, parentShiny: true, species: 4, shiny: null });
   assert.equal(v.tiers.length, 0);
+  assert.deepEqual(JSON.parse(JSON.stringify(v.later)), Array.from({ length: 15 }, (_, i) => ({ k: 6 + i, parent: 6, species: 4 })));
   const html = eggTab(g).run('eggHTML()');
-  assert.ok(html.includes(g.run('T().eggLinked')) && html.includes(g.run('T().eggPending')));
+  assert.ok(html.includes(g.run('T().eggPending')) && html.includes(g.run('T().eggLater(15)')));
+  assert.equal((html.match(/class="cc-cell cc-eggcell"/g) || []).length, 15);
+  assert.match(html, /<span class="cc-cell cc-eggcell" title="#6 · 4 · 亲代 6"><i data-sp="4"><\/i><small>#6<\/small><\/span>/);
   assert.ok(!html.includes('cc-eggkey') && !html.includes('data-spark'), 'no tiers, no sparkle');
   assert.equal((html.match(/cc-shiny/g) || []).length, 1, 'only the egg the server settled shiny');
 });
