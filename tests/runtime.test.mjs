@@ -950,8 +950,8 @@ test('Pokédex: every Mega Stone source comes from the game tables and the save 
   assert.match(g.of(71151, 'megaHatch')[0].text, /孵化一只115的蛋/);
   // The Coin Pusher's own prize, with the medals dropped toward the next one
   const push = g.of(70651, 'megaPush')[0];
-  assert.deepEqual([push.have, push.need, push.done, push.locked], [750, 2000, false, false]);
-  assert.match(push.text, /^alakazite · 游戏城推币机：每投 2000 枚，顶上中间掉下一块，推进得分格就拿到.*· 已投 750\/2000（卡洛斯联盟后）$/);
+  assert.deepEqual([push.have, push.need, push.done, push.locked], [750, 3300, false, false]);
+  assert.match(push.text, /^alakazite · 游戏城推币机：每投 3300 枚，顶上中间掉下一块，推进得分格就拿到.*· 已投 750\/3300（卡洛斯联盟后）$/);
   // Each source stops once both the normal and the shiny stone are found, as the game's own checks do
   g.state.mega = { g: { metagrossite: [1, 0] }, s: { metagrossite: [0, 1] } };
   assert.equal(g.of(73761, 'megaTower')[0].done, true); assert.equal(g.of(73761, 'megaTower')[0].locked, false);
@@ -995,7 +995,7 @@ test('Mega Stones: every stone in its Pokémon\'s order, the normal or the shiny
   const html = g.run('stoneHTML()');
   assert.match(html, /<span>已获得<b class="cc-count">2<small>\/11<\/small><\/b><\/span><\/div>/);
   // The Coin Pusher's stone has no table of its own, yet its way is listed
-  assert.match(html, /data-stone="alakazite".*?<small>游戏城推币机：每投 2000 枚/);
+  assert.match(html, /data-stone="alakazite".*?<small>游戏城推币机：每投 3300 枚/);
   // Under each name the way to go for first, without the stone's name again; a raid names the stone in its own words.
   // Lucarionite, found only as the shiny stone, is not marked among the normal ones.
   assert.match(html, /data-stone="gengarite"[^>]*><span class="cc-sp cc-gemsp"><i data-sp="70941"><\/i><img class="cc-gem" src="gengarite" alt=""><\/span><span class="cc-qn"><b>gengarite<span class="cc-own" title="已获得"><i data-ico="ball"><\/i><\/span><\/b><small>Tour Pokémon的物品点 · 队伍中有94有时会发现/);
@@ -1711,12 +1711,16 @@ test('fixed encounter: requirements use the destination split wallet and restore
 // repeats the zone; a chapter call leaves it.
 function zoneGame(ids, { state = 'open', foe = null } = {}) {
   const zones = { 144: { id: 144, zone: 'Seafoam', region: 'unova', level: 50 }, 386: { id: 386, zone: 'Birth Island', region: 'unova', level: 80, forms: [386, 38601] } };
-  const lz = { state, foe };
+  const lz = { state }, week = '2026-12-07';
   const g = game({ queueMode: true, stored: { 'cc-queue': JSON.stringify(ids.map(id => ({ id, reg: 'unova' }))) }, more: () => ({ LegendZones: {
     zoneOf: id => Object.values(zones).find(z => z.id === id || z.forms?.includes(id)), get: id => zones[id],
-    state: () => lz.state, foe: z => (z.forms ? lz.foe ?? z.id : z.id), moon: () => 'wax',
+    state: () => lz.state, foe: z => (z.forms ? g.state.aurora?.id ?? z.id : z.id), moon: () => 'wax',
     whenText: () => 'Opens at night', progress: () => ({ text: 'Catch every Ice-type Pokémon', have: 1, need: 4 }),
-  } }) });
+  }, Tower: { weekKey: () => week } }) });
+  // The week's form the game drew, as its save keeps it; and its sandbox, the save swapped while it reads
+  if (foe != null) g.state.aurora = { week, id: foe };
+  const G = g.ns.Game;
+  G.sandbox = (s, fn) => { const real = G.S; G.S = s; try { return fn(); } finally { G.S = real; } };
   const enter = kind => id => {
     g.calls.push([kind, id]);
     if (lz.state !== 'open') return false;
@@ -1726,7 +1730,7 @@ function zoneGame(ids, { state = 'open', foe = null } = {}) {
   };
   g.ns.Screens.adventure.goZone = enter('zone'); g.ns.Adventure.startZone = enter('startZone');
   g.adv.chapter = 2;
-  return Object.assign(g, { lz, lose: () => { g.adv.nodes = [...g.adv.nodes]; g.run('tick()'); } });
+  return Object.assign(g, { lz, week, lose: () => { g.adv.nodes = [...g.adv.nodes]; g.run('tick()'); } });
 }
 test('queue legend zone: goes in through the fight call only while the game calls it open', () => {
   for (const state of ['locked', 'closed', 'sealed']) {
@@ -1780,7 +1784,23 @@ test('queue legend zone: never steers a zone you went into, and waits for the we
   assert.equal(g.timers.size, 0); assert.deepEqual(g.calls, []);
   const f = zoneGame([38601], { foe: 386 });
   assert.equal(f.run('queuePlan().pick'), null); assert.equal(f.run('zoneInfo(38601).open'), false);
-  f.lz.foe = 38601; f.run('tick()'); f.fire(); assert.deepEqual(f.calls, [['zone', 386]]);
+  f.state.aurora.id = 38601; f.run('tick()'); f.fire(); assert.deepEqual(f.calls, [['zone', 386]]);
+});
+test('queue legend zone: reads a zone without writing the save; with the week\'s form still to draw among more, goes in for the game to draw it', () => {
+  const g = zoneGame([38601]), LZ = g.ns.LegendZones, G = g.ns.Game;
+  LZ.get(386).forms.push(38602); g.state.dex[386] = { caught: 1 };
+  // As the game's: asking a zone's state makes the doors' record, marks an egg count's start and draws the week's form
+  const state = LZ.state;
+  LZ.state = (z) => { const S = G.S; S.zoneDoors ||= {}; (S.adv.questFrom ||= {})['legend:386'] ??= 0; if (z.forms) S.aurora = { week: g.week, id: 38602 }; return state(z); };
+  g.run('tick()');
+  assert.deepEqual([g.state.zoneDoors, g.state.adv.questFrom, g.state.aurora], [undefined, undefined, undefined]);
+  assert.match(g.frames.at(-1), /去传说区域抓38601/);
+  // Gone in, the game draws another form: no longer its week
+  const go = g.ns.Screens.adventure.goZone;
+  g.ns.Screens.adventure.goZone = (id) => { g.state.aurora = { week: g.week, id: 38602 }; return go(id); };
+  g.fire(); assert.deepEqual(g.calls, [['zone', 386]]);
+  assert.equal(g.run('zoneInfo(38601).open'), false);
+  assert.match(g.run('zoneStateText(zoneInfo(38601), 38601)'), /本周形态：38602/);
 });
 test('queue legend zone: deleting its target returns to the original chapter without blacklisting it', () => {
   const g = zoneGame([144]); g.run('tick()'); g.fire();
@@ -1800,6 +1820,15 @@ test('queue legend zone: re-adding a deleted target before the callback cancels 
   assert.deepEqual(g.calls, [['zone', 144]]); assert.equal(g.adv.zone.foe, 144);
   assert.equal(g.run('zoneInfo(144).lost'), false);
   g.run('tick()'); assert.equal(g.timers.size, 0);
+});
+test('queue: a Pokémon caught while queued stays done after a reload once it has evolved away; the marks reload as saved', () => {
+  const g = game({ queueMode: true, stored: { 'cc-queue': JSON.stringify([{ id: 1, reg: 'unova' }, { id: 3, reg: 'unova', any: true }]) } });
+  g.state.dex[1] = { caught: 1 }; g.state.mons.push({ uid: 'a', id: 1, level: 20 });
+  g.run('checkCatch()');
+  // It evolves, so no species 1 is held now, and the page reloads
+  const again = game({ queueMode: true, stored: Object.fromEntries(g.values) });
+  assert.deepEqual(JSON.parse(again.run('JSON.stringify(queue)')), [{ id: 1, reg: 'unova', got: true }, { id: 3, reg: 'unova', any: true }]);
+  assert.deepEqual(JSON.parse(again.run('JSON.stringify(pendingQueue().map((e) => e.id))')), [3]);
 });
 test('queue legend zone: leaving manually during the deletion delay invalidates the return', () => {
   const g = zoneGame([144]); g.run('tick()'); g.fire();
@@ -4381,7 +4410,7 @@ test('coin pusher: medals push a prize not yet past the fences toward a paying l
 test('coin pusher: the prizes to come are the game\'s fixed rolls, with the medals until each and Alakazite\'s count', () => {
   const p = pusherGame();
   const live = p.open(); p.frame(30);
-  Object.assign(p.g.state.casino.push, { k: 7, mc: 1990 });
+  Object.assign(p.g.state.casino.push, { k: 7, mc: 3290 });
   p.g.ns.Game.shopStones = () => ['fire-stone', 'water-stone'];
   p.g.ns.Game.fixedRoll = skyRolls({ 7: [0.1, 0.95, 0.5, 0], 8: [0.7, 0, 0, 0.6], 9: [0.9, 0, 0, 0.4] });
   live.gauge = 40;
@@ -4544,7 +4573,7 @@ test('coin pusher odds: seeded rounds reproduce the same launches, skies, rain a
   p.g.state.casino.n.push.coins = 0; target.y = 205; assert.equal(p.g.run('pushOddsStale()'), true);
 });
 test('coin pusher odds: counts a non-sky medal toward Alakazite, with separate land and sky delays', () => {
-  const p = pusherOddsGame(); p.g.state.casino.push.mc = 1999;
+  const p = pusherOddsGame(); p.g.state.casino.push.mc = 3299;
   assert.equal(p.start(), true); const result = p.finish(); assert.deepEqual([...result.wins], [6]);
   const mega = p.trace.filter(([k, , , id]) => k === 'sky' && id === 'mega');
   assert.equal(mega.length, 6); assert.ok(mega.every(([, , x]) => x === 136));
@@ -6130,6 +6159,16 @@ test('gym planner: a catch on the way that wins more runs is recommended with wh
   assert.ok(row.includes(`+${Math.round((100 * (60 - r.trained.wins)) / 60)}%`), 'the runs it adds');
   assert.match(row, /礼物选择 · [^<]*Lab/);
   assert.match(row, /data-sp="60"[^]*?cc-pill cc-good">最佳/);
+});
+test('gym planner: during an expedition a catch on the way is from the region it is met in, and one of a species held only on the other side is still offered', async () => {
+  // Linked to Johto, only Johto's Pokémon fight there (the game's rule; one with no region is Kanto's). The Johto 50
+  // (4 × 60 at the cap) loses the 500 every run asks at Eve's gym, and the 90 held is Unova's; 90 from Route 4, a
+  // Johto catch (10 × 60), wins them all
+  const g = gymGame({ mons: [{ uid: 'a', id: 50, level: 30, reg: 'johto' }, { uid: 'b', id: 90, level: 30, reg: 'unova' }], need: () => 500, chapter: 4, unlocked: 4, johto: true, pow: { ...POW, 90: 10 } });
+  g.state.link = { to: 'johto', side: 'to' };
+  g.ns.Game.can = (m, kind, reg) => (kind !== 'region' || (reg === 'johto') === ((m.reg || 'kanto') === 'johto') ? null : 'linked');
+  const r = await computeOf(g, 'gym:4');
+  assert.deepEqual(Array.from(r.catches, (c) => [c.id, c.how.ch, c.wins, c.n]), [[90, 4, 60, 60]]);
 });
 test('gym planner: a catch you can get now comes before one further on, even adding fewer runs, a spot with its catch rate', async () => {
   // Runs ask 150, 250 and 300 in turn: the trained pair (160) wins a third. 50 from Route 1 (a chapter reached) at

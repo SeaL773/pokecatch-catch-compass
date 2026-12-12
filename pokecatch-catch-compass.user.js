@@ -2,7 +2,7 @@
 // @name         PokeCatch Tools
 // @name:zh-CN   PokeCatch 工具箱
 // @namespace    seal.pokecatch.catchcompass
-// @version      6.7.58
+// @version      6.7.59
 // @description  Poke'Catch toolbox: what each chapter lets you catch now and has given you so far, a full Pokédex and every Mega Stone with every source, a hunting queue that travels and replays on its own, the next wild shiny and steering it to a target, the next daycare eggs, the Game Corner slot results, what the pachinko's middle hole gives next, the Coin Pusher's next prizes and drops that push them in, each Underground tunnel's best teams with a mining record, your odds in legend, Elite, gym and Mega Raid fights with the best team from your PC, and today's raid with its allies, Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower worked out.
 // @description:zh-CN  Poke'Catch 工具箱：本章能抓什么、挂图拿到了什么、完整图鉴和全部超级石的获取途径、自动跑图的捕捉队列、下一只野生异色和卡异色、培育屋接下来的蛋、游戏城老虎机结果、弹珠台中间洞的奖品预测、推币机接下来的奖品和推奖品的投币位置、每条地下通道的推荐队伍和挖矿记录、传说/精英/道馆/超级团体战的胜率和 PC 里的最佳队伍，以及今日团体战（连同同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔的模拟。
 // @license      MIT
@@ -71,7 +71,33 @@
   };
   const verified = (url, script) => window.BUILD === BUILD && url.origin === GAME_ORIGIN && MAIN.test(url.pathname) &&
     !url.hash && (!url.search || (script && url.search === '?r=' + BUILD));
-  const warn = () => console.warn('[PokeCatch Tools / PokeCatch 工具箱] 已停用：游戏构建未验证、加载超时或脚本启动过晚。请更新插件并刷新。Disabled: unverified game build, load timeout or late injection. Update the userscript and reload.');
+  const warn = () => {
+    console.warn('[PokeCatch Tools / PokeCatch 工具箱] 已停用：游戏构建未验证、加载超时或脚本启动过晚。请更新插件并刷新。Disabled: unverified game build, load timeout or late injection. Update the userscript and reload.');
+    leftLoopsNotice();
+  };
+  // Turned off, the script cannot put back game loops it switched (for hunting with the tab hidden, or a held shiny
+  // waiting): while its backup of them is still stored, the page says so, as the game goes on looping as they were left
+  function leftLoopsNotice() {
+    let zh = false;
+    try {
+      if (!['cc-loopsBackup', 'cc-parkLoops'].some((k) => localStorage.getItem(k) != null)) return;
+      zh = /^"?zh/.test(localStorage.getItem('cc-lang') || localStorage.getItem('pokecatch.lang') || navigator.language || '');
+    } catch { return; }
+    const show = () => {
+      const box = document.createElement('div'), x = document.createElement('button');
+      box.setAttribute('role', 'alert');
+      box.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;box-sizing:border-box;width:max-content;max-width:min(92vw,560px);padding:10px 40px 10px 14px;border-radius:10px;background:#3b2c12;color:#ffe7b0;font:14px/1.5 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45)';
+      box.textContent = zh
+        ? 'PokeCatch 工具箱这次没有启动（游戏可能更新了）。它为追捕或「等条件再抓」切换过的游戏循环可能还开着：请在游戏里改回你的循环，或更新插件后刷新。'
+        : 'PokeCatch Tools did not start this time (the game may have updated). Game loops it switched for hunting or Wait for its time may still be on: set your loops back in the game, or update the userscript and reload.';
+      x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', zh ? '关闭' : 'Close');
+      x.style.cssText = 'position:absolute;top:4px;right:6px;padding:4px 6px;border:0;background:none;color:inherit;font:20px/1 system-ui,sans-serif;cursor:pointer';
+      x.addEventListener('click', () => box.remove());
+      box.append(x);
+      document.body.append(box);
+    };
+    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show, { once: true });
+  }
   if ([...document.scripts].some(mainURL)) { warn(); return; }
 
   let settled = false;
@@ -125,7 +151,7 @@
   if (window.__catchCompass) return;
   window.__catchCompass = true;
   // Egg Stargazing, now the Eggs tab, stands down when it sees either flag
-  const VERSION = '6.7.58';
+  const VERSION = '6.7.59';
   window.__pcTools = VERSION;
   window.__eggQuery = true;
   // Up to 6.7.5 a server tool warning turned the script off for good with this flag. A warning no longer stops it,
@@ -447,7 +473,7 @@
         eggs: '根据存档推算孵化器里的蛋、下一颗蛋和接下来的蛋。\n格子的颜色是这颗蛋要异色还差什么：必中谁生都是；喂果要喂靛莓果（异色率 ×2）；异色亲代要由异色的亲代生；亲代+果两样都要。带闪光的是按现在的亲代和靛莓果加成会出的异色，白框是下一颗。下面列出每种接下来最近的 3 颗。\n每颗新蛋用掉一次靛莓果加成，所以喂果的蛋等它成为下一颗时喂 1 颗就够。',
         slots: '数字是还要转几次。绿色：你的钱够转到那一次。小奖下面是那一转赢的代币。',
         pachi: '中间的洞有时会留住弹珠并给一件道具。第几颗给什么是定好的，这里列出接下来的奖品。',
-        push: '每投 100 枚，把计量条投满的那一枚会让天上掉下一件奖品。第几件是什么、从哪里掉，都由游戏自己的固定随机数定好，所以「接下来的奖品」能列出之后每一件和还要投多少枚，金色的是大奖：稀有和传说宝石、进化道具。胡地进化石另算：除了投满计量条的那一枚，每投一枚计一次，满 2000 次就从正中间掉下；没拿到会回到展示柜，重新计数。\n奖品先落在推板上，被推下来后一路往前，从前沿掉进奖励口才算拿到。越过隔板起点后就换不了道：在奖励口那一路的「肯定能拿到」，在中间或两边的「拿不到了」，在那之前都「还没定」。「肯定能拿到」的不用再推：币堆往前走时，它自己会掉进奖励口。在游戏的推币模型里，硬币一直落在正中间时，150 枚内 36 次有 34 次掉进去；改落在它正后方只有 16 次，返还的代币还少近一半。\n用游戏自己的推币模型模拟：硬币一直落在正中间，会把推板上的奖品挤到墙边、掉进侧洞，982 件一件没拿到。所以「自动投币」时，硬币落在还没定的奖品后面：奖品在奖励口那一路，就落在它正后方；不在，就落在它远离奖励口的那一侧（只推它时偏 18 px，轮流推时偏 10 px），把它往奖励口挤。台面上只有一件时，模拟里 30 件拿到 28 件；有好几件时轮流推，约 7 成能拿到。这期间每枚只返还约两成代币。设了目标就只推目标，否则先推大奖。这一枚怎么弹都落不到那里时，落在能落到的最近处；那样会把奖品往反方向推时，就落在正中间。没有可推的奖品时也落在正中间：落点在正中间左右 7% 以内，每枚约返还 3.5 代币（三分之一），越往两边越少，贴边不到 1 代币。\n「设为目标」：台面上还没定的奖品和接下来的大奖都能设，可以设好几个。之后只推目标：同一种有好几件时推最前面那件，几个目标轮流推。游戏记下拿到一个就划掉一个，全部拿到后自动投币停止。台面上有还没定的奖品时，「算概率」在本机复制这张台模拟几次（不花代币）：按现在的目标和每轮枚数一直投，直到这些奖品都定下来，看每一件推进奖励口的比例，以及平均花掉、返还多少代币。模拟次数少，结果只是大概；到限额还没定的不算拿到。每次模拟都推了它、却一次也没推进去的奖品（约 0%），自动投币就不再推它，改推别的或落在正中间，直到它被挤开 20 px 以上或重新算概率；模拟里没推过的奖品，显示的是不推它时的概率。打开「自动投币」时，台面上有还没定的奖品，就先这样算一遍再投（算的时候不投币；已经算好、台面也没变的不重算）；换了一张台，或者等着算的时候改了目标，也会先重算。改了目标，已经算好的结果仍然保留，只标为仅供参考。\n硬币下落时弹 8 次，往哪边弹由这张台自己的随机数决定。推币机一打开就开始跟着这些随机数，之后每一枚落在哪里都能提前算准；第一枚落下后，投币口的位置也校准到分毫不差。「自动投币」一轮投「每轮投币」那么多枚（按一下换一档，和游戏的 ×N 一样）：每轮先等 1.5–4 秒，再逐枚在硬币正好会落在该落位置的那一刻点一下台面，每枚之前都看一下保留代币。没跟上时（比如脚本加载前已经投过币），改在投币口经过那里时投，落点会偏一些。每轮枚数只影响快慢：枚数多，停顿少、投得快；每枚的落点和返还都一样。游戏自己的 ×N 只管它的「发射」一次投几枚、两枚隔多久（×1 隔 0.26 秒，×100 隔 0.035 秒），×100 时投币口还会移动快一倍；脚本投的两枚之间也至少隔这么久。每枚都是 10 代币，没有倍率。脚本一直是点台面、一枚一枚地投，所以把游戏的 ×N 调到 ×100，同样的枚数用时约减半：在游戏的推币模型里每轮 10 枚、各投 400 枚，模拟 8 次，×100 平均 388 秒，×1 要 742 秒；每枚的返还（21.4% 对 22.1%）和拿到的奖品（8 件对 11 件）差别都在模拟误差之内，并不更省。只是 ×100 时，游戏自己的「发射」按一下就是 100 枚。\n「落点」后面的百分比和条：最近 20 枚能核对的落点里，和算出来的完全一样的占多少；绿色 90% 以上，黄色 60% 以上，红色更低。连续 3 枚对不上就是跟丢了：之后用接下来的落点自动找回（「重新校准中」），连续两枚都对上就回到「精确」，不用刷新。投币口的位置也丢了时（「不精确」），才要刷新页面后再打开推币机。\n「累计」和「本次」是游戏自己记的投币数和返还的代币。',
+        push: '每投 100 枚，把计量条投满的那一枚会让天上掉下一件奖品。第几件是什么、从哪里掉，都由游戏自己的固定随机数定好，所以「接下来的奖品」能列出之后每一件和还要投多少枚，金色的是大奖：稀有和传说宝石、进化道具。胡地进化石另算：除了投满计量条的那一枚，每投一枚计一次，满 3300 次就从正中间掉下；没拿到会回到展示柜，重新计数。\n奖品先落在推板上，被推下来后一路往前，从前沿掉进奖励口才算拿到。越过隔板起点后就换不了道：在奖励口那一路的「肯定能拿到」，在中间或两边的「拿不到了」，在那之前都「还没定」。「肯定能拿到」的不用再推：币堆往前走时，它自己会掉进奖励口。在游戏的推币模型里，硬币一直落在正中间时，150 枚内 36 次有 34 次掉进去；改落在它正后方只有 16 次，返还的代币还少近一半。\n用游戏自己的推币模型模拟：硬币一直落在正中间，会把推板上的奖品挤到墙边、掉进侧洞，982 件一件没拿到。所以「自动投币」时，硬币落在还没定的奖品后面：奖品在奖励口那一路，就落在它正后方；不在，就落在它远离奖励口的那一侧（只推它时偏 18 px，轮流推时偏 10 px），把它往奖励口挤。台面上只有一件时，模拟里 30 件拿到 28 件；有好几件时轮流推，约 7 成能拿到。这期间每枚只返还约两成代币。设了目标就只推目标，否则先推大奖。这一枚怎么弹都落不到那里时，落在能落到的最近处；那样会把奖品往反方向推时，就落在正中间。没有可推的奖品时也落在正中间：落点在正中间左右 7% 以内，每枚约返还 3.5 代币（三分之一），越往两边越少，贴边不到 1 代币。\n「设为目标」：台面上还没定的奖品和接下来的大奖都能设，可以设好几个。之后只推目标：同一种有好几件时推最前面那件，几个目标轮流推。游戏记下拿到一个就划掉一个，全部拿到后自动投币停止。台面上有还没定的奖品时，「算概率」在本机复制这张台模拟几次（不花代币）：按现在的目标和每轮枚数一直投，直到这些奖品都定下来，看每一件推进奖励口的比例，以及平均花掉、返还多少代币。模拟次数少，结果只是大概；到限额还没定的不算拿到。每次模拟都推了它、却一次也没推进去的奖品（约 0%），自动投币就不再推它，改推别的或落在正中间，直到它被挤开 20 px 以上或重新算概率；模拟里没推过的奖品，显示的是不推它时的概率。打开「自动投币」时，台面上有还没定的奖品，就先这样算一遍再投（算的时候不投币；已经算好、台面也没变的不重算）；换了一张台，或者等着算的时候改了目标，也会先重算。改了目标，已经算好的结果仍然保留，只标为仅供参考。\n硬币下落时弹 8 次，往哪边弹由这张台自己的随机数决定。推币机一打开就开始跟着这些随机数，之后每一枚落在哪里都能提前算准；第一枚落下后，投币口的位置也校准到分毫不差。「自动投币」一轮投「每轮投币」那么多枚（按一下换一档，和游戏的 ×N 一样）：每轮先等 1.5–4 秒，再逐枚在硬币正好会落在该落位置的那一刻点一下台面，每枚之前都看一下保留代币。没跟上时（比如脚本加载前已经投过币），改在投币口经过那里时投，落点会偏一些。每轮枚数只影响快慢：枚数多，停顿少、投得快；每枚的落点和返还都一样。游戏自己的 ×N 只管它的「发射」一次投几枚、两枚隔多久（×1 隔 0.26 秒，×100 隔 0.035 秒），×100 时投币口还会移动快一倍；脚本投的两枚之间也至少隔这么久。每枚都是 10 代币，没有倍率。脚本一直是点台面、一枚一枚地投，所以把游戏的 ×N 调到 ×100，同样的枚数用时约减半：在游戏的推币模型里每轮 10 枚、各投 400 枚，模拟 8 次，×100 平均 388 秒，×1 要 742 秒；每枚的返还（21.4% 对 22.1%）和拿到的奖品（8 件对 11 件）差别都在模拟误差之内，并不更省。只是 ×100 时，游戏自己的「发射」按一下就是 100 枚。\n「落点」后面的百分比和条：最近 20 枚能核对的落点里，和算出来的完全一样的占多少；绿色 90% 以上，黄色 60% 以上，红色更低。连续 3 枚对不上就是跟丢了：之后用接下来的落点自动找回（「重新校准中」），连续两枚都对上就回到「精确」，不用刷新。投币口的位置也丢了时（「不精确」），才要刷新页面后再打开推币机。\n「累计」和「本次」是游戏自己记的投币数和返还的代币。',
         ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。每个栏位只知道下一条通道（再下一条要等出发时随机抽）。',
         ugFossil: '化石在收取探险结果时复活，每复活一只，存档里的化石计数加 1。是不是异色，游戏按这个计数事先定好，概率是化石所属地区的异色概率（这个地区的图鉴完成后翻倍，果子不算），所以能算出往后第几只是异色。探险中的队伍带回的化石排在前面，按收取的顺序数。',
         ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。糖果工厂里的宝可梦也照常推荐，那一趟跑完就能派。推荐里灰色的现在派不出去（在糖果工厂里、今天已经派过或已不在电脑里），鼠标移上去看原因。只试能力值前 10 和「能力×属性」前 10 的宝可梦：同种里等级和各项能力都不比另一只强的不试，按属性挑的不到最强者六成能力的也不试。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均。一次探险的层数能差 20 层以上，只比 3 次模拟常会选错：所以先用 3 次模拟找，再把最深的 4 队各模拟 6 次、其中较深的 2 队各模拟 9 次，选平均最深的。层数和晶洞数是这队从出发层起 12 次模拟的平均，同一天的模拟固定不变。\n出发层：你开放的每个出发层先模拟 1 次，较好的 2 个各模拟 3 次，选平均收益最高的：晶洞按开出的宝石算，传说和至尊晶洞每个再多算 1000 碎片。从深层出发只多打几层时，从浅层出发多挖的层数带来的更多，就从浅层出发。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。几个栏位都要从剩下的宝可梦里挑时，轮流让每个栏位先挑，选加起来收益最多的分法。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样，出发层也一起选好（不在地下页时，打开地下页时自动选好）；不会替你派出（派出需要登录）。\n先算栏位接下来要去的通道，派遣建议一算好就显示，其余通道接着算；中途停止，算好的留着。你在操作页面时（1.5 秒内点过、按过键或滚动过），每次模拟后先歇一会儿（和那次模拟一样久，最多 0.4 秒），让游戏先走。当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
@@ -743,7 +769,7 @@
         eggs: 'The eggs in the incubator, the next egg and the ones after it, worked out from your save.\nThe colour of a cell is what that egg takes to be shiny: Sure, whoever lays it; Berry, a Belue Berry fed (shiny rate ×2); Shiny parent, a shiny parent laying it; Both, the two together. A sparkle marks an egg shiny with the parents and Belue charges as they are; the outlined one is next. Below, the next three of each.\nEach new egg uses up one Belue charge, so for a Berry egg one berry fed once it is the next egg is enough.',
         slots: 'Numbers are spins to go. Green: your money lasts that long. Under the small win: the coins that spin pays.',
         pachi: 'The middle hole sometimes keeps a ball and gives an item. What each kept ball gives is fixed, so the next prizes are listed here.',
-        push: 'Every 100 medals, the one that fills the gauge brings a prize down from the sky. Which prize comes and where it falls is set ahead by the game\'s own fixed random numbers, so Prizes to come lists each next one and the medals until it; the gold ones are jackpots: rare and legendary gems and evolution items. Alakazite counts apart: every medal counts once, except one that fills the gauge, and at 2,000 it falls from the middle; lost, it goes back to its case and the count starts over.\nA prize lands on the plate, is pushed off it, then moves forward until it drops off the front: into a paying bin, it is won. Past the start of the fences it cannot change lanes, so one in a paying lane is Sure to be won, one in the middle or at a side is Lost, and before that it is Not settled yet. A prize Sure to be won needs no pushing: it drops in as the pile moves forward. In the game\'s model, with medals landing in the middle it dropped in within 150 medals in 34 of 36 runs; with medals landing straight behind it, in 16, bringing back about half the coins.\nIn runs of the game\'s own pusher model, medals that always land in the middle crowd the prizes on the plate to a wall and into a side hole: none of 982 was won. So Auto drop lands medals behind a prize not settled yet: straight behind it in a paying lane, else to its side away from the lane (18 px when it is pushed alone, 10 px in turn), crowding it toward the lane. With one prize on the table, 28 of 30 were won; with several, pushed in turn, about 7 in 10. Meanwhile medals bring back only about a fifth of their cost. With goals, only the goals are pushed; else jackpots first. When no bounces can bring a medal there, it lands as close as one can, or in the middle if that would push the prize the wrong way. With no prize to push, medals land in the middle too: hundreds landing within 7% of it brought back about 3.5 coins each, a third of their cost; further out it falls, to under 1 coin by the walls.\nSet as goal, on a prize on the table not settled yet or a jackpot to come, as many as you like: only goals are pushed from then on, the frontmost of each kind, several in turn. Each one the game counts won is crossed off; once all are, Auto drop stops. With prizes on the table not settled yet, Work out odds plays a copy of the table a few times on your device, spending no coins: dropping with the current goals and medals per round till those prizes are settled, the share of runs that bring each one to a paying bin, and the coins spent and back on average. With so few runs it is a rough figure; a prize not settled at the limit does not count as won. A prize every run pushed but none got in (about 0%) is left alone by Auto drop, which pushes another or drops in the middle, until it is moved 20 px or more or the odds are worked out again; for a prize no run pushed, the odds shown are those of leaving it alone. Switched on with prizes on the table not settled yet, Auto drop works the odds out this way first and only then drops (none while it does; odds worked out on a table unchanged since are kept); on another table, or when goals change while it waits, it works them out again first. Changing goals keeps the odds already worked out, marked out of date.\nA dropped medal bounces 8 times, each way set by the table\'s own random numbers. Followed from when the pusher opens, they tell exactly where each medal will land; once the first medal lands, the launcher\'s position is exact too. Auto drop goes in rounds of Medals per round (press to change, like the game\'s ×N): each round waits 1.5–4 s, then taps the table for each medal on the frame whose medal lands on its spot, checking the coins you keep before each. Without the draws (medals dropped before the script loaded, say) the tap goes as the launcher passes that spot, and the landing strays a little. Medals per round only sets the pace: more per round, fewer waits; each medal lands and pays the same. The game\'s own ×N only sets how many medals its Launch drops and how far apart (0.26 s at ×1 down to 0.035 s at ×100), and at ×100 the launcher sweeps twice as fast; the script\'s medals keep at least that gap too. Every medal costs 10 coins, with no multiplier. The script always taps the table, one medal at a time, so with the game\'s ×N at ×100 the same medals take about half the time: in the game\'s pusher model, 8 runs of 400 medals, 10 a round, took 388 s on average at ×100 against 742 s at ×1, with coins back (21.4% against 22.1%) and prizes won (8 against 11) within the noise of so few runs, so no saving per medal. At ×100, though, the game\'s own Launch drops 100 medals a press.\nThe share after Landing, with its bar: of the last 20 landings that could be checked, how many fell exactly where worked out; green from 90%, yellow from 60%, red below. Three misses in a row lose the draws: the next landings find them again on their own ("recalibrating"), and two fits in a row make it exact again, with no reload. Only when the launcher\'s position is lost too ("not exact") reload the page, then open the Coin Pusher.\n"All time" and "This session" are the game\'s own count of medals dropped and coins won.',
+        push: 'Every 100 medals, the one that fills the gauge brings a prize down from the sky. Which prize comes and where it falls is set ahead by the game\'s own fixed random numbers, so Prizes to come lists each next one and the medals until it; the gold ones are jackpots: rare and legendary gems and evolution items. Alakazite counts apart: every medal counts once, except one that fills the gauge, and at 3,300 it falls from the middle; lost, it goes back to its case and the count starts over.\nA prize lands on the plate, is pushed off it, then moves forward until it drops off the front: into a paying bin, it is won. Past the start of the fences it cannot change lanes, so one in a paying lane is Sure to be won, one in the middle or at a side is Lost, and before that it is Not settled yet. A prize Sure to be won needs no pushing: it drops in as the pile moves forward. In the game\'s model, with medals landing in the middle it dropped in within 150 medals in 34 of 36 runs; with medals landing straight behind it, in 16, bringing back about half the coins.\nIn runs of the game\'s own pusher model, medals that always land in the middle crowd the prizes on the plate to a wall and into a side hole: none of 982 was won. So Auto drop lands medals behind a prize not settled yet: straight behind it in a paying lane, else to its side away from the lane (18 px when it is pushed alone, 10 px in turn), crowding it toward the lane. With one prize on the table, 28 of 30 were won; with several, pushed in turn, about 7 in 10. Meanwhile medals bring back only about a fifth of their cost. With goals, only the goals are pushed; else jackpots first. When no bounces can bring a medal there, it lands as close as one can, or in the middle if that would push the prize the wrong way. With no prize to push, medals land in the middle too: hundreds landing within 7% of it brought back about 3.5 coins each, a third of their cost; further out it falls, to under 1 coin by the walls.\nSet as goal, on a prize on the table not settled yet or a jackpot to come, as many as you like: only goals are pushed from then on, the frontmost of each kind, several in turn. Each one the game counts won is crossed off; once all are, Auto drop stops. With prizes on the table not settled yet, Work out odds plays a copy of the table a few times on your device, spending no coins: dropping with the current goals and medals per round till those prizes are settled, the share of runs that bring each one to a paying bin, and the coins spent and back on average. With so few runs it is a rough figure; a prize not settled at the limit does not count as won. A prize every run pushed but none got in (about 0%) is left alone by Auto drop, which pushes another or drops in the middle, until it is moved 20 px or more or the odds are worked out again; for a prize no run pushed, the odds shown are those of leaving it alone. Switched on with prizes on the table not settled yet, Auto drop works the odds out this way first and only then drops (none while it does; odds worked out on a table unchanged since are kept); on another table, or when goals change while it waits, it works them out again first. Changing goals keeps the odds already worked out, marked out of date.\nA dropped medal bounces 8 times, each way set by the table\'s own random numbers. Followed from when the pusher opens, they tell exactly where each medal will land; once the first medal lands, the launcher\'s position is exact too. Auto drop goes in rounds of Medals per round (press to change, like the game\'s ×N): each round waits 1.5–4 s, then taps the table for each medal on the frame whose medal lands on its spot, checking the coins you keep before each. Without the draws (medals dropped before the script loaded, say) the tap goes as the launcher passes that spot, and the landing strays a little. Medals per round only sets the pace: more per round, fewer waits; each medal lands and pays the same. The game\'s own ×N only sets how many medals its Launch drops and how far apart (0.26 s at ×1 down to 0.035 s at ×100), and at ×100 the launcher sweeps twice as fast; the script\'s medals keep at least that gap too. Every medal costs 10 coins, with no multiplier. The script always taps the table, one medal at a time, so with the game\'s ×N at ×100 the same medals take about half the time: in the game\'s pusher model, 8 runs of 400 medals, 10 a round, took 388 s on average at ×100 against 742 s at ×1, with coins back (21.4% against 22.1%) and prizes won (8 against 11) within the noise of so few runs, so no saving per medal. At ×100, though, the game\'s own Launch drops 100 medals a press.\nThe share after Landing, with its bar: of the last 20 landings that could be checked, how many fell exactly where worked out; green from 90%, yellow from 60%, red below. Three misses in a row lose the draws: the next landings find them again on their own ("recalibrating"), and two fits in a row make it exact again, with no reload. Only when the launcher\'s position is lost too ("not exact") reload the page, then open the Coin Pusher.\n"All time" and "This session" are the game\'s own count of medals dropped and coins won.',
         ugToday: 'Expeditions refill at midnight Paris time, and each Pokémon can go once a day. Each bay only knows its next tunnel (the one after is drawn when it leaves).',
         ugFossil: 'Fossils are revived as you collect an expedition, each adding 1 to the fossil count in your save. Whether one is shiny is fixed in advance by that count, at the shiny rate of the fossil’s region (doubled once that region’s Pokédex is complete; berries don’t count), so which one from now is shiny is known. The fossils the expeditions out bring back come first, in the order you collect them.',
         ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. Pokémon on a Candy Factory run are recommended as usual: they can go once the run ends. One shown faded cannot go now (on a Candy Factory run, gone today, or no longer in your PC): hover it for why. It tries only the 10 strongest by stats and the 10 strongest by stats and types, leaving out any that another of its kind matches or beats in level and every stat, and, of those picked for their types, any under 60% of the strongest’s stats. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known, only averages. One run can swing by 20 floors or more, so comparing teams on 3 simulated runs alone often picks wrong: the search uses 3, then plays the 4 deepest teams 6 times each and the deeper 2 of them 9 times, and keeps the deepest on average. Floors and geode counts are averages of 12 runs from the team’s start floor, the same all day.\nStart floor: each one you have opened is played once and the better 2 three times; of those, the one bringing the most on average: geodes by the gems they open into, each legendary or Supreme geode counting 1,000 shards more. A deep start that clears only a few floors gives way to a shallower one whose many more floors bring more.\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. When several bays choose from the Pokémon left, each in turn gets first pick, and the split bringing the most in all is the one shown. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does, and picks its start floor: at once on the Underground screen, else once you open it. It never sends them (sending needs you signed in).\nThe tunnels your bays go to next come first: what to send shows as soon as it is worked out, while the other tunnels go on; stopped midway, what is done stays. While you are using the page (a click, key or scroll in the last 1.5 s), the search rests after each simulation as long as it took, up to 0.4 s, so the game comes first. Runs simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
@@ -771,9 +797,10 @@
   const clampExtra = (v, d) => { const n = Math.floor(+v); return Number.isFinite(n) ? Math.max(0, Math.min(20, n)) : d; };
   const clampStep = (v, d) => { const n = Math.floor(+v); return Number.isFinite(n) ? Math.max(1, Math.min(99, n)) : d; };
   const idList = (v) => (Array.isArray(v) ? v.map(Number).filter((n) => Number.isInteger(n) && n > 0) : []);
-  // A queued Mega Stone (gem) keeps its Mega as its id; shiny marks the shiny stone
+  // A queued Mega Stone (gem) keeps its Mega as its id; shiny marks the shiny stone. A species caught while queued (got,
+  // isDone) and one for either side of an expedition (any, anyEntry) keep their marks
   const queueList = (v) => (Array.isArray(v) ? v.flatMap((e) => (e && typeof e === 'object'
-    ? (Number.isInteger(+e.id) && +e.id > 0 && typeof e.reg === 'string' ? [{ id: +e.id, reg: e.reg, ...(typeof e.gem === 'string' && /^[\w-]{1,40}$/.test(e.gem) && { gem: e.gem, ...(e.shiny === true && { shiny: true }) }) }] : [])
+    ? (Number.isInteger(+e.id) && +e.id > 0 && typeof e.reg === 'string' ? [{ id: +e.id, reg: e.reg, ...(typeof e.gem === 'string' && /^[\w-]{1,40}$/.test(e.gem) && { gem: e.gem, ...(e.shiny === true && { shiny: true }) }), ...(e.got === true && { got: true }), ...(e.any === true && { any: true }) }] : [])
     : (Number.isInteger(+e) && +e > 0 ? [+e] : []))) : []);
   const gameLang = (() => { try { return localStorage.getItem('pokecatch.lang'); } catch { return null; } })();
   const defaultLang = /^zh/.test(gameLang || navigator.language) ? 'zh' : 'en';
@@ -923,9 +950,9 @@
   const VIVILLON = 666;
   // Mega.check and Mega.hatched hard-code the species whose hatched egg gives its stone
   const KANGASKHAN = 115;
-  // The Coin Pusher hard-codes its own Mega Stone prize: after every 2000 medals dropped (S.casino.push.mc) while that
+  // The Coin Pusher hard-codes its own Mega Stone prize: after every 3300 medals dropped (S.casino.push.mc) while that
   // stone is not found both ways and none is in play, it falls from the top middle slot
-  const PUSH_MEGA = { gem: 'alakazite', every: 2000 };
+  const PUSH_MEGA = { gem: 'alakazite', every: 3300 };
   // The species with a female form (FORMS.LIST entries marked female) are drawn as the base species too; after the draw
   // a wild one is the female form on half of the battle numbers (FORMS.femaleHere, a fixed roll). Base id to female id.
   let femaleForms = null;
@@ -2755,6 +2782,21 @@
   // chapter's Mega Raid (mch), whose boss cannot be caught.
   const LZ = () => { try { return NS.LegendZones || null; } catch { return null; } };
   const zoneFor = (id) => { try { const z = LZ()?.zoneOf(id); return z && !z.wb && !z.mega && !z.mch ? z : null; } catch { return null; } };
+  // LegendZones' state and progress write the save as they read it: the doors' record made (zoneDoors), an egg count's
+  // start marked (questFrom, as questEggs does) and the week's Aurora form drawn (aurora). Asked on a copy holding
+  // those (the game's sandbox, which refuses to nest), the save is left as it is.
+  const zoneRead = (fn) => { const S = NS.Game.S; return NS.Game.sandbox({ ...S, adv: S.adv && { ...S.adv, questFrom: { ...S.adv.questFrom } } }, fn); };
+  // The legend a zone is fought for (LegendZones.foe) read without drawing it: of a zone of forms, the week's form the
+  // game drew, else its first form while not registered, else the one form left; null while the game has yet to draw
+  // among more, which it does as the zone is shown or gone into
+  function zoneFoe(z) {
+    if (z.boss != null) return z.boss;
+    if (!z.forms) return z.id;
+    const S = NS.Game.S, left = z.forms.filter((f) => !S.dex?.[f]);
+    if (S.aurora?.week === NS.Tower.weekKey()) return S.aurora.id;
+    if (!left.length) return z.id;
+    return left.includes(z.forms[0]) ? z.forms[0] : left.length === 1 ? left[0] : null;
+  }
   const ZONE_LOSSES = 5;
   let zoneRun = null;          // the zone the queue went into on this page: { ref, zone, foe, back, where, nodes, lost, tries }
   const zoneLost = new Set();  // Pokémon it gave up on, until queue hunting is switched off and on
@@ -2778,16 +2820,19 @@
   // The zone's own team holds none the game would keep (none set, or all of it dropped): going in, the game sends the
   // main team, a team in training as like as not
   const zoneBare = (z, drops) => { const team = NS.Game.S.eventTeams?.[`zone:${z.id}`]; return !Array.isArray(team) || team.length <= drops.length; };
-  // A queued Pokémon's zone, its state and this week's form; open when the queue may go in now. While the game would
-  // drop some of the zone's team (zoneDrops), or send the main team as the zone has none (bare), the queue first puts
-  // a team in that can go (zoneTeamTick), and leaves the zone for its hour once that did not work out (aside).
+  // A queued Pokémon's zone, its state and this week's form; open when the queue may go in now. Its week (itsWeek): the
+  // week's form is it, or the game has yet to draw one among more and it is one not registered, which the game draws as
+  // the queue goes in. While the game would drop some of the zone's team (zoneDrops), or send the main team as the zone
+  // has none (bare), the queue first puts a team in that can go (zoneTeamTick), and leaves the zone for its hour once
+  // that did not work out (aside).
   function zoneInfo(id) {
     const z = zoneFor(id);
     if (!z) return null;
     let state = 'locked', foe = null;
-    try { state = LZ().state(z); foe = LZ().foe(z); } catch {}
+    try { state = zoneRead(() => LZ().state(z)); foe = zoneFoe(z); } catch {}
     const lost = zoneLost.has(id), spent = !!z.forms && !!NS.Game.S.dex?.[id], drops = zoneDrops(z), bare = zoneBare(z, drops), aside = drops.length || bare ? zoneSkipped(z.id) : null;
-    return { zone: z, state, foe, lost, spent, drops, bare, aside, open: state === 'open' && foe === id && regionOpen(z.region) && !lost && !spent && !aside };
+    const itsWeek = foe === id || (foe == null && !!z.forms?.includes(id));
+    return { zone: z, state, foe, itsWeek, lost, spent, drops, bare, aside, open: state === 'open' && itsWeek && regionOpen(z.region) && !lost && !spent && !aside };
   }
   const zoneName = (z) => (z.region && z.region !== curRegion() ? `${regionName(z.region)} · ` : '') + tr(z.zone || '');
   const legTries = (id) => { try { return +NS.Game.S.legTries?.[id] || 0; } catch { return 0; } };
@@ -2968,7 +3013,7 @@
   // call would also open a wall inscription, which is yours to read
   function enterZone(id) {
     const L = LZ(), z = L?.get(id);
-    if (!z || L.state(z) !== 'open') return false;
+    if (!z || zoneRead(() => L.state(z)) !== 'open') return false;
     if (onAdventure()) NS.Screens.adventure.goZone(id); else NS.Adventure.startZone(id);
     const adv = ADV(), zone = adv.zone;
     if (zone?.id !== id || zone.riddle || zone.elite) return false;
@@ -5353,7 +5398,7 @@
   // The pusher's prizes. Every SKY.every medals (the table's gauge counts them) the one that fills the gauge brings a
   // prize down from a sky slot: the k-th (S.casino.push.k, from 0) is fixedRoll('pushsky', k, ·)'s, a gem (its tier by
   // GEM_TIERS on roll 1, its type on roll 2), a stone the shop sells or an evolution item (roll 3 picks which), and it
-  // falls from SKY.slots[[0, 1, 3, 4][k % 4]]. Alakazite falls from the middle slot once 2000 medals have counted
+  // falls from SKY.slots[[0, 1, 3, 4][k % 4]]. Alakazite falls from the middle slot once 3300 medals have counted
   // (push.mc): each that brings no prize, while it is not found both ways and none is out. Lost, it goes back to its
   // case and the count starts over. What drops off the front into a paying bin is won, the rest is lost; past the start
   // of the fences between the bins, a prize cannot change lanes.
@@ -6747,15 +6792,20 @@
     const LZ = NS.LegendZones, adv = ADV(), list = [];
     if (!LZ?.ZONES || !adv) return list;
     const tiers = NS.CONFIG.ELITE?.TIERS || [];
-    for (const z of [...LZ.ZONES, ...(LZ.ROAM_ZONES || [])]) {
-      if (z.wb) continue;
-      try {
-        // A legend still to catch in a region reached; an Elite tier needs the legend caught, so its region was reached
-        const st = LZ.state(z), tier = btTierOf(z), chroma = tier === BT_CHROMA ? LZ.chromaStage(z.id) : 0;
-        if (!z.roam && regionOpen(z.region) && (st === 'open' || st === 'closed' || st === 'sealed')) list.push({ kind: 'zone', key: `zone:${z.id}`, id: z.id, reg: z.region, foe: LZ.foe(z) ?? z.id, state: st, team: `zone:${z.id}` });
-        if (tier && LZ.eliteShown(z)) list.push({ kind: 'elite', key: `elite:${z.id}:${btTierKey(tier, chroma)}`, id: z.id, reg: z.region, foe: LZ.eliteFoe(z) ?? z.id, tier, chroma, shut: !LZ.eliteOpen(z), team: `zone:${z.id}` });
-      } catch {}
-    }
+    // Asked on a copy (zoneRead), as an Elite tier's shown and open ask the zone's state too
+    try {
+      zoneRead(() => {
+        for (const z of [...LZ.ZONES, ...(LZ.ROAM_ZONES || [])]) {
+          if (z.wb) continue;
+          try {
+            // A legend still to catch in a region reached; an Elite tier needs the legend caught, so its region was reached
+            const st = LZ.state(z), tier = btTierOf(z), chroma = tier === BT_CHROMA ? LZ.chromaStage(z.id) : 0;
+            if (!z.roam && regionOpen(z.region) && (st === 'open' || st === 'closed' || st === 'sealed')) list.push({ kind: 'zone', key: `zone:${z.id}`, id: z.id, reg: z.region, foe: zoneFoe(z) ?? z.id, state: st, team: `zone:${z.id}` });
+            if (tier && LZ.eliteShown(z)) list.push({ kind: 'elite', key: `elite:${z.id}:${btTierKey(tier, chroma)}`, id: z.id, reg: z.region, foe: LZ.eliteFoe(z) ?? z.id, tier, chroma, shut: !LZ.eliteOpen(z), team: `zone:${z.id}` });
+          } catch {}
+        }
+      });
+    } catch {}
     // The week's Legendary Mega Raid while the game lets it be fought (Tuesdays, once Kalos's League is won and its
     // base Pokémon owned), at its next tier; and each chapter's Mega Raid up now or within 24 hours in a chapter reached,
     // with its boss as the game draws it: the ones up now first, then by when they next come. Asked on a deep copy of
@@ -7404,9 +7454,10 @@
   }
   // A Pokémon you do not have, as the game makes one (Game.makeMon's shape, with no moves stored, so its battles take
   // the moves its species learns by its level, as the game does for any): a uid of the panel's own, which never
-  // matches the game's (letters and digits only)
+  // matches the game's (letters and digits only), filed under the region of the chapter it is got in (ch), as the game
+  // files a catch or a gift under the region played and a regional form under its own; an expedition's rules go by it
   let btHypoN = 0;
-  const btHypo = (id) => ({ uid: `cc-plan-${++btHypoN}`, id, level: 1, xp: 0, caughtAt: Date.now(), shiny: false });
+  const btHypo = (id, ch) => ({ uid: `cc-plan-${++btHypoN}`, id, reg: NS.FORMS?.regionOf?.(id) || regionOfCh(ch), level: 1, xp: 0, caughtAt: Date.now(), shiny: false });
   // A gym planned: (a) the team in place and (b) the best team in the box at their levels, as for any fight (Apply puts
   // (b) in); (c) the team with the box trained to the gym's level cap (btTrain) winning the most runs and, of those
   // doing as well, the strongest by its stats there, then needing the least training (the experience each lacks to the
@@ -7415,9 +7466,9 @@
   // trained, and it is then the team in place; (a) and (b) are played trained too, to show the team in place's chance
   // at the cap beside (c)'s, and the team in place trained is (c) when it wins more of those runs. Then each of those in
   // that team, taking the place that does best (or a free one), as a search's swaps do (btTop): the options of each
-  // gift with a choice before the gym, and of what you can get on the way
-  // (btGymSources), each trained to the cap, those whose species the trained box holds already left out; those you can
-  // get now (nowOf) first, the BT_PLAN_TRY strongest by the game's matchup reckoning.
+  // gift with a choice before the gym, and of what you can get on the way (btGymSources), each trained to the cap,
+  // those whose species the trained box holds already, of those that may fight it, left out; those you can get now
+  // (nowOf) first, the BT_PLAN_TRY strongest by the game's matchup reckoning.
   // Played on the runs (c) is shown on; of those adding runs won, three are recommended: those you can get now first,
   // then by the runs they add in tenths, then the fewest battles a catch takes (how often it is met, times the one
   // ball's chance; a gift, fossil or trade none). With (c) winning all of them, none is: nothing more can help. The
@@ -7442,8 +7493,8 @@
       return Math.max(1, xp);
     };
     const cost = new Map(orig.map((m) => [m.uid, lacks(m)]));
-    const has = new Set(box.map((m) => m.id)), gifts = btGymGifts(f), src = [...btGymSources(f)], reached = ADV()?.unlocked | 0;
-    const hypos = btTrain([...gifts.flatMap((g) => g.choices), ...src.map(([id]) => id)].map(btHypo), f.cap, box, copy);
+    const has = new Set(box.filter((m) => btCan(f, m)).map((m) => m.id)), gifts = btGymGifts(f), src = [...btGymSources(f)], reached = ADV()?.unlocked | 0;
+    const hypos = btTrain([...gifts.flatMap((g) => g.choices.map((id) => btHypo(id, g.ch))), ...src.map(([id, how]) => btHypo(id, how.ch))], f.cap, box, copy);
     const opts = gifts.map((g) => ({ ...g, options: g.choices.map((id) => ({ id, mon: hypos.shift() })) }));
     // Can be got now: a chapter reached, and a spot on now, a fossil's item held, a trade's Pokémon to give had; and
     // for a spot, the one ball's chance on it and the catches a battle gives
@@ -9538,11 +9589,11 @@
       return t.zoneDrops(names, z.drops.length) + (z.aside ? t.zoneDropsAside(t.raidWhy(z.aside.why, z.aside.p, raidMin)) : t.zoneDropsFix);
     }
     // With no team of its own, once the queue would go: what it does about it, or why it does not go this hour
-    if (z.bare && (z.aside || (z.state === 'open' && z.foe === id))) return t.zoneBare + (z.aside ? t.zoneDropsAside(t.raidWhy(z.aside.why, z.aside.p, raidMin)) : t.zoneDropsFix);
+    if (z.bare && (z.aside || (z.state === 'open' && z.itsWeek))) return t.zoneBare + (z.aside ? t.zoneDropsAside(t.raidWhy(z.aside.why, z.aside.p, raidMin)) : t.zoneDropsFix);
     try {
-      if (z.state === 'open') return z.foe === id ? t.zoneOpen : t.zoneForm(rawName(z.foe));
+      if (z.state === 'open') return z.itsWeek ? t.zoneOpen : t.zoneForm(rawName(z.foe));
       if (z.state === 'closed') return LZ().whenText(z.zone);
-      if (z.state === 'locked') { const p = LZ().progress(z.zone); return p.need > 1 ? `${p.text} ${p.have}/${p.need}` : p.text; }
+      if (z.state === 'locked') { const p = zoneRead(() => LZ().progress(z.zone)); return p.need > 1 ? `${p.text} ${p.have}/${p.need}` : p.text; }
     } catch {}
     return z.state === 'sealed' ? t.zoneSealed : z.state === 'wait' ? t.zoneWait : t.dexWait;
   }
@@ -9789,7 +9840,8 @@
     const t = T(), left = queue.filter((e) => !isDone(e)).length;
     const sort = left > 1 ? `<button type="button" class="cc-radd" data-qsort title="${esc(t.qSortTip)}">${t.qSort}</button>` : '';
     const head = `<div class="cc-label"><span>${t.secQueue}</span>${left ? `<span class="cc-meta">${left}</span>` : ''}${helpBtn('queue')}${sort}</div>`;
-    // A caught entry stays in the queue unseen, and shows again as pending when that Pokémon is lost
+    // A caught entry stays in the queue unseen: for good once caught while queued (got), else pending again when that
+    // Pokémon is lost
     if (!left) return `<div class="cc-sec">${head}<div class="cc-empty"><span>${queue.length ? t.qCaught : t.qEmpty}</span><button class="cc-link" type="button" data-goto="dex" data-goview="mons">${ico('plus')}${t.qToDex}</button></div></div>`;
     const plan = queuePlan(), stones = queuePlan(true), due = stoneDue();
     const pick = qauto && !due ? plan.pick : null, gemPick = due ? stones.pick : null;
