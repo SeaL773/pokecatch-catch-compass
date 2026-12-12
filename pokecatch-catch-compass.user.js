@@ -452,7 +452,7 @@
       btDraw: '今日抽签', btDrawSub: (n) => `${n} 场里抽 1 场`, btDrawTip: '每天从打败过联盟的地区里抽一场', btDrawn: '抽中', btDrawReroll: '还能重抽 1 次', btDrawRerolled: '今天已重抽',
       btRaidNoAllies: '在游戏里打开一次这场团体战',
       btRaidFriend: (s) => `好友 ${s}`, btRaidWon: (w, n, turns) => `${n} 场赢 ${w} 场，平均 ${turns} 回合打倒首领`, btRaidBusy: '正在打这场团体战，离开后再应用',
-      btWbDay: (d, n) => `护盾第 ${d}/${n} 天`, btWbBoost: (x) => `×${x}`, btWbLeft: (n) => `今天剩 ${n} 次`, btWbCatch: '现在可以捕获，去游戏里挑战',
+      btWbDay: (d, n) => `护盾第 ${d}/${n} 天`, btWbBoost: (x) => `×${x}`, btWbLeft: (n) => `今天剩 ${n} 次`, btWbCap: (left) => `还能抓 ${left}`,
       btWbNoLeft: '今天的攻击已用完', btWbDmg: (n) => `伤害 ${n}`, btWbTip: (lo, hi, s) => `实际在 ${lo} 到 ${hi} 之间（游戏随机 ±10%）；这支队伍撑 ${s} 秒`,
       btWbGame: '游戏自选', btWbNext: (k) => `第 ${k} 次`, btWbTotal: (k, total) => `今天 ${k} 次合计伤害 ${total}`, btWbGameTotal: (n) => `全按游戏自选是 ${n}`,
       help: {
@@ -747,7 +747,7 @@
       btDraw: 'Today’s draw', btDrawSub: (n) => `1 of ${n} raids`, btDrawTip: 'One raid a day, drawn from the regions whose League you have beaten', btDrawn: 'Drawn', btDrawReroll: '1 reroll left', btDrawRerolled: 'Rerolled today',
       btRaidNoAllies: 'Open this raid in the game once',
       btRaidFriend: (s) => `friend ${s}`, btRaidWon: (w, n, turns) => `Won ${w} of ${n}, the boss down in ${turns} turns on average`, btRaidBusy: 'This raid is under way; apply once you leave it',
-      btWbDay: (d, n) => `shield day ${d}/${n}`, btWbBoost: (x) => `×${x}`, btWbLeft: (n) => `${n} left today`, btWbCatch: 'catchable now: take it on in the game',
+      btWbDay: (d, n) => `shield day ${d}/${n}`, btWbBoost: (x) => `×${x}`, btWbLeft: (n) => `${n} left today`, btWbCap: (left) => `catchable for ${left}`,
       btWbNoLeft: 'No attacks left today', btWbDmg: (n) => `${n} damage`, btWbTip: (lo, hi, s) => `${lo} to ${hi} as the game rolls it (±10%); this team holds ${s} s`,
       btWbGame: 'Game’s pick', btWbNext: (k) => `Attack ${k}`, btWbTotal: (k, total) => `Today’s ${k} attacks: ${total} damage`, btWbGameTotal: (n) => `The game’s own picks: ${n}`,
       help: {
@@ -5886,7 +5886,7 @@
   // game's data, read live: its PENSION config, its pre-evolutions (Game.PREVO), form eggs (FORMS.LIST) and regions
   // (STORY.REGIONS). Since v0.5.192 a game linked to an account asks the server whether a numbered egg is shiny when it
   // hatches (Cloud.eggOpen), which nothing here can foresee: for one, only who lays what is forecast.
-  const EGG_SEARCH = 30000, EGG_LATER = 15;   // eggs searched for the next of each tier; eggs a linked game lists after the next
+  const EGG_SEARCH = 30000, EGG_LATER = 16;   // eggs searched for the next of each tier; eggs a linked game lists after the next
   const eggPension = () => NS.CONFIG?.PENSION || {};
   // The game's egg shiny rates: base, a shiny parent (one laid by an older version), a Belue Berry's factor
   const eggRates = () => {
@@ -6734,9 +6734,10 @@
   // Of two teams winning as often, the one winning in this share of the other's game time or less counts as faster:
   // each loop of a raid throws one ball, and a fight the queue plays again and again gives more wins an hour with it
   const BT_FASTER = 0.97;
-  // Fights the queue plays again and again: a chapter's Mega Raid, for its stone's wins, and a legend zone, replayed
-  // until the catch. Their search goes on past a team winning every run, within its cap, for one as sure and faster.
-  const btFarmed = (f) => f.kind === 'mch' || f.kind === 'zone';
+  // Fights played again and again: a chapter's Mega Raid, for its stone's wins, a legend zone, replayed by the queue
+  // until the catch, and Arceus's capture fight, each win a Ball at the game's rate. Their search goes on past a team
+  // winning every run, within its cap, for one as sure and faster.
+  const btFarmed = (f) => f.kind === 'mch' || f.kind === 'zone' || f.kind === 'wbz';
   // The steps a team's won runs took on average (btTrial); Infinity with none won
   const btWonSteps = (rs) => { const won = rs.filter((r) => r.win && r.steps > 0); return won.length ? won.reduce((s, r) => s + r.steps, 0) / won.length : Infinity; };
   // A run of these steps in seconds of the game's time at the speed set: each step one action, ACTION_MS at the pace of
@@ -6758,13 +6759,14 @@
   const BT_VIEWS = ['raid', 'zone', 'elite', 'mega', 'league', 'gym'];
   let btView = oneOf(store.get('btView', 'raid'), BT_VIEWS, 'raid'), btReg = String(store.get('btReg', '') || '');
   // Fought as the game fights a legend zone: legend zones, Elite tiers, the week's Legendary Mega Raid (tier by tier, as
-  // an Elite area) and the Mega Raids of the chapters; the second and third as an Elite tier
-  const btZone = (f) => f.kind === 'zone' || f.kind === 'elite' || f.kind === 'mraid' || f.kind === 'mch';
+  // an Elite area), the Mega Raids of the chapters and Arceus's capture fight (the game's legend zone of it, wbz); the
+  // second and third as an Elite tier
+  const btZone = (f) => f.kind === 'zone' || f.kind === 'elite' || f.kind === 'mraid' || f.kind === 'mch' || f.kind === 'wbz';
   const btElite = (f) => f.kind === 'elite' || f.kind === 'mraid';
   // The Elite tier the game fights at: the ✦ step is Elite V
   const btFightTier = (f) => (f.tier === BT_CHROMA ? 5 : f.tier);
   // The fights the game's Event page holds
-  const btHub = (f) => f.kind === 'wb' || f.kind === 'raid' || f.kind === 'bloc' || f.kind === 'candy' || f.kind === 'tower';
+  const btHub = (f) => f.kind === 'wb' || f.kind === 'wbz' || f.kind === 'raid' || f.kind === 'bloc' || f.kind === 'candy' || f.kind === 'tower';
   const btYield = () => new Promise((resolve) => setTimeout(resolve, 0));
   // The Elite tier an area fights next: the one after the best beaten, or past Elite V the ✦ step while the game holds
   // it (its chroma stage 1, the shiny to beat, or 2, the shiny to catch: one Ball on each win); 0 with none left
@@ -6827,7 +6829,7 @@
       } catch {}
     }
     list.push(...btGymList(adv));
-    // Arceus while its shield can be hit or it can be caught, and today's raids
+    // Arceus while its shield can be hit, then its capture fight until caught, and today's raids
     try { const w = btWorldBoss(); if (w) list.push(w); } catch {}
     try { list.push(...btRaidDays()); } catch {}
     // The Candy Factory and the Pokéblock boss once open, with today's type or boss as the game loaded it (none before
@@ -6951,12 +6953,14 @@
     if (btZone(f)) {
       // As the game enters a zone: four wild battles on the way, then the legend; an Elite tier is the legend alone. The ✦
       // step is Elite V against the shiny legend: played as its first stage, as the second (the catch) is the same fight
-      // with one Ball thrown on each win
+      // with one Ball thrown on each win. Arceus's capture fight throws its Ball at the game's own rate (WORLDBOSS.CATCH)
+      // whatever the battle's, and a catch has the cloud save sent at once: on the copy Arceus is a spirit, which the game
+      // lets go once beaten (no Ball), the fight itself the same.
       const z = LZ.get(f.id), elite = btElite(f) ? btFightTier(f) : null, chroma = f.tier === BT_CHROMA ? 1 : 0, J = C.LEGEND_ZONE;
       const at = { name: z.zone, bg: z.bg, fallback: z.fallback, scene: z.scene, sky: z.sky, habitat: z.habitat, ch: adv.chapter, ...('weather' in z ? { weather: z.weather } : {}) };
       adv.zone = { id: z.id, foe: f.foe, level: elite ? C.MAX_LEVEL : z.level, back: adv.chapter, ...(elite ? { elite } : {}), ...(chroma ? { chroma } : {}) };
       const way = !elite && z.areas?.length ? Array.from({ length: J.WILD }, () => ({ ...at, type: 'wild', way: true, dexCh: ST.firstChapterOf(z.region), dex: [1, z.dex[1]], areas: z.areas, lv: [z.level - J.WILD_LV[0], z.level - J.WILD_LV[1]] })) : [];
-      adv.nodes = [...way, { ...at, type: 'static', id: f.foe, level: elite ? C.MAX_LEVEL : z.level, zone: z.id, ...(elite ? { elite } : {}), ...(chroma ? { chroma, shiny: true } : {}), ...(z.mega ? { where: NS.MegaRaid?.PLACE } : {}) }];
+      adv.nodes = [...way, { ...at, type: 'static', id: f.foe, level: elite ? C.MAX_LEVEL : z.level, zone: z.id, ...(elite ? { elite } : {}), ...(chroma ? { chroma, shiny: true } : {}), ...(z.mega ? { where: NS.MegaRaid?.PLACE } : {}), ...(f.kind === 'wbz' ? { spirit: true } : {}) }];
       return { from: 0, to: adv.nodes.length - 1 };
     }
     if (f.kind === 'league') {
@@ -7043,7 +7047,8 @@
   // handed out on the copy: an Elite win gives its tier's rewards (gems, a frame, the Legendary Mega Raid's catches) only
   // for a tier not yet beaten, so the copy holds the area's tiers all beaten; and the capture rate is put to 0 at the
   // last step of every zone fight and in every wild or fixed encounter on a gym's way, so no Ball the game throws holds
-  // (a catch of a legend or a shiny records it and has the game's cloud save sent at once).
+  // (a catch of a legend or a shiny records it and has the game's cloud save sent at once); Arceus, whose Ball that rate
+  // does not hold, is fought as a spirit (btStage).
   function btTrial(f, state, seed, when = null) {
     const G = NS.Game, A = NS.Adventure;
     let r = { win: false, prog: 0 }, steps = 0;
@@ -7752,14 +7757,20 @@
   }
   // Arceus, the World Boss, as the game's World Boss module tells it (its state: the phase, the day of the shield and its
   // boost), with today's attacks left and the Pokémon that attacked today read from the save as it stands, as the
-  // module's own getters set the day up in the save; shown while its shield can be hit, or Arceus caught
+  // module's own getters set the day up in the save; shown while its shield can be hit. Once it is down, while the game
+  // lets Arceus be caught (not caught yet this edition), its capture fight: the game's legend zone of Arceus, fought with
+  // that zone's team (zone:493) as any legend zone is.
   function btWorldBoss() {
     const WB = NS.WorldBoss, C = NS.CONFIG.WORLDBOSS, S = NS.Game.S;
     if (!WB?.state || !C || !WB.open()) return null;
     const st = WB.state();
-    if (st.phase !== 'shield' && st.phase !== 'capture') return null;
-    const wb = S.wb || {}, today = st.phase === 'shield' && wb.ed === st.n && wb.day === st.day;
-    return { kind: 'wb', key: `wb:${st.n}:${st.phase === 'shield' ? st.day : 'capture'}`, team: 'wb', st, left: st.phase === 'shield' ? Math.max(0, C.PER_DAY - (today ? +wb.n || 0 : 0)) : 0, used: today ? Object.keys(wb.used || {}) : [] };
+    if (st.phase === 'capture') {
+      const z = NS.LegendZones.get(493);
+      return z?.wb && WB.catchable(st) ? { kind: 'wbz', key: `wbz:${st.n}`, id: z.id, reg: z.region, foe: zoneFoe(z) ?? z.id, team: `zone:${z.id}`, st } : null;
+    }
+    if (st.phase !== 'shield') return null;
+    const wb = S.wb || {}, today = wb.ed === st.n && wb.day === st.day;
+    return { kind: 'wb', key: `wb:${st.n}:${st.day}`, team: 'wb', st, left: Math.max(0, C.PER_DAY - (today ? +wb.n || 0 : 0)), used: today ? Object.keys(wb.used || {}) : [] };
   }
   // Arceus's attacks: the game settles each from the team's power alone (WorldBoss.plan, which its attack plays: the
   // longer a team holds the more it deals, and how long it holds grows with its power, up to a cap), so they are worked
@@ -7812,7 +7823,7 @@
   // A daily mode waits for the game to load today's, and the Candy Factory for a run under way to end; a raid for its
   // boss and trainers, and none is left once its boss is caught; Arceus for an attack left today; a chapter's Mega Raid
   // for an hour it is up within 24 hours
-  const btOff = (f) => (f.kind === 'raid' ? !f.ready || !f.drawn || f.done : f.kind === 'wb' ? f.st.phase !== 'shield' || !f.left
+  const btOff = (f) => (f.kind === 'raid' ? !f.ready || !f.drawn || f.done : f.kind === 'wb' ? !f.left
     : f.kind === 'mch' ? !f.up && f.at == null : btDaily(f) && (!f.day || (f.kind === 'candy' && btBusy(f))));
   // Puts the best team in as the game's own team pickers do: the fight's team in place (the main team for a gym), saved;
   // for a raid its allies picked too, and for Arceus today's pick marked made, so the game keeps it rather than putting
@@ -8693,7 +8704,7 @@
 #cc-panel .cc-radd .cc-ico{width:14px;height:14px}
 #cc-panel .cc-radd.cc-in{border-color:rgba(246,196,69,.5);color:var(--acc)}
 #cc-panel .cc-qadd{flex:none}
-#cc-panel .cc-radd:disabled{opacity:.55;cursor:default}
+#cc-panel .cc-radd:disabled{opacity:.35;cursor:not-allowed}
 #cc-panel .cc-radd.cc-pick{min-width:76px}
 #cc-panel .cc-dexrow .cc-radd{min-width:80px}
 #cc-panel .cc-dexrow{cursor:pointer}
@@ -8797,6 +8808,7 @@
 #cc-panel .cc-cell.cc-stone{border-color:rgba(140,190,255,.5)}
 #cc-panel .cc-cell.cc-eggcell{height:auto;flex-direction:column;gap:2px;padding:4px 0 3px}
 #cc-panel .cc-cell.cc-eggcell>small{position:static}
+#cc-panel .cc-egggrid{grid-template-columns:repeat(8,minmax(0,1fr))}
 #cc-panel .cc-cellgap{display:flex;align-items:center;justify-content:center;height:38px;font:15px/1 "Jersey 10",system-ui;color:var(--faint)}
 #cc-panel .cc-pqty{height:28px;min-width:56px}
 #cc-panel .cc-label .cc-podds{margin-left:auto;height:24px;padding:0 8px}
@@ -10926,7 +10938,11 @@ ${prizes}`;
     // An Elite tier; the ✦ step as the shiny to beat, or to catch with one Ball on each win at the game's rate
     const tier = () => (f.tier === BT_CHROMA ? t.btChroma(f.chroma === 2, +(100 * (NS.CONFIG.ELITE?.CHROMA?.CATCH || 0)).toFixed(2)) : t.btTier(BT_ROMAN[f.tier - 1] || f.tier));
     let icon = null, name = '', sub = '', img = '', imgTip = '', badge = '', shiny = false;
-    if (btZone(f)) {
+    if (f.kind === 'wbz') {
+      // Arceus's capture fight: how long it can still be caught
+      icon = 493; name = nameOf(493);
+      sub = t.btWbCap(ugHM(f.st.captureEnd - gameNow()));
+    } else if (btZone(f)) {
       const when = () => { try { return esc(LZ.whenText(LZ.get(f.id)) || ''); } catch { return ''; } };
       icon = f.foe; name = nameOf(f.foe); shiny = f.tier === BT_CHROMA || !!f.shiny;
       // A chapter's Mega Raid: its chapter, or the trainer whose challenge it is (Lucario at the Tower of Mastery) as the
@@ -10967,10 +10983,10 @@ ${prizes}`;
       const ball = () => { const n = esc(itemName('master-ball')); return `<span class="cc-btball"><img src="${esc(itemSrc('master-ball'))}" width="16" height="16" alt="${n}" title="${n}">${f.pity >= C.PITY - 1 ? t.btRaidPityReady : `${f.pity}/${C.PITY}`}</span>`; };
       sub = [f.boss != null ? here : '', f.done ? t.btRaidDone : f.tries ? t.btRaidTries(f.tries) : '', !f.done && f.pity ? ball() : ''].filter(Boolean).join(' · ');
     } else if (f.kind === 'wb') {
-      // Arceus: the day of its shield, the day's boost and today's attacks left; or that it can be caught
+      // Arceus: the day of its shield, the day's boost and today's attacks left
       const st = f.st, C = NS.CONFIG.WORLDBOSS;
       icon = 493; name = nameOf(493);
-      sub = (st.phase === 'shield' ? [t.btWbDay(st.day + 1, C.SHIELD_DAYS), st.boost > 1 ? t.btWbBoost(st.boost) : '', t.btWbLeft(f.left)] : [t.btWbCatch]).filter(Boolean).join(' · ');
+      sub = [t.btWbDay(st.day + 1, C.SHIELD_DAYS), st.boost > 1 ? t.btWbBoost(st.boost) : '', t.btWbLeft(f.left)].filter(Boolean).join(' · ');
     } else {
       // A gym or a chapter with no gym: the chapter's name (a gym's named after its badge; with its region when another),
       // the chapter its way starts from when it is another, and whether you are at it; the leader or boss as the game
@@ -11000,7 +11016,7 @@ ${prizes}`;
     }
     else if (btUnloaded(f)) body = '';
     else if (f.kind === 'raid' && !f.drawn && !f.done) body = `<div class="cc-btc">${t.btRaidNoAllies}</div>`;
-    else if (f.kind === 'wb' && f.st.phase === 'shield' && !f.left) body = `<div class="cc-btc">${t.btWbNoLeft}</div>`;
+    else if (f.kind === 'wb' && !f.left) body = `<div class="cc-btc">${t.btWbNoLeft}</div>`;
     else if (f.kind === 'candy' && busy && !r) body = `<div class="cc-btc">${t.btRunning}</div>`;
     else if (r?.update) body = `<div class="cc-btc cc-btlo">${t.btUpdWait}</div>`;
     else if (r?.failed) body = `<div class="cc-btc">${t.btFail}</div>`;
@@ -11170,7 +11186,7 @@ ${prizes}`;
     // A linked game: the eggs after the next one, who lays what, as the pachinko's grid draws its balls
     if (v.later.length) {
       const cells = v.later.map((e) => `<span class="cc-cell cc-eggcell" title="${esc(`#${e.k} · ${rawName(e.species)} · ${t.eggFrom(rawName(e.parent))}`)}">${spr(e.species, 30, 26)}<small>#${e.k}</small></span>`).join('');
-      h += card(t.eggLater(v.later.length), '', `<div class="cc-grid">${cells}</div>`);
+      h += card(t.eggLater(v.later.length), '', `<div class="cc-grid cc-egggrid">${cells}</div>`);
     }
     return h;
   }

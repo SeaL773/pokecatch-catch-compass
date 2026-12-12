@@ -5141,7 +5141,7 @@ test('eggs: the view lists the incubator, the next egg and the next egg of each 
   assert.deepEqual({ ...v.nextEgg }, { k: 5, parent: 6, parentShiny: true, species: 4, shiny: false });
   assert.deepEqual(Array.from(v.tiers), [null, null, 8, null]);
 });
-test('eggs: a linked account is shown who lays what, with no shiny forecast; the tab lists the 15 eggs after the next', () => {
+test('eggs: a linked account is shown who lays what, with no shiny forecast; the tab lists the 16 eggs after the next', () => {
   const now = Date.now();
   const g = eggGame([{ id: 132 }, { id: 6, shiny: true }], { linked: true, patch: (s) => {
     s.pension.eggs = [{ id: 4, k: 3, sp: 2, laidAt: now, hatchAt: now + 60e3 }, { id: 4, k: 4, sp: 2, so: 1, laidAt: now - 60e3, hatchAt: now - 1 }];
@@ -5152,10 +5152,10 @@ test('eggs: a linked account is shown who lays what, with no shiny forecast; the
   assert.deepEqual(Array.from(v.incubator, (e) => e.shiny), [null, true], "one still to ask the server, one it answered");
   assert.deepEqual({ ...v.nextEgg }, { k: 5, parent: 6, parentShiny: true, species: 4, shiny: null });
   assert.equal(v.tiers.length, 0);
-  assert.deepEqual(JSON.parse(JSON.stringify(v.later)), Array.from({ length: 15 }, (_, i) => ({ k: 6 + i, parent: 6, species: 4 })));
+  assert.deepEqual(JSON.parse(JSON.stringify(v.later)), Array.from({ length: 16 }, (_, i) => ({ k: 6 + i, parent: 6, species: 4 })));
   const html = eggTab(g).run('eggHTML()');
-  assert.ok(html.includes(g.run('T().eggPending')) && html.includes(g.run('T().eggLater(15)')));
-  assert.equal((html.match(/class="cc-cell cc-eggcell"/g) || []).length, 15);
+  assert.ok(html.includes(g.run('T().eggPending')) && html.includes(g.run('T().eggLater(16)')));
+  assert.equal((html.match(/class="cc-cell cc-eggcell"/g) || []).length, 16);
   assert.match(html, /<span class="cc-cell cc-eggcell" title="#6 · 4 · 亲代 6"><i data-sp="4"><\/i><small>#6<\/small><\/span>/);
   assert.ok(!html.includes('cc-eggkey') && !html.includes('data-spark'), 'no tiers, no sparkle');
   assert.equal((html.match(/cc-shiny/g) || []).length, 1, 'only the egg the server settled shiny');
@@ -7136,4 +7136,18 @@ test('Arceus: today\'s attacks left are planned together, past the cap the stron
   assert.deepEqual(Array.from(g.state.eventTeams.wb), Array.from(res.best.uids));
   assert.deepEqual([g.state.wb.pick, g.state.wb.n, JSON.stringify(g.state.wb.used)], ['4:1', 1, '{"r":1}']);
   assert.ok(g.calls.some((c) => c[0] === 'save'));
+});
+test('Arceus: once its shield is down its capture fight is worked out as the game\'s legend zone of it, with that zone\'s team; the copy plays Arceus as a spirit, so no Ball is thrown; caught, it is gone', () => {
+  const g = wbGame({ mons: [] });
+  const zone = { id: 493, wb: true, region: 'sinnoh', level: 100, zone: 'Salle Originelle', bg: 'mountain', dex: [387, 493] };
+  let caught = false;
+  Object.assign(g.ns.LegendZones, { get: (id) => (id === 493 ? zone : undefined) });
+  Object.assign(g.ns.WorldBoss, { state: () => ({ phase: 'capture', n: 4, captureEnd: Date.now() + 5 * 3600e3 }), catchable: () => !caught });
+  const f = g.run('btFights().find((x) => x.kind === "wbz")');
+  assert.deepEqual([f.key, f.id, f.foe, f.team, f.reg], ['wbz:4', 493, 493, 'zone:493', 'sinnoh']);
+  assert.match(rowOf(g, '(x) => x.kind === "wbz"'), /<button type="button" class="cc-radd" data-bt-calc="wbz:4">/);
+  const node = g.run('(() => { const adv = { chapter: 0 }; btStage(btFights().find((x) => x.kind === "wbz"), adv); return adv.nodes.at(-1); })()');
+  assert.deepEqual([node.type, node.id, node.zone, node.spirit], ['static', 493, 493, true]);
+  caught = true;
+  assert.equal(g.run('btFights().some((x) => x.kind === "wbz" || x.kind === "wb")'), false);
 });
