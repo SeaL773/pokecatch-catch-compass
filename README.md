@@ -32,11 +32,11 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 <tr>
 <td width="33%" valign="top">
 <img src="docs/chapter-en.png" width="100%" alt="Chapter tab: the Boulder Badge route with the steps where Oddish and Pikachu can appear marked, and the Pokémon of the chapter with both targeted">
-<p><b>Chapter</b><br>What this chapter spawns now, with your targets' steps marked on the route. Pick targets and it replays until one comes. A preview of the next three chapters lists their new Pokémon, gifts, trades, items and gym level cap.</p>
+<p><b>Chapter</b><br>What this chapter spawns now, with the steps of your targets and your queue marked on the route. Pick targets, and <b>Replay chapter</b> replays until one comes. A preview of the next three chapters lists their new Pokémon, gifts, trades, items and gym level cap.</p>
 </td>
 <td width="33%" valign="top">
 <img src="docs/queue-en.png" width="100%" alt="Hunt tab: the current run with Pikachu's step marked, and a queue of Pikachu, Geodude and Poliwag with the chapter each is caught in">
-<p><b>Hunt</b><br>A catch queue that travels to the best chapter for each Pokémon and replays until it is caught. Roaming legendaries too. Mega Stones you add, normal or shiny, take their place in the same queue: a chapter's Mega Raid as it comes up, else where the stone drops or its item spot, with the wins or tries still to go for each. The run marks the battles that can drop a queued stone.</p>
+<p><b>Hunt</b><br>The automation modes, then a catch queue that travels to the best chapter for each Pokémon and replays until it is caught. Roaming legendaries too. Mega Stones you add, normal or shiny, take their place in the same queue: a chapter's Mega Raid as it comes up, else where the stone drops or its item spot, with the wins or tries still to go for each. The Chapter tab's route marks the battles that can drop a queued stone.</p>
 </td>
 <td width="33%" valign="top">
 <img src="docs/dex-en.png" width="100%" alt="Dex tab filtered to Dragon types: Registered 40/721, 30 owned, 38 listed; Dratini and Dragonair no longer owned, each with a Queue button, Dragonite owned, and Kingdra with Queue base">
@@ -73,7 +73,7 @@ If PokeCatch Tools helps you, please [give it a star on GitHub](https://github.c
 </tr>
 </table>
 
-Also in the panel: **Eggs** on the Shiny tab, the eggs in your incubator and the next ones the daycare lays, each marked with what it takes to be shiny (a Belue Berry, a shiny parent or both), the shiny ones with a sparkle. With a linked account the server decides shiny at hatching, which cannot be forecast, so only who lays what is shown. Each section's **?** explains it.
+Also in the panel: **Eggs** on the Shiny tab: the eggs in your incubator, the next egg the daycare lays, and the next shiny egg for each way to make one (a Belue Berry, a shiny parent or both). With a linked account the server decides shiny at hatching, which cannot be forecast, so only who lays what is shown. Each section's **?** explains it.
 
 ## Install
 
@@ -92,23 +92,25 @@ After a game update the script stays off and shows no button until a compatible 
 
 Automatic actions wait until you acknowledge the current rules, even if you enabled them in an earlier version. Select **Got it** in the panel to resume the modes and switches you enabled. You can reread the note in Settings at any time.
 
+Choose a mode on the **Hunt** tab's **Auto** card. The bar under the panel's header shows what is running and what comes next: **Pause** stops the mode and shiny steering together, and **Resume** brings both back.
+
 | Mode | What it does |
 | --- | --- |
 | **Off** | No automatic chapter replays or queue hunting. The Shiny switches are independent. |
-| **Targets** | Replays the chapter once the run is past your last target's step, until a target is caught. |
-| **Items** | Replays the chapter after its last item step. While the chapter still has a special item to get with its conditions met, such as the Broken Tusks in Mistralton Cave or the Adamant Orb, only the item steps that can give it count: a run without one replays right away, and one with it replays once past it. |
-| **Step N** | Replays the chapter after step N. In a League, steps count across the whole League and it starts again at the first room. |
-| **Queue** | Goes to the best chapter for the first Pokémon or Mega Stone in your queue it can get now, replays until it is caught or found, then takes the next. |
+| **Replay chapter**, **After targets** | Replays the chapter once the run is past your last target's step, until a target is caught. |
+| **Replay chapter**, **After items** | Replays the chapter after its last item step. While the chapter still has a special item to get with its conditions met, such as the Broken Tusks in Mistralton Cave or the Adamant Orb, only the item steps that can give it count: a run without one replays right away, and one with it replays once past it. |
+| **Replay chapter**, **Step N** | Replays the chapter after step N. In a League, steps count across the whole League and it starts again at the first room. |
+| **Hunt queue** | Goes to the best chapter for the first Pokémon or Mega Stone in your queue it can get now, replays until it is caught or found, then takes the next. |
 
 On the **Shiny** tab, **Steer to shinies** moves you so the next wild shiny lands on a target or the Pokémon you picked for it, **Pick for me** picks one when you have not, and **Eat a Starf Berry when it's time** eats a shiny berry in time for the battles only it makes shiny, except one whose shiny can't be caught anywhere in reach, even with the capture berries in your bag. Under a pick of yours, **Wait for its time** keeps that shiny for it whatever it takes: more than 40 battles off, steering plays the chapter you set to pass battles, or leaves you be; within 40, while the pick's time of day, weather or tide has not come, it idles in the League you set (Kanto's by default), where only trainers are fought and no battle is used up, then comes back for it. Meanwhile the game loops only that chapter or League, and only the League while the tab is hidden or the game waits at a gym you have not beaten while you are on another screen; your loops are put back after.
 
-Mega Stones in the queue are taken in its order as well. A stone's chapter Mega Raid comes first: when it is up, the fight is simulated, the best team is put in, and the raid is left for the hour when that team wins less often than the queue's min. win rate, set on the **Battles** tab's Mega or Legends view (30% by default), or loses too many times in a row. Otherwise the stone is farmed where it drops. A stone found at an item spot is tried for as each run of its chapter starts, while your team holds the Pokémon the spot asks for and its weather or time holds, at least 15 battles apart: the queue replays once that many have started, and once the stone is found, walks to its step to pick it up. The queue does not change your team for it.
+Mega Stones in the queue are taken in its order as well. A stone's chapter Mega Raid comes first: when it is up, the fight is simulated, the best team is put in, and the raid is left for the hour when that team wins less often than the **Queue min. win rate** (30% by default), or loses too many times in a row. Set it under the queue on the **Hunt** tab while the queue holds a Mega Stone or a legendary zone's Pokémon, or on the **Battles** tab's Mega or Legends view. Otherwise the stone is farmed where it drops. A stone found at an item spot is tried for as each run of its chapter starts, while your team holds the Pokémon the spot asks for and its weather or time holds, at least 15 battles apart: the queue replays once that many have started, and once the stone is found, walks to its step to pick it up. The queue does not change your team for it.
 
 A legendary zone in the queue is entered while it is open, and the game replays it until the catch. With no team of its own, the zone gets your main team, such as a team you are training. While the zone's own team holds a Pokémon that can't go in now (away at the daycare, in the Underground or in a trade, or kept out of that region), going in would make the game drop it from that team for good. In either case the queue first simulates the zone's fight with the Pokémon in your PC that can go in, as **Battles** does: when the best team wins at least the queue's min. win rate, it is put in as the zone's team (your main team stays as it is) and the queue goes in; otherwise the zone is left for the hour, with the reason shown on its row.
 
 The **Hunt** tab's **Berries** card has two parts. **Eat a rarity berry for the target** works while the queue hunts a Pokémon, or a Mega Stone wild Pokémon drop, in its chapter. It eats the rarity berry from your bag (Cheri, Bluk or Nanab) that brings the target, or the stone's family, most often there, when that beats what is working now by 10% or more, and eats another of the same when under 2 minutes are left. It may replace a rarity berry you ate yourself. Fixed encounters, phenomena, roaming Pokémon, legendary zones and raids get no berry.
 
-Below it, tap the buff berries to keep working, such as Golden Razz, Pinap, Lansat, Pomeg or Enigma; the one working shows its time left. While a lit berry's family has none working, one is eaten from your bag, the strongest first when several of a family are lit; with under 2 minutes left, another of the same goes in, which adds its hour. A different berry of the family you ate yourself is left to run out, and rarity berries are left to the switch above while it picks them. Both parts eat only on the game's Adventure screen.
+Below it, under **Keep on**, tap the buff berries to keep working, such as Golden Razz, Pinap, Lansat, Pomeg or Enigma; the one working shows its time left. While a lit berry's family has none working, one is eaten from your bag, the strongest first when several of a family are lit; with under 2 minutes left, another of the same goes in, which adds its hour. A different berry of the family you ate yourself is left to run out, and rarity berries are left to the switch above while it picks them. Both parts eat only on the game's Adventure screen.
 
 Every move waits a random 1.5–4 seconds and uses the game's own controls. Berries are eaten by tapping them in the game's Consumables box.
 

@@ -8,6 +8,9 @@ const source = readFileSync(new URL('../pokecatch-catch-compass.user.js', import
 const core = source.slice(source.indexOf('  // ---------- Read-only handle'), source.indexOf('  // ---------- Pokémon names,'));
 const tick = source.slice(source.indexOf('  function tick(force)'), source.indexOf('  const start ='));
 const acquisitionText = source.slice(source.indexOf('  function zoneStateText('), source.indexOf('  const monCell ='));
+// The panel's number format, which status lines use too. Assigned rather than declared, so a test that declares its
+// own num stub in the same context still can
+const numDef = source.match(/^  const num = \(n\) => .*$/m)[0].replace(/^\s*const num =/, 'globalThis.num =');
 // The language packs' section: game text in the panel's language, then Pokémon names
 const namesSection = source.slice(source.indexOf('  // ---------- Game text in the panel'), source.indexOf('  // ---------- Static sprites'));
 
@@ -80,6 +83,7 @@ function game({ queueMode = false, overlap = false, stored = {}, more = () => ({
   });
   vm.runInContext(`${core}
     const rawName = id => String(id), formLabel = f => String(f.form || ''), syncControls = () => {};
+    ${numDef}
     const render = () => frames.push(status);
     const dexEntries = () => dexList().map((r) => Object.assign(r, dexSource(r.id, r.owned)));   // the rows with their sources
     showToast = () => {};
@@ -794,7 +798,7 @@ test('Pokédex: scope and status filters include lost forms but exclude owned an
 });
 test('Pokédex: the default view is the complete national Pokédex, owned entries included but never queued', () => {
   const g = dexGame();
-  assert.deepEqual(Array.from(g.run('[dexScope, dexFilter, dexQuery, dexType, dexForms]')), ['national', 'all', '', 'all', false]);
+  assert.deepEqual(Array.from(g.run('[dexScope, dexFilter, dexQuery, dexForms]')), ['national', 'all', '', false]);
   assert.deepEqual(Array.from(g.run('dexEntries().map(r => r.id)')), [1, 2, 3, 7, 243, 333, 387]);
   assert.deepEqual(JSON.parse(g.run('JSON.stringify(dexEntries().filter(r => [1, 2, 3].includes(r.id)).map(r => [r.id, r.owned, r.status, r.mon.id, r.add]))')),
     [[1, false, 'lost', 1, 1], [2, true, 'owned', 2, null], [3, false, '', 3, null]]);
@@ -843,22 +847,19 @@ test('Pokédex: a numeric search finds that exact number; other text searches na
   g.run('dexFilter = "missing"'); assert.deepEqual(ids('saur'), [1]);
   g.run('dexFilter = "all"'); assert.equal(ids('').length, 7);
 });
-test('Pokédex: type filter and the forms switch narrow the list; a form follows its base species into a region', () => {
+test('Pokédex: the forms switch widens the list; a form follows its base species into a region', () => {
   const g = dexGame();
-  const types = { 1: ['grass', 'poison'], 2: ['grass', 'poison'], 3: ['grass', 'poison'], 7: ['water'], 243: ['electric'], 333: ['normal', 'flying'], 387: ['grass'], 10001: ['grass', 'poison'], 10002: ['grass', 'ground'] };
   g.ns.Game.DEX[10001] = {}; g.ns.Game.DEX[10002] = {};
   g.ns.FORMS.baseOf = id => ({ 10001: 3, 10002: 387 })[id] ?? id;
-  g.run(`NS = { ...NS, POKEDEX: Object.keys(NS.Game.DEX).map(id => ({ id: +id, types: ${JSON.stringify(types)}[id] })) }`);
+  g.run('NS = { ...NS, POKEDEX: Object.keys(NS.Game.DEX).map(id => ({ id: +id })) }');
   const ids = () => Array.from(g.run('dexEntries().map(r => r.id)')).sort((a, b) => a - b);
   assert.deepEqual(ids(), [1, 2, 3, 7, 243, 333, 387]);
-  g.run('dexType = "water"'); assert.deepEqual(ids(), [7]);
-  g.run('dexType = "grass"'); assert.deepEqual(ids(), [1, 2, 3, 387]);
-  g.run('dexFilter = "missing"'); assert.deepEqual(ids(), [1, 3, 387]);
-  g.run('dexForms = true'); assert.deepEqual(ids(), [1, 3, 387, 10001, 10002]);
-  g.run('dexScope = "current"'); assert.deepEqual(ids(), [1, 3, 10001]);
-  g.run('dexForms = false'); assert.deepEqual(ids(), [1, 3]);
-  g.run('dexScope = "hoenn"; dexForms = true; dexType = "ground"'); assert.deepEqual(ids(), [10002]);
-  g.run('dexType = "all"; dexFilter = "all"; dexScope = "national"'); assert.deepEqual(ids(), [1, 2, 3, 7, 243, 333, 387, 10001, 10002]);
+  g.run('dexFilter = "missing"'); assert.deepEqual(ids(), [1, 3, 7, 243, 333, 387]);
+  g.run('dexForms = true'); assert.deepEqual(ids(), [1, 3, 7, 243, 333, 387, 10001, 10002]);
+  g.run('dexScope = "current"'); assert.deepEqual(ids(), [1, 3, 7, 10001]);
+  g.run('dexForms = false'); assert.deepEqual(ids(), [1, 3, 7]);
+  g.run('dexScope = "hoenn"; dexForms = true'); assert.deepEqual(ids(), [387, 10002]);
+  g.run('dexFilter = "all"; dexScope = "national"');
 });
 test('Pokédex: a Mega is listed after its region, never hunted, with its stone and Mega Raid as sources; a nocatch boss is not a later catch', () => {
   const g = dexGame();
@@ -1016,6 +1017,7 @@ test('Pokédex: a trainer Mega challenge without weather names the trainer, the 
 // The Pokédex tab as the panel draws it: its Pokémon and its Mega Stones (icons and sprites stubbed; its Pokémon rows
 // too, else only their sources)
 const dexTabSource = source.slice(source.indexOf('  const esc = '), source.indexOf('\n', source.indexOf('  const esc = ')))
+  + '\n' + source.slice(source.indexOf('  function queueBtn('), source.indexOf('\n  }\n', source.indexOf('  function queueBtn(')) + 4)
   + '\n' + source.slice(source.indexOf('  function dexHTML('), source.indexOf('  // The shiny tab: wild shinies, or eggs'));
 const dexRowSource = source.slice(source.indexOf('  function dexRowHTML('), source.indexOf('  function dexHTML('));
 function dexTab(g, rows = false) {
@@ -1113,19 +1115,24 @@ test('Mega Stones: laid out as the Pokédex, a region takes its Pokémon\'s ston
 });
 test('Mega Stones: a stone a wild Pokémon drops in an open region and not yet found is queued, once for each kind, under its Mega', () => {
   const g = dexTab(stoneGame({ queued: false }));
-  assert.match(g.run('stoneHTML()'), /<\/small><\/span><button class="cc-radd" type="button" data-stone-add="charizardite-x" data-stone-shiny="0"><i data-ico="plus"><\/i><span>加入<\/span><\/button><\/li>/);
+  assert.match(g.run('stoneHTML()'), /<\/small><\/span><button type="button" class="cc-radd cc-qadd" data-stone-add="charizardite-x" data-stone-shiny="0" aria-pressed="false"><i data-ico="plus"><\/i>加入<\/button><\/li>/);
   // Found ones, an unknown key, and Blastoisinite, which drops only in Hoenn, not open
   assert.deepEqual(Array.from(g.run('["gengarite", "metagrossite", "nope", "blastoisinite", "charizardite-x", "charizardite-x"].map((k) => enqueueStone(k))')), [false, false, false, false, true, false]);
   assert.deepEqual(JSON.parse(g.values.get('cc-queue')), [{ id: 70061, reg: 'kanto', gem: 'charizardite-x' }]);
   const html = g.run('stoneHTML()');
-  assert.match(html, /<button class="cc-radd cc-in" type="button" data-stone-add="charizardite-x" data-stone-shiny="0" disabled><i data-ico="check"><\/i><span>已加入<\/span><\/button>/);
+  assert.match(html, /<button type="button" class="cc-radd cc-qadd cc-in" data-stone-add="charizardite-x" data-stone-shiny="0" aria-pressed="true" title="[^"]+"><i data-ico="check"><\/i>已加入<\/button>/);
   assert.doesNotMatch(html, /data-stone-add="(?!charizardite-x)/);
   // The shiny one is its own entry, and its own button among the shiny stones
   g.run('stoneKind = "shiny"');
-  assert.match(g.run('stoneHTML()'), /data-stone-add="charizardite-x" data-stone-shiny="1"><i data-ico="plus">/);
+  assert.match(g.run('stoneHTML()'), /data-stone-add="charizardite-x" data-stone-shiny="1" aria-pressed="false"><i data-ico="plus">/);
   assert.equal(g.run('enqueueStone("charizardite-x", true)'), true); assert.equal(g.run('enqueueStone("charizardite-x", true)'), false);
   assert.deepEqual(JSON.parse(g.values.get('cc-queue')), [{ id: 70061, reg: 'kanto', gem: 'charizardite-x' }, { id: 70061, reg: 'kanto', gem: 'charizardite-x', shiny: true }]);
-  assert.match(g.run('stoneHTML()'), /data-stone-add="charizardite-x" data-stone-shiny="1" disabled>/);
+  assert.match(g.run('stoneHTML()'), /data-stone-add="charizardite-x" data-stone-shiny="1" aria-pressed="true"/);
+  // Its button takes it out again, that kind only, and puts it back
+  assert.equal(g.run('toggleStone("charizardite-x", true)'), true);
+  assert.deepEqual(JSON.parse(g.values.get('cc-queue')), [{ id: 70061, reg: 'kanto', gem: 'charizardite-x' }]);
+  assert.equal(g.run('toggleStone("charizardite-x", true)'), true);
+  assert.equal(g.run('stoneQueued("charizardite-x", true)'), true);
   // The queue keeps it through a reload; a malformed stone key is dropped from the entry
   const reload = game({ stored: { 'cc-queue': JSON.stringify([{ id: 70061, reg: 'kanto', gem: 'charizardite-x' }, { id: 1, reg: 'kanto', gem: '<b>' }]) } });
   assert.deepEqual(JSON.parse(reload.run('JSON.stringify(queue)')), [{ id: 70061, reg: 'kanto', gem: 'charizardite-x' }, { id: 1, reg: 'kanto' }]);
@@ -1143,14 +1150,14 @@ test('Mega Stones: a found stone still in the bag says who takes it by the game\
   // None held: the one to catch, with the queue's button
   assert.equal(said(), '还需要一只94');
   assert.equal('pension' in g.state, false, 'read from the save, never through the game\'s getters that create its parts');
-  assert.match(row(), /<button class="cc-radd" type="button" data-stone-catch="gengarite" data-stone-shiny="0"><i data-ico="plus"><\/i><span>加入<\/span><\/button>/);
+  assert.match(row(), /data-queue-row="94" data-queue-id="94" aria-pressed="false">/);
   g.run('enqueue([94])');
-  assert.match(row(), /data-stone-catch="gengarite" data-stone-shiny="0" disabled><i data-ico="check"><\/i><span>已加入<\/span>/);
+  assert.match(row(), /data-queue-row="94" data-queue-id="94" aria-pressed="true"/);
   g.run('queue.length = 0');
   // Ranked, it Mega Evolves too (since v0.6.2); the queue counts the species held, so there is nothing to queue
   g.state.mons.push({ uid: 'r', id: 94, reg: 'kanto', level: 70, rank: 2 }); g.state.dex[94] = { regs: { kanto: true } };
   assert.equal(said(), '可以超级进化：94 Lv.70');
-  assert.doesNotMatch(row(), /data-stone-catch/);
+  assert.doesNotMatch(row(), /data-stone-catch|data-queue-row/);
   g.state.mons = g.state.mons.filter((m) => m.uid !== 'r');
   // In the Daycare it can once taken back; in the PC it can now, the highest level named, a shiny not counted
   g.state.pension = { mons: [{ mon: { uid: 'd', id: 94, reg: 'kanto', level: 30 } }], eggs: [] };
@@ -1232,7 +1239,7 @@ test('queue Mega Stone: the wins left follow the game rolls from its count, and 
 test('queue Mega Stone: queued before the Kalos League, it waits, and is farmed once the League is won', () => {
   const g = dexTab(stoneGame({ kalos: false, queued: false }));
   g.phase('night');
-  assert.match(g.run('stoneHTML()'), /data-stone-add="charizardite-x" data-stone-shiny="0"><i data-ico="plus">/);
+  assert.match(g.run('stoneHTML()'), /data-stone-add="charizardite-x" data-stone-shiny="0" aria-pressed="false"><i data-ico="plus">/);
   assert.equal(g.run('enqueueStone("charizardite-x")'), true);
   assert.equal(g.run('stoneSpots("charizardite-x", "kanto").length'), 0); assert.equal(g.run('queuePlan(true).pick'), null);
   g.ns.Game.regionDone = (k) => k === 'kalos';
@@ -1552,7 +1559,8 @@ test("Pokédex: since v0.6.2 a species held only in another form counts as held,
   assert.equal(add(), 7);
   // As the game's dexState has them: a form of Squirtle (7) held, a form of Venusaur (3) once held and gone
   G.dexState = (id) => (id === 7 ? 'caught' : id === 3 ? 'lost' : exact(id));
-  assert.equal(g.run('dexHTML()').match(/<span class="cc-meta">(.*?)<\/span>/)[1], '已拥有 2');
+  // Registered and held now match, so the count says both once
+  assert.deepEqual(Array.from(g.run('dexHTML()').match(/<span>(.*?)<b class="cc-count">(\d+)<small>\/(\d+)<\/small><\/b><\/span>(<span class="cc-meta">)?/).slice(1)), ['已收录 · 已拥有', '2', '7', undefined]);
   assert.deepEqual(JSON.parse(g.run('JSON.stringify(dexEntries().filter(r => [3, 7].includes(r.id)).map(r => [r.id, r.owned, r.status]))')), [[3, false, 'lost'], [7, false, 'form']]);
   assert.equal(add(), 7);
   assert.match(g.run('dexRowHTML(dexEntries().find(r => r.id === 7))'), /<span class="cc-pill">已有其他形态<\/span>/);
@@ -2810,7 +2818,7 @@ test('shiny landing: holds a run that already puts the shiny on a target; the ch
   const g = shinyGame({ stored: { 'cc-auto': 'true' } });
   g.adv.nodes[1].species = [333];
   g.run('tick()');
-  assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /第 101 场在本轮第 2 步：333/);
+  assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /^本轮第 2 步：333/);
   g.state.wildN = 102; g.adv.node = 2; g.run('tick()');
   assert.equal(g.timers.size, 1); g.fire(); assert.deepEqual(g.calls, [['restart', 0]]);
 });
@@ -2939,7 +2947,7 @@ test('shiny landing: within reach it goes ahead to the chapter of a landing stil
   g.fire(); assert.deepEqual(g.calls, [['go', 2]]); assert.equal(g.run('landRun.moves'), 0);
   // There it waits, holding the other modes back
   g.run('tick()');
-  assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /第 120 场还要 20 场，到还差 1 场时重开：333/); assert.equal(g.run('landing != null'), true);
+  assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /^还要 20 场，到还差 1 场时重开：333/); assert.equal(g.run('landing != null'), true);
   // With this run's wild battles done, the chapter starts again rather than letting the game move on
   g.adv.node = 1; g.run('tick()');
   assert.match(g.frames.at(-1), /重开本章接着守/);
@@ -3047,12 +3055,12 @@ test('shiny draw berry: a pick only the berry gives has steering count on it and
   assert.deepEqual(JSON.parse(g.values.get('cc-shinyChoice')), [{ n: 101, id: 444, who: '1:7', draws: ['enigma'] }]);
   // No place gives 444 without it: this run's step 2 does with it, and one is eaten a battle ahead
   g.run('tick()');
-  assert.match(g.frames.at(-1), /第 101 场在本轮第 2 步：444/); assert.equal(g.timers.size, 1);
+  assert.match(g.frames.at(-1), /^本轮第 2 步：444/); assert.equal(g.timers.size, 1);
   assert.deepEqual(JSON.parse(g.run('JSON.stringify(drawState)')), { k: 'soon', n: 101, key: 'enigma' });
   g.fire(); assert.deepEqual(g.clicks, [100]);
   // Working until then, it is not eaten again, and the run still lands 444
   g.run('tick()');
-  assert.equal(g.timers.size, 0); assert.equal(g.run('drawState'), null); assert.match(g.frames.at(-1), /第 101 场在本轮第 2 步：444/);
+  assert.equal(g.timers.size, 0); assert.equal(g.run('drawState'), null); assert.match(g.frames.at(-1), /^本轮第 2 步：444/);
   // None held: the pick gives way to the targets, and nothing is eaten
   const none = drawGame({ have: 0 });
   none.run('chooseShiny(444, 101, ["enigma"])'); none.run('tick()');
@@ -3074,7 +3082,7 @@ test('shiny draw berry: a saved pick keeps its draw berries over a reload, read 
   g.run('tick()');
   assert.deepEqual(JSON.parse(g.values.get('cc-shinyChoice')), [{ n: 101, id: 444, who: '1:7', draws: ['enigma'] }, { n: 102, id: 0, who: '1:7' }]);
   // Steering counts on the berry as when the pick was made, and eats it from its non-empty bag cell after 1.5 to 4 s
-  assert.match(g.frames.at(-1), /第 101 场在本轮第 2 步：444/);
+  assert.match(g.frames.at(-1), /^本轮第 2 步：444/);
   assert.deepEqual(JSON.parse(g.run('JSON.stringify(drawState)')), { k: 'soon', n: 101, key: 'enigma' });
   const [{ ms }] = [...g.timers.values()];
   assert.ok(ms >= 1500 && ms <= 4000);
@@ -3098,7 +3106,7 @@ test('shiny pick: the next shiny lists every species it can be where steering ca
   assert.deepEqual(JSON.parse(g.values.get('cc-shinyChoice')), [{ n: 101, id: 1, who: '1:7' }]);
   // The pick keeps this run, where 101 is species 1, instead of moving to the target's forest
   g.run('tick()');
-  assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /第 101 场在本轮第 2 步：1/);
+  assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /^本轮第 2 步：1/);
   // Picking it again drops it, and the target takes over
   g.run('chooseShiny(1, 101)'); assert.equal(g.values.has('cc-shinyChoice'), false);
   g.run('tick()'); assert.equal(g.timers.size, 1); assert.match(g.frames.at(-1), /重开到/);
@@ -3143,7 +3151,7 @@ test('shiny pick: with the automatic pick on, a near shiny with no pick and no t
   };
   const g = make(); g.run('tick()');
   assert.deepEqual(JSON.parse(g.values.get('cc-shinyChoice')), [{ n: 101, id: 1, who: '1:7', auto: true }]);
-  assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /第 101 场在本轮第 2 步：1/);
+  assert.equal(g.timers.size, 0); assert.match(g.frames.at(-1), /^本轮第 2 步：1/);
   // Cancelled, that shiny gets no other pick
   g.run('chooseShiny(1, 101)');
   assert.deepEqual(JSON.parse(g.values.get('cc-shinyChoice')), [{ n: 101, id: 0, who: '1:7' }]);
@@ -3181,7 +3189,7 @@ test('shiny pick: a pick no place can catch now gives way to the targets, kept, 
   // One held, the pick takes over: this run's step 2 is species 1
   have = 1;
   g.run('cancelQueued(); tick()');
-  assert.match(g.frames.at(-1), /第 101 场在本轮第 2 步：1/);
+  assert.match(g.frames.at(-1), /^本轮第 2 步：1/);
 });
 test('shiny pick: a stage the game ranks Rare is worth catching after the guide picks, its shiny owned or not; those whose shiny the save lacks first', () => {
   const g = shinyGame({ stored: { 'cc-shinyPicks': '[]' } });
@@ -3349,7 +3357,7 @@ test('shiny pick: one the shiny can be only later is never picked for you; picke
   // Night: this run's step 2 is 41
   g.setReal(g.base + 3 * g.H);
   g.run('cancelQueued(); tick()');
-  assert.match(g.frames.at(-1), /第 101 场在本轮第 2 步：41/);
+  assert.match(g.frames.at(-1), /^本轮第 2 步：41/);
 });
 // Kanto's League after the story's chapters, unlocked: two rooms (3, 4), each a Pokémon Center and its member, the first
 // League in story order. At night the cave's table gives 41, so steering can land it there then.
@@ -3412,7 +3420,7 @@ test('shiny hold: near, a held pick no place lands now waits in a League the gam
   // A room short of the last waits, and a hidden tab leaves the League's loop be
   g.enter(3);
   g.run('tick()');
-  assert.match(g.frames.at(-1), /在.+联盟挂机，.*\d\d:\d\d 再去抓41：第 101 场异色还要 1 场/);
+  assert.match(g.frames.at(-1), /在.+联盟挂机，.*\d\d:\d\d 再去抓41：异色还要 1 场/);
   assert.equal(g.timers.size, 0);
   g.run('onHide()');
   assert.deepEqual(g.adv.loops, ['L']); assert.equal(g.values.has('cc-loopsBackup'), false);
@@ -4089,7 +4097,7 @@ test("drops: EXP counts for the team fighting: a League challenge's team on the 
 });
 test('pachinko: box prizes follow the box count, the shop\'s stones and its largest candy', () => {
   const g = game();
-  g.state.casino = { shotN: 246, n: { mys: 46 } };
+  g.state.casino = { n: { mys: 46 } };
   g.ns.CONFIG.EXP_CANDIES = { 'exp-candy-s': {}, 'exp-candy-m': {}, 'exp-candy-xl': {}, 'exp-candy-big': {} };
   let xl = false;
   g.ns.Game.shopStones = () => ['fire-stone', 'water-stone'];
@@ -4099,7 +4107,7 @@ test('pachinko: box prizes follow the box count, the shop\'s stones and its larg
   g.ns.Game.fixedRoll = (key, n, slot = 0) => { rolls.push([key, n, slot]); return slot ? 0.6 : table[n] ?? 0.30; };
   const before = JSON.stringify(g.state);
   let f = g.run('pachiForecast()');
-  assert.equal(f.shots, 246); assert.equal(f.boxes, 46);
+  assert.equal(f.boxes, 46); assert.equal(f.shots, undefined);
   assert.deepEqual(Array.from(f.next.slice(0, 6), (b) => ({ ...b })), [
     { at: 1, id: 'exp-candy-s', stone: false, top: false },
     { at: 2, id: 'rare-candy', stone: false, top: true },
@@ -4441,7 +4449,6 @@ test('coin pusher: a round of the script\'s own ×N aims each tap, one wait per 
     // The next round waits its turn
     assert.equal(p.g.timers.size, 1);
     p.frame(240); assert.equal(p.drops.length, qty);
-    assert.equal(p.g.run('pushAccuracy(pushTable()).n'), qty);
   }
   const p = pusherGame({ stored: { 'cc-pushKeep': '100' } });
   p.open(); p.frame(30); p.g.run('setPushAuto(true)'); p.g.fire();
@@ -4450,27 +4457,6 @@ test('coin pusher: a round of the script\'s own ×N aims each tap, one wait per 
   p.frame(400);
   assert.equal(p.drops.length, 1); assert.equal(p.g.run('pushNote.why'), 'keep');
   assert.equal(p.g.run('pushAuto'), false);
-});
-test('coin pusher: the landing share counts the last twenty landings checked, a hand-dropped medal\'s too, green from 90% and yellow from 60%', () => {
-  const p = pusherGame(); p.qty.textContent = '×1';
-  p.open(); p.frame(30);
-  assert.equal(p.g.run('pushAccuracy(pushTable())'), null);
-  const metric = () => ({ ...p.g.run('pushAccuracy(pushTable())') });
-  // A medal dropped by hand lands where it was worked out; one moved by nothing the riders show does not
-  p.tap(); p.frame(60);
-  assert.deepEqual(metric(), { hits: 1, n: 1, pct: 100, color: 'good' });
-  p.tap(); p.nudge(30); p.frame(60);
-  assert.deepEqual(metric(), { hits: 1, n: 2, pct: 50, color: 'bad' });
-  const mark = (fit, n) => p.g.run(`for (let i = 0; i < ${n}; i++) pushMark(pushTable(), ${fit})`);
-  mark(false, 6); mark(true, 12);
-  assert.deepEqual(metric(), { hits: 13, n: 20, pct: 65, color: 'gold' });
-  mark(true, 5); assert.deepEqual(metric(), { hits: 17, n: 20, pct: 85, color: 'gold' });
-  mark(true, 1); assert.deepEqual(metric(), { hits: 18, n: 20, pct: 90, color: 'good' });
-  mark(true, 1);
-  p.g.run(`const helpBtn = () => '';\n${pushPanelSource}`);
-  assert.match(p.g.run('pushHTML()'), /cc-pill cc-good">95%（20 枚里 19 枚）/);
-  assert.match(p.g.run('pushHTML()'), /role="meter"[^>]+aria-valuenow="95"/);
-  mark(false, 20); assert.deepEqual(metric(), { hits: 0, n: 20, pct: 0, color: 'bad' });
 });
 for (const [name, change, why] of [
   ['coins would go below what it keeps', (p) => { p.ui.coins = 109; }, 'keep'],
@@ -4713,7 +4699,7 @@ test('coin pusher odds: seeded rounds reproduce the same launches, skies, rain a
     p.trace.length = 0;
     assert.equal(p.start(), true);
     assert.equal(p.g.run('pushOdds.done < pushOdds.runs'), true, 'work spans slices');
-    assert.match(p.g.run('pushHTML()'), /模拟中 \d\/6/);
+    assert.match(p.g.run('pushHTML()'), /data-push-odds disabled>计算中…</);
     const result = { ...p.finish() };
     assert.equal(result.error, false); assert.equal(result.done, 6); assert.equal(result.runs, 6);
     assert.deepEqual([...result.wins], [6]); assert.equal(result.capped + result.unresolved, 0);
@@ -4722,8 +4708,6 @@ test('coin pusher odds: seeded rounds reproduce the same launches, skies, rain a
     assert.ok(result.spent >= 6 * 3 * 10);
     const html = p.g.run('pushHTML()');
     assert.match(html, /<b>火宝石（少见）<\/b><small><span class="cc-pill cc-gold">正在推它<\/span> · 推进去约 100%<\/small>/);
-    assert.match(html, /模拟 6 次，每次投到这些奖品都定下来（最多 160 枚或 167 秒）/);
-    assert.ok(html.includes(`平均花 ${Math.round(result.spent / 6)} 代币，返还 20，净支出 ${Math.round(result.spent / 6 - 20)}`));
     const [, , x0, landing] = p.trace.find(([k]) => k === 'launch');
     assert.equal(landing, p.g.run(`pushLandAt(pushTable().P, ${x0})`), 'trial starts at the next followed draw');
     const skies = p.trace.filter(([k]) => k === 'sky');
@@ -4806,7 +4790,6 @@ test('coin pusher odds: Auto drop leaves alone a prize every run pushed and none
   assert.deepEqual([...one.g.run('pushOdds.track.map((t) => t.pushed)')], [6]);
   assert.equal(one.g.run('pushSteer(pushTable()).o'), null); assert.equal(one.g.run('pushSteer(pushTable()).x'), 136);
   let html = one.g.run('pushHTML()');
-  assert.match(html, /下一枚<\/span><b>落在正中间（返还代币最多）</);
   assert.match(html, /<span class="cc-pill">还没定<\/span> · 推进去约 0%，不推它了/);
   // Moved 20 px by the pile: pushed again
   one.target.x += 20;
@@ -4856,15 +4839,15 @@ test('coin pusher odds: switched on with a prize open, Auto drop works the odds 
 const lineOf = (s) => source.slice(source.indexOf(s), source.indexOf('\n', source.indexOf(s)));
 const pushPanelSource = `${lineOf('  const esc = ')}\n${lineOf('  const itemSrc = ')}\n${lineOf('  const tog = ')}\n`
   + source.slice(source.indexOf('  const num = (n) => Math.round(n)'), source.indexOf('\n  };\n', source.indexOf('  const big = (n) => {')) + 5)
-  + source.slice(source.indexOf('  // The coin pusher: where the next medal lands'), source.indexOf('  function casinoHTML('));
-test('coin pusher: the panel shows where the next medal lands, the prizes on the table and to come, and what it paid back', () => {
+  + source.slice(source.indexOf('  // The coin pusher: whether the landing is exact'), source.indexOf('  function casinoHTML('));
+test('coin pusher: the panel shows whether the landing is exact, the prizes on the table and to come, each goal once, and what it paid back', () => {
   const p = pusherGame();
   p.g.run(`const helpBtn = () => '';\n${pushPanelSource}`);
   p.g.state.casino = { n: { push: { coins: 1200, paid: 12000, won: 4100 } } };
   p.open(); p.frame(30);
   let html = p.g.run('pushHTML()');
-  assert.match(html, /下一枚<\/span><b>落在正中间（返还代币最多）</);
-  assert.match(html, /落点<\/span><b>校准中：落下一枚就精确</);
+  assert.doesNotMatch(html, /下一枚/);
+  assert.match(html, /落点<\/span><b>校准中<\/b>/);
   // One switch drops and pushes the prizes; the medals per round cycle as on the game's ×N button, which stays put
   assert.match(html, /data-act="pushauto"[^>]*><span>自动投币<\/span>/);
   assert.match(html, /每轮投币<\/span><span><button type="button" class="cc-radd cc-pqty" data-push-qty[^>]*>×10<\/button>/);
@@ -4875,11 +4858,11 @@ test('coin pusher: the panel shows where the next medal lands, the prizes on the
   p.g.run('cyclePushQty()'); assert.match(p.g.run('pushHTML()'), /data-push-qty[^>]*>×50</); p.g.run('pushRound = 10');
   assert.doesNotMatch(html, /role="meter"/);
   assert.match(html, /累计<\/span><b>投 1,200 枚 · 返还 4,100 代币（34%）/);
-  assert.doesNotMatch(html, /本次|刷新页面|台面上的奖品/);
+  assert.doesNotMatch(html.replace(/ title="[^"]*"/g, ''), /本次|刷新页面|台面上的奖品/);
   p.g.state.casino.n.push = { coins: 1210, paid: 12100, won: 4140 };
   p.tap(); p.frame(60); p.tap(); p.frame(60);
   html = p.g.run('pushHTML()');
-  assert.match(html, /落点<\/span><b>精确 <span class="cc-pill cc-good">100%（2 枚里 2 枚）<\/span><\/b><\/div><div class="cc-prog" role="meter"[^>]+aria-valuenow="100"/);
+  assert.match(html, /落点<\/span><b>精确<\/b><\/div>/); assert.doesNotMatch(html, /role="meter"|枚里/);
   assert.match(html, /本次<\/span><b>投 10 枚 · 返还 40 代币（40%）/);
   // With the game's rolls: frontmost first, the prize past the fences above a paying bin sure, the one riding the
   // plate pushed and, not settled yet, one to set as the goal; the next ones with the medals until each, a jackpot to
@@ -4887,7 +4870,7 @@ test('coin pusher: the panel shows where the next medal lands, the prizes on the
   p.g.ns.Game.fixedRoll = skyRolls({ 0: [0.9, 0, 0, 0.4] });
   p.live.air.push({ x: 100, y: 9, k: 'it', item: 'gem', g: 'water.3', r: 7.2 });
   html = p.g.run('pushHTML()');
-  assert.match(html, /下一枚<\/span><b>落在水宝石（传说）后面，推它进奖励口</);
+  assert.doesNotMatch(html, /下一枚/);
   assert.match(html, /<b>火宝石（少见）<\/b><small><span class="cc-pill cc-good">肯定能拿到<\/span><\/small><\/span><\/div>.*<b>水宝石（传说）<\/b><small><span class="cc-pill cc-gold">正在推它<\/span><\/small><\/span><button type="button" class="cc-radd" data-push-goal="gem-water:3">设为目标/s);
   assert.match(html, /下一件还要投 98 枚/);
   assert.match(html, /<b>dragon-scale<\/b><small>第 1 件 · 还要投 98 枚<\/small><\/span><button type="button" class="cc-radd" data-push-goal="dragon-scale">设为目标/);
@@ -4895,21 +4878,24 @@ test('coin pusher: the panel shows where the next medal lands, the prizes on the
   // A goal on the table, being pushed; the odds for the prizes not settled yet
   p.g.run('pushGoalToggle("gem-water:3")');
   html = p.g.run('pushHTML()');
-  assert.match(html, /目标<\/div>.*<b>水宝石（传说）<\/b><small>正在推它<\/small><\/span><button type="button" class="cc-radd cc-in" data-push-goal="gem-water:3">取消目标<\/button><\/div><div class="cc-sub">拿到后停止自动投币</s);
+  assert.match(html, /<div class="cc-psub" title="拿到后停止自动投币">目标<\/div>.*<b>水宝石（传说）<\/b><small>正在推它<\/small><\/span><button type="button" class="cc-radd cc-in" data-push-goal="gem-water:3">取消目标<\/button><\/div>/s);
+  assert.equal(html.split('<b>水宝石（传说）</b>').length, 2, 'the goal is not shown again on the table');
   assert.match(html, /台面上的奖品<\/span><button type="button" class="cc-radd cc-podds" data-push-odds>算概率</);
   // A second goal, to come: pushed in turn, auto drop stopping once both are won
   p.g.run('pushGoalToggle("dragon-scale")');
-  assert.match(p.g.run('pushHTML()'), /<b>dragon-scale<\/b><small>第 1 件 · 还要投 98 枚<\/small><\/span><button type="button" class="cc-radd cc-in" data-push-goal="dragon-scale">取消目标<\/button><\/div><div class="cc-sub">轮流推，全部拿到后停止自动投币</);
+  html = p.g.run('pushHTML()');
+  assert.match(html, /title="轮流推，全部拿到后停止自动投币">目标<\/div>.*<b>dragon-scale<\/b><small>第 1 件 · 还要投 98 枚<\/small><\/span><button type="button" class="cc-radd cc-in" data-push-goal="dragon-scale">取消目标<\/button>/s);
+  assert.equal(html.split('<b>dragon-scale</b>').length, 2, 'the goal is not shown again among the jackpots');
   p.g.run('pushGoalToggle("gem-water:3")');
   assert.deepEqual([...p.g.run('pushGoals')], ['dragon-scale']);
   // No prize on the table left to settle: nothing to work out
   p.live.air.pop();
   assert.doesNotMatch(p.g.run('pushHTML()'), /data-push-odds/);
   p.g.run('pushRng.ok = false');
-  assert.match(p.g.run('pushHTML()'), /落点<\/span><b>不精确<\/b>.*刷新页面后再打开推币机，落点就能算准/s);
+  assert.match(p.g.run('pushHTML()'), /落点<\/span><b>不精确<\/b>.*刷新页面再打开推币机，落点才精确/s);
   p.g.run('pushRng.recover = {}');
   assert.match(p.g.run('pushHTML()'), /落点<\/span><b>重新校准中<\/b>/);
-  assert.doesNotMatch(p.g.run('pushHTML()'), /刷新页面后再打开推币机/);
+  assert.doesNotMatch(p.g.run('pushHTML()'), /刷新页面再打开推币机/);
   p.screen.dataset.tab = 'slots';
   assert.match(p.g.run('pushHTML()'), /在游戏城打开推币机/);
 });
@@ -4997,7 +4983,6 @@ test('eggs: a lone Ditto, noEgg and prohibited species cannot become a parent', 
   assert.deepEqual(Array.from(g.run('eggRead().parents')), []);
   const v = g.run('eggView()');
   assert.equal(v.noParent, true); assert.equal(v.nextEgg, null);
-  assert.equal(v.upcoming.length, 0);
 });
 test('eggs: form eggs, LAYS and pre-evolutions follow the regions the trainer has opened', () => {
   const g = eggGame([{ id: 132 }]);
@@ -5043,9 +5028,9 @@ test('eggs: a Pichu egg from Pikachu or Raichu is the Spiky-eared Pichu when fix
   g.rolls.length = 0;
   g.run('eggSpeciesOf(eggRead(), 26, 12)');
   assert.deepEqual(g.rolls, [['egg', 12, 2]]);
-  // The forecast shows it on the egg it falls on
+  // The next egg shows it when it falls on that egg
   g.ns.Game.fixedRoll = (key, n, slot = 0) => (slot === 2 && n === 6 ? 0.001 : 0.5);
-  assert.deepEqual(Array.from(g.run('eggView()').upcoming.slice(0, 3), (e) => e.species), [172, 17201, 172]);
+  assert.deepEqual([5, 6, 7].map((laid) => { g.state.pension.laid = laid; return g.run('eggView()').nextEgg.species; }), [172, 17201, 172]);
 });
 test('eggs: berry charges double the rate only for the next bx eggs', () => {
   const g = eggGame([{ id: 132 }, { id: 6 }], { patch: (s) => { s.pension.bx = 2; } });
@@ -5061,7 +5046,7 @@ test("eggs: gift eggs waiting for room take the next numbers first, so the dayca
   // the one Belue charge, which it gets
   g.ns.Game.fixedRoll = (key, n, slot = 0) => (slot ? 0 : n === 7 ? 1.5 / 512 : 0.5);
   const v = g.run('eggView()');
-  assert.deepEqual([v.next, v.gifts, v.upcoming[0].k], [7, 2, 7]);
+  assert.deepEqual([v.next, v.gifts], [7, 2]);
   assert.deepEqual({ ...v.nextEgg }, { k: 7, parent: 6, parentShiny: false, species: 4, shiny: true });
   assert.match(eggTab(g).run('eggHTML()'), /赠送蛋 2 颗排在前面 · 靛莓果加成 1 颗/);
 });
@@ -5073,19 +5058,18 @@ test("eggs: an egg's colour is what it takes to be shiny from its own roll; the 
   const shiny = (bx, parentShiny) => {
     g.state.pension.bx = bx;
     g.state.pension.mons[1].mon.shiny = parentShiny;
-    return Array.from(g.run('eggView()').upcoming.slice(0, 5), (e) => e.shiny);
+    return Array.from(g.run('var eggSt = eggRead(); [5, 6, 7, 8, 9].map((k) => eggWillBeShiny(eggSt, k))'));
   };
-  const v = g.run('eggView()');
-  assert.deepEqual(Array.from(v.upcoming.slice(0, 5), (e) => [e.k, e.tier]), [[5, 0], [6, 1], [7, 2], [8, 3], [9, -1]]);
-  assert.deepEqual(JSON.parse(JSON.stringify(v.tiers)), [[5], [6], [7], [8]]);
+  assert.deepEqual(Array.from(g.run('var eggSt = eggRead(); [5, 6, 7, 8, 9].map((k) => eggTier(eggSt, k))')), [0, 1, 2, 3, -1]);
+  assert.deepEqual(Array.from(g.run('eggView()').tiers), [5, 6, 7, 8]);
   // One Belue charge reaches egg 5 only, two egg 6 too; a shiny parent brings egg 7, and four charges with it egg 8
   assert.deepEqual(shiny(1, false), [true, false, false, false, false]);
   assert.deepEqual(shiny(2, false), [true, true, false, false, false]);
   assert.deepEqual(shiny(2, true), [true, true, true, false, false]);
   assert.deepEqual(shiny(4, true), [true, true, true, true, false]);
-  // The key starts at the next egg: with egg 5 laid, no Sure egg is left in reach
+  // The next egg of each tier starts at the next egg: with egg 5 laid, no Sure egg is left in reach
   g.state.pension.laid = 6;
-  assert.deepEqual(JSON.parse(JSON.stringify(g.run('eggView()').tiers)), [[], [6], [7], [8]]);
+  assert.deepEqual(Array.from(g.run('eggView()').tiers), [null, 6, 7, 8]);
 });
 test('eggs: a new parent changes future parent slots and rates, not eggs laid, and the save is untouched', () => {
   const g = eggGame([{ id: 132 }, { id: 6 }, { id: 25, shiny: true }], { linked: true });
@@ -5131,19 +5115,18 @@ test('eggs: malformed save entries are dropped before they reach the tab or its 
   assert.deepEqual(JSON.parse(JSON.stringify(v.incubator)), [{ k: null, id: 25, left: 0, ready: true, pct: 100, shiny: null }]);
   assert.equal(v.charges, 0); assert.equal(v.hatched, 4); assert.equal(v.next, 7);
 });
-test('eggs: no save gives null; the key stops at its search bound, even at a huge egg number', () => {
+test('eggs: no save gives null; the next egg of each tier stops at its search bound, even at a huge egg number', () => {
   const g = eggGame([{ id: 132 }, { id: 6 }]);
   g.ns.Game.fixedRoll = (key, n, slot = 0) => (slot ? 0 : 0.99);
   let v = g.run('eggView()');
-  assert.equal(v.nextEgg.shiny, false); assert.deepEqual(JSON.parse(JSON.stringify(v.tiers)), [[], [], [], []]);
-  assert.equal(v.upcoming.length, 60); assert.ok(v.upcoming.every((e) => e.parent === 6 && e.species === 4 && e.shiny === false && e.tier === -1));
+  assert.deepEqual({ ...v.nextEgg }, { k: 5, parent: 6, parentShiny: false, species: 4, shiny: false }); assert.deepEqual(Array.from(v.tiers), [null, null, null, null]);
   g.state.pension.laid = Number.MAX_SAFE_INTEGER - 5;
   v = g.run('eggView()');
-  assert.equal(v.next, Number.MAX_SAFE_INTEGER - 5); assert.deepEqual(JSON.parse(JSON.stringify(v.tiers)), [[], [], [], []]);
+  assert.equal(v.next, Number.MAX_SAFE_INTEGER - 5); assert.deepEqual(Array.from(v.tiers), [null, null, null, null]);
   g.ns.Game.S = null;
   assert.equal(g.run('eggView()'), null);
 });
-test('eggs: the view lists the incubator, the next egg and the next 60 with what each takes to be shiny', () => {
+test('eggs: the view lists the incubator, the next egg and the next egg of each tier', () => {
   const now = Date.now();
   const g = eggGame([{ id: 132 }, { id: 6, shiny: true }], { patch: (s) => {
     s.pension.eggs = [{ id: 4, k: 3, laidAt: now - 1800e3, hatchAt: now + 1800e3 }, { id: 4, k: 4, so: 1, laidAt: now - 7200e3, hatchAt: now - 1 }];
@@ -5156,9 +5139,7 @@ test('eggs: the view lists the incubator, the next egg and the next 60 with what
   assert.equal(a.ready, false); assert.ok(Math.abs(a.pct - 50) <= 1); assert.equal(a.shiny, false);
   assert.equal(b.ready, true); assert.equal(b.shiny, true);
   assert.deepEqual({ ...v.nextEgg }, { k: 5, parent: 6, parentShiny: true, species: 4, shiny: false });
-  assert.deepEqual(JSON.parse(JSON.stringify(v.tiers)), [[], [], [8], []]);
-  assert.deepEqual(Array.from(v.upcoming, (e) => e.k), Array.from({ length: 60 }, (_, i) => 5 + i));
-  assert.deepEqual(Array.from(v.upcoming.filter((e) => e.shiny), (e) => e.k), [8]);
+  assert.deepEqual(Array.from(v.tiers), [null, null, 8, null]);
 });
 test('eggs: a linked account is shown who lays what, with no shiny forecast; the tab says the server decides', () => {
   const now = Date.now();
@@ -5170,10 +5151,10 @@ test('eggs: a linked account is shown who lays what, with no shiny forecast; the
   assert.equal(v.linked, true);
   assert.deepEqual(Array.from(v.incubator, (e) => e.shiny), [null, true], "one still to ask the server, one it answered");
   assert.deepEqual({ ...v.nextEgg }, { k: 5, parent: 6, parentShiny: true, species: 4, shiny: null });
-  assert.deepEqual([v.upcoming.length, v.tiers.length], [0, 0]);
+  assert.equal(v.tiers.length, 0);
   const html = eggTab(g).run('eggHTML()');
   assert.ok(html.includes(g.run('T().eggLinked')) && html.includes(g.run('T().eggPending')));
-  assert.ok(!html.includes('cc-eggs') && !html.includes('data-spark'), 'no grid, no sparkle');
+  assert.ok(!html.includes('cc-eggkey') && !html.includes('data-spark'), 'no tiers, no sparkle');
   assert.equal((html.match(/cc-shiny/g) || []).length, 1, 'only the egg the server settled shiny');
 });
 test("build check: any of the game's own bundles passes under the verified BUILD; another build, origin, path, query or hash does not", () => {
@@ -6415,7 +6396,7 @@ test('chapter preview: the next chapters list the species met there first, gifts
   const html = g.run('previewHTML()');
   assert.ok(html.includes('后续章节') && html.includes('等级上限 Lv.40') && html.includes('等级上限 Lv.50'), 'the section and each gym\'s cap');
   assert.ok(html.includes('2 选 1') && html.includes('已领') && html.includes('随机一只'), 'gift choice and eggs');
-  assert.match(html, /新宝可梦<\/span><span class="cc-pvs"><span class="cc-pvm"><span class="cc-pic" title="80 · [^"]+"><i data-sp="80"><\/i><\/span><small>约\d+场<\/small>/);
+  assert.match(html, /新宝可梦<\/span><span class="cc-pvs"><span class="cc-pvm"><span class="cc-pic" title="80 · [^"]+"><i data-sp="80"><\/i><\/span><small>约 \d+ 场<\/small>/);
   assert.match(html, /<img src="dome-fossil"[^>]*><small>→<\/small><span class="cc-pic" title="140"><i data-sp="140">/);
   assert.match(html, /<i data-sp="70"><\/i><\/span><small>→<\/small><span class="cc-pic" title="82">/);
 });

@@ -189,23 +189,25 @@
       aHelp: '说明', aClose: '关闭', aResize: '调整大小', aRemove: '移除',
       indoor: '室内', other: '其他时段或天气', uncaught: '未收录', unknown: '无法推算',
       last: (s, n) => `最后目标在第 ${s} 步，还剩 ${n} 步`, lastHere: '本步即最后目标',
-      noneAhead: '后续没有目标', noneChapter: '当前时段与天气下本章没有目标', noPicks: '点击宝可梦设为目标',
-      autoLabel: '自动', modes: { off: '关', chapter: '目标', items: '道具', queue: '队列' }, modeSteps: (n) => `第${n}步`, modeShiny: '异色定位', modeStones: '超级石',
-      modeTips: { off: '不自动操作', chapter: '越过本章最后一个目标后重玩', items: '取完本轮道具点后重玩', steps: (n) => `第 ${n} 步后重玩`, queue: '按追捕页的队列跨章节捕捉' },
+      noneAhead: '后续没有目标', noneChapter: '当前时段与天气下本章没有目标',
+      autoLabel: '自动', modes: { off: '关', replay: '重玩本章', chapter: '抓到目标后', items: '拿到道具后', queue: '追捕队列' }, modeShiny: '异色定位',
+      modeTips: { chapter: '走过本章最后一个目标后重玩', items: '拿完本轮道具后重玩；本章还有特殊道具（如断牙、金刚宝珠）时，只等能出它的道具点', steps: (n) => `走到第 ${num(n)} 步后重玩`, queue: '按队列顺序跨章节追捕' },
       modeStepA: '第', modeStepB: '步', stepNum: '第几步后重玩', setTitle: '设置', setLang: '语言', extra: '重玩前追加', extraUnit: '步',
-      setUpd: '自动检查更新', setVer: '版本', setAuthor: '原作者', setStar: '去 GitHub 点个 Star', updOn: '开', updOff: '关', updLatest: '已是最新', updNotes: '更新内容', updNow: '检查更新', updAsking: '检查中…',
-      secBerries: '果子', keepBerries: '保持生效：点选要一直吃的果子', renewLeft: (m) => `生效中，剩 ${m} 分钟`, renewOff: '没在生效', renewHave: (n) => `背包 ${n} 个`,
+      pause: '暂停', resume: '继续', autoOff: '自动已关', autoPaused: '已暂停', lastRun: (m) => `上次：${m}`, offHere: '这里能抓',
+      offNext: (n, what) => `队列 ${num(n)}${what ? ` · ${what}` : ''}`, nextHit: (n, s, d) => `第 ${num(s)} 步 ${n} · 还剩 ${num(d)} 步`, shinyWatch: '等待下一只异色', showDex: '在图鉴中查看',
+      setVer: '版本', setAuthor: '原作者', setStar: '去 GitHub 点个 Star', updLatest: '已是最新', updNotes: '更新内容', updNow: '检查更新', updAsking: '检查中…',
+      secBerries: '果子', keepBerries: '保持生效', renewLeft: (m) => `生效中，剩 ${m} 分钟`, renewOff: '没在生效', renewHave: (n) => `背包 ${n} 个`,
       renewSoon: (b) => `即将再吃一颗${b}续上`, keepStart: (b) => `即将吃${b}`, renewNone: (b) => `背包里没有${b}了`, renewNoBag: (b) => `该吃${b}了，需在冒险页面`, renewFailed: (b) => `吃${b}失败，这次不再尝试`,
       riskTitle: '游戏规则风险', riskText: '游戏 v0.6.0 起，替你玩或提前读取抽取结果都算作弊，本工具两样都有。确认作弊会清空存档；再犯，或清空的存档又回来，永久封号。首次确认后，已开启的自动操作才会运行。', riskOk: '我知道了', setRisk: '游戏规则', riskShow: '风险说明',
-      updChip: (v) => `新版本 ${v}`, updGo: '更新', updTip: (v, cur) => `有新版本 ${v}（当前 ${cur}）：点击打开安装链接，脚本管理器会提示更新`,
-      updToast: (v) => `PokeCatch 工具箱有新版本 ${v}：打开面板，点右上角的「新版本 ${v}」即可更新`, updUpToDate: (v) => `已是最新版本 ${v}`, updFail: '检查更新失败，请稍后再试',
-      willReplay: (s) => `本轮会在第 ${s} 步之后重玩`, restarted: (n) => `已自动操作 ${n} 次`,
+      updChip: (v) => `新版本 ${v}`, updGo: '更新', updTip: (v, cur) => `点击安装 ${v}（当前 ${cur}）`,
+      updToast: (v) => `PokeCatch 工具箱有新版本 ${v}，点面板顶部的「新版本 ${v}」更新`, updUpToDate: (v) => `已是最新版本 ${v}`, updFail: '检查更新失败，请稍后再试',
+      willReplay: (s) => `本轮会在第 ${s} 步之后重玩`, itemNext: (s, d) => `下个道具点在第 ${num(s)} 步 · 还剩 ${num(d)} 步`, replayIn: (d) => `还剩 ${num(d)} 步重玩`,
       special: '活动、联盟、塔和传说区域里不计算',
       loading: '等待游戏加载…', noHook: '未能连接游戏，请刷新页面', paused: '连续几轮路线里都没有目标，已暂停自动重玩',
       tabLost: '游戏已在另一个标签页打开，工具箱在那边运行；这里的改动不会保存',
       gamePaused: '游戏已暂停，自动操作等待恢复',
       backTo: (place) => `回到原来的${place}`,
-      caught: '已收录', target: '目标', replayAt: '重玩点',
+      caught: '已收录', monSet: '点击设为目标', monUnset: '点击取消目标', replayAt: '重玩点',
       got: (n) => `抓到了${n}！已关闭自动重玩，游戏会接着往下打`,
       gotPick: (n) => `抓到了${n}！`,
       itemLast: (s, n) => `最后道具点在第 ${s} 步，还剩 ${n} 步`, itemHere: '本步即最后道具点',
@@ -234,7 +236,7 @@
       qSpotWaits: '已发现，去拿', qSpotWaitsTip: (p) => `已发现，在${p}等你去拿`, qSpotTeam: (p, team) => `${p} · 队伍里要有${team}`, qSpotLocked: '卡洛斯联盟后才会发现',
       qGotStone: (n, k) => `拿到了${n}！超级石还剩 ${k} 块`, qGotStoneAll: (n) => `拿到了${n}！队列里的超级石都拿到了`,
       stoneShinyName: (n) => `异色${n}`,
-      raidMin: '队列最低胜率', raidMinTip: '队列去打章节超级团体战、或给传说区域配队前先模拟，最佳队伍的胜率低于这个值就不去',
+      raidMin: '队列最低胜率', raidMinTip: '去打超级团体战或传说区域前先模拟，最佳队伍胜率低于这个值就跳过',
       raidWait: (n) => `${n}：超级团体战还没出现在对战页，稍候`,
       raidSim: (n) => `${n}：正在模拟超级团体战的最佳队伍…`, raidSimWait: (n) => `${n}：等对战页正在进行的模拟结束`,
       raidGo: (n, p) => `${n}：最佳队伍胜率 ${p}%，已换上，前往超级团体战`,
@@ -249,11 +251,11 @@
       raidNow: (at) => `进行中 · 到 ${at}`, raidNext: (at) => `下次 ${at}`, raidNone: '24 小时内不出现', raidLocked: (c) => `到达${c}后出现`, raidGone: '已结束（异色石已获得）',
       raidFighting: '正在打', raidSkipped: (why) => `这一小时不打：${why}`, winsLeftK: (k, n) => `${k}还要赢 ${n} 场`, triesLeftK: (k, n) => `${k}还要尝试 ${n} 次`, raidAt: (w, when) => `${w}（${when}）`,
       stoneKind: { normal: '普通石', shiny: '异色石' },
-      dexAdd: '加入', dexAddBase: '加低阶', dexIn: '已加入', cardAdd: '加入队列', cardIn: '已在队列',
+      dexAdd: '加入', dexIn: '已加入', cardAdd: '加入队列', cardIn: '已在队列',
       dexScope: '图鉴范围', dexNational: '全国图鉴', dexCurrent: '当前地区', dexOpen: '已开放地区', dexLocked: '未开放', dexFilter: '收录状态',
       dexAll: '全部状态', dexMissing: '缺失', dexHeld: '已拥有', dexLost: '曾有现缺', dexNever: '从未收录', dexApart: '在另一台电脑', dexOtherForm: '已有其他形态',
-      dexType: '属性', dexAllTypes: '全部属性', dexForms: '形态', dexFormsTip: '包含其他形态', dexSearch: '搜索名称或编号',
-      dexReg: '已收录', dexHeldN: (n) => `已拥有 ${n}`, dexListed: (n) => `共 ${n} 种`, dexMons: '宝可梦', dexStones: '超级石',
+      dexForms: '形态', dexFormsTip: '包含其他形态', dexSearch: '搜索名称或编号', dexFilters: '筛选',
+      dexReg: '已收录', dexRegHeld: '已收录 · 已拥有', dexHeldN: (n) => `已拥有 ${n}`, dexListed: (n) => `共 ${n} 种`, dexMons: '宝可梦', dexStones: '超级石',
       stoneGot: '已获得', stoneShiny: '已获得异色石', stoneNoWay: '暂无已知途径', stoneWay: '获得途径', stoneNone: '没有符合条件的超级石',
       stoneMissing: '未获得', stoneListed: (n) => `共 ${n} 块`, stoneUnused: '待使用', stoneCan: (n, lv) => `可以超级进化：${n} Lv.${lv}`, stoneHeldMega: (n) => `已有${n}`,
       stoneAway: { daycare: (n) => `${n}在培育屋，取回后就能超级进化`, under: (n) => `${n}在地下大洞穴，回来后就能超级进化`, trade: (n) => `${n}在交换中，取消交换后就能超级进化` },
@@ -271,12 +273,11 @@
       secRoam: '游荡神兽', roamNone: '击败地区冠军后出现', roamAllCaught: '已全部捕获',
       roamAt: (c, m) => `${c} · 约 ${m} 分钟后移动`, roamMoving: '正在换地方…', roamHere: '游荡',
       qRoamMoving: (n) => `${n}正在换地方，等它落脚`,
-      noTargets: '未设目标', qNoneHere: '本章暂无可捕获的队列目标',
       roamAway: (n, c) => `${n}在${c}`, roamNotRun: (n) => `本轮路线没有${n}`,
       atName: (n, s, k) => `${n}在第 ${s} 步，还剩 ${k} 步`, hereName: (n) => `${n}在本步`, replayAfter: (s) => `第 ${s} 步后重玩`,
       secMons: '本章宝可梦', nTargets: (n) => `目标 ${n}`,
       pvTitle: '后续章节', pvGym: '道馆', pvNew: '新宝可梦', pvGift: '礼物', pvStatic: '定点', pvTrade: '交换', pvItems: '道具', pvEggs: '蛋',
-      pvEvery: (n) => `约${n}场`, pvPick: (n) => `${n} 选 1`, pvTaken: '已领', pvRandom: '随机一只', pvMore: (n) => `另 ${n} 种`,
+      pvEvery: (n) => `约 ${n} 场`, pvPick: (n) => `${n} 选 1`, pvTaken: '已领', pvRandom: '随机一只', pvMore: (n) => `另 ${n} 种`,
       drops: '掉落统计', dropsReset: '清零', dropsNone: '暂无',
       dropsTime: '时长', dropsBattles: '战斗', dropsCaught: '抓到', dropsHatched: '孵化', dropsXp: '经验', dropsMoney: '金钱', dropsItems: '道具',
       dropsRate: (n) => `${n}/时`, dropsShiny: (n) => `异色 ${n}`,
@@ -315,37 +316,37 @@
       howRaidForm: (n) => `异色团体战（活动页）· 当天首领是${n}时`,
       howTrim: (like, hate) => `多丽米亚的造型随口味变化 · 最喜欢的口味：${like} · 讨厌的口味：${hate}`,
       howSpiky: (a, p) => `培育屋：${a}产下的皮丘蛋 · ${p}% 几率 · 同色只能有一只，再孵出的转为经验`, howHorde: '总是成群出现（一次 5 只）', howFlip: '升级后把它的卡片倒过来',
-      shNextLabel: '下一只野生异色', shToGo: (k) => `还要 ${k} 场`, shOn: (n) => `第 ${n} 场异色正在进行`, shNone: (k) => `之后 ${k} 场野生内没有异色`,
+      shNextLabel: '下一只野生异色', shToGo: (k) => `还要 ${k} 场`, shOn: '异色正在进行', shNone: (k) => `之后 ${k} 场野生内没有异色`,
       shEta: (s) => `约 ${s}后`, shPace: (n) => `每小时 ${n} 场`,
       shHM: (h, m) => (h ? `${h} 小时 ${m} 分钟` : `${m} 分钟`),
       shBerryOn: (b, m) => `${b}生效中 · 剩 ${m} 分钟`,
       shBerryNow: '现在使用即可', shBerryAt: (n) => `第 ${n} 场后使用`, shBerryLasts: '当前效果可持续到此', shBerryMiss: '抓不住，不用吃',
       shOnlyBerry: (b) => `需${b}生效`, shBerryHave: (b, n) => `${b} ×${n}`,
-      shOnlyIn: (regs) => `仅在${regs.join('、')}为异色`, shOnlyRun: (n, regs) => `第 ${n} 场仅在${regs.join('、')}为异色`, shWhenAway: (regs) => `（仅在${regs.join('、')}为异色）`,
-      shAwayFirst: (n, k, regs) => `更早的第 ${n} 场仅在${regs.join('、')}为异色，还要 ${k} 场`,
+      shOnlyIn: (regs) => `仅在${regs.join('、')}为异色`, shWhenAway: (regs) => `（仅在${regs.join('、')}为异色）`,
+      shAwayFirst: (k, regs) => `更早一只还要 ${k} 场，仅在${regs.join('、')}为异色`,
       shEat: (b) => `自动使用${b}`, shEatTip: (b) => `自动使用${b}：只有${b}生效才是异色的那一场，按「后续野生异色」里写的时间吃一颗；生效中的那颗撑得到就不吃，那一场的异色在能安排到的地方都抓不住（算上背包里的捕获果子）也不吃。`,
       shEatAt: (b, n) => `第 ${n} 场后使用${b}`, shEatLasts: (b, n) => `当前${b}可持续到第 ${n} 场`, shEatSoon: (b, n) => `即将为第 ${n} 场使用${b}`,
       shEatNone: (b) => `${b}已用完`, shEatNoBag: () => '需在冒险页面使用', shEatFailed: (b, n) => `第 ${n} 场使用${b}失败，本场不再尝试`, shEatMiss: (b, n) => `第 ${n} 场的异色抓不住，不使用${b}`,
-      shAhead: (n) => `场后为异色 · 第 ${n} 场`, shNextUp: (n) => `下一场即为异色 · 第 ${n} 场`,
-      shAheadBerry: (n, b) => `场后为异色（需${b}生效）· 第 ${n} 场`, shNextUpBerry: (n, b) => `下一场即为异色（需${b}生效）· 第 ${n} 场`, shPlainNext: (n, k, b) => `不使用${b}的下一只：第 ${n} 场，还要 ${k} 场`,
-      shSeqLabel: '后续野生异色', shGap: (k) => `间隔 ${k} 场`, shAbout: (s) => `约 ${s}后`,
+      shAhead: '场后为异色', shNextUp: '下一场即为异色',
+      shPlainNext: (k, b) => `不用${b}：还要 ${k} 场`,
+      shSeqLabel: '后续野生异色', shAbout: (s) => `约 ${s}后`,
       shCatchBerry: (b) => `需先使用${b}`, shCatchLack: (b) => `需先使用${b}，背包里没有`, shCatchEat: (b) => `届时自动使用${b}`, shDrawEat: (b) => `选定后届时自动使用${b}`,
-      shStepHere: (n, s, k) => (k > 0 ? `第 ${n} 场异色在第 ${s} 步，还剩 ${k} 步` : `第 ${n} 场异色在本步`), shNotRun: (n) => `第 ${n} 场异色不在本轮`, shShiny: '异色',
+      shStepHere: (s, k) => (k > 0 ? `第 ${s} 步，还剩 ${k} 步` : '就在本步'), shNotRun: '这一轮遇不到', shShiny: '异色',
       shTargets: '异色目标', shSearch: '搜索宝可梦，设为异色目标', shOwned: '已有异色', shHave: '已有', shOwnedFam: (n) => `已有异色${n}（同一进化链，进化或孵蛋就有）`, shAdd: '添加',
       shAuto: '异色定位', shAutoTip: (a) => `异色定位：下一只异色还有 ${a} 场以内时，换到能让它落在目标上的章节，在合适的时候重开（需打开游戏的自动捕捉）。要吃果子才抓得住或才出现时，到时替你吃一颗。选定后打开「等条件再抓」，这一场异色就只留给它：没到它的时段或天气时，先去联盟挂机等着。`,
       shAutoPick: '自动选定', shAutoPickTip: (a) => `自动选定：下一只异色还有 ${a} 场以内、你没选、目标也落不到时，从「推荐」里选攻略名次最高、抓得住的那只（不选要吃樱子果、墨莓果、蕉香果或谜芝果的）。可以改选或取消。`,
-      shCanBe: (n) => `第 ${n} 场可捕获`, shCanBeNone: (n) => `第 ${n} 场在可安排的范围内无可捕获的宝可梦`, shWhenBerry: (b) => `（需${b}）`,
-      shNoneWhy: (n, k, more) => ({ none: `异色定位能去的章节里，第 ${n} 场都不是异色。`, late: `第 ${n} 场太近，重开也赶不上。`, ball: `第 ${n} 场投球抓不住：能安排到的宝可梦这一场都抓不住，吃捕获果子也不行。` })[k] + (more ? '可以点上面别的场次看看。' : ''),
+      shCanBe: '能抓到', shCanBeNone: '这一场抓不到', shBattle: (n) => `第 ${n} 场`, shNoCatch: '抓不到', shNoCatchTip: '能安排到的地方现在都抓不住这只异色',
+      shNoneWhy: (k) => ({ none: '能去的章节里都不是异色', late: '太近了，重开也赶不上', ball: '投球抓不住，吃捕获果子也不行' })[k],
       shOptWorth: (k) => `推荐 ${k}`, shOptAll: (k) => `全部 ${k}`, shOptNoWorth: (k) => `本场没有目标或推荐的宝可梦；「全部」中有 ${k} 种`,
       shOptRec: (k, to) => `攻略推荐第 ${k} 名${to ? `，进化为${to}` : ''}`,
       shOptMega: (to, m) => `${to ? `进化为${to}后` : ''}可超级进化：${m}`,
       shOptRare: '稀有', shOptRareTip: (lack) => (lack ? '游戏里的「稀有」宝可梦，你还没有它的异色' : '游戏里的「稀有」宝可梦，你已有它的异色；再抓一只不会提高异色图鉴加成'),
       shOptScarce: '难遇', shOptScarceTip: (p) => (p ? `野外很难遇到：最多只占 ${p} 的遭遇` : '野外遭遇表里没有，只在特殊情况遇到'), shOptForm: '形态', shOptFormTip: (n) => `${n}的特殊形态`,
       shOptShare: (p) => `出现 ${p}`, shOptShareTip: (n) => `这一场在这里遇到的是这条进化链，哪一阶段每次重开重新抽：以${n}出现的机会。捕获由场次固定，遇到就抓得住（有果子图标的要先吃捕获果子）`,
-      shMissDraw: (n, names) => `${names.join('、')}：第 ${n} 场在其出没处都是别的宝可梦`, shMissRate: (n, names) => `${names.join('、')}：第 ${n} 场在其地区不是异色`,
-      shMissRoam: (n, names) => `${names.join('、')}：所在章节有游荡宝可梦，无法安排`, shMissNone: (n, names) => `${names.join('、')}：当前没有道路能遇到`,
-      shMissBall: (n, names) => `${names.join('、')}：第 ${n} 场投球无法捕获`, shMissLate: (n, names) => `${names.join('、')}：第 ${n} 场已来不及安排`,
-      shMissLater: (n, names) => `${names.join('、')}：第 ${n} 场现在落不到，要等它那一行标的时段或天气`, shPickWait: '待条件', shClear: '无天气', shLaterFrom: (a) => `${a} 起`, shLaterSpan: (a, b) => `${a}–${b}`,
+      shMissDraw: (names) => `${names.join('、')}：这一场在其出没处都是别的宝可梦`, shMissRate: (names) => `${names.join('、')}：这一场在其地区不是异色`,
+      shMissRoam: (names) => `${names.join('、')}：所在章节有游荡宝可梦，无法安排`, shMissNone: (names) => `${names.join('、')}：当前没有道路能遇到`,
+      shMissBall: (names) => `${names.join('、')}：这一场投球无法捕获`, shMissLate: (names) => `${names.join('、')}：这一场已来不及安排`,
+      shMissLater: (names) => `${names.join('、')}：这一场现在落不到，要等它那一行标的时段或天气`, shPickWait: '待条件', shClear: '无天气', shLaterFrom: (a) => `${a} 起`, shLaterSpan: (a, b) => `${a}–${b}`,
       shFresh: (a, b) => (a === b ? `重开后第 ${a} 场` : `重开后第 ${a}–${b} 场`), shFreshNow: '立即重开即可',
       shFar: (n, k, then) => `第 ${n} 场是异色，还要 ${k} 场；${then}`, shFarBerry: (n, k, b, then) => `第 ${n} 场吃了${b}是异色，还要 ${k} 场；${then}`,
       shFarAt: (a) => `剩 ${a} 场以内才开始安排`, shFarGo: (a, to) => `剩 ${a} 场时去${to}守着`, shFarPark: (a, place, at) => `剩 ${a} 场时去${place}挂机，等到 ${at}`,
@@ -354,56 +355,55 @@
       shPickDead: '失效', shPickDeadTip: '这一场先按异色目标安排；条件恢复后自动换回，也可以改选或取消',
       shPickParkTip: (a, place) => `异色还剩 ${a} 场时先去${place}挂机（联盟只有训练家，不用掉场次），到它那一行的时段再回来抓；也可以改选或取消`,
       shThisRun: (s) => `本轮第 ${s} 步`, shMorePlaces: (k) => `另 ${k} 处`, shGotPick: (n) => `抓到了异色${n}！`,
-      shStay: (n, s, who) => `第 ${n} 场在本轮第 ${s} 步：${who}`, shMove: (place, who) => `重开到${place}：${who}`,
-      shGoWait: (place, who) => `去${place}守着这只异色：${who}`, shWait: (n, k, j, who) => `第 ${n} 场还要 ${k} 场，${j ? `到还差 ${j} 场时重开` : '到下一场就是它时重开'}：${who}`, shKeep: '这一轮的野生打完了，重开本章接着守',
-      shParkGo: (place, at, who) => `${who}要到 ${at} 才落得到，先去${place}挂机`, shParked: (n, k, place, at, who) => `在${place}挂机，${at} 再去抓${who}：第 ${n} 场异色还要 ${k} 场`,
+      shStay: (s, who) => `本轮第 ${num(s)} 步：${who}`, shMove: (place, who) => `重开到${place}：${who}`,
+      shGoWait: (place, who) => `去${place}守着这只异色：${who}`, shWait: (k, j, who) => `还要 ${num(k)} 场，${j ? `到还差 ${num(j)} 场时重开` : '到下一场就是它时重开'}：${who}`, shKeep: '这一轮的野生打完了，重开本章接着守',
+      shParkGo: (place, at, who) => `${who}要到 ${at} 才落得到，先去${place}挂机`, shParked: (k, place, at, who) => `在${place}挂机，${at} 再去抓${who}：异色还要 ${num(k)} 场`,
       shHold: '等条件再抓', shHoldTip: (a) => `这一场异色只留给选定的这只，等它的时段或天气到了再抓：离它超过 ${a} 场时，在「刷场次」选的章节打（选「原地」就不动）；剩 ${a} 场时还落不到，就去联盟挂机（联盟只有训练家，不用掉场次），到时再回来抓。期间游戏只循环那个章节或联盟，之后恢复你的循环；切到后台时只循环联盟，不涨场次（后台的时间由游戏自己补算，脚本管不了）。`,
       shIdleWild: '刷场次', shIdleStay: '原地', shIdleLeague: '联盟挂机', shFarming: (place, s) => `在${place}刷场次：${s}`, shFarmGo: (place, who) => `异色留给${who}，先去${place}刷场次`,
       shReroll: (n, place) => `这只异色是${n}，不是目标；重开到${place}再遇一次`, shHere: (n) => `异色${n}出现了，交给游戏捕捉`,
-      shNoWay: (n) => `第 ${n} 场在已解锁的地图里出不了抓得到的目标，照常进行`, shGaveUp: (n, k) => `第 ${n} 场已重开 ${k} 次仍没对上，这一只不再安排`,
+      shNoWay: '这只异色在已解锁的地图里出不了抓得到的目标，照常进行', shGaveUp: (k) => `已重开 ${num(k)} 次仍没对上，这只异色不再安排`,
       shGot: (n) => `抓到了异色${n}！已从异色目标里移除`, shCapOff: '游戏的自动捕捉没开，异色出现了也不会抓',
       shRecSrc: '「攻略推荐」的名次来自 PokeCatch Online 攻略站「异色推荐」的「全部终局」排名（作者 EEEEEEEEdison）',
       shinyWild: '野生', shinyEggs: '孵蛋',
       slWallet: (m, c) => `${m} ₽ · ${c} 币`, slCost: (c) => `每转 ${c} ₽`, slTabCost: (c) => `每转 ${c} ₽ × 倍率`, slSpins: () => '转', slSmall: '小奖', slAfford: (n) => `可转 ${n} 次`, slAffordH: '可转',
       csSlots: '老虎机', csPachi: '弹珠台',
-      pcCounts: (s, b) => `已发射 ${s} · 进洞 ${b}`, pcTop: '后续好奖品', pcNext: (n) => `后续 ${n} 次进洞`,
+      pcTop: '后续好奖品', pcNext: (n) => `后续 ${n} 次进洞`,
       pcAt: (n) => `第 ${n} 次进洞`, pcNoTop: (n) => `后续 ${n} 次进洞内没有`, pcStone: '进化石',
-      csPush: '推币机', puLocked: '打败卡洛斯联盟后开放推币机。', puClosed: '在游戏城打开推币机，就能在这里投币。',
-      puNext1: '下一枚', puMid: '落在正中间（返还代币最多）', puPushIt: (n) => `落在${n}后面，推它进奖励口`, puLand: '落点', puExact: '精确', puCal: '校准中：落下一枚就精确', puRough: '不精确', puRecover: '重新校准中', puHit: (p, h, n) => `${p}%（${n} 枚里 ${h} 枚）`,
-      puReload: '刷新页面后再打开推币机，落点就能算准。', puAll: '累计', puNow: '本次', puBack: (n, c, p) => `投 ${n} 枚 · 返还 ${c} 代币（${p}%）`,
-      puAuto: '自动投币', puAutoTip: '台面上有奖品时，先算概率再投：硬币落在奖品后面把它推进奖励口（先推目标，再推大奖；算出来推不进去的不推）；没有可推的奖品就落在正中间',
-      puQty: '每轮投币', puQtyTip: '自动投币每轮投几枚：按一下换一档，和游戏的 ×N 按钮一样',
+      csPush: '推币机', puLocked: '打败卡洛斯联盟后开放推币机。', puClosed: '在游戏城打开推币机',
+      puLand: '落点', puExact: '精确', puCal: '校准中', puRough: '不精确', puRecover: '重新校准中',
+      puReload: '刷新页面再打开推币机，落点才精确', puAll: '累计', puNow: '本次', puBack: (n, c, p) => `投 ${n} 枚 · 返还 ${c} 代币（${p}%）`,
+      puAuto: '自动投币', puAutoTip: '先算概率，再把台面上的奖品推进奖励口：先推目标，再推大奖',
+      puQty: '每轮投币', puQtyTip: '按一下换一档',
       puKeep: '保留代币', puKeepTip: '代币少于这个数就不再投',
-      puSync: '投币口的位置没对上：刷新页面后再打开推币机。', puStopped: (why) => `自动投币已停止：${why}`, puAutoOdds: '先算完概率再投币',
+      puSync: '投币口没对上：刷新页面再打开推币机', puStopped: (why) => `自动投币已停止：${why}`, puAutoOdds: '先算完概率再投币',
       puWhy: { keep: '代币到了保留数', closed: '推币机没打开', hidden: '页面在后台', rules: '还没确认使用须知', lock: '游戏在别的标签页运行',
         gameauto: '游戏自带的自动投币开着', sync: '投币口的位置没对上', error: '出错了', board: '找不到推币机的画面', miss: '没等到投币时机', goal: '目标都拿到了', goalOne: '拿到一个目标，接着推其余目标' },
       puOnTable: '台面上的奖品', puNoPrize: '台面上没有奖品', puFate: { win: '肯定能拿到', lose: '拿不到了', push: '正在推它', open: '还没定' },
       puNext: '接下来的奖品', puNextIn: (n) => `下一件还要投 ${n} 枚`, puTop: '大奖', puNoTop: (n) => `接下来 ${n} 件里没有大奖`,
       puAt: (n, m) => `第 ${n} 件 · 还要投 ${m} 枚`, puIn: (m) => `还要投 ${m} 枚`, puShiny: '异色',
       puGoal: '目标', puGoals: '目标', puGoalSet: '设为目标', puGoalClear: '取消目标', puGoalStop: '拿到后停止自动投币', puGoalsStop: '轮流推，全部拿到后停止自动投币', puGoalNone: '接下来没有这件奖品',
-      puOdds: '算概率', puOddsWait: '等待台面上的投币和奖励落定…', puOddsSync: '需要先对准投币口并跟上台面的随机数。', puOddsRun: (n, m) => `模拟中 ${n}/${m}`, puStale: '台面已变，结果仅供参考',
-      puEstimate: (n, cap, secs, paid, back, net) => `模拟 ${n} 次，每次投到这些奖品都定下来（最多 ${cap} 枚或 ${secs} 秒）· 平均花 ${paid} 代币，返还 ${back}，净支出 ${net}`, puChance: (p) => `推进去约 ${p}%`,
+      puOdds: '算概率', puCalcing: '计算中…', puOddsWait: '等投币和奖励落定…', puOddsSync: '投币口还没对上', puStale: '台面已变，结果仅供参考',
+      puChance: (p) => `推进去约 ${p}%`,
       puChanceIdle: (p) => `不推它时约 ${p}%`, puHopeless: '推进去约 0%，不推它了',
-      puUnsettled: (n) => `${n} 次到限额还有奖品没定，没定的不算拿到`,
       puGem: (type, tier) => `${type}宝石（${['常见', '少见', '稀有', '传说'][tier] || ''}）`,
       eggNoSave: '尚未读取存档',
       eggInc: '孵化器', eggIncEmpty: '孵化器为空', eggReady: '可孵化',
       eggNext: '下一颗', eggNoParent: '培育屋中没有可生蛋的宝可梦', eggFrom: (p) => `亲代 ${p}`, eggBerry: (n) => `靛莓果加成 ${n} 颗`, eggGifts: (n) => `赠送蛋 ${n} 颗排在前面`,
-      eggUpcoming: (n) => `接下来 ${n} 颗`, eggNow: '现在会出',
+      eggByTier: '各档下一颗异色蛋',
       eggTiers: ['必中', '喂果', '异色亲代', '亲代+果'],
       eggTierTips: ['谁生都是异色', '喂了靛莓果就是异色', '亲代是异色才是异色', '异色亲代加靛莓果才是异色'],
       eggShiny: '异色', eggPending: '待定',
       eggHatched: (n) => `累计孵化 ${n}`,
-      eggLinked: '已绑定账号：蛋是否异色由服务器在孵化时决定，无法预测，这里只显示谁生蛋、生什么',
-      ugLocked: (b) => `获得${b}后开放`, ugNoSave: '先在游戏里打开一次地下通道',
+      eggLinked: '已绑定账号：蛋是否异色由服务器在孵化时决定，这里只显示谁生蛋、生什么',
+      ugLocked: (b) => `获得${b}后开放`, ugNoSave: '在游戏里打开地下通道',
       ugToday: '今天', ugLeft: (n, of) => `还能派 ${n}/${of} 次`,
       ugBay: (b) => `${b} 号栏位`, ugFree: '空闲', ugBack: '已回来，可领取', ugFloor: (f, of) => `第 ${f}/${of} 层`, ugIn: (d) => `${d}后回来`,
       ugThen: (x) => `之后：${x}`, ugUnknownTheme: '通道未定',
       ugPlan: '推荐队伍', ugCalc: '计算', ugRecalc: '重新计算', ugStop: '停止', ugCalcing: (p) => `计算中 ${p}%`,
-      ugTeamsNone: '为每条通道找出一队和二队。',
+      ugTeamsNone: '为每条通道找出一队和二队',
       ugTeamsStale: '已经过了一天，重新计算一下。', ugPlanFail: '计算失败，请重试。',
       ugOutCandy: '在糖果工厂里：这趟跑完才能派', ugOutUsed: '今天已经派过', ugOutGone: '已不在电脑里',
-      ugPartial: (n) => `已停止，还有 ${n} 条通道没算；点「重新计算」接着算。`,
+      ugPartial: (n) => `已停止，还有 ${n} 条通道没算`,
       ugNoneLeft: '今天的次数用完了。', ugNoTeam: '可派的宝可梦不足 3 只。',
       ugTeam: ['一队', '二队'], ugNoTeam2: '剩下的宝可梦不足 3 只',
       ugDeep: (f, exact) => (exact ? `${f} 层` : `约 ${f} 层`), ugDeepTip: (list) => (list.length ? `估计：${list.length} 次模拟的平均，最浅第 ${Math.min(...list)} 层，最深第 ${Math.max(...list)} 层` : '估计'),
@@ -413,13 +413,13 @@
       ugOrder: '派遣建议', ugAny: '任选计划外的 3 只', ugTwinTip: (lv, sum) => `Lv.${lv} · 能力值总和 ${sum}`,
       ugRest: '剩下最强的三只', ugShiny: '(闪)',
       ugNowTag: '现在派', ugBackTag: '回来后派', rankTip: (r) => `等阶 ${r}`, monShiny: '异色',
-      ugApplyTip: '把这三只放进这个栏位的队伍，和在地下页选队一样，出发层也一起选好（不在地下页时，打开地下页时自动选好）；不会派出。', ugApplyAway: '栏位回来后才能应用',
+      ugApplyTip: '把这三只放进这个栏位的队伍并选好出发层，不会派出', ugApplyAway: '栏位回来后才能应用',
       ugFromPick: (n) => `出发层要在地下页选第 ${n} 层`, ugFromSoon: (n) => `打开地下页时自动选第 ${n} 层出发`, ugApplyStale: '这支队伍有宝可梦已经派出或不在电脑里，请重新计算。',
-      ugMore: (n) => `今天还能再派 ${n} 次：栏位出发后才抽到下一条通道，到时再算。`, ugReplan: '有栏位出发后抽到了新通道，重新计算一下；算过的不会重算，很快。',
+      ugMore: (n) => `今天还能派 ${n} 次：栏位出发后再算`, ugReplan: '有栏位抽到了新通道，重新计算一下',
       ugInParty: '队伍中', ugBuddy: '伙伴', ugInCandy: '糖果工厂',
       ugLog: '挖矿记录', ugLogNone: '还没有记录', ugLogDay: (d, today) => (today ? `${d}（今天）` : d), ugRuns: (n) => `共 ${n} 次`, ugLogPrev: '前一天', ugLogNext: '后一天',
       ugFloors: (fs) => `${fs}\u00a0层`,
-      ugAway: '探险中', ugStill: '还会拿到', ugGot: '带回',
+      ugStill: '还会拿到', ugGot: '带回',
       ugFossil: '化石', ugFossilN: (n) => `已复活 ${n} 只`, ugFossilNext: '下一只异色', ugFossilAt: (k) => (k === 1 ? '就是下一只' : `往后第 ${k} 只`),
       ugFossilOut: (n) => `探险中的队伍带回的 ${n} 只里就有`,
       btLegends: '传说', btElite: '精英·传说', btLeague: '精英·联盟', btGyms: '开荒', btMega: '超级团体战',
@@ -428,41 +428,41 @@
       btWorking: (p) => `模拟中 ${p}%`, btWon: (w, n) => `${n} 场赢 ${w} 场`, btWonSecs: (w, n, s) => `${n} 场赢 ${w} 场，赢一场约 ${s} 秒`,
       btSame: '已是最佳', btApplied: '已应用', btNoWin: '都打不过', btAll: '全部计算', btQueued: '排队中',
       btAwayIn: (s, d) => `${s} 在地下探险，${d}后回来，领取后才能应用`, btAwayBack: (s) => `${s} 已探险回来，领取后才能应用`, btAwayTag: '探险中',
-      btNoMons: '没有能在这里出战的宝可梦', btFail: '计算失败，请重试。', btNone: '现在没有可以计算的对战。',
-      btUpdWait: '游戏有新版本待刷新，刷新前不再计算。',
+      btNoMons: '没有能在这里出战的宝可梦', btFail: '计算失败，再试一次', btNone: '现在没有可以计算的对战',
+      btUpdWait: '刷新游戏后才能计算',
       btOpenNow: '开放中', btSealed: '封印未解', btTier: (r) => `精英 ${r}`, btLeagueName: (r) => `${r}联盟`,
-      btChroma: (catching, p) => (catching ? `精英 ✦ · 每赢一次投一个球，${p}% 抓到` : '精英 ✦（异色）'),
+      btChroma: (catching, p) => (catching ? `精英 ✦ · 每赢一次 ${p}% 抓到` : '精英 ✦'),
       btMegaWeek: '本周传说超级团体战', btMch: (c) => `超级团体战 · ${c}`, btMchTrainer: (who, c) => `训练家挑战 · ${who} · ${c}`, btShinyBoss: '异色',
-      btHere: '本章', btWayFrom: (c) => `从${c}打起`, btFighting: '这场对战正在进行，打完再应用', btStale: '队伍里有宝可梦已不能上场，请重新计算。', btMoved: '游戏里的队伍换过了，上面是原来那支的结果，请重新计算。',
+      btHere: '本章', btWayFrom: (c) => `从${c}打起`, btFighting: '这场对战正在进行，打完再应用', btStale: '有队员已不能上场，请重新计算', btMoved: '游戏里的队伍已换过，请重新计算',
       btCapLv: (lv) => `等级上限 Lv.${lv}`, btCap: (lv) => `上限 Lv.${lv}`, btFoeTeam: '对手', btLvNow: '现在的等级', btTrained: (lv) => `练到 Lv.${lv}`, btEvolved: (a, b) => `${a}（练成${b}）`,
       btCatchHead: '推荐捕捉', btCatchNone: '路上能抓到的都提不高胜率', btGain: (p) => `+${p}%`,
       btCatchRate: (p) => `捕获率 ${p}%`,
       btGiftHead: (at) => `礼物选择 · ${at}`, btPlanCut: '时间用完，还有几只没算。',
       btCutKind: '同种宝可梦只能带一只', btCutApart: (s) => `不能和${s}同队`, btCutLegend: '精英战和精英联盟只能带一只传说宝可梦', btCutMega: '每队只能带一只超级进化', btCutHere: '不能在这里出战',
-      btCutNote: (s, why) => `${s}不会出战：${why}`, btAtOpen: '区域现在关闭，按它开放时模拟。', btShut: '这个区域一个月内都不开放，算不出来。',
+      btCutNote: (s, why) => `${s}不会出战：${why}`, btAtOpen: '区域现在关闭，按开放时计算', btShut: '一个月内不开放，算不出来',
       btRaids: '活动', btBloc: '宝可方块首领', btCandy: '糖果工厂', btPlayed: '今天已打过',
       btTastes: { atk: '辣', def: '酸', spa: '涩', spd: '苦', spe: '甜', all: '全部口味' },
-      btCandySub: (type, best) => `今日属性：${type}${best ? ` · 记录第 ${best} 层` : ''}`,
-      btNoDay: '游戏还没载入今天的数据，先在游戏里打开它一次。', btRunning: '糖果工厂正在进行，这一局结束后再计算和应用。',
+      btCandySub: (type, best) => `今日 ${type}${best ? ` · 记录第 ${best} 层` : ''}`,
+      btNoDay: '在游戏里打开一次「活动」页', btRunning: '糖果工厂这一局结束后再计算和应用',
       btStep: (lv, r) => (r ? `${r} 阶` : `Lv.${lv}`), btBar: (p) => `最后一条血打掉 ${p}%`,
       btFloor: (n) => `第 ${n} 层`, btFloors: (mean, top) => `平均到第 ${mean} 层，最远第 ${top} 层`,
       btTower: '对战塔', btTowerBest: (n) => `本周记录第 ${n} 层`, btTowerNone: '本周还没有记录', btTowerAt: (n) => `这一局在第 ${n} 层`,
       btTowerCont: '这一局', btTowerFresh: '重新开始', btTowerFrom: (floor, n) => `从第 ${floor} 层起，${n} 只能上场`,
-      btTowerRuns: (n, mean, lo, hi) => `${n} 局：平均到第 ${mean} 层，最低第 ${lo} 层，最高第 ${hi} 层`, btTowerNo: '游戏现在不让开始对战塔。',
-      btRaid: (r) => `${r}团体战`, btRaidTries: (n) => `今天挑战 ${n} 次`, btRaidPity: (n, max) => `大师球进度 ${n}/${max}`, btRaidPityReady: '大师球已就绪', btRaidDone: '今天已抓到',
-      btDraw: '今日抽签', btDrawSub: (n) => `${n} 场里抽 1 场`, btDrawTip: '游戏每天从你打败过联盟的地区里抽一场团体战，下面是每个地区今天的首领', btDrawn: '抽中', btDrawReroll: '还能重抽 1 次', btDrawRerolled: '今天已重抽',
-      btRaidNoDay: '游戏还没载入今天的团体战：团体战要登录游戏账号，在游戏里打开一次「活动」页面。', btRaidNoAllies: '游戏还没在你的存档里备好这场团体战的同伴，先在游戏里打开它一次。',
-      btRaidFriend: (s) => `好友 ${s}`, btRaidWith: (s) => `同伴：${s}`, btRaidWon: (w, n, turns) => `${n} 场赢 ${w} 场，平均 ${turns} 回合打倒首领`, btRaidBusy: '正在打这场团体战，离开后再应用',
+      btTowerRuns: (n, mean, lo, hi) => `${n} 局：平均到第 ${mean} 层，最低第 ${lo} 层，最高第 ${hi} 层`, btTowerNo: '对战塔现在不能开始',
+      btRaid: (r) => `${r}团体战`, btRaidTries: (n) => `今天挑战 ${n} 次`, btRaidPityReady: '已就绪', btRaidDone: '今天已抓到',
+      btDraw: '今日抽签', btDrawSub: (n) => `${n} 场里抽 1 场`, btDrawTip: '每天从打败过联盟的地区里抽一场', btDrawn: '抽中', btDrawReroll: '还能重抽 1 次', btDrawRerolled: '今天已重抽',
+      btRaidNoAllies: '在游戏里打开一次这场团体战',
+      btRaidFriend: (s) => `好友 ${s}`, btRaidWon: (w, n, turns) => `${n} 场赢 ${w} 场，平均 ${turns} 回合打倒首领`, btRaidBusy: '正在打这场团体战，离开后再应用',
       btWbDay: (d, n) => `护盾第 ${d}/${n} 天`, btWbBoost: (x) => `×${x}`, btWbLeft: (n) => `今天剩 ${n} 次`, btWbCatch: '现在可以捕获，去游戏里挑战',
-      btWbNoLeft: '今天的攻击已经用完，明天再来。', btWbDmg: (n) => `伤害 ${n}`, btWbTip: (lo, hi, s) => `实际在 ${lo} 到 ${hi} 之间（游戏随机 ±10%）；这支队伍撑 ${s} 秒`,
-      btWbGame: '游戏自选', btWbNext: (k) => `第 ${k} 次`, btWbTotal: (k, total, game) => `今天 ${k} 次合计伤害 ${total}${game ? `（全按游戏自选是 ${game}）` : ''}`,
+      btWbNoLeft: '今天的攻击已用完', btWbDmg: (n) => `伤害 ${n}`, btWbTip: (lo, hi, s) => `实际在 ${lo} 到 ${hi} 之间（游戏随机 ±10%）；这支队伍撑 ${s} 秒`,
+      btWbGame: '游戏自选', btWbNext: (k) => `第 ${k} 次`, btWbTotal: (k, total) => `今天 ${k} 次合计伤害 ${total}`, btWbGameTotal: (n) => `全按游戏自选是 ${n}`,
       help: {
-        route: '每格是一步：金框是目标，绿线是重玩点，星星是野生异色那一场，白框是当前这一步。点格子看这一步有什么。在联盟里，四天王和冠军的房间连成一条显示。',
-        mons: '点一下设为目标，再点取消。绿点：还没抓到；变淡：已经有了。底部模式选「目标」，走过最后一个目标就重玩本章。',
-        drops: '从开始挂这一章（或清零）起拿到了多少，按游戏自己的计数；联盟的几个房间算同一章。超级石算在内，在商店、对战塔和活动商店买的道具不算，喂糖得到的经验也不算。',
-        auto: '目标：走过最后一个目标后重玩本章。\n道具：拿完这一轮的道具后重玩。本章还有特殊道具可拿、条件也满足时（比如吹寄洞穴的断牙、天冠山的金刚宝珠），只等能出它的道具点：这一轮没有就直接重玩，走过它就重玩。\n第 N 步：走到第 N 步后重玩；联盟里按整个联盟数步，从第一个房间重来。\n队列：按追捕页的队列换章节，抓里面的宝可梦、拿里面的超级石。\n重玩前多走几步，在右上角设置里调。目标、道具和队列多走到这一轮的最后一步为止，到了就在本章重开（一轮走完的话，游戏会先换到下一章）。',
-        queue: '从上往下拿，拖左边的把手调整顺序；只去已解锁的地方。新加入的插在按地点排序时它该在的位置，其余的保持你排好的顺序；「排序」按地点重排整个队列：你所在的地区和章节在前。底部模式选「队列」开始。抓到一只，那一项就完成了：之后它进化成别的、或者放生了，也不会再去抓；想再要一只，就重新加入。\n宝可梦去现在就抓得到、每场战斗遇到最多的地方，所有已解锁的地区一起比，随时间、天气重新比（新地区的联盟打通前，那个地区和其他地区分开算，但两边都没有的仍一起比）。暂时都抓不到时去推最新章节；你在的这一章开着游戏的循环时，就留在这一章。超级石从图鉴的「超级石」加入：它所在章节的超级团体战正在进行时先去打（出发前先模拟，最佳队伍的胜率低于对战页「超级」里设的「队列最低胜率」，或连输太多场，这一小时就不打了），不然去现在会掉的地方刷野生掉落；物品点的超级石，队伍里有它要的宝可梦时，在那一章一轮轮重开（两次尝试之间至少打 15 场，这期间队列里排在它后面、现在能打的先去打，打完那一轮再回来），发现后走到那一步拿走。\n传说区域开着时进去，游戏会一直重打到抓到，连输 5 轮就退出。区域没单独配队时，游戏会用主队伍（比如你正在练级的队伍）；区域自己的队伍里有现在上不了场的（在培育屋、地下大洞穴或交换中，或这个地区不让上）时，游戏一读到这支队伍就会把它们永久移出。这两种情况，队列都先像对战页的「计算」一样，从能上场的宝可梦里找出这个区域的最佳队伍，胜率不低于「队列最低胜率」（对战页「传说」或「超级」里设）就把它设为这个区域的队伍再进去（主队伍不变），不然这一小时先不去。没单独配队、又没法模拟时（比如游戏有新版本待刷新），就用主队伍进去。\n地图上高亮的是这一章还有队列目标的步骤，包括会掉队列里超级石的野生对战，重玩点在最后一个之后；章节超级团体战从地图进入、不在步骤里，在地图下方另起一行。\n「还要赢 N 场」：按游戏定好的掉落顺序，从现在起再赢几场会掉这块石头；「还要尝试 N 次」：物品点的超级石再尝试几次会发现。',
-        berries: '按目标稀有度吃果子：队列在追捕的章节刷宝可梦或野外掉落的超级石时，从背包里挑最能让目标出现的那颗（超级石看会掉它的那一族），比正在生效的多 10% 以上才吃，会换掉生效中的另一颗；还管用就在剩 2 分钟时续上。固定遇敌、天象、游走、传说区域和超级团体战不吃。\n保持生效：点亮的果子一直生效。同类没有果子在生效时，从背包吃一颗（同类点亮了几种，先吃效果最强的）；剩不到 2 分钟时再吃一颗同样的，时间往上叠。同类里你自己吃的另一种会留到它用完。冒险暂停时不吃；上面的开关在管稀有度果子时，这一类交给它。\n都只在冒险页面吃，点的是游戏「消耗品」里的那颗果子。',
+        route: '每格是一步，下面是步数。金框是目标，绿线是重玩点，星星是野生异色那一场，白框是当前这一步。',
+        mons: '点一下设为目标，再点取消；绿点是还没抓到，变淡是已经有了。自动按目标重玩时，走过最后一个目标就重玩本章。',
+        drops: '从开始挂这一章（或清零）起拿到的，按游戏自己的计数。商店买的道具和喂糖得到的经验不算。',
+        auto: '重玩本章：满足所选条件后重开本章，重玩前多走的步数在设置里调。追捕队列：按队列顺序跨章节去抓宝可梦、拿超级石。',
+        queue: '从上往下追，拖把手调整顺序，「排序」按地点重排。抓到一只，那一项就完成了。',
+        berries: '按目标稀有度吃果子：队列追捕时，吃最能让目标出现的那颗。保持生效：点亮的果子快用完时再吃一颗。',
         roam: '打败地区冠军后出现，过一阵会换地方。加入队列就会去追。',
         dex: '已收录：得到过的种类，有其他形态（Mega 除外）也算，和游戏侧栏的图鉴数一致。已拥有：现在还留着的，有其他形态（Mega 除外）也算，和游戏图鉴页一致。\n缺的才能加入队列；靠升级进化得到的，会改为抓它的低阶。已有它的低阶、它自己野外又遇不到的，没有加入按钮，进化那只就行。赠送、化石、交换等只列出来。点一行看全部获取途径。\n勾选「形态」会把其他形态也列出来，但它们不单独计数；超级进化开放、卡洛斯解锁后，Mega 排在本体后面，和游戏图鉴一样。\n彩粉蝶每种花纹在图鉴里各占一格，勾选「形态」才全部列出，不勾时那一行是花园花纹。野生遇到和粉蝶蛹进化出的花纹看你所在的地区：遇到第一只彩粉蝶时设备的时区，每 30 天最多换一次；进化抽到已有的花纹时，改为本地区的下一种，都有了才暂停。其他花纹只能交换获得。',
         stones: '游戏里的每块超级石，上方切换普通/异色，可以搜索，并按地区、获得状态和获得途径筛选；地区按它的宝可梦算。拿到过的，名字后面有绿色的球；下面一行是怎么拿到，点一行看全部途径。\n还没拿到的，再下一行是这一种（普通或异色）在超级团体战和野生掉落各还要赢几场，括号里是团体战什么时候出现。团体战每章一场，不定时出现，每次一小时，有的还要特定天气；Boss 有时是异色，打赢异色 Boss 才掉异色石。胜场记在存档里，这一小时打不完，下次出现接着算。\n野生掉落或章节超级团体战给的，可以加入追捕页的队列；卡洛斯联盟前加入的，等打完联盟才开始。\n拿到了还没用掉的（筛选「待使用」），再下一行是谁能用它，按游戏自己的规则：同色（升过阶的也行），不在培育屋、地下大洞穴或交换中。有能超级进化的，写等级最高的那只；只是暂时不在，写它在哪里；已经有这只超级宝可梦（同色），这块就用不上；一只都没有，写还需要哪一只：普通石可以把它（或它的低阶）加入队列，但已有这种宝可梦时队列不会再抓；异色石按「设为目标」，把这只宝可梦设为异色页的目标。',
@@ -470,14 +470,14 @@
         shList: '亮星：异色。暗星：要标题旁那种果子生效才是异色。右边是这一场选定的宝可梦。',
         shTargets: '下一只异色快到时，排在前面的目标优先。下面还可以给某一场单独选一只。添加时打开搜索框右边的「形态」，也能搜到其他形态（比如洛托姆的各种形态）。',
         shOpts: '选定一只，这一场异色就只为它安排，之后再按目标来。\n「推荐」：异色目标、攻略推荐（奖牌上是攻略名次）、游戏标「稀有」的、野外很难遇到的（「难遇」：哪里都只占不到 5% 的遭遇，悬停看最多占多少）、特殊形态，和能超级进化的宝可梦（Mega 标志：悬停看能变成哪只超级宝可梦，要先进化的也写明）。已有异色的（标着「已有」，同一进化链的也算）排在没有的后面。\n没写条件的现在就能落到；带时段、天气或潮汐图标的，要等到那个时候。选定这样一只再打开「等条件再抓」，会先去联盟挂机，不用掉场次，到时再回来抓。\n「出现」后的百分比：这一场异色是这个形态的机会（每次重开重新抽）。列出的都抓得住。\n果子图标：要先吃这种果子，灰色表示不会替你吃。樱子果、墨莓果、蕉香果、谜芝果改变出现哪只，不改变是不是异色；包里有的，才会列出吃了它才遇到的宝可梦。',
-        eggs: '根据存档推算孵化器里的蛋、下一颗蛋和接下来的蛋。\n格子的颜色是这颗蛋要异色还差什么：必中谁生都是；喂果要喂靛莓果（异色率 ×2）；异色亲代要由异色的亲代生；亲代+果两样都要。带闪光的是按现在的亲代和靛莓果加成会出的异色，白框是下一颗。下面列出每种接下来最近的 3 颗。\n每颗新蛋用掉一次靛莓果加成，所以喂果的蛋等它成为下一颗时喂 1 颗就够。',
-        slots: '数字是还要转几次。绿色：你的钱够转到那一次。小奖下面是那一转赢的代币。',
-        pachi: '中间的洞有时会留住弹珠并给一件道具。第几颗给什么是定好的，这里列出接下来的奖品。',
-        push: '每投 100 枚，把计量条投满的那一枚会让天上掉下一件奖品。第几件是什么、从哪里掉，都由游戏自己的固定随机数定好，所以「接下来的奖品」能列出之后每一件和还要投多少枚，金色的是大奖：稀有和传说宝石、进化道具。胡地进化石另算：除了投满计量条的那一枚，每投一枚计一次，满 3300 次就从正中间掉下；没拿到会回到展示柜，重新计数。\n奖品先落在推板上，被推下来后一路往前，从前沿掉进奖励口才算拿到。越过隔板起点后就换不了道：在奖励口那一路的「肯定能拿到」，在中间或两边的「拿不到了」，在那之前都「还没定」。「肯定能拿到」的不用再推：币堆往前走时，它自己会掉进奖励口。在游戏的推币模型里，硬币一直落在正中间时，150 枚内 36 次有 34 次掉进去；改落在它正后方只有 16 次，返还的代币还少近一半。\n用游戏自己的推币模型模拟：硬币一直落在正中间，会把推板上的奖品挤到墙边、掉进侧洞，982 件一件没拿到。所以「自动投币」时，硬币落在还没定的奖品后面：奖品在奖励口那一路，就落在它正后方；不在，就落在它远离奖励口的那一侧（只推它时偏 18 px，轮流推时偏 10 px），把它往奖励口挤。台面上只有一件时，模拟里 30 件拿到 28 件；有好几件时轮流推，约 7 成能拿到。这期间每枚只返还约两成代币。设了目标就只推目标，否则先推大奖。这一枚怎么弹都落不到那里时，落在能落到的最近处；那样会把奖品往反方向推时，就落在正中间。没有可推的奖品时也落在正中间：落点在正中间左右 7% 以内，每枚约返还 3.5 代币（三分之一），越往两边越少，贴边不到 1 代币。\n「设为目标」：台面上还没定的奖品和接下来的大奖都能设，可以设好几个。之后只推目标：同一种有好几件时推最前面那件，几个目标轮流推。游戏记下拿到一个就划掉一个，全部拿到后自动投币停止。台面上有还没定的奖品时，「算概率」在本机复制这张台模拟几次（不花代币）：按现在的目标和每轮枚数一直投，直到这些奖品都定下来，看每一件推进奖励口的比例，以及平均花掉、返还多少代币。模拟次数少，结果只是大概；到限额还没定的不算拿到。每次模拟都推了它、却一次也没推进去的奖品（约 0%），自动投币就不再推它，改推别的或落在正中间，直到它被挤开 20 px 以上或重新算概率；模拟里没推过的奖品，显示的是不推它时的概率。打开「自动投币」时，台面上有还没定的奖品，就先这样算一遍再投（算的时候不投币；已经算好、台面也没变的不重算）；换了一张台，或者等着算的时候改了目标，也会先重算。改了目标，已经算好的结果仍然保留，只标为仅供参考。\n硬币下落时弹 8 次，往哪边弹由这张台自己的随机数决定。推币机一打开就开始跟着这些随机数，之后每一枚落在哪里都能提前算准；第一枚落下后，投币口的位置也校准到分毫不差。「自动投币」一轮投「每轮投币」那么多枚（按一下换一档，和游戏的 ×N 一样）：每轮先等 1.5–4 秒，再逐枚在硬币正好会落在该落位置的那一刻点一下台面，每枚之前都看一下保留代币。没跟上时（比如脚本加载前已经投过币），改在投币口经过那里时投，落点会偏一些。每轮枚数只影响快慢：枚数多，停顿少、投得快；每枚的落点和返还都一样。游戏自己的 ×N 只管它的「发射」一次投几枚、两枚隔多久（×1 隔 0.26 秒，×100 隔 0.035 秒），×100 时投币口还会移动快一倍；脚本投的两枚之间也至少隔这么久。每枚都是 10 代币，没有倍率。脚本一直是点台面、一枚一枚地投，所以把游戏的 ×N 调到 ×100，同样的枚数用时约减半：在游戏的推币模型里每轮 10 枚、各投 400 枚，模拟 8 次，×100 平均 388 秒，×1 要 742 秒；每枚的返还（21.4% 对 22.1%）和拿到的奖品（8 件对 11 件）差别都在模拟误差之内，并不更省。只是 ×100 时，游戏自己的「发射」按一下就是 100 枚。\n「落点」后面的百分比和条：最近 20 枚能核对的落点里，和算出来的完全一样的占多少；绿色 90% 以上，黄色 60% 以上，红色更低。连续 3 枚对不上就是跟丢了：之后用接下来的落点自动找回（「重新校准中」），连续两枚都对上就回到「精确」，不用刷新。投币口的位置也丢了时（「不精确」），才要刷新页面后再打开推币机。\n「累计」和「本次」是游戏自己记的投币数和返还的代币。',
-        ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。每个栏位只知道下一条通道（再下一条要等出发时随机抽）。',
-        ugFossil: '化石在收取探险结果时复活，每复活一只，存档里的化石计数加 1。是不是异色，游戏按这个计数事先定好，概率是化石所属地区的异色概率（这个地区的图鉴完成后翻倍，果子不算），所以能算出往后第几只是异色。探险中的队伍带回的化石排在前面，按收取的顺序数。',
-        ugPlan: '「计算」用游戏自己的模拟（不存档），为每条通道找出最强的两队。糖果工厂里的宝可梦也照常推荐，那一趟跑完就能派。推荐里灰色的现在派不出去（在糖果工厂里、今天已经派过或已不在电脑里），鼠标移上去看原因。只试能力值前 10 和「能力×属性」前 10 的宝可梦：同种里等级和各项能力都不比另一只强的不试，按属性挑的不到最强者六成能力的也不试。探险出发时才由服务器决定战斗和掉落，之后的掉落谁也不知道，所以只看平均。一次探险的层数能差 20 层以上，只比 3 次模拟常会选错：所以先用 3 次模拟找，再把最深的 4 队各模拟 6 次、其中较深的 2 队各模拟 9 次，选平均最深的。层数和晶洞数是这队从出发层起 12 次模拟的平均，同一天的模拟固定不变。\n出发层：你开放的每个出发层先模拟 1 次，较好的 2 个各模拟 3 次，选平均收益最高的：晶洞按开出的宝石算，传说和至尊晶洞每个再多算 1000 碎片。从深层出发只多打几层时，从浅层出发多挖的层数带来的更多，就从浅层出发。\n派遣建议：每个栏位只知道下一条通道，就只给它配一队，同一只不重复。几个栏位都要从剩下的宝可梦里挑时，轮流让每个栏位先挑，选加起来收益最多的分法。空闲的栏位「现在派」，外出的栏位「回来后派」；今天剩下的次数，等栏位出发、抽到新通道后再算。\n「应用」把三只放进那个栏位的队伍，和在地下页选队一样，出发层也一起选好（不在地下页时，打开地下页时自动选好）；不会替你派出（派出需要登录）。\n先算栏位接下来要去的通道，派遣建议一算好就显示，其余通道接着算；中途停止，算好的留着。你在操作页面时（1.5 秒内点过、按过键或滚动过），每次模拟后先歇一会儿（和那次模拟一样久，最多 0.4 秒），让游戏先走。当天算过的模拟会留着，栏位出发后重新计算很快。头像角上的 I–V 是等阶，地下按等阶加强能力。',
-        battle: '「计算」用游戏自己的战斗引擎，在存档副本上把这场对战模拟很多遍（副本不存档、不上传），算出当前队伍的胜率，并从 PC 里找出胜率最高的队伍（都打不过就不列）。\n「应用」像在游戏里选队一样换上它；道馆换的是主队伍。\n胜率来自 60 场模拟，接近 50% 时最多可能差约 13 个百分点。「已是最佳」是说找到的队伍在这 60 场里赢的不比当前队伍多：赢得一样多时，只有明显更快（赢一场少花 3% 以上的时间）才推荐换，所以全胜的队伍里有等级不高的，也会是「已是最佳」。超级团体战和传说区域要反复打，找到全胜的队伍后还会接着找更快的。鼠标移到胜率上，能看到按现在的游戏速度赢一场约几秒。搜索时场场都赢的队伍会再多模拟 60 场，在它输掉的那几场里找能换上的。\n「开荒」列出剧情里接下来的三关：道馆、联盟成员，以及没有道馆的章节的首领；打到联盟后，固定列出联盟的全部关卡，直到打通联盟。卡片分两段：「现在的等级」是当前和最佳队伍现在的胜率；「练到 Lv.N」是练到等级上限（能进化就进化）后的胜率，「当前」是当前队伍练上去，「最佳」是练上去最好的队伍：胜率一样时先选练到上限后能力值高的（刚抓的高等级宝可梦不会因为少练几级就顶掉练好的主力），再选要练的少的；当前队伍练上去赢得更多时就是它。头像上的「+数字」是还要练几级，这支队伍也能「应用」换上去练；还打不过才推荐路上值得抓的宝可梦，现在就能抓、好抓的排在前面（附捕获率），以及礼物该选哪只。胜率按整章算：从章节开头打到馆主或首领（联盟从第一位打起），路上的野生宝可梦和训练家都要赢，途中在宝可梦中心回血；输一场就算没过，和游戏里输了退回章节开头一样。等级上限是游戏在这一章时的上限。\n「活动」标签里是游戏「活动」页面里的对战：今日团体战（含最佳同伴）、阿尔宙斯、宝可方块首领、糖果工厂和对战塔。游戏每天抽一场团体战时，最上面的「今日抽签」列出能抽到的几场（你打败过联盟的地区各一场，附今天的首领），抽中后标出抽中的那场。「超级」标签里是本周传说超级团体战，和已到达章节的超级团体战（附出现时间；没在进行的，按它下次出现的时间模拟）；队列去打章节团体战前也会这样模拟，最佳队伍的胜率低于这里设的「队列最低胜率」就不去，够的话先把这场团体战的队伍换成最佳队伍再进。传说区域没单独配队（会用主队伍），或队伍里有现在上不了场的时，队列也这样先模拟，够这个胜率才把最佳队伍设为这个区域的队伍再进去。悬停结果可看细节。\n游戏有新版本待刷新时，刷新前不计算。',
+        eggs: '根据存档推算孵化器里的蛋和下一颗蛋。每颗新蛋用掉一次靛莓果加成，所以「喂果」的蛋等它成为下一颗时喂 1 颗就够。',
+        slots: '数字是到下一次中奖还要转几次。绿色表示你的钱够转到那一次。',
+        pachi: '中间的洞留住弹珠时会给一件道具，第几颗给什么是定好的。',
+        push: '下一件奖品是什么、从哪里掉，由游戏的固定随机数定好，所以能列出接下来每一件和还要投多少枚。胡地进化石另算，每计满 3300 枚从正中间掉下。',
+        ugToday: '派遣次数每天巴黎时间午夜恢复，每只宝可梦每天只能去一次。',
+        ugFossil: '复活的化石是不是异色，由存档里的化石计数事先定好，所以能算出往后第几只是异色。',
+        ugPlan: '用游戏自己的模拟（不存档）为每条通道找出最强的两队。灰色的现在派不出去，鼠标移上去看原因。',
+        battle: '「计算」在存档副本上模拟这场对战，找出 PC 里胜率最高的队伍。「应用」像在游戏里选队一样换上它，道馆换的是主队伍。',
       },
     },
     en: {
@@ -485,23 +485,25 @@
       aHelp: 'Help', aClose: 'Close', aResize: 'Resize', aRemove: 'Remove',
       indoor: 'Indoors', other: 'Needs another time or weather', uncaught: 'Not caught', unknown: 'Unavailable',
       last: (s, n) => `Last target at step ${s}, ${n} to go`, lastHere: 'This is the last target step',
-      noneAhead: 'No targets ahead', noneChapter: 'No targets here at this time and weather', noPicks: 'Click a Pokémon to target it',
-      autoLabel: 'Auto', modes: { off: 'Off', chapter: 'Targets', items: 'Items', queue: 'Queue' }, modeSteps: (n) => `Step ${n}`, modeShiny: 'Shiny', modeStones: 'Stones',
-      modeTips: { off: 'No automatic moves', chapter: 'Replay the chapter after its last target', items: 'Replay the chapter after this run’s item steps', steps: (n) => `Replay the chapter after step ${n}`, queue: 'Hunt the Hunt tab’s queue across chapters' },
+      noneAhead: 'No targets ahead', noneChapter: 'No targets here at this time and weather',
+      autoLabel: 'Auto', modes: { off: 'Off', replay: 'Replay chapter', chapter: 'After targets', items: 'After items', queue: 'Hunt queue' }, modeShiny: 'Shiny steering',
+      modeTips: { chapter: 'Replay after passing the chapter’s last target', items: 'Replay after this run’s items; while the chapter has a special item (such as the Broken Tusks or the Adamant Orb), only its item steps count', steps: (n) => `Replay after step ${num(n)}`, queue: 'Hunt the queue in order, across chapters' },
       modeStepA: 'Step', modeStepB: '', stepNum: 'Replay after this step', setTitle: 'Settings', setLang: 'Language', extra: 'Extra steps before a replay', extraUnit: '',
-      setUpd: 'Auto update check', setVer: 'Version', setAuthor: 'Original author', setStar: 'Star it on GitHub', updOn: 'On', updOff: 'Off', updLatest: 'Up to date', updNotes: "What's new", updNow: 'Check now', updAsking: 'Checking…',
-      secBerries: 'Berries', keepBerries: 'Keep working: tap the berries to keep on', renewLeft: (m) => `working, ${m} min left`, renewOff: 'not working now', renewHave: (n) => `${n} in the bag`,
+      pause: 'Pause', resume: 'Resume', autoOff: 'Auto off', autoPaused: 'Paused', lastRun: (m) => `Last: ${m}`, offHere: 'catchable here',
+      offNext: (n, what) => `Queue ${num(n)}${what ? ` · ${what}` : ''}`, nextHit: (n, s, d) => `${n} at step ${num(s)} · ${num(d)} to go`, shinyWatch: 'Waiting for the next shiny', showDex: 'Show in Dex',
+      setVer: 'Version', setAuthor: 'Original author', setStar: 'Star it on GitHub', updLatest: 'Up to date', updNotes: "What's new", updNow: 'Check now', updAsking: 'Checking…',
+      secBerries: 'Berries', keepBerries: 'Keep on', renewLeft: (m) => `working, ${m} min left`, renewOff: 'not working now', renewHave: (n) => `${n} in the bag`,
       renewSoon: (b) => `eating another ${b} to keep it going`, keepStart: (b) => `eating a ${b}`, renewNone: (b) => `no ${b} left in the bag`, renewNoBag: (b) => `a ${b} is due; it goes in on the Adventure screen`, renewFailed: (b) => `eating a ${b} did not work; not trying again this time`,
       riskTitle: "The game's rules", riskText: 'Since v0.6.0, the game counts playing for you or reading draws in advance as cheating. This tool does both. Confirmed cheating resets your save; a repeat or a restored reset save means a permanent ban. Enabled automatic actions run only after you acknowledge these rules.', riskOk: 'Got it', setRisk: 'Game rules', riskShow: 'Risk note',
-      updChip: (v) => `Update ${v}`, updGo: 'Update', updTip: (v, cur) => `Version ${v} is out (you have ${cur}): click to open the install link, where your userscript manager offers the update`,
-      updToast: (v) => `PokeCatch Tools ${v} is out: open the panel and click "Update ${v}" at the top to update`, updUpToDate: (v) => `Up to date: ${v}`, updFail: 'Could not check for updates; try again later',
-      willReplay: (s) => `This run replays after step ${s}`, restarted: (n) => `${n} automatic moves`,
+      updChip: (v) => `Update ${v}`, updGo: 'Update', updTip: (v, cur) => `Click to install ${v} (you have ${cur})`,
+      updToast: (v) => `PokeCatch Tools ${v} is out: click "Update ${v}" at the top of the panel`, updUpToDate: (v) => `Up to date: ${v}`, updFail: 'Could not check for updates; try again later',
+      willReplay: (s) => `This run replays after step ${s}`, itemNext: (s, d) => `Next item step ${num(s)} · ${num(d)} to go`, replayIn: (d) => `Replays in ${num(d)} steps`,
       special: 'Not tracked in events, leagues, the tower or legendary zones',
       loading: 'Waiting for the game…', noHook: 'Could not attach to the game. Reload the page.', paused: 'Several runs in a row had no targets, so auto replay is paused',
       tabLost: 'The game is open in another tab, where the tools now run; changes made here are not saved',
       gamePaused: 'Game paused; automatic moves wait until it resumes',
       backTo: (place) => `Going back to ${place}, where you were`,
-      caught: 'Caught', target: 'Target', replayAt: 'Replay point',
+      caught: 'Caught', monSet: 'Click to target', monUnset: 'Click to drop the target', replayAt: 'Replay point',
       got: (n) => `Caught ${n}! Auto replay is off, the run carries on`,
       gotPick: (n) => `Caught ${n}!`,
       itemLast: (s, n) => `Last item step at step ${s}, ${n} to go`, itemHere: 'This is the last item step',
@@ -530,7 +532,7 @@
       qSpotWaits: 'found; go get it', qSpotWaitsTip: (p) => `Found; it waits at ${p}`, qSpotTeam: (p, team) => `${p} · needs ${team} in your team`, qSpotLocked: 'Found after the Kalos League',
       qGotStone: (n, k) => `Got the ${n}! ${k} stones left`, qGotStoneAll: (n) => `Got the ${n}! Every stone in the queue is found`,
       stoneShinyName: (n) => `shiny ${n}`,
-      raidMin: 'Queue min. win rate', raidMinTip: 'Before the queue goes into a chapter’s Mega Raid, or puts a team in for a legendary zone, it simulates the fight; it skips it when the best team wins less often than this',
+      raidMin: 'Queue min. win rate', raidMinTip: 'Before a Mega Raid or a legendary zone, the queue simulates the fight and skips it below this win rate',
       raidWait: (n) => `${n}: the Mega Raid is not in Battles yet; waiting`,
       raidSim: (n) => `${n}: working out the best team for its Mega Raid…`, raidSimWait: (n) => `${n}: waiting for the search under way in Battles`,
       raidGo: (n, p) => `${n}: the best team wins ${p}%; put in, heading to the Mega Raid`,
@@ -545,11 +547,11 @@
       raidNow: (at) => `Up now · until ${at}`, raidNext: (at) => `Next ${at}`, raidNone: 'Not in the next 24 hours', raidLocked: (c) => `Comes up once you reach ${c}`, raidGone: 'Over (shiny stone found)',
       raidFighting: 'Fighting', raidSkipped: (why) => `Skipped this hour: ${why}`, winsLeftK: (k, n) => `${k}: ${n} more wins`, triesLeftK: (k, n) => `${k}: ${n} more tries`, raidAt: (w, when) => `${w} (${when})`,
       stoneKind: { normal: 'Normal', shiny: 'Shiny' },
-      dexAdd: 'Queue', dexAddBase: 'Queue base', dexIn: 'Queued', cardAdd: 'Add to queue', cardIn: 'In queue',
+      dexAdd: 'Queue', dexIn: 'Queued', cardAdd: 'Add to queue', cardIn: 'In queue',
       dexScope: 'Pokédex scope', dexNational: 'National', dexCurrent: 'Current region', dexOpen: 'Opened regions', dexLocked: 'not open', dexFilter: 'Status',
       dexAll: 'All statuses', dexMissing: 'Missing', dexHeld: 'Owned', dexLost: 'No longer owned', dexNever: 'Never registered', dexApart: 'In your other PC', dexOtherForm: 'Owned in another form',
-      dexType: 'Type', dexAllTypes: 'All types', dexForms: 'Forms', dexFormsTip: 'List other forms too', dexSearch: 'Search a name or number',
-      dexReg: 'Registered', dexHeldN: (n) => `${n} owned`, dexListed: (n) => `${n} listed`, dexMons: 'Pokémon', dexStones: 'Mega Stones',
+      dexForms: 'Forms', dexFormsTip: 'List other forms too', dexSearch: 'Search a name or number', dexFilters: 'Filter',
+      dexReg: 'Registered', dexRegHeld: 'Registered · owned', dexHeldN: (n) => `${n} owned`, dexListed: (n) => `${n} listed`, dexMons: 'Pokémon', dexStones: 'Mega Stones',
       stoneGot: 'Found', stoneShiny: 'Shiny stone found', stoneNoWay: 'No known way yet', stoneWay: 'Way to get it', stoneNone: 'No Mega Stone matches',
       stoneMissing: 'Not found', stoneListed: (n) => `${n} listed`, stoneUnused: 'Unused', stoneCan: (n, lv) => `Can Mega Evolve: ${n} Lv.${lv}`, stoneHeldMega: (n) => `${n} owned already`,
       stoneAway: { daycare: (n) => `${n} is at the Daycare; taken back, it can Mega Evolve`, under: (n) => `${n} is out in the Underground; back, it can Mega Evolve`, trade: (n) => `${n} is in a trade; with it called off, it can Mega Evolve` },
@@ -567,7 +569,6 @@
       secRoam: 'Roaming legendaries', roamNone: 'They appear after a region’s Champion', roamAllCaught: 'All caught',
       roamAt: (c, m) => `${c} · moves in about ${m} min`, roamMoving: 'Moving…', roamHere: 'Roaming',
       qRoamMoving: (n) => `${n} is moving; waiting for it to land`,
-      noTargets: 'No targets yet', qNoneHere: 'Nothing in the queue is catchable in this chapter now',
       roamAway: (n, c) => `${n} is in ${c} now`, roamNotRun: (n) => `${n} is not on this run`,
       atName: (n, s, k) => `${n} at step ${s}, ${k} to go`, hereName: (n) => `${n} is at this step`, replayAfter: (s) => `replays after step ${s}`,
       secMons: 'Pokémon here', nTargets: (n) => `${n} targeted`,
@@ -611,37 +612,37 @@
       howRaidForm: (n) => `Shiny raid (Event tab) · on a day ${n} is the boss`,
       howTrim: (like, hate) => `Furfrou’s trim follows its tastes · favorite flavor: ${like} · disliked flavor: ${hate}`,
       howSpiky: (a, p) => `Daycare: a Pichu egg laid by ${a} · ${p} % chance · one of each colour only; another hatches as XP`, howHorde: 'Always comes as a Horde (5 at once)', howFlip: 'then turn its card upside down',
-      shNextLabel: 'Next wild shiny', shToGo: (k) => `${k} to go`, shOn: (n) => `Battle ${n}, a shiny, is on now`, shNone: (k) => `No shiny in the next ${k} wild battles`,
+      shNextLabel: 'Next wild shiny', shToGo: (k) => `${k} to go`, shOn: 'A shiny is on now', shNone: (k) => `No shiny in the next ${k} wild battles`,
       shEta: (s) => `Due in about ${s}`, shPace: (n) => `${n} battles an hour`,
       shHM: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
       shBerryOn: (b, m) => `${b} active, ${m} min left`,
       shBerryNow: 'eating one now covers it', shBerryAt: (n) => `eat one after battle ${n}`, shBerryLasts: 'the active one lasts', shBerryMiss: "can't be caught: not worth a berry",
       shOnlyBerry: (b) => `shiny only while a ${b} is active`, shBerryHave: (b, n) => `${b} ×${n}`,
-      shOnlyIn: (regs) => `shiny only in ${regs.join(', ')}`, shOnlyRun: (n, regs) => `Battle ${n} is shiny only in ${regs.join(', ')}`, shWhenAway: (regs) => ` (shiny only in ${regs.join(', ')})`,
-      shAwayFirst: (n, k, regs) => `Battle ${n} comes first, shiny only in ${regs.join(', ')}; ${k} to go`,
+      shOnlyIn: (regs) => `shiny only in ${regs.join(', ')}`, shWhenAway: (regs) => ` (shiny only in ${regs.join(', ')})`,
+      shAwayFirst: (k, regs) => `An earlier one, ${k} to go, is shiny only in ${regs.join(', ')}`,
       shEat: (b) => `Eat a ${b} when it's time`, shEatTip: (b) => `Eat a ${b} when it's time: for a battle only the ${b} makes shiny, eats one at the time its row under Wild shinies ahead gives. Not while the active one lasts until then, nor for a shiny that can't be caught anywhere in reach, even with the capture berries in your bag.`,
       shEatAt: (b, n) => `eats a ${b} after battle ${n}`, shEatLasts: (b, n) => `the active ${b} lasts until battle ${n}`, shEatSoon: (b, n) => `eating a ${b} for battle ${n}`,
       shEatNone: (b) => `no ${b} left`, shEatNoBag: () => 'eats on the Adventure screen', shEatFailed: (b, n) => `eating a ${b} for battle ${n} did not work; not trying again for it`, shEatMiss: (b, n) => `battle ${n}'s shiny can't be caught anywhere in reach: no ${b} eaten for it`,
-      shAhead: (n) => `wild battles to go · shiny battle ${n}`, shNextUp: (n) => `The next wild battle is shiny · battle ${n}`,
-      shAheadBerry: (n, b) => `wild battles to go · shiny battle ${n} while a ${b} is active`, shNextUpBerry: (n, b) => `The next wild battle is shiny while a ${b} is active · battle ${n}`, shPlainNext: (n, k, b) => `Without a ${b}: battle ${n}, ${k} to go`,
-      shSeqLabel: 'Wild shinies ahead', shGap: (k) => `${k} ordinary`, shAbout: (s) => `in about ${s}`,
+      shAhead: 'wild battles to go', shNextUp: 'The next wild battle is shiny',
+      shPlainNext: (k, b) => `Without a ${b}: ${k} to go`,
+      shSeqLabel: 'Wild shinies ahead', shAbout: (s) => `in about ${s}`,
       shCatchBerry: (b) => `needs a ${b} first`, shCatchLack: (b) => `needs a ${b} first; none in the bag`, shCatchEat: (b) => `eats a ${b} in time`, shDrawEat: (b) => `eats a ${b} in time once picked`,
-      shStepHere: (n, s, k) => (k > 0 ? `Shiny battle ${n} at step ${s}, ${k} to go` : `Shiny battle ${n} is at this step`), shNotRun: (n) => `Shiny battle ${n} is not on this run`, shShiny: 'Shiny',
+      shStepHere: (s, k) => (k > 0 ? `Step ${s}, ${k} steps away` : 'At this step'), shNotRun: 'Not on this run', shShiny: 'Shiny',
       shTargets: 'Shiny targets', shSearch: 'Search a Pokémon to target its shiny', shOwned: 'shiny owned', shHave: 'owned', shOwnedFam: (n) => `Shiny ${n} owned (same family: it evolves or breeds into this one)`, shAdd: 'Add',
       shAuto: 'Steer to shinies', shAutoTip: (a) => `Steer to shinies: when the next shiny is within ${a} wild battles, moves to a chapter where it lands on a target and restarts at the right moment (the game's auto capture must be on). When a berry is needed to catch it or make it appear, eats one in time. Turn on Wait for its time under a pick, and that shiny is kept for it alone, idling in a League until its time of day or weather.`,
       shAutoPick: 'Pick for me', shAutoPickTip: (a) => `Pick for me: when the next shiny is within ${a} wild battles, has no pick and lands on no target, picks the top-ranked one in Worth it that can be caught (never one needing a Cheri, Bluk, Nanab or Enigma Berry). Change or cancel it anytime.`,
-      shCanBe: (n) => `What battle ${n} can catch`, shCanBeNone: (n) => `Battle ${n} catches nothing anywhere still in reach`, shWhenBerry: (b) => ` (with a ${b})`,
-      shNoneWhy: (n, k, more) => ({ none: `No chapter steering can go to makes battle ${n} a shiny.`, late: `Battle ${n} is too close for a restart to reach.`, ball: `The one ball misses at battle ${n}: nothing steering can put there would be caught, capture berries included.` })[k] + (more ? ' Try another battle above.' : ''),
+      shCanBe: 'What it can be', shCanBeNone: 'Nothing can be caught', shBattle: (n) => `Battle ${n}`, shNoCatch: "Can't be caught", shNoCatchTip: "Nothing steering can reach would catch this shiny now",
+      shNoneWhy: (k) => ({ none: 'No chapter in reach makes it a shiny', late: 'Too close for a restart to reach', ball: 'The one ball misses, even with capture berries' })[k],
       shOptWorth: (k) => `Worth it ${k}`, shOptAll: (k) => `All ${k}`, shOptNoWorth: (k) => `No target or guide pick at this battle; All has ${k}`,
       shOptRec: (k, to) => `Guide rank ${k}${to ? `, evolves into ${to}` : ''}`,
       shOptMega: (to, m) => (to ? `Mega Evolves once evolved into ${to}: ${m}` : `Mega Evolves: ${m}`),
       shOptRare: 'Rare', shOptRareTip: (lack) => (lack ? 'A Pokémon the game ranks Rare, whose shiny you do not have yet' : 'A Pokémon the game ranks Rare, whose shiny you have; another one adds nothing to the Shiny Pokédex bonus'),
       shOptScarce: 'Scarce', shOptScarceTip: (p) => (p ? `Rarely met in the wild: ${p} of encounters at most` : 'Not in the wild tables; met only in special encounters'), shOptForm: 'Form', shOptFormTip: (n) => `A special form of ${n}`,
       shOptShare: (p) => `${p} chance`, shOptShareTip: (n) => `This battle here meets this evolution line, its stage drawn anew on each restart: the chance it shows as ${n}. The capture is fixed by the battle: met is caught (with a berry icon, after a capture berry)`,
-      shMissDraw: (n, names) => `${names.join(', ')}: battle ${n} is another Pokémon wherever it appears`, shMissRate: (n, names) => `${names.join(', ')}: battle ${n} is no shiny in its region`,
-      shMissRoam: (n, names) => `${names.join(', ')}: a roamer holds its chapters, so it cannot be steered there`, shMissNone: (n, names) => `${names.join(', ')}: no route gives it now`,
-      shMissBall: (n, names) => `${names.join(', ')}: the one ball does not hold at battle ${n}`, shMissLate: (n, names) => `${names.join(', ')}: battle ${n} is too close to steer`,
-      shMissLater: (n, names) => `${names.join(', ')}: battle ${n} cannot be it now, only at the time of day or weather its row shows`, shPickWait: 'waits for its time', shClear: 'No weather', shLaterFrom: (a) => `from ${a}`, shLaterSpan: (a, b) => `${a}–${b}`,
+      shMissDraw: (names) => `${names.join(', ')}: this battle is another Pokémon wherever it appears`, shMissRate: (names) => `${names.join(', ')}: this battle is no shiny in its region`,
+      shMissRoam: (names) => `${names.join(', ')}: a roamer holds its chapters, so it cannot be steered there`, shMissNone: (names) => `${names.join(', ')}: no route gives it now`,
+      shMissBall: (names) => `${names.join(', ')}: the one ball does not hold in this battle`, shMissLate: (names) => `${names.join(', ')}: this battle is too close to steer`,
+      shMissLater: (names) => `${names.join(', ')}: this battle cannot be it now, only at the time of day or weather its row shows`, shPickWait: 'waits for its time', shClear: 'No weather', shLaterFrom: (a) => `from ${a}`, shLaterSpan: (a, b) => `${a}–${b}`,
       shFresh: (a, b) => (a === b ? `battle ${a} after a restart` : `battles ${a}–${b} after a restart`), shFreshNow: 'restart now',
       shFar: (n, k, then) => `Battle ${n} is shiny, ${k} to go; ${then}`, shFarBerry: (n, k, b, then) => `Battle ${n} is shiny with a ${b}, ${k} to go; ${then}`,
       shFarAt: (a) => `steering starts within ${a}`, shFarGo: (a, to) => `moving to ${to} within ${a}`, shFarPark: (a, place, at) => `idling in the ${place} within ${a} until ${at}`,
@@ -650,56 +651,55 @@
       shPickDead: 'not catchable now', shPickDeadTip: 'Meanwhile steering goes for your targets; the pick takes over again once conditions allow, or pick another, or cancel',
       shPickParkTip: (a, place) => `With ${a} battles to go, steering idles in the ${place} (only trainers there, so no battles are used up) and comes back for it at the time its row shows; or pick another, or cancel`,
       shThisRun: (s) => `step ${s} of this run`, shMorePlaces: (k) => `+${k} more`, shGotPick: (n) => `Caught a shiny ${n}!`,
-      shStay: (n, s, who) => `Battle ${n} lands on step ${s} of this run: ${who}`, shMove: (place, who) => `Restarting at ${place}: ${who}`,
-      shGoWait: (place, who) => `Moving to ${place} to wait for the shiny: ${who}`, shWait: (n, k, j, who) => `Battle ${n} in ${k}; ${j ? `restarting when ${j} remain` : 'restarting right before it'}: ${who}`, shKeep: "This run's wild battles are done; restarting the chapter to keep waiting",
-      shParkGo: (place, at, who) => `${who} is in reach only from ${at}: idling in the ${place} meanwhile`, shParked: (n, k, place, at, who) => `Idling in the ${place}; at ${at}, on to ${who}: shiny battle ${n}, ${k} to go`,
+      shStay: (s, who) => `Step ${num(s)} of this run: ${who}`, shMove: (place, who) => `Restarting at ${place}: ${who}`,
+      shGoWait: (place, who) => `Moving to ${place} to wait for the shiny: ${who}`, shWait: (k, j, who) => `${num(k)} battles to go; ${j ? `restarting when ${num(j)} remain` : 'restarting right before it'}: ${who}`, shKeep: "This run's wild battles are done; restarting the chapter to keep waiting",
+      shParkGo: (place, at, who) => `${who} is in reach only from ${at}: idling in the ${place} meanwhile`, shParked: (k, place, at, who) => `Idling in the ${place}; at ${at}, on to ${who}: shiny in ${num(k)} battles`,
       shHold: 'Wait for its time', shHoldTip: (a) => `Keeps this shiny for the pick alone, caught once its time of day or weather comes. More than ${a} battles off, steering plays the chapter set under Battles at (Stay put leaves you be); within ${a}, while the pick cannot land, it idles in a League (only trainers there, so no battles are used up) and comes back for it then. Meanwhile the game loops only that chapter or League, and your loops come back after; with the tab hidden only the League loops, so no battles pass (the game works out a hidden tab's time itself, out of the script's reach).`,
       shIdleWild: 'Battles at', shIdleStay: 'Stay put', shIdleLeague: 'League to wait in', shFarming: (place, s) => `Playing battles at ${place}: ${s}`, shFarmGo: (place, who) => `Keeping the shiny for ${who}: off to ${place} to play battles`,
       shReroll: (n, place) => `This shiny is ${n}, not a target; restarting at ${place} to meet it again`, shHere: (n) => `A shiny ${n} is here; the game's capture takes over`,
-      shNoWay: (n) => `Battle ${n} gives no catchable target in any unlocked chapter; the run carries on`, shGaveUp: (n, k) => `Battle ${n} still missed after ${k} restarts; leaving this one`,
+      shNoWay: 'This shiny gives no catchable target in any unlocked chapter; the run carries on', shGaveUp: (k) => `Still missed after ${num(k)} restarts; leaving this shiny`,
       shGot: (n) => `Caught a shiny ${n}! Removed from the shiny targets`, shCapOff: "The game's auto capture is off, so a shiny would not be caught",
       shRecSrc: "Guide ranks come from the All Endgame ranking of the PokeCatch Online guide's shiny priority page (by EEEEEEEEdison)",
       shinyWild: 'Wild', shinyEggs: 'Eggs',
       slWallet: (m, c) => `${m} ₽ · ${c} coins`, slCost: (c) => `${c} ₽/spin`, slTabCost: (c) => `${c} ₽ × bet per spin`, slSpins: (n) => (n === 1 ? 'spin' : 'spins'), slSmall: 'Small', slAfford: (n) => `can afford ${n}`, slAffordH: 'Afford',
       csSlots: 'Slots', csPachi: 'Pachinko',
-      pcCounts: (s, b) => `${s} shots · ${b} kept`, pcTop: 'Good items from the middle hole', pcNext: (n) => `The hole's next ${n} items`,
+      pcTop: 'Good items from the middle hole', pcNext: (n) => `The hole's next ${n} items`,
       pcAt: (n) => `${ordinal(n)} ball it keeps`, pcNoTop: (n) => `none in the next ${n} balls it keeps`, pcStone: 'Evolution stone',
-      csPush: 'Coin Pusher', puLocked: 'The Coin Pusher opens once you beat the Kalos League.', puClosed: 'Open the Coin Pusher in the Game Corner to drop from here.',
-      puNext1: 'Next medal', puMid: 'lands in the middle (most coins back)', puPushIt: (n) => `lands behind ${n}, pushing it to a paying bin`, puLand: 'Landing', puExact: 'exact', puCal: 'calibrating: exact once a medal lands', puRough: 'not exact', puRecover: 'recalibrating', puHit: (p, h, n) => `${p}% (${h} of ${n})`,
-      puReload: 'Reload the page, then open the Coin Pusher, to make it exact.', puAll: 'All time', puNow: 'This session', puBack: (n, c, p) => `${n} dropped · ${c} coins back (${p}%)`,
-      puAuto: 'Auto drop', puAutoTip: 'With prizes on the table, it works out the odds first, then lands medals behind one to push it into a paying bin (goals first, then jackpots; none the odds found hopeless); with none to push, in the middle',
-      puQty: 'Medals per round', puQtyTip: 'How many medals each round of Auto drop takes: press to change, like the game\'s ×N button',
+      csPush: 'Coin Pusher', puLocked: 'The Coin Pusher opens once you beat the Kalos League.', puClosed: 'Open the Coin Pusher in the Game Corner',
+      puLand: 'Landing', puExact: 'exact', puCal: 'calibrating', puRough: 'not exact', puRecover: 'recalibrating',
+      puReload: 'Reload the page, then open the Coin Pusher, to make it exact', puAll: 'All time', puNow: 'This session', puBack: (n, c, p) => `${n} dropped · ${c} coins back (${p}%)`,
+      puAuto: 'Auto drop', puAutoTip: 'Works out the odds, then pushes prizes on the table into a paying bin: goals first, then jackpots',
+      puQty: 'Medals per round', puQtyTip: 'Press to change',
       puKeep: 'Keep coins', puKeepTip: 'No drop that would take your coins below this',
-      puSync: 'The launcher position is out of sync: reload the page, then open the Coin Pusher.', puStopped: (why) => `Auto drop stopped: ${why}`, puAutoOdds: 'Dropping once the odds are worked out',
+      puSync: 'Out of sync: reload the page, then open the Coin Pusher', puStopped: (why) => `Auto drop stopped: ${why}`, puAutoOdds: 'Dropping once the odds are worked out',
       puWhy: { keep: 'coins down to what you keep', closed: 'the Coin Pusher is not open', hidden: 'the page is in the background', rules: 'the rules are not acknowledged yet', lock: 'the game runs in another tab',
         gameauto: 'the game\'s own auto play is on', sync: 'the launcher position is out of sync', error: 'something went wrong', board: 'the Coin Pusher table is not on the page', miss: 'the medal never came to land on its spot', goal: 'every goal is won', goalOne: 'a goal is won; pushing the others' },
       puOnTable: 'Prizes on the table', puNoPrize: 'No prize on the table', puFate: { win: 'Sure to be won', lose: 'Lost', push: 'Being pushed', open: 'Not settled yet' },
       puNext: 'Prizes to come', puNextIn: (n) => `next in ${n} medals`, puTop: 'Jackpots', puNoTop: (n) => `none in the next ${n}`,
       puAt: (n, m) => `${ordinal(n)} · in ${m} medals`, puIn: (m) => `in ${m} medals`, puShiny: 'shiny',
       puGoal: 'Goal', puGoals: 'Goals', puGoalSet: 'Set as goal', puGoalClear: 'Clear goal', puGoalStop: 'Auto drop stops once it is won', puGoalsStop: 'Pushed in turn; Auto drop stops once all are won', puGoalNone: 'Not among the prizes to come',
-      puOdds: 'Work out odds', puOddsWait: 'Waiting for falling medals and bonuses to land…', puOddsSync: 'The launcher and table draws must be in sync first.', puOddsRun: (n, m) => `Simulating ${n}/${m}`, puStale: 'The table has changed; this estimate is out of date',
-      puEstimate: (n, cap, secs, paid, back, net) => `${n} runs, each till these prizes are settled (up to ${cap} medals or ${secs} s) · mean ${paid} coins spent, ${back} back, ${net} net cost`, puChance: (p) => `about ${p}% won`,
+      puOdds: 'Work out odds', puCalcing: 'Working out…', puOddsWait: 'Waiting for medals and bonuses to land…', puOddsSync: 'The launcher is out of sync', puStale: 'The table has changed; this estimate is out of date',
+      puChance: (p) => `about ${p}% won`,
       puChanceIdle: (p) => `about ${p}% won unpushed`, puHopeless: 'about 0% won, left alone',
-      puUnsettled: (n) => `${n} hit the limit with a prize not settled, counted as not won`,
       puGem: (type, tier) => `${['Common', 'Uncommon', 'Rare', 'Legendary'][tier] || ''} ${type} Gem`,
       eggNoSave: 'No save yet',
       eggInc: 'Incubator', eggIncEmpty: 'Incubator is empty', eggReady: 'Ready',
       eggNext: 'Next egg', eggNoParent: 'Nothing here can breed', eggFrom: (p) => `from ${p}`, eggBerry: (n) => `Belue ×2: ${n} left`, eggGifts: (n) => `${n} gift ${n === 1 ? 'egg' : 'eggs'} ahead`,
-      eggUpcoming: (n) => `Next ${n}`, eggNow: 'Shiny now',
+      eggByTier: 'Next shiny egg by tier',
       eggTiers: ['Sure', 'Berry', 'Shiny parent', 'Both'],
       eggTierTips: ['Shiny whoever lays it', 'Shiny with a Belue Berry fed', 'Shiny only from a shiny parent', 'Shiny with a shiny parent and a Belue Berry'],
       eggShiny: 'Shiny', eggPending: 'Pending',
       eggHatched: (n) => `${n} hatched`,
-      eggLinked: 'Linked account: the server decides at hatching whether an egg is shiny, so it cannot be forecast; only who lays what is shown',
-      ugLocked: (b) => `Opens after the ${b}`, ugNoSave: 'Open the Underground once in the game first',
+      eggLinked: 'Linked account: the server decides at hatching whether an egg is shiny; only who lays what is shown',
+      ugLocked: (b) => `Opens after the ${b}`, ugNoSave: 'Open the Underground in the game',
       ugToday: 'Today', ugLeft: (n, of) => `${n} of ${of} left`,
       ugBay: (b) => `Bay ${b}`, ugFree: 'Free', ugBack: 'Back, ready to collect', ugFloor: (f, of) => `floor ${f}/${of}`, ugIn: (d) => `back in ${d}`,
       ugThen: (x) => `then ${x}`, ugUnknownTheme: 'tunnel not drawn yet',
       ugPlan: 'Teams', ugCalc: 'Work it out', ugRecalc: 'Again', ugStop: 'Stop', ugCalcing: (p) => `Working it out ${p}%`,
-      ugTeamsNone: 'Finds each tunnel a first and a second team.',
+      ugTeamsNone: 'Finds each tunnel a first and a second team',
       ugTeamsStale: 'A new day began since: work it out again.', ugPlanFail: 'Could not work it out; try again.',
       ugOutCandy: 'On a Candy Factory run: can go once it ends', ugOutUsed: 'Already went today', ugOutGone: 'No longer in your PC',
-      ugPartial: (n) => `Stopped with ${n} tunnel${n === 1 ? '' : 's'} not worked out yet; Again goes on from there.`,
+      ugPartial: (n) => `Stopped with ${n} tunnel${n === 1 ? '' : 's'} not worked out yet`,
       ugNoneLeft: 'No expeditions left today.', ugNoTeam: 'Fewer than 3 Pokémon can go.',
       ugTeam: ['Team 1', 'Team 2'], ugNoTeam2: 'Fewer than 3 others can go',
       ugDeep: (f, exact) => (exact ? `floor ${f}` : `~floor ${f}`), ugDeepTip: (list) => (list.length ? `Estimate: the mean of ${list.length} simulated runs, from floor ${Math.min(...list)} to ${Math.max(...list)}` : 'Estimate'),
@@ -709,13 +709,13 @@
       ugOrder: 'What to send', ugAny: 'any three the others leave', ugTwinTip: (lv, sum) => `Lv.${lv} · stat total ${sum}`,
       ugRest: 'best three left', ugShiny: ' (shiny)',
       ugNowTag: 'Now', ugBackTag: 'Once back', rankTip: (r) => `Rank ${r}`, monShiny: 'Shiny',
-      ugApplyTip: "Puts these three in the bay's team, as picking them on the Underground screen does, with the start floor (picked once you open that screen, when it is not open); it does not send them.", ugApplyAway: 'Once the bay is back',
+      ugApplyTip: "Puts these three in the bay's team with the start floor; it does not send them", ugApplyAway: 'Once the bay is back',
       ugFromPick: (n) => `Pick start floor ${n} on the Underground screen`, ugFromSoon: (n) => `Start floor ${n} is picked once you open the Underground screen`, ugApplyStale: 'One of this team has gone or left the PC: work it out again.',
-      ugMore: (n) => `${n} more today: a bay draws its next tunnel as it leaves; work it out again then.`, ugReplan: 'A bay drew a new tunnel as it left: work it out again (runs simulated already are kept, so it is quick).',
+      ugMore: (n) => `${n} more today: work it out again once a bay leaves`, ugReplan: 'A bay drew a new tunnel: work it out again',
       ugInParty: 'In party', ugBuddy: 'Buddy', ugInCandy: 'Candy run',
       ugLog: 'Mining record', ugLogNone: 'No record yet', ugLogDay: (d, today) => (today ? `${d} (today)` : d), ugRuns: (n) => `${n} ${n > 1 ? 'runs' : 'run'}`, ugLogPrev: 'Day before', ugLogNext: 'Day after',
       ugFloors: (fs, n) => `${n > 1 ? 'floors' : 'floor'} ${fs}`,
-      ugAway: 'Out now', ugStill: 'Still to come', ugGot: 'Bringing back',
+      ugStill: 'Still to come', ugGot: 'Bringing back',
       ugFossil: 'Fossils', ugFossilN: (n) => `${n} revived`, ugFossilNext: 'Next shiny', ugFossilAt: (k) => (k === 1 ? 'the next one' : `the ${ordinal(k)} from now`),
       ugFossilOut: (n) => `among the ${n} the expeditions out bring back`,
       btLegends: 'Legends', btElite: 'Elite legends', btLeague: 'Elite leagues', btGyms: 'Next gyms', btMega: 'Mega Raids',
@@ -724,41 +724,41 @@
       btWorking: (p) => `Playing it out ${p}%`, btWon: (w, n) => `Won ${w} of ${n}`, btWonSecs: (w, n, s) => `Won ${w} of ${n}; a win takes about ${s} s`,
       btSame: 'Best', btApplied: 'Applied', btNoWin: 'Can’t win', btAll: 'Work out all', btQueued: 'Queued',
       btAwayIn: (s, d) => `${s} out on an expedition, back in ${d}; Apply once collected`, btAwayBack: (s) => `${s} back from the expedition; Apply once collected`, btAwayTag: 'On an expedition',
-      btNoMons: 'No Pokémon can fight here', btFail: 'Could not work it out; try again.', btNone: 'No fight to work out right now.',
-      btUpdWait: 'A game update is waiting; nothing is worked out until you reload the game.',
+      btNoMons: 'No Pokémon can fight here', btFail: 'Could not work it out; try again', btNone: 'No fight to work out right now',
+      btUpdWait: 'Reload the game to work it out',
       btOpenNow: 'Open now', btSealed: 'Still sealed', btTier: (r) => `Elite ${r}`, btLeagueName: (r) => `${r} League`,
-      btChroma: (catching, p) => (catching ? `Elite ✦ · each win throws a Ball, ${p}% to catch` : 'Elite ✦ (shiny)'),
+      btChroma: (catching, p) => (catching ? `Elite ✦ · ${p}% to catch per win` : 'Elite ✦'),
       btMegaWeek: 'Legendary Mega Raid of the week', btMch: (c) => `Mega Raid · ${c}`, btMchTrainer: (who, c) => `Trainer challenge · ${who} · ${c}`, btShinyBoss: 'shiny',
-      btHere: 'This chapter', btWayFrom: (c) => `from ${c}`, btFighting: 'This fight is under way; apply once it is over', btStale: 'A Pokémon of this team can no longer fight here; work it out again.', btMoved: 'The team in the game has changed since; these results are for the old one. Work it out again.',
+      btHere: 'This chapter', btWayFrom: (c) => `from ${c}`, btFighting: 'This fight is under way; apply once it is over', btStale: 'A team member can no longer fight; work it out again', btMoved: 'The team changed in the game; work it out again',
       btCapLv: (lv) => `Level cap ${lv}`, btCap: (lv) => `Cap Lv.${lv}`, btFoeTeam: 'Opponent', btLvNow: 'Levels now', btTrained: (lv) => `Trained to Lv.${lv}`, btEvolved: (a, b) => `${a} (as ${b})`,
       btCatchHead: 'Worth catching', btCatchNone: 'Nothing to catch on the way raises it', btGain: (p) => `+${p}%`,
       btCatchRate: (p) => `catch rate ${p}%`,
       btGiftHead: (at) => `Gift choice · ${at}`, btPlanCut: 'Out of time: a few options were not tried.',
       btCutKind: 'one of each kind', btCutApart: (s) => `not with ${s}`, btCutLegend: 'Elite fights take one legendary', btCutMega: 'one Mega per team', btCutHere: 'cannot fight here',
-      btCutNote: (s, why) => `${s} will not fight: ${why}`, btAtOpen: 'The zone is shut now; played as when it opens.', btShut: 'This zone does not open within a month, so it cannot be worked out.',
+      btCutNote: (s, why) => `${s} will not fight: ${why}`, btAtOpen: 'Zone shut now; worked out as when it opens', btShut: 'Not open within a month; cannot be worked out',
       btRaids: 'Events', btBloc: 'Pokéblock boss', btCandy: 'Candy Factory', btPlayed: 'Done today',
-      btTastes: { atk: 'Spicy', def: 'Sour', spa: 'Dry', spd: 'Bitter', spe: 'Sweet', all: 'All flavors' },
-      btCandySub: (type, best) => `Type of the day: ${type}${best ? ` · record: floor ${best}` : ''}`,
-      btNoDay: 'The game has not loaded today’s yet: open it in the game once.', btRunning: 'A Candy Factory run is under way; work it out and apply once it ends.',
+      btTastes: { atk: 'Spicy', def: 'Sour', spa: 'Dry', spd: 'Bitter', spe: 'Sweet', all: 'All flavours' },
+      btCandySub: (type, best) => `Today ${type}${best ? ` · record: floor ${best}` : ''}`,
+      btNoDay: 'Open the Event page in the game once', btRunning: 'Work it out and apply once this Candy Factory run ends',
       btStep: (lv, r) => (r ? `Rank ${r}` : `Lv.${lv}`), btBar: (p) => `${p}% of its last bar`,
       btFloor: (n) => `Floor ${n}`, btFloors: (mean, top) => `floor ${mean} on average, ${top} at best`,
       btTower: 'Battle Tower', btTowerBest: (n) => `week's record: floor ${n}`, btTowerNone: 'No record this week', btTowerAt: (n) => `this run on floor ${n}`,
       btTowerCont: 'This run', btTowerFresh: 'Start over', btTowerFrom: (floor, n) => `from floor ${floor}, ${n} Pokémon able to fight`,
-      btTowerRuns: (n, mean, lo, hi) => `${n} runs: floor ${mean} on average, ${lo} at worst, ${hi} at best`, btTowerNo: 'The game will not start the Battle Tower now.',
-      btRaid: (r) => `${r} raid`, btRaidTries: (n) => `${n} ${n === 1 ? 'try' : 'tries'} today`, btRaidPity: (n, max) => `Master Ball gauge ${n}/${max}`, btRaidPityReady: 'Master Ball ready', btRaidDone: 'Caught today',
-      btDraw: 'Today’s draw', btDrawSub: (n) => `1 of ${n} raids`, btDrawTip: 'Each day the game draws one raid among the regions whose League you have beaten; below, each one’s boss today', btDrawn: 'Drawn', btDrawReroll: '1 reroll left', btDrawRerolled: 'Rerolled today',
-      btRaidNoDay: 'The game has not loaded today’s raids: they need you signed in to the game; open its Event page once.', btRaidNoAllies: 'The game has not drawn this raid’s trainers in your save yet: open it in the game once.',
-      btRaidFriend: (s) => `friend ${s}`, btRaidWith: (s) => `Allies: ${s}`, btRaidWon: (w, n, turns) => `Won ${w} of ${n}, the boss down in ${turns} turns on average`, btRaidBusy: 'This raid is under way; apply once you leave it',
+      btTowerRuns: (n, mean, lo, hi) => `${n} runs: floor ${mean} on average, ${lo} at worst, ${hi} at best`, btTowerNo: 'The Battle Tower can’t start now',
+      btRaid: (r) => `${r} raid`, btRaidTries: (n) => `${n} ${n === 1 ? 'try' : 'tries'} today`, btRaidPityReady: 'ready', btRaidDone: 'Caught today',
+      btDraw: 'Today’s draw', btDrawSub: (n) => `1 of ${n} raids`, btDrawTip: 'One raid a day, drawn from the regions whose League you have beaten', btDrawn: 'Drawn', btDrawReroll: '1 reroll left', btDrawRerolled: 'Rerolled today',
+      btRaidNoAllies: 'Open this raid in the game once',
+      btRaidFriend: (s) => `friend ${s}`, btRaidWon: (w, n, turns) => `Won ${w} of ${n}, the boss down in ${turns} turns on average`, btRaidBusy: 'This raid is under way; apply once you leave it',
       btWbDay: (d, n) => `shield day ${d}/${n}`, btWbBoost: (x) => `×${x}`, btWbLeft: (n) => `${n} left today`, btWbCatch: 'catchable now: take it on in the game',
-      btWbNoLeft: 'No attack left today; come back tomorrow.', btWbDmg: (n) => `${n} damage`, btWbTip: (lo, hi, s) => `${lo} to ${hi} as the game rolls it (±10%); this team holds ${s} s`,
-      btWbGame: 'Game’s pick', btWbNext: (k) => `Attack ${k}`, btWbTotal: (k, total, game) => `Today’s ${k} attacks: ${total} damage${game ? ` (the game’s own picks: ${game})` : ''}`,
+      btWbNoLeft: 'No attacks left today', btWbDmg: (n) => `${n} damage`, btWbTip: (lo, hi, s) => `${lo} to ${hi} as the game rolls it (±10%); this team holds ${s} s`,
+      btWbGame: 'Game’s pick', btWbNext: (k) => `Attack ${k}`, btWbTotal: (k, total) => `Today’s ${k} attacks: ${total} damage`, btWbGameTotal: (n) => `The game’s own picks: ${n}`,
       help: {
-        route: 'Each cell is a step: gold holds a target, the green line is where the run replays, the star is the wild shiny battle, and the white frame is where you are. Tap a cell to see what it holds. In a League, all of its rooms show as one route.',
-        mons: 'Click to target a Pokémon, again to drop it. Green dot: not caught yet; faded: you have it. With Auto on Targets, the chapter replays after the last target.',
-        drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters; a League’s rooms count as one chapter. Mega Stones count; items bought in the shop, the Battle Tower or the event shop do not, nor EXP from candies you feed.',
-        auto: 'Targets: replay the chapter after its last target.\nItems: replay after this run’s items. While the chapter still has a special item to get with its conditions met (such as the Broken Tusks in Mistralton Cave or the Adamant Orb), only the item steps that can give it count: a run without one replays right away, and one with it replays once past it.\nStep N: replay after step N; in a League, steps count across the League and it starts again at the first room.\nQueue: hunt the Hunt tab’s queue across chapters, its Pokémon and Mega Stones alike.\nExtra steps before a replay: Settings, top right. In Targets, Items and Queue they stop at the run’s last step, which replays in the chapter (a run played out takes you on to the next chapter first).',
-        queue: 'Top to bottom; drag a row by its handle to reorder. It only goes to places you have unlocked. A new entry goes where sorting by place would put it, the rest staying in your order; Sort reorders the whole queue by place, your region and chapter first. Set Auto to Queue to start. Once one is caught, its entry is done: if it evolves or is released later, the queue does not go for another; add it again for one.\nA Pokémon is hunted where it can be caught now and comes most often per battle, across every region you have unlocked, compared again as the time and weather change (until a new region’s League is won, that region and the rest count apart, except for one you hold on neither side). With nothing catchable for now, it pushes the newest chapter, unless the chapter you are in is set to loop in the game: then it stays there. Mega Stones are added from the Pokédex’s Mega Stones: while a stone’s chapter Mega Raid is up, the queue fights it first (simulated before it goes; below the Queue min. win rate set in Battles › Mega, or after too many losses in a row, it is left for the hour), else the stone is farmed where it drops now; one found at an item spot, by starting runs of its chapter again and again while your team holds the Pokémon it asks for (tries at least 15 battles apart, in which the entries after it that can be had now go first, their run played out before going back), then picked up on its step.\nA legendary zone is entered while it is open, and the game replays it until the catch; after five lost runs in a row the queue leaves. With no team of its own the zone gets your main team (a team in training, say); while its own team holds a Pokémon that can’t go in now (at the daycare, in the Underground or in a trade, or kept out of that region), the game would drop it from that team for good on reading it. Either way the queue first finds the zone’s best team among those that can go in, as Work it out in Battles does, and when it wins at least the Queue min. win rate (set in Battles › Legends or Mega) puts it in as the zone’s team, your main team left as it is, and goes in; else the zone is left for the hour. A zone with no team of its own that can’t be worked out (a game update waiting, say) is gone into with your main team.\nThe run strip marks this chapter’s steps with something from the queue, wild battles that drop a queued stone included, and replays after the last one; a chapter’s Mega Raid is entered from the map, not met on a step, so it has a line of its own below the strip.\nN more wins: by the game’s fixed draws, the wins from now until that stone drops; N more tries: the tries until an item spot’s stone is found.',
-        berries: 'Eat a rarity berry for the target: while the queue hunts a Pokémon, or a Mega Stone wild Pokémon drop, in its chapter, eats the berry in your bag that brings the target most often (for a stone, the family that drops it), when it beats what works now by 10% or more, replacing another one; while it still helps, another goes in with 2 minutes left. Not for fixed encounters, phenomena, roamers, legendary zones or Mega Raids.\nKeep working: lit berries stay working. With none of its family working, one is eaten from your bag (of several lit in a family, the strongest first); with under 2 minutes left, another of the same goes in, its hour stacking on. Another berry of the family you ate yourself is left to run out. Not while the adventure is paused; rarity berries are left to the switch above while it picks them.\nBoth eat only on the Adventure screen, tapping the berry in the game\'s Consumables box.',
+        route: 'Each cell is a step, numbered below. A gold frame is a target, the green line is the replay point, the star is the wild shiny battle and the white frame is where you are.',
+        mons: 'Click to target a Pokémon, again to drop it; a green dot is not caught yet, faded means you have it. Replaying on targets, the chapter replays after the last one.',
+        drops: 'What you’ve gained since this chapter started here (or since Reset), by the game’s own counters. Shop items and EXP from candies don’t count.',
+        auto: 'Replay chapter restarts this chapter once the chosen condition is met; set the extra steps before a replay in Settings. Hunt queue works through the queue in order across chapters, Pokémon and Mega Stones alike.',
+        queue: 'Hunted top to bottom; drag a handle to reorder, or Sort by place. Once one is caught, its entry is done.',
+        berries: 'Rarity berry: while the queue hunts, eats the berry that brings its target most often. Keep on: lit berries get another before they run out.',
         roam: 'They appear after a region’s Champion is beaten and move every so often; queue one to chase it.',
         dex: 'Registered: species you have ever had, in any form but a Mega, as the game’s sidebar counts them. Owned: those you still keep, in any form but a Mega, as the game’s Pokédex counts them.\nOnly missing species can be queued; one you get by levelling up queues its lower form. One a lower form you hold evolves into, never met in the wild itself, has no Queue button: evolve that one. Gifts, fossils and trades are listed only. Click a row for every source.\nForms lists the other forms too, which never count as entries of their own; once Mega Evolution is open and Kalos unlocked, each Mega sits right after its species, as in the game’s Pokédex.\nEach Vivillon pattern has its own Pokédex entry; tick Forms to list them all, otherwise its row is the Meadow Pattern. The patterns met wild or evolved from Spewpa depend on your part of the world: your device’s time zone at your first Vivillon, which can change only once every 30 days. A Spewpa that draws a pattern you already own evolves into the next one of your part of the world, and waits only once you own them all. The others come by trade only.',
         stones: 'Every Mega Stone in the game, normal or shiny (the switch at the top), with a search and filters for region, status and way; the region is its Pokémon’s. A green ball after the name marks the ones found; the line below says how to get it, and a click on a row shows every way.\nFor one not found yet, the next line has the wins still to go for that kind in its Mega Raid and where wild Pokémon drop it, with when the raid comes up in brackets. There is one raid per chapter; it comes up now and then for an hour, some only in a given weather. Its boss is sometimes shiny, and only a shiny boss drops the shiny stone. Wins are kept in your save: a raid not finished within its hour goes on from there the next time it comes up.\nOne that wild Pokémon drop or a chapter’s Mega Raid gives can be added to the Hunt tab’s queue; added before the Kalos League, it starts once the League is won.\nFor one found and not used yet (the Unused status), the next line says who can take it, by the game’s own rules: its colour, ranked or not, not at the Daycare, out in the Underground or in a trade. Of those that can Mega Evolve now, the highest level; else one only away for now, and where; with that Mega of that colour owned already, the stone has no use; with none at all, the one still needed: for a normal stone it (or its lower form) can be queued, though not while you hold that species, which the queue counts as done; for a shiny stone, Target it makes that Pokémon a target on the Shiny tab.',
@@ -766,14 +766,14 @@
         shList: 'Bright star: shiny. Dim star: shiny only with the berry named in the header working. On the right: the Pokémon picked for that battle.',
         shTargets: 'When a shiny is near, earlier targets go first. Below, you can also pick one for a single battle. To add another form (Rotom’s, say), turn on Forms beside the search.',
         shOpts: 'Pick one, and that shiny is steered for it alone; then your targets take over again.\nWorth it: your shiny targets, guide picks (the medal is the guide rank), Pokémon the game ranks Rare, those the wild rarely gives (Scarce: under 5% of encounters wherever met; hover it for the most), special forms, and those that Mega Evolve, as they are or once evolved (the Mega symbol: hover it for which Mega). Shinies you already own (marked owned, family included) come after those you don’t.\nA row with no condition can be landed now; one with a time, weather or tide icon needs that condition first. Pick one of those and turn on Wait for its time, and steering idles in a League meanwhile, using up no battles, then comes back for it.\nThe chance after the name: how likely the shiny shows as that form (redrawn on each restart). Every row listed is caught.\nA berry icon means eat that berry first; greyed, it won’t be eaten for you. Cheri, Bluk, Nanab and Enigma Berries change which Pokémon appears, not whether it’s shiny; a Pokémon only one of them brings is listed while that berry is in your bag.',
-        eggs: 'The eggs in the incubator, the next egg and the ones after it, worked out from your save.\nThe colour of a cell is what that egg takes to be shiny: Sure, whoever lays it; Berry, a Belue Berry fed (shiny rate ×2); Shiny parent, a shiny parent laying it; Both, the two together. A sparkle marks an egg shiny with the parents and Belue charges as they are; the outlined one is next. Below, the next three of each.\nEach new egg uses up one Belue charge, so for a Berry egg one berry fed once it is the next egg is enough.',
-        slots: 'Numbers are spins to go. Green: your money lasts that long. Under the small win: the coins that spin pays.',
-        pachi: 'The middle hole sometimes keeps a ball and gives an item. What each kept ball gives is fixed, so the next prizes are listed here.',
-        push: 'Every 100 medals, the one that fills the gauge brings a prize down from the sky. Which prize comes and where it falls is set ahead by the game\'s own fixed random numbers, so Prizes to come lists each next one and the medals until it; the gold ones are jackpots: rare and legendary gems and evolution items. Alakazite counts apart: every medal counts once, except one that fills the gauge, and at 3,300 it falls from the middle; lost, it goes back to its case and the count starts over.\nA prize lands on the plate, is pushed off it, then moves forward until it drops off the front: into a paying bin, it is won. Past the start of the fences it cannot change lanes, so one in a paying lane is Sure to be won, one in the middle or at a side is Lost, and before that it is Not settled yet. A prize Sure to be won needs no pushing: it drops in as the pile moves forward. In the game\'s model, with medals landing in the middle it dropped in within 150 medals in 34 of 36 runs; with medals landing straight behind it, in 16, bringing back about half the coins.\nIn runs of the game\'s own pusher model, medals that always land in the middle crowd the prizes on the plate to a wall and into a side hole: none of 982 was won. So Auto drop lands medals behind a prize not settled yet: straight behind it in a paying lane, else to its side away from the lane (18 px when it is pushed alone, 10 px in turn), crowding it toward the lane. With one prize on the table, 28 of 30 were won; with several, pushed in turn, about 7 in 10. Meanwhile medals bring back only about a fifth of their cost. With goals, only the goals are pushed; else jackpots first. When no bounces can bring a medal there, it lands as close as one can, or in the middle if that would push the prize the wrong way. With no prize to push, medals land in the middle too: hundreds landing within 7% of it brought back about 3.5 coins each, a third of their cost; further out it falls, to under 1 coin by the walls.\nSet as goal, on a prize on the table not settled yet or a jackpot to come, as many as you like: only goals are pushed from then on, the frontmost of each kind, several in turn. Each one the game counts won is crossed off; once all are, Auto drop stops. With prizes on the table not settled yet, Work out odds plays a copy of the table a few times on your device, spending no coins: dropping with the current goals and medals per round till those prizes are settled, the share of runs that bring each one to a paying bin, and the coins spent and back on average. With so few runs it is a rough figure; a prize not settled at the limit does not count as won. A prize every run pushed but none got in (about 0%) is left alone by Auto drop, which pushes another or drops in the middle, until it is moved 20 px or more or the odds are worked out again; for a prize no run pushed, the odds shown are those of leaving it alone. Switched on with prizes on the table not settled yet, Auto drop works the odds out this way first and only then drops (none while it does; odds worked out on a table unchanged since are kept); on another table, or when goals change while it waits, it works them out again first. Changing goals keeps the odds already worked out, marked out of date.\nA dropped medal bounces 8 times, each way set by the table\'s own random numbers. Followed from when the pusher opens, they tell exactly where each medal will land; once the first medal lands, the launcher\'s position is exact too. Auto drop goes in rounds of Medals per round (press to change, like the game\'s ×N): each round waits 1.5–4 s, then taps the table for each medal on the frame whose medal lands on its spot, checking the coins you keep before each. Without the draws (medals dropped before the script loaded, say) the tap goes as the launcher passes that spot, and the landing strays a little. Medals per round only sets the pace: more per round, fewer waits; each medal lands and pays the same. The game\'s own ×N only sets how many medals its Launch drops and how far apart (0.26 s at ×1 down to 0.035 s at ×100), and at ×100 the launcher sweeps twice as fast; the script\'s medals keep at least that gap too. Every medal costs 10 coins, with no multiplier. The script always taps the table, one medal at a time, so with the game\'s ×N at ×100 the same medals take about half the time: in the game\'s pusher model, 8 runs of 400 medals, 10 a round, took 388 s on average at ×100 against 742 s at ×1, with coins back (21.4% against 22.1%) and prizes won (8 against 11) within the noise of so few runs, so no saving per medal. At ×100, though, the game\'s own Launch drops 100 medals a press.\nThe share after Landing, with its bar: of the last 20 landings that could be checked, how many fell exactly where worked out; green from 90%, yellow from 60%, red below. Three misses in a row lose the draws: the next landings find them again on their own ("recalibrating"), and two fits in a row make it exact again, with no reload. Only when the launcher\'s position is lost too ("not exact") reload the page, then open the Coin Pusher.\n"All time" and "This session" are the game\'s own count of medals dropped and coins won.',
-        ugToday: 'Expeditions refill at midnight Paris time, and each Pokémon can go once a day. Each bay only knows its next tunnel (the one after is drawn when it leaves).',
-        ugFossil: 'Fossils are revived as you collect an expedition, each adding 1 to the fossil count in your save. Whether one is shiny is fixed in advance by that count, at the shiny rate of the fossil’s region (doubled once that region’s Pokédex is complete; berries don’t count), so which one from now is shiny is known. The fossils the expeditions out bring back come first, in the order you collect them.',
-        ugPlan: 'Work it out uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. Pokémon on a Candy Factory run are recommended as usual: they can go once the run ends. One shown faded cannot go now (on a Candy Factory run, gone today, or no longer in your PC): hover it for why. It tries only the 10 strongest by stats and the 10 strongest by stats and types, leaving out any that another of its kind matches or beats in level and every stat, and, of those picked for their types, any under 60% of the strongest’s stats. The server decides an expedition’s fights and loot only as it leaves, so nothing ahead is known, only averages. One run can swing by 20 floors or more, so comparing teams on 3 simulated runs alone often picks wrong: the search uses 3, then plays the 4 deepest teams 6 times each and the deeper 2 of them 9 times, and keeps the deepest on average. Floors and geode counts are averages of 12 runs from the team’s start floor, the same all day.\nStart floor: each one you have opened is played once and the better 2 three times; of those, the one bringing the most on average: geodes by the gems they open into, each legendary or Supreme geode counting 1,000 shards more. A deep start that clears only a few floors gives way to a shallower one whose many more floors bring more.\nWhat to send: each bay knows only its next tunnel, so each gets one team, no Pokémon twice: Now for a free bay, Once back for a bay that is out. When several bays choose from the Pokémon left, each in turn gets first pick, and the split bringing the most in all is the one shown. The runs left today are worked out once a bay has left and drawn its next tunnel.\nApply puts the three in that bay’s team, as the Underground screen does, and picks its start floor: at once on the Underground screen, else once you open it. It never sends them (sending needs you signed in).\nThe tunnels your bays go to next come first: what to send shows as soon as it is worked out, while the other tunnels go on; stopped midway, what is done stays. While you are using the page (a click, key or scroll in the last 1.5 s), the search rests after each simulation as long as it took, up to 0.4 s, so the game comes first. Runs simulated stay for the day, so working it out again after a bay leaves is quick. The I–V on a sprite is its rank, which boosts its stats underground.',
-        battle: 'Work it out plays the fight many times in the game’s own battle engine, on a copy of your save (the copy is never saved or sent), for your current team’s chance and the best team in your PC (none when no team wins).\nApply puts that team in, as picking it in the game does; for a gym, as your main team.\nChances come from 60 simulated fights, so near 50% they can be off by up to about 13 points. Best means no team found wins more of those 60 fights than your current one: a team winning as many is offered only when clearly faster (a win taking at least 3% less time), so a team winning them all is Best even with a low-level Pokémon in it. Mega Raids and legendary zones are played again and again, so once a team wins every fight, the search goes on for a faster one. Hover a chance to see about how long a win takes at your game speed. A team winning every fight of the search plays 60 more, and swaps are looked for in the fights it loses there.\nNext gyms lists the next three fights of the story: gyms, League members and the bosses of chapters with no gym. Once you reach a League, it lists all of the League’s fights until you beat it. Its card has two parts: Levels now, the current and best teams as they are; and Trained to Lv.N, the chances at the level cap (evolved where the game would). There Current is your current team once trained, and Best the best team trained, taking, of teams that do as well, the one with the higher stats at the cap (so a fresh catch of a higher level never pushes out a stronger Pokémon you have raised just by needing fewer levels), then the one needing the least training; your current team is the best when it wins more. Each sprite is marked with the levels it still needs (+N); Apply puts that team in too, to train it. Only when that still loses does it recommend Pokémon on the way worth catching, those you can catch now and easily first (with their catch rate), and which gift to pick. A chance covers the whole chapter: from its start to the leader or boss (a League from its first member), winning every wild battle and trainer on it, healed at its Pokémon Centers; one loss fails the run, as a defeat in the game sends you back to the chapter’s start. The level cap is the game’s while you are in that chapter.\nThe Events tab holds the fights of the game’s Event page: today’s raid (with the best allies), Arceus, the Pokéblock boss, the Candy Factory and the Battle Tower. When the game draws one raid a day, Today’s draw at the top lists the raids it can give (one for each region whose League you have beaten, with today’s boss), the one drawn marked once drawn. The Mega tab holds the week’s Legendary Mega Raid and the Mega Raids of the chapters reached, with when each is up; one not up now is simulated as at its next hour. The queue simulates a chapter’s raid the same way before it goes in, and skips it when its best team wins less often than the Queue min. win rate set there; otherwise it first puts that team in as the raid’s team. A legendary zone with no team of its own (your main team would go in), or whose team holds a Pokémon that can’t go in now, is worked out the same way first, its best team put in as the zone’s team only when it wins that often. Hover a result for details.\nWhile a game update waits, nothing is worked out until you reload the game.',
+        eggs: 'The eggs in the incubator and the next egg, worked out from your save. Each new egg uses up one Belue charge, so for a Berry egg one berry fed once it is the next egg is enough.',
+        slots: 'Numbers are spins until each win. Green: your money lasts that long.',
+        pachi: 'The middle hole sometimes keeps a ball and gives an item; what each kept ball gives is fixed.',
+        push: 'The game fixes ahead which prize comes next and where it falls, so each one to come and the medals until it are listed. Alakazite counts apart and falls from the middle every 3,300 medals.',
+        ugToday: 'Expeditions refill at midnight Paris time; each Pokémon can go once a day.',
+        ugFossil: 'Whether a revived fossil is shiny is fixed in advance by the fossil count in your save, so the next shiny is known.',
+        ugPlan: 'Uses the game’s own simulation (nothing saved) to find the two best teams for each tunnel. Faded ones cannot go now: hover for why.',
+        battle: 'Work it out simulates the fight on a copy of your save and finds the best team in your PC. Apply puts it in as the game’s team picker does; for a gym, as your main team.',
       },
     },
   };
@@ -819,6 +819,13 @@
   let itemAuto = store.get('itemAuto', false) === true && !qauto;
   let stepAuto = store.get('stepAuto', false) === true && !qauto && !itemAuto;
   let auto = store.get('auto', false) === true && !qauto && !itemAuto && !stepAuto;
+  const replayModes = ['chapter', 'items', 'steps'];
+  // The replay condition last picked, for 重玩本章; and what Pause stopped, for Resume: the hunt mode and steering
+  let replayMode = oneOf(store.get('replayMode', null), replayModes, itemAuto ? 'items' : stepAuto ? 'steps' : 'chapter');
+  let lastMode = (() => {
+    const v = store.get('lastMode', null), mode = oneOf(v?.mode, [...replayModes, 'queue'], null), shiny = v?.shiny === true;
+    return mode || shiny ? { mode, shiny } : null;
+  })();
   // The step a step replay restarts after, before the extra steps
   let stepAt = clampStep(store.get('stepAt', 7), 7);
   let extraMin = clampExtra(store.get('extraMin', 0), 0);
@@ -826,7 +833,7 @@
   store.del('previewOpen');   // the encounter preview is gone
   let dropsOpen = store.get('dropsOpen', true) !== false;
   // The Pokédex view lives only in this page: the national Pokédex, every status
-  let dexScope = 'national', dexFilter = 'all', dexQuery = '', dexType = 'all', dexForms = false, dexPage = 0, dexOpen = null;
+  let dexScope = 'national', dexFilter = 'all', dexQuery = '', dexForms = false, dexPage = 0, dexOpen = null;
   // Its Pokémon or its Mega Stones; the stones keep their own scope, status, way, search, page and row opened, also only
   // in this page
   let dexView = oneOf(store.get('dexView', 'mons'), ['mons', 'stones'], 'mons');
@@ -1996,12 +2003,11 @@
   // the queue hunts it, 'apart' (itself held only on the other side, so the queue still hunts it), 'form' (only another
   // of its forms held, so the queue still hunts it too), 'lost' (registered, none held now) or '' (never registered)
   const dexStatus = (id) => (ownedIn(id, queueReg) ? 'owned' : inDex(id) ? 'apart' : { caught: 'form', lost: 'lost' }[dexStateOf(id)] || '');
-  // The rows the scope, type, status and search keep; the status filter follows the game's Pokédex
+  // The rows the scope, status and search keep; the status filter follows the game's Pokédex
   function dexList() {
     const rows = [];
     for (const mon of dexSpecies()) {
       const id = mon.id;
-      if (dexType !== 'all' && !(mon.types || NS.Game.DEX?.[id]?.types || []).includes(dexType)) continue;
       const status = dexStatus(id), held = status === 'owned' || status === 'apart' || status === 'form';
       if (dexFilter === 'owned' ? !held : dexFilter === 'missing' ? held : dexFilter === 'lost' ? status !== 'lost' : dexFilter === 'never' ? !!status : false) continue;
       if (dexMatch(mon)) rows.push({ id, mon, owned: status === 'owned', status });
@@ -2630,6 +2636,14 @@
     placeNew([e]);
     return true;
   }
+  // A stone's queue button, as the one queue button does: takes its queued entry out again, else adds it
+  function toggleStone(gem, shiny) {
+    if (!stoneQueued(gem, shiny)) return enqueueStone(gem, shiny);
+    queue = queue.filter((e) => e.gem !== gem || !!e.shiny !== shiny);
+    saveQueue();
+    spotCache.stamp = '';
+    return true;
+  }
   // A found stone of a kind still in the bag (S.mega g/s [in the bag, used]) and who takes it, by the game's own checks
   // (Mega.why, read here from the save: Mega's getters write it): its base species of its colour, ranked or not since
   // v0.6.2, not at the Daycare, out in the Underground or in a trade, and during an expedition (S.link) from the stone's
@@ -2973,7 +2987,7 @@
   };
 
   // ---------- Automatic moves ----------
-  let replays = 0, emptyRuns = 0, pausedByGuard = false, status = '', queued = null, lastSwitch = 0;
+  let emptyRuns = 0, pausedByGuard = false, status = '', queued = null, lastSwitch = 0;
   // Queue misses belong to its current priority target and chapter, not to incidental targets in the run.
   let queueEmpty = null;
   // The newest chapter's run that was in progress when the queue wanted to leave; it is played out first
@@ -3067,7 +3081,6 @@
         if (!canAutomate() || moveMode() !== mode || adv.nodes !== nodes || adv.chapter !== chapter || !stillValid()) return;
         if (!moveTo(kind, ch)) return;
         if (mode === 'shiny' || mode === 'queue' || mode === 'stones') noteHome(chapter, mode);
-        replays++;
         lastSwitch = Date.now();
       } catch {}
     }, randInt(1500, 4000));
@@ -3236,7 +3249,8 @@
     const targets = queueTargetsHere(ch);
     const r = runInfo(targets);
     const after = replayAt(r);
-    status = hunting(ch);
+    const nextHit = r.hits.findIndex((hit, i) => i >= r.cur && hit.includes(id));
+    status = nextHit < 0 ? hunting(ch) : T().nextHit(name, nextHit + 1, nextHit - r.cur);
     if (r.hits.some((hit) => hit.includes(id))) guard.count = 0;
     if (r.cur <= after) return;
     // Through with them: a spot's stone that rested for this run goes first if it can try again (freeSpots)
@@ -3965,13 +3979,13 @@
         if (alt && !alt.far) { plan = alt; a = landAct(alt); }
       }
     }
-    if (a.kind === 'none') { status = spent ? t.shGaveUp(plan.n, landRun.moves) : t.shNoWay(plan.n); return; }
+    if (a.kind === 'none') { status = spent ? t.shGaveUp(landRun.moves) : t.shNoWay; return; }
     landing = plan; holding = hold;
     if (a.kind === 'park' || a.kind === 'parked') {
       idling = a;
       idleLoops(a.key);
       const place = leagueName(a.ch), at = fmtAt(a.o.at), who = rawName(a.o.id);
-      if (a.kind === 'parked') { cancelQueued(); status = t.shParked(plan.n, plan.n - plan.w, place, at, who); return; }
+      if (a.kind === 'parked') { cancelQueued(); status = t.shParked(plan.n - plan.w, place, at, who); return; }
       status = t.shParkGo(place, at, who);
       holdMove(plan, a);
       return;
@@ -3980,7 +3994,7 @@
     try { drawTick(plan); } catch { drawState = null; }
     if (a.kind === 'here' || a.kind === 'stay' || a.kind === 'wait') {
       cancelQueued();
-      status = a.kind === 'here' ? t.shHere(rawName(plan.live.id)) : a.kind === 'stay' ? t.shStay(plan.n, a.o.i + 1, whoText(a.o)) : t.shWait(plan.n, plan.n - plan.w, a.o.j, whoText(a.o));
+      status = a.kind === 'here' ? t.shHere(rawName(plan.live.id)) : a.kind === 'stay' ? t.shStay(a.o.i + 1, whoText(a.o)) : t.shWait(plan.n - plan.w, a.o.j, whoText(a.o));
       return;
     }
     status = a.kind === 'reroll' ? t.shReroll(rawName(plan.live.id), placeName(a.ch)) : a.kind === 'go' ? t.shGoWait(placeName(a.ch), whoText(a.o))
@@ -4819,11 +4833,9 @@
   ];
   const PACHI_TOP = new Set(PACHI_BOX[3].map(([k]) => k));
   const PACHI_AHEAD = 30, PACHI_SCAN = 400, PACHI_LIST = 8;
-  function pachiCounts() {
-    try {
-      const c = NS.Game.S.casino || {};
-      return { shots: Math.max(0, Math.floor(+c.shotN || 0)), boxes: Math.max(0, Math.floor(+c.n?.mys || 0)) };
-    } catch { return { shots: 0, boxes: 0 }; }
+  // The kept balls so far, which the next prizes follow
+  function pachiBoxes() {
+    try { return Math.max(0, Math.floor(+NS.Game.S.casino?.n?.mys || 0)); } catch { return 0; }
   }
   // The table entry a roll in [0, 1) lands on, walked as the game walks it
   function pachiPick(u) {
@@ -4835,7 +4847,7 @@
   // Kept until the trainer, the count, the shop's stones or its candies change.
   let pachiScan = null;
   function pachiForecast() {
-    const { shots, boxes } = pachiCounts();
+    const boxes = pachiBoxes();
     let stones = [];
     try { stones = (NS.Game.shopStones() || []).filter((id) => typeof id === 'string'); } catch {}
     const candies = Object.keys(NS.CONFIG?.EXP_CANDIES || {});
@@ -4857,7 +4869,7 @@
       }
       pachiScan = { sig, boxes, next, top };
     }
-    return { ...pachiScan, shots };
+    return pachiScan;
   }
 
   // ---------- Game Corner coin pusher (game v0.6.1) ----------
@@ -4907,7 +4919,7 @@
     let tb = null;
     try { tb = NS.Screens?.casino?.pushT?.() || null; } catch {}
     if (!tb) {
-      pushClock = null; pushRng = null; pushTap = null; pushOther = null; pushMarks = null; pushLands = null;
+      pushClock = null; pushRng = null; pushTap = null; pushOther = null; pushLands = null;
       try { const s = NS.Game.S.casino?.push?.tb; pushBase = { had: !!s, t: +s?.t || 0, gg: +s?.gg || 0 }; } catch { pushBase = null; }
       return;
     }
@@ -5116,7 +5128,6 @@
       return;
     }
     const ok = pushPhases(s).filter((dv) => pushFits(s, obs, d.k, dv));
-    pushMark(tb, ok.length > 0);
     if (!ok.length) { if (++s.miss >= 3) pushLose(s); return; }
     s.miss = 0;
     if (ok.length === 1) { pushFixPhase(s, ok[0]); s.fits++; }
@@ -5264,7 +5275,7 @@
   // The table Auto drop last worked the odds out for (or found none to work out): on another, or when switched on, it
   // works them out before its next medal (pushAutoNext)
   let pushAutoOdds = null;
-  let pushTap = null, pushOther = null, pushSending = false, pushMarks = null;
+  let pushTap = null, pushOther = null, pushSending = false;
   // A game launch or a player's tap can get ahead of ours in the game's own queue: the next tap waits as after any drop
   function pushOtherInput() {
     const tb = pushTable();
@@ -5274,17 +5285,6 @@
   // The drop seen at the table time of our tap is that tap's: the next medal of the round may go
   function pushSawTap(tb, t) {
     if (pushTap?.tb === tb && pushTap.t === t) pushTap.observed = true;
-  }
-  // The landings checked lately (pushCheck), each landing where its replay put it or not: the last 20 on this table
-  function pushMark(tb, fit) {
-    if (pushMarks?.tb !== tb) pushMarks = { tb, hits: [] };
-    if (pushMarks.hits.length === 20) pushMarks.hits.shift();
-    pushMarks.hits.push(fit);
-  }
-  function pushAccuracy(tb) {
-    if (pushMarks?.tb !== tb || !pushMarks.hits.length) return null;
-    const n = pushMarks.hits.length, hits = pushMarks.hits.filter(Boolean).length, pct = Math.round(100 * hits / n);
-    return { hits, n, pct, color: hits >= 0.9 * n ? 'good' : hits >= 0.6 * n ? 'gold' : 'bad' };
   }
   const pushGameAuto = () => pushEl('.cs-uauto')?.getAttribute('aria-pressed') === 'true';
   const pushBoard = () => pushEl('.cs-ubox canvas:not(.cs-u3d)');
@@ -5888,7 +5888,7 @@
   // game's data, read live: its PENSION config, its pre-evolutions (Game.PREVO), form eggs (FORMS.LIST) and regions
   // (STORY.REGIONS). Since v0.5.192 a game linked to an account asks the server whether a numbered egg is shiny when it
   // hatches (Cloud.eggOpen), which nothing here can foresee: for one, only who lays what is forecast.
-  const EGG_GRID = 60, EGG_KEY = 3, EGG_SEARCH = 30000;   // eggs drawn, eggs per tier in the key, eggs searched for it
+  const EGG_SEARCH = 30000;   // eggs searched for the next of each tier
   const eggPension = () => NS.CONFIG?.PENSION || {};
   // The game's egg shiny rates: base, a shiny parent (one laid by an older version), a Belue Berry's factor
   const eggRates = () => {
@@ -5978,7 +5978,7 @@
 
   // Plain data for the Eggs tab; null without a save. Shiny fields: true/false, or null when unknown (an egg a linked
   // game has yet to ask the server about). A linked game gets who lays what only: no shiny forecast, no tiers.
-  // tier: what an upcoming egg takes to be shiny (eggTier); tiers: the next EGG_KEY eggs of each tier.
+  // tiers: the next egg of each tier (what it takes to be shiny: eggTier), null when none within EGG_SEARCH.
   function eggView() {
     const st = eggRead();
     if (!st) return null;
@@ -5994,21 +5994,16 @@
           shiny: eggResult(st, e),
         };
       }),
-      nextEgg: null, upcoming: [], tiers: st.server ? [] : st.tiers.map(() => []),
+      nextEgg: null, tiers: st.server ? [] : st.tiers.map(() => null),
     };
     const p0 = eggParentAt(st, st.next);
     if (!p0) return view;
-    const egg = (k, p) => ({ k, parent: p.id, parentShiny: !!p.shiny, species: eggSpeciesOf(st, p.id, k) });
-    view.nextEgg = { ...egg(st.next, p0), shiny: st.server ? null : eggWillBeShiny(st, st.next) };
+    view.nextEgg = { k: st.next, parent: p0.id, parentShiny: !!p0.shiny, species: eggSpeciesOf(st, p0.id, st.next), shiny: st.server ? null : eggWillBeShiny(st, st.next) };
     if (st.server) return view;
-    for (let i = 0; i < EGG_GRID; i++) {
-      const k = st.next + i;
-      view.upcoming.push({ ...egg(k, eggParentAt(st, k)), shiny: eggWillBeShiny(st, k), tier: eggTier(st, k) });
-    }
-    // The key, in one pass ahead; counting steps, so even a huge egg number ends
-    for (let i = 0, left = st.tiers.length * EGG_KEY; left && i < EGG_SEARCH; i++) {
-      const ks = view.tiers[eggTier(st, st.next + i)];
-      if (ks && ks.length < EGG_KEY) { ks.push(st.next + i); left--; }
+    // The first of each tier, in one pass ahead; counting steps, so even a huge egg number ends
+    for (let i = 0, left = view.tiers.length; left && i < EGG_SEARCH; i++) {
+      const tier = eggTier(st, st.next + i);
+      if (tier >= 0 && tier < view.tiers.length && view.tiers[tier] == null) { view.tiers[tier] = st.next + i; left--; }
     }
     return view;
   }
@@ -8420,11 +8415,12 @@
     play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
     ball: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h5.6M14.9 12h5.6"/><circle cx="12" cy="12" r="2.9"/>',
     medal: '<circle cx="12" cy="9" r="5.5"/><path d="M8.6 13.4 7 21l5-2.6 5 2.6-1.6-7.6"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
   };
   const ico = (k) => `<svg class="cc-ico" viewBox="0 0 24 24" aria-hidden="true">${SVG[k]}</svg>`;
   // A pixel icon trimmed to its art and grown by whole steps into a box (see paint)
   const pxi = (src, box, cls = '', title = '') => `<img class="cc-px${cls ? ' ' + cls : ''}" data-spr="${esc(src)}" data-w="${box}" data-h="${box}" data-px="1" alt=""${title ? ` title="${esc(title)}"` : ''}>`;
-  const spark = (dim = false) => `<img class="cc-spark${dim ? ' cc-dim' : ''}" src="${GAME_PX.spark}" alt="">`;
+  const spark = () => `<img class="cc-spark" src="${GAME_PX.spark}" alt="">`;
   // Daytime and weather by the game's keys; a key without an icon keeps the game's own symbol
   const condIcon = (k, name, glyph) => (PX[k] ? pxi(PX[k], 16, '', name) : `<span class="cc-glyph" title="${esc(name)}">${esc(glyph || '')}</span>`);
   const condIcons = (keys) => [...keys].map((k) => { const c = cond(k); return condIcon(k, c.name, c.icon); }).join('');
@@ -8432,6 +8428,30 @@
   const helpBtn = (k, text = '') => `<button class="cc-help" type="button" data-help="${k}"${text ? ` data-text="${esc(text)}"` : ''} aria-label="${esc(T().aHelp)}">${ico('help')}</button>`;
   // A switch row: what it does (its tip on hover), lit while on; its click goes by data-act
   const tog = (act, on, label, tip = '', attrs = '') => `<button class="cc-tog${on ? ' cc-on' : ''}" type="button" data-act="${act}"${attrs} aria-pressed="${on}"${tip ? ` title="${esc(tip)}"` : ''}><span>${label}</span><span class="cc-switch"><i></i></span></button>`;
+  // The one queue button: + 加入, then ✓ 已加入, which takes it out again. Forms use the game's numeric form id; a
+  // Pokédex row can pass its already computed source. Nothing to queue, no button.
+  function queueBtn(id, source = dexSource(id, dexStatus(id) === 'owned')) {
+    const add = source.add ?? (inQueue(id) ? id : null);
+    if (add == null) return '';
+    const t = T(), on = !!source.queued || inQueue(add);
+    return `<button type="button" class="cc-radd cc-qadd${on ? ' cc-in' : ''}" data-queue-row="${id}" data-queue-id="${add}" aria-pressed="${on}"${on ? ` title="${esc(t.aRemove)}"` : ''}>${ico(on ? 'check' : 'plus')}${on ? t.dexIn : t.dexAdd}</button>`;
+  }
+  // Opens the Pokédex on this Pokémon (or form), its row open
+  const dexLink = (id) => `<button type="button" class="cc-radd cc-dexlink" data-show-dex="${id}" aria-label="${esc(T().showDex)}" title="${esc(T().showDex)}">${pxi(PX.dex, 20)}</button>`;
+  // The Hunt tab's first card: off, replay this chapter (by one of three conditions) or hunt the queue. While paused, the
+  // paused choice stays selected in amber, and pressing it resumes
+  function autoCardHTML() {
+    const t = T(), mode = autoMode(), paused = !mode && lastMode?.mode ? lastMode.mode : null, shown = mode || paused;
+    const replay = replayModes.includes(shown), cls = `cc-seg cc-wide cc-mode${paused ? ' cc-paused' : ''}`;
+    const tip = (k) => (k === 'steps' ? t.modeTips.steps(stepAt) : t.modeTips[k] || '');
+    const b = (k, sel, title = '') => `<button type="button" data-mode="${k}" aria-pressed="${sel}"${sel ? ' class="cc-sel"' : ''}${title ? ` title="${esc(title)}"` : ''}>${esc(t.modes[k])}</button>`;
+    const main = `<div class="${cls}" role="group" aria-label="${esc(t.autoLabel)}">${b('off', !shown)}${b('replay', replay)}${b('queue', shown === 'queue', tip('queue'))}</div>`;
+    const step = shown === 'steps';
+    const sub = replay ? `<div class="${cls}" role="group" aria-label="${esc(t.modes.replay)}">${b('chapter', shown === 'chapter', tip('chapter'))}${b('items', shown === 'items', tip('items'))}`
+      + `<div class="cc-stepseg${step ? ' cc-sel' : ''}" role="button" tabindex="0" data-mode="steps" aria-pressed="${step}" title="${esc(tip('steps'))}"><span>${esc(t.modeStepA)}</span>`
+      + `<input class="cc-stepin" type="number" min="1" max="99" inputmode="numeric" value="${stepAt}" data-stepat aria-label="${esc(t.stepNum)}"><span>${esc(t.modeStepB)}</span></div></div>` : '';
+    return `<div class="cc-sec cc-autocard"><div class="cc-label"><span>${esc(t.autoLabel)}</span>${helpBtn('auto')}</div>${main}${sub}</div>`;
+  }
   // The game's own breakpoint: below it, its menu becomes a bar along the bottom
   const PHONE = '(max-width: 640px)';
   const CSS = `
@@ -8450,18 +8470,30 @@
 #cc-panel .cc-ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #cc-panel .cc-px{flex:none}
 #cc-panel .cc-spark{width:14px;height:14px;flex:none;vertical-align:-2px}
-#cc-panel .cc-spark.cc-dim{opacity:.4;filter:grayscale(.6)}
 #cc-panel .cc-glyph{font-size:14px;line-height:1}
-#cc-panel .cc-head,#cc-panel .cc-tabs,#cc-panel .cc-qtop,#cc-panel .cc-dextop,#cc-panel .cc-foot{flex:none}
+#cc-panel .cc-head,#cc-panel .cc-status,#cc-panel .cc-tabs,#cc-panel .cc-qtop,#cc-panel .cc-dextop{flex:none}
+#cc-panel .cc-status{padding:0 8px 8px;background:var(--head)}
+#cc-panel .cc-statebar{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 8px;background:var(--card);border:1px solid rgba(255,255,255,.04);border-radius:12px}
+#cc-panel .cc-state{flex:1;display:flex;align-items:center;gap:10px;min-width:0;padding:2px 4px 2px 2px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#cc-panel .cc-state:hover{background:rgba(255,255,255,.04)}
+#cc-panel .cc-statei{position:relative;display:grid;place-items:center;flex:none;width:32px;height:32px}
+#cc-panel .cc-statei .cc-dot{position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border:2px solid var(--card);border-radius:50%;background:var(--faint)}
+#cc-panel .cc-statebar[data-state="good"] .cc-dot{background:var(--good);box-shadow:0 0 6px rgba(86,210,122,.8)}
+#cc-panel .cc-statebar[data-state="warn"] .cc-dot,#cc-panel .cc-statebar[data-state="paused"] .cc-dot{background:var(--shiny)}
+#cc-panel .cc-statebar[data-state="bad"] .cc-dot{background:var(--bad)}
+#cc-panel .cc-statebar[data-state="off"] .cc-statei .cc-px,#cc-panel .cc-statebar[data-state="paused"] .cc-statei .cc-px{filter:grayscale(.75) brightness(.8);opacity:.85}
+#cc-panel .cc-statet{display:flex;flex-direction:column;gap:1px;min-width:0}
+#cc-panel .cc-statet>b{overflow:hidden;font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;text-overflow:ellipsis}
+#cc-panel .cc-statet .cc-spark{width:12px;height:12px;margin-left:4px;vertical-align:-1px}
+#cc-panel .cc-statebar[data-state="warn"] .cc-stat,#cc-panel .cc-statebar[data-state="paused"] .cc-stat{color:var(--shiny)}
+#cc-panel .cc-statebar[data-state="bad"] .cc-stat{color:var(--bad)}
+#cc-panel .cc-power{flex:none}
 #cc-panel .cc-head{display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 10px;background:var(--head);cursor:move;user-select:none;touch-action:none}
 #cc-panel .cc-logo{width:24px;height:24px;flex:none}
 #cc-panel .cc-title{min-width:0;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cc-panel .cc-gap{flex:1}
-#cc-panel .cc-runchip{display:inline-flex;align-items:center;gap:5px;flex:none;height:24px;padding:0 9px 0 8px;border:1px solid rgba(86,210,122,.35);border-radius:999px;background:rgba(86,210,122,.1);color:var(--good);font-size:11.5px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
-#cc-panel .cc-runchip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--good);box-shadow:0 0 6px rgba(86,210,122,.8)}
-#cc-panel .cc-runchip .cc-spark{width:12px;height:12px;vertical-align:0}
-#cc-panel .cc-updchip{border-color:rgba(246,196,69,.45);background:rgba(246,196,69,.12);color:var(--acc);cursor:pointer}
-#cc-panel .cc-updchip::before{background:var(--acc);box-shadow:0 0 6px rgba(246,196,69,.8)}
+#cc-panel .cc-updchip{display:inline-flex;align-items:center;gap:5px;flex:none;height:24px;padding:0 9px 0 8px;border:1px solid rgba(246,196,69,.45);border-radius:999px;background:rgba(246,196,69,.12);color:var(--acc);font-size:11.5px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
+#cc-panel .cc-updchip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 6px rgba(246,196,69,.8)}
 #cc-panel .cc-iconbtn{display:grid;place-items:center;flex:none;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--dim);cursor:pointer}
 #cc-panel .cc-iconbtn:hover,#cc-panel .cc-iconbtn.cc-on{color:var(--text);background:var(--card2)}
 #cc-panel .cc-iconbtn .cc-ico{width:18px;height:18px}
@@ -8471,8 +8503,9 @@
 #cc-panel .cc-resize::after{content:"";position:absolute;left:50%;bottom:2px;width:38px;height:3px;margin-left:-19px;border-radius:2px;background:var(--line2);opacity:0;transition:opacity .15s}
 #cc-panel:hover .cc-resize::after{opacity:1}
 #cc-panel .cc-tabs{display:grid;grid-template-columns:repeat(${TABS.length},minmax(0,1fr));gap:4px;padding:0 8px 8px;background:var(--head);border-bottom:1px solid var(--line);user-select:none}
-#cc-panel .cc-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;height:58px;padding:0;border:0;border-radius:10px;background:none;color:var(--dim);font-size:11.5px;font-weight:600;line-height:1.1;cursor:pointer;transition:background .15s,color .15s}
-#cc-panel .cc-tabi{display:grid;place-items:center;width:32px;height:32px;flex:none}
+#cc-panel .cc-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;height:58px;padding:0;border:0;border-radius:10px;background:none;color:var(--dim);font-size:11.5px;font-weight:500;line-height:1.1;cursor:pointer;transition:background .15s,color .15s}
+#cc-panel .cc-tabi{position:relative;display:grid;place-items:center;width:32px;height:32px;flex:none}
+#cc-panel .cc-qbadge{position:absolute;top:-3px;right:-9px;min-width:16px;height:16px;padding:0 4px;border:2px solid var(--head);border-radius:999px;box-sizing:content-box;background:var(--acc);color:var(--ink);font:600 10.5px/16px system-ui,sans-serif;text-align:center}
 #cc-panel .cc-tabs .cc-px{filter:grayscale(.75) brightness(.8);opacity:.85;transition:filter .15s,opacity .15s}
 #cc-panel .cc-tabs button>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cc-panel .cc-tabs button:hover{color:var(--text);background:rgba(255,255,255,.04)}
@@ -8613,6 +8646,10 @@
 #cc-panel .cc-dexforms input{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
 #cc-panel .cc-dexforms .cc-ico{display:none;width:13px;height:13px}
 #cc-panel .cc-dexforms:has(input:checked) .cc-ico{display:block}
+#cc-panel .cc-filterbtn .cc-ico{display:block}
+#cc-panel .cc-filterbtn[aria-expanded="true"]{border-color:var(--line2)}
+#cc-panel .cc-filterbtn.cc-on{border-color:rgba(246,196,69,.55);background:rgba(246,196,69,.08);color:var(--acc)}
+#cc-panel .cc-filterbtn:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 #cc-panel .cc-q{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 #cc-panel .cc-tog+.cc-q,#cc-panel .cc-sub+.cc-q{margin-top:8px}
 #cc-panel .cc-qi{display:grid;grid-template-columns:22px 36px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:48px;padding:4px 6px 4px 2px;border-radius:10px;background:var(--card2);border:1px solid transparent}
@@ -8651,6 +8688,8 @@
 #cc-panel .cc-radd:hover:not(:disabled){border-color:var(--acc)}
 #cc-panel .cc-radd .cc-ico{width:14px;height:14px}
 #cc-panel .cc-radd.cc-in{border-color:rgba(246,196,69,.5);color:var(--acc)}
+#cc-panel .cc-qadd{flex:none}
+#cc-panel .cc-dexlink{flex:none;width:32px;padding:0}
 #cc-panel .cc-radd:disabled{opacity:.55;cursor:default}
 #cc-panel .cc-radd.cc-pick{min-width:76px}
 #cc-panel .cc-dexrow .cc-radd{min-width:80px}
@@ -8697,18 +8736,12 @@
 #cc-panel .cc-dexbar .cc-seg{flex:none;padding:2px}
 #cc-panel .cc-dexbar .cc-seg button{height:28px;padding:0 10px}
 #cc-panel .cc-seg button .cc-spark{width:12px;height:12px}
-#cc-panel .cc-radds{display:flex;flex-direction:column;gap:4px}
-#cc-panel .cc-radds .cc-radd{height:26px;padding:0 8px}
 #cc-panel .cc-tog+.cc-poprow{margin-top:8px}
 #cc-panel .cc-num.cc-pct{width:52px}
-#cc-panel .cc-foot{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;border-top:1px solid var(--line);background:var(--head)}
-#cc-panel .cc-modebar{display:flex;align-items:center;gap:8px}
-#cc-panel .cc-modebar>b{flex:none;font-size:12px;font-weight:600;color:var(--dim)}
-#cc-panel .cc-mode{flex:1;display:flex;min-width:0}
 #cc-panel .cc-mode button{flex:1 1 0;min-width:0;padding:0 4px;overflow:hidden;text-overflow:ellipsis}
 #cc-panel .cc-mode button[data-mode="off"].cc-sel{background:var(--card2);color:var(--text)}
-#cc-panel .cc-modebar .cc-help{margin:0}
-#cc-panel .cc-mode .cc-stepseg{flex:none;gap:2px;padding:0 2px}
+#cc-panel .cc-mode.cc-paused .cc-sel{background:rgba(255,182,72,.12);color:var(--shiny);box-shadow:inset 0 0 0 1px var(--shiny)}
+#cc-panel .cc-mode .cc-stepseg{flex:1 1 0;min-width:0;gap:4px;padding:0 4px}
 #cc-panel .cc-stepseg span:empty{display:none}
 #cc-panel .cc-stepin{flex:none;width:20px;height:20px;padding:0;text-align:center;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:5px;color:inherit;font:16px/1 "Jersey 10",system-ui;-moz-appearance:textfield;cursor:text}
 #cc-panel .cc-stepin::-webkit-outer-spin-button,#cc-panel .cc-stepin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -8720,8 +8753,7 @@
 #cc-panel .cc-idle{display:grid;gap:6px;margin-top:8px}
 #cc-panel .cc-idle>span{font-size:12.5px;color:var(--soft)}
 #cc-panel .cc-idle>.cc-seg{margin:0}
-#cc-panel .cc-stat{padding:0 2px;min-height:16px;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#cc-panel .cc-stat.cc-gold{color:var(--acc);font-weight:600}
+#cc-panel .cc-stat{overflow:hidden;font-size:11.5px;color:var(--dim);white-space:nowrap;text-overflow:ellipsis}
 #cc-panel .cc-tog{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 10px 6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
 #cc-panel .cc-tog>span:first-child{flex:1;min-width:0}
 #cc-panel .cc-tog:hover{border-color:var(--line2)}
@@ -8735,9 +8767,12 @@
 #cc-panel .cc-hero{display:flex;align-items:flex-end;flex-wrap:wrap;gap:4px 10px}
 #cc-panel .cc-hero>span{padding-bottom:2px;font-size:12.5px;color:var(--soft)}
 #cc-panel .cc-hero .cc-hb{width:18px;height:18px;margin-right:4px;vertical-align:-4px;image-rendering:pixelated}
-#cc-panel .cc-fold{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--faint)}
-#cc-panel .cc-fold::before,#cc-panel .cc-fold::after{content:"";flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--line2) 0 4px,transparent 4px 8px)}
 #cc-panel .cc-tail{display:inline-flex;align-items:center;gap:6px}
+#cc-panel .cc-tslot{display:inline-flex;align-items:center;justify-content:center;width:22px;min-height:22px}
+#cc-panel .cc-tslot.cc-tpick{justify-content:flex-end;gap:4px;width:auto;min-width:100px}
+#cc-panel .cc-nocatch{font-size:12px;color:var(--faint);white-space:nowrap}
+#cc-panel .cc-label .cc-hb,#cc-panel .cc-meta .cc-hb,#cc-panel .cc-tslot .cc-hb{width:18px;height:18px;margin-right:4px;vertical-align:-4px;image-rendering:pixelated}
+#cc-panel .cc-tslot .cc-hb{width:22px;height:22px;margin:0}
 #cc-panel .cc-picked{display:grid;place-items:center;width:38px;height:34px;border:1px solid rgba(86,210,122,.45);border-radius:8px;background:rgba(86,210,122,.1)}
 #cc-panel .cc-missline{margin-top:6px;font-size:11.5px;color:var(--faint)}
 #cc-panel .cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px}
@@ -8763,22 +8798,16 @@
 #cc-panel .cc-bar{height:5px;margin-top:6px;border-radius:99px;background:var(--bg);overflow:hidden}
 #cc-panel .cc-bar>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#f6c445,#ffd978)}
 #cc-panel .cc-eggno{display:flex;align-items:flex-end;gap:10px;margin-bottom:10px}
-#cc-panel .cc-eggs{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:3px}
-#cc-panel .cc-egg{position:relative;height:20px;display:grid;place-items:center;border-radius:4px;background:var(--card2);color:var(--faint);font:14px/1 "Jersey 10",system-ui}
-#cc-panel .cc-egg.cc-cur{outline:1px solid var(--text);outline-offset:1px}
-#cc-panel .cc-egg>.cc-spark{position:absolute;top:-5px;right:-4px;width:11px;height:11px}
 #cc-panel .cc-et0{background:#f4c430}
 #cc-panel .cc-et1{background:#8b7be8}
 #cc-panel .cc-et2{background:#45c4d9}
 #cc-panel .cc-et3{background:linear-gradient(135deg,#8b7be8 50%,#45c4d9 50%)}
-#cc-panel .cc-egg.cc-et0,#cc-panel .cc-egg.cc-et1,#cc-panel .cc-egg.cc-et2,#cc-panel .cc-egg.cc-et3{color:#141826}
 #cc-panel .cc-eggkey{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px;margin-top:10px}
 #cc-panel .cc-eggkey span{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--soft);white-space:nowrap}
 #cc-panel .cc-eggkey i{width:9px;height:9px;border-radius:2px;flex:none}
 #cc-panel .cc-eggkey b{display:block;font:24px/1.1 "Jersey 10",system-ui;margin-top:2px}
-#cc-panel .cc-eggkey small{display:block;font:15px/1 "Jersey 10",system-ui;color:var(--dim);word-spacing:3px}
 #cc-panel .cc-ugs{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid transparent;border-radius:10px;background:var(--card2)}
-#cc-panel .cc-ugs+.cc-ugs{margin-top:8px}
+#cc-panel .cc-ugs+.cc-ugs,#cc-panel .cc-kv+.cc-ugs,#cc-panel .cc-ugs+.cc-kv{margin-top:8px}
 #cc-panel .cc-ugs.cc-next{border-color:rgba(246,196,69,.7);background:rgba(246,196,69,.07)}
 #cc-panel .cc-ugh{display:flex;align-items:baseline;gap:8px;min-width:0}
 #cc-panel .cc-ugh b{flex:none;font-weight:600}
@@ -8797,7 +8826,6 @@
 #cc-panel .cc-ugtm{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:3px 8px;min-width:0}
 #cc-panel .cc-ugtm+.cc-ugtm{margin-top:4px}
 #cc-panel .cc-ugk{grid-row:span 2;align-self:start;padding-top:6px;font-size:12px;font-weight:600;color:var(--soft)}
-#cc-panel .cc-ugpick .cc-ugk,#cc-panel .cc-ugpick .cc-ugd{color:var(--acc)}
 #cc-panel .cc-ugnm{min-width:0;font-size:12px;color:var(--soft)}
 #cc-panel .cc-ugnm:last-child{grid-column:span 2}
 #cc-panel .cc-ugnm i{font-style:normal;white-space:nowrap}
@@ -8846,6 +8874,16 @@
 #cc-panel .cc-btname b,#cc-panel .cc-btname small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cc-panel .cc-btname b{font-weight:600}
 #cc-panel .cc-btname small{font-size:11.5px;color:var(--dim)}
+#cc-panel .cc-btviews{display:flex;align-items:center;gap:8px;min-width:0}
+#cc-panel .cc-btviews>.cc-seg{flex:1;min-width:0}
+#cc-panel .cc-btviews>.cc-help{margin:0}
+#cc-panel .cc-bttr{width:auto;height:18px;margin:-3px 0;vertical-align:middle;image-rendering:pixelated}
+#cc-panel .cc-bttype .type{display:inline-block;min-width:0;margin:0;vertical-align:1px;line-height:15px}
+#cc-panel .cc-btball{display:inline-flex;align-items:center;gap:2px;vertical-align:bottom}
+#cc-panel .cc-btball img{image-rendering:pixelated}
+#cc-panel .cc-btic{vertical-align:-3px;image-rendering:pixelated}
+#cc-panel .cc-btbadge{display:grid;flex:none;place-items:center}
+#cc-panel .cc-btnoday{margin-top:8px}
 #cc-panel .cc-draw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #cc-panel .cc-draw>span{display:flex;align-items:center;gap:6px;min-width:0;padding:3px 6px 3px 2px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 #cc-panel .cc-draw>span.cc-sel{border-color:var(--acc)}
@@ -8924,7 +8962,7 @@
 /* Phones: a sheet above the game's bottom bar, half the screen high or tall (.cc-full); tabs show only the open one's name */
 @media ${PHONE}{
 #cc-btn{right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px))}
-#cc-panel{left:8px!important;right:8px!important;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;width:auto;height:46vh;height:46dvh;max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));border-radius:16px;transition:height .2s ease}
+#cc-panel{left:8px!important;right:8px!important;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;width:auto;height:62vh;height:62dvh;max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));border-radius:16px;transition:height .2s ease}
 #cc-panel.cc-full{height:calc(100vh - 100px);height:calc(100dvh - 100px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px))}
 #cc-panel.cc-drag{transition:none}
 #cc-panel .cc-grab{display:flex}
@@ -8940,8 +8978,13 @@
 #cc-panel .cc-sugs{left:6px;right:6px;top:44px}
 #cc-panel .cc-body{padding:8px 2px 10px 8px;gap:8px}
 #cc-panel .cc-sec{padding:10px}
-#cc-panel .cc-foot{padding:6px 8px 8px;gap:4px}
-#cc-panel .cc-modebar>b{display:none}
+#cc-panel .cc-status{padding:0 6px 6px}
+#cc-panel .cc-statebar{gap:6px;padding:4px 4px 4px 6px}
+#cc-panel .cc-statei{width:24px;height:24px}
+#cc-panel .cc-statei .cc-px{transform:scale(.75)}
+#cc-panel .cc-statet{flex-direction:row;align-items:baseline;gap:6px}
+#cc-panel .cc-statet>b{flex:none;max-width:45%}
+#cc-panel .cc-power{height:30px;padding:0 8px}
 #cc-panel .cc-mode button,#cc-panel .cc-mode .cc-stepseg{height:34px}
 #cc-panel .cc-pop{top:40px}
 #cc-panel .cc-search,#cc-panel .cc-dextop select{font-size:16px}
@@ -8959,11 +9002,10 @@
   let searchForms = false;   // the search's Forms switch: other forms listed too, as in the Pokédex
   const els = {};
   const MODES = ['off', 'chapter', 'items', 'steps', 'queue'];
-  // A newer release on GitHub: the latest release's tag, asked without cookies or referrer and kept in the store. While
-  // Auto update check is on, asked at most every UPDATE_EVERY (a failed ask waits as long); Check now asks at once,
-  // whatever the switch, its answer shown until the page reloads. A newer version is told once in a toast, the first
-  // time it is seen, and stays in the head's chip, which opens the install link where the userscript manager offers the
-  // update.
+  // A newer release on GitHub: the latest release's tag, asked without cookies or referrer and kept in the store, at
+  // most every UPDATE_EVERY (a failed ask waits as long); Check now asks at once. A newer version is told once in a
+  // toast, the first time it is seen, and stays in the head's chip, which opens the install link where the userscript
+  // manager offers the update.
   const REPO = 'SeaL773/pokecatch-tools', UPDATE_EVERY = 6 * 3600e3;
   const INSTALL_URL = `https://raw.githubusercontent.com/${REPO}/main/pokecatch-catch-compass.user.js`;
   const VER_TAG = /^v?\d{1,4}(\.\d{1,4}){0,3}$/;
@@ -8974,11 +9016,11 @@
     return false;
   }
   const updateOf = (v) => (v && Number.isFinite(v.at) && (v.tag === null || (typeof v.tag === 'string' && VER_TAG.test(v.tag))) ? { at: v.at, tag: v.tag } : null);
-  let updateCheck = store.get('updateCheck', true) !== false, update = updateOf(store.get('update', null)), updateAsking = false;
-  let updateAsked = false, updateFailed = false;   // Check now used on this page, and whether its last ask failed
-  const newVersion = () => (update?.tag && (updateCheck || updateAsked) && isNewer(update.tag, VERSION) ? update.tag.replace(/^v/i, '') : null);
+  let update = updateOf(store.get('update', null)), updateAsking = false;
+  let updateFailed = false;   // whether Check now's last ask failed
+  const newVersion = () => (update?.tag && isNewer(update.tag, VERSION) ? update.tag.replace(/^v/i, '') : null);
   function checkUpdate(now = false) {
-    if (updateAsking || (!now && (!updateCheck || (update && Math.abs(Date.now() - update.at) < UPDATE_EVERY)))) return;
+    if (updateAsking || (!now && update && Math.abs(Date.now() - update.at) < UPDATE_EVERY)) return;
     updateAsking = true;
     let ok = false;
     const keep = (tag) => { update = { at: Date.now(), tag }; store.set('update', update); };
@@ -8987,7 +9029,7 @@
       .then((j) => { ok = typeof j?.tag_name === 'string' && VER_TAG.test(j.tag_name); keep(ok ? j.tag_name : update?.tag ?? null); }, () => keep(update?.tag ?? null))
       .finally(() => {
         updateAsking = false;
-        if (now) { updateAsked = true; updateFailed = !ok; }
+        if (now) updateFailed = !ok;
         tellUpdate(now);
         render();
       });
@@ -9010,22 +9052,16 @@
     panel = document.createElement('div');
     panel.id = 'cc-panel';
     panel.innerHTML = `<button class="cc-grab" type="button" data-ta="aResize"><i></i></button>
-<div class="cc-head"><img class="cc-logo" src="${PX.emblem}" alt=""><b class="cc-title" data-t="title"></b><span class="cc-gap"></span><button class="cc-runchip" type="button" data-run hidden></button><button class="cc-runchip cc-updchip" type="button" data-upd hidden></button><button class="cc-iconbtn" type="button" data-set>${ico('sliders')}</button><button class="cc-iconbtn" type="button" data-x data-ta="aClose">${ico('x')}</button></div>
-<nav class="cc-tabs">${TABS.map(([k, label, src]) => `<button type="button" data-tab="${k}"><span class="cc-tabi">${pxi(src, 32)}</span><span data-t="${label}"></span></button>`).join('')}</nav>
+<div class="cc-head"><img class="cc-logo" src="${PX.emblem}" alt=""><b class="cc-title" data-t="title"></b><span class="cc-gap"></span><button class="cc-updchip" type="button" data-upd hidden></button><button class="cc-iconbtn" type="button" data-set>${ico('sliders')}</button><button class="cc-iconbtn" type="button" data-x data-ta="aClose">${ico('x')}</button></div>
+<div class="cc-status"><div class="cc-statebar" data-state="off"><button class="cc-state" type="button" data-run><span class="cc-statei"><span data-state-icon></span><i class="cc-dot"></i></span><span class="cc-statet"><b data-state-title></b><small class="cc-stat"></small></span></button><button class="cc-radd cc-power" type="button" data-power hidden></button></div></div>
+<nav class="cc-tabs">${TABS.map(([k, label, src]) => `<button type="button" data-tab="${k}"><span class="cc-tabi">${pxi(src, 32)}${k === 'queue' ? '<small class="cc-qbadge" data-q-count hidden></small>' : ''}</span><span data-t="${label}"></span></button>`).join('')}</nav>
 <div class="cc-risk" data-risk hidden><b data-t="riskTitle"></b><p data-t="riskText"></p><button type="button" class="cc-link" data-riskok data-t="riskOk"></button></div>
 <div class="cc-qtop" hidden><div class="cc-dexbar"><input class="cc-search" type="search" autocomplete="off"><label class="cc-dexforms"><input type="checkbox" data-q-forms>${ico('check')}<span data-t="dexForms"></span></label></div><div class="cc-sugs" hidden></div></div>
-<div class="cc-dextop" data-for="dex"><div class="cc-seg cc-wide cc-views"><button type="button" data-dexview="mons" data-t="dexMons"></button><button type="button" data-dexview="stones" data-t="dexStones"></button></div><div class="cc-dexbar"><input class="cc-search" type="search" autocomplete="off" data-dex-q><label class="cc-dexforms"><input type="checkbox" data-dex-forms>${ico('check')}<span data-t="dexForms"></span></label></div><div class="cc-dexbar"><select data-dex-scope></select><select data-dex-filter></select><select data-dex-type></select></div><div class="cc-dexbar" data-stonebar><input class="cc-search" type="search" autocomplete="off" data-stone-q><span class="cc-seg" role="group"><button type="button" data-stonekind="normal"><span></span></button><button type="button" data-stonekind="shiny">${spark()}<span></span></button></span></div><div class="cc-dexbar" data-stonebar><select data-stone-scope></select><select data-stone-filter></select><select data-stone-way></select></div></div>
+<div class="cc-dextop" data-for="dex"><div class="cc-seg cc-wide cc-views"><button type="button" data-dexview="mons" data-t="dexMons"></button><button type="button" data-dexview="stones" data-t="dexStones"></button></div><div class="cc-dexbar" data-monbar><input class="cc-search" type="search" autocomplete="off" data-dex-q><label class="cc-dexforms"><input type="checkbox" data-dex-forms>${ico('check')}<span data-t="dexForms"></span></label><button class="cc-dexforms cc-filterbtn" type="button" data-dex-fold aria-expanded="false">${ico('sliders')}<span></span></button></div><div class="cc-dexbar" data-monbar data-dexfold><select data-dex-scope></select><select data-dex-filter></select></div><div class="cc-dexbar" data-stonebar><input class="cc-search" type="search" autocomplete="off" data-stone-q><button class="cc-dexforms cc-filterbtn" type="button" data-dex-fold aria-expanded="false">${ico('sliders')}<span></span></button></div><div class="cc-dexbar" data-stonebar data-dexfold><span class="cc-seg" role="group"><button type="button" data-stonekind="normal"><span></span></button><button type="button" data-stonekind="shiny">${spark()}<span></span></button></span><select data-stone-way></select></div><div class="cc-dexbar" data-stonebar data-dexfold><select data-stone-scope></select><select data-stone-filter></select></div></div>
 <div class="cc-body"></div>
-<div class="cc-foot">
-  <div class="cc-modebar"><b data-t="autoLabel"></b><div class="cc-seg cc-mode" role="group">${MODES.map((m) => (m === 'steps'
-    ? `<div class="cc-stepseg" role="button" tabindex="0" data-mode="steps"><span data-t="modeStepA"></span><input class="cc-stepin" type="number" min="1" max="99" inputmode="numeric" data-stepat><span data-t="modeStepB"></span></div>`
-    : `<button type="button" data-mode="${m}"></button>`)).join('')}</div>${helpBtn('auto')}</div>
-  <div class="cc-stat"></div>
-</div>
 <div class="cc-pop" data-pop hidden><b data-t="setTitle"></b>
   <div class="cc-poprow"><span data-t="setLang"></span><span class="cc-seg"><button type="button" data-l="zh">中文</button><button type="button" data-l="en">English</button></span></div>
   <div class="cc-poprow"><span data-t="extra"></span><span><input class="cc-num" type="number" min="0" max="20" data-min><span class="cc-dim">–</span><input class="cc-num" type="number" min="0" max="20" data-max><span class="cc-dim" data-t="extraUnit"></span></span></div>
-  <div class="cc-poprow"><span data-t="setUpd"></span><span class="cc-seg"><button type="button" data-updchk="1"></button><button type="button" data-updchk="0"></button></span></div>
   <div class="cc-poprow"><span data-t="setVer"></span><span><span data-ver></span><button type="button" class="cc-link" data-updnow></button></span></div>
   <div class="cc-poprow" data-updrow hidden><span></span><span><a class="cc-link" href="${INSTALL_URL}" target="_blank" rel="noopener" data-t="updGo"></a><a class="cc-link" target="_blank" rel="noopener" data-updnotes data-t="updNotes"></a></span></div>
   <div class="cc-poprow"><span data-t="setRisk"></span><span><button type="button" class="cc-link" data-riskshow data-t="riskShow"></button></span></div>
@@ -9042,20 +9078,20 @@
     searchEl = panel.querySelector('.cc-search');
     formsEl = panel.querySelector('[data-q-forms]');
     els.run = panel.querySelector('[data-run]');
+    els.power = panel.querySelector('[data-power]');
+    els.stateIcon = panel.querySelector('[data-state-icon]');
+    els.stateTitle = panel.querySelector('[data-state-title]');
+    els.qCount = panel.querySelector('[data-q-count]');
     els.set = panel.querySelector('[data-set]');
     els.upd = panel.querySelector('[data-upd]');
     els.ver = panel.querySelector('[data-ver]');
     els.updRow = panel.querySelector('[data-updrow]');
     els.updNotes = panel.querySelector('[data-updnotes]');
     els.updNow = panel.querySelector('[data-updnow]');
-    els.modes = [...panel.querySelectorAll('[data-mode]')];
-    els.stepSeg = panel.querySelector('.cc-stepseg');
-    els.stepAt = panel.querySelector('[data-stepat]');
     els.min = panel.querySelector('[data-min]');
     els.max = panel.querySelector('[data-max]');
     els.min.value = extraMin;
     els.max.value = extraMax;
-    els.stepAt.value = stepAt;
     syncControls();
 
     // Pin a fixed element at x, y, kept whole inside the page's visible area (the window less its scrollbars) with a
@@ -9118,18 +9154,18 @@
     panel.addEventListener('click', (e) => {
       const h = e.target.closest('[data-help]');
       if (h) { showTip(h, 'h:' + h.dataset.help, h.dataset.text || T().help[h.dataset.help]); return; }
-      const cell = e.target.closest('.cc-n[title], .cc-stat[title]');
+      const cell = e.target.closest('.cc-n[title]');
       if (cell) showTip(cell, 'n:' + cell.title, cell.title);
     });
     // Rows that open and route cells answer Enter and Space as a tap does
     panel.addEventListener('keydown', (e) => {
-      if ((e.key !== 'Enter' && e.key !== ' ') || !(e.target instanceof Element) || !e.target.matches('.cc-dexrow, .cc-n')) return;
+      if ((e.key !== 'Enter' && e.key !== ' ') || !(e.target instanceof Element) || !e.target.matches('.cc-dexrow, .cc-n, .cc-stepseg')) return;
       e.preventDefault();
       e.target.click();
     });
     const outside = (e) => {
       const el = e.target instanceof Element ? e.target : null;
-      if (!tip.hidden && !el?.closest('[data-tip], [data-help], .cc-n, .cc-stat')) closeTip();
+      if (!tip.hidden && !el?.closest('[data-tip], [data-help], .cc-n, [data-run]')) closeTip();
       if (!pop.hidden && !el?.closest('[data-pop], [data-set]')) closePop();
     };
     const onKey = (e) => { if (e.key === 'Escape') { closeTip(); closePop(); } };
@@ -9141,26 +9177,30 @@
     document.addEventListener('click', onCollect, true);
     const goTab = (k) => { tab = k; store.set('tab', tab); shSearchOpen = false; closeTip(); body.scrollTop = 0; render(true); };
     panel.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => goTab(b.dataset.tab)));
-    // The status chip opens what is running: the chapter, the queue (its stones too), or steering on the shiny tab
+    // The status bar's text opens the tab that owns what it says: steering's shiny tab, the chapter a replay runs in, or
+    // the Hunt tab with its 自动 card; a warning shows whole in a tip too
     els.run.onclick = () => {
-      const m = autoMode();
-      if (stoneDue() || m === 'queue') { goTab('queue'); return; }
-      if (!m) { shinyView = 'wild'; store.set('shinyView', shinyView); }
-      goTab(m ? 'chapter' : 'shiny');
+      const detail = statEl.textContent, notice = els.run.hasAttribute('data-notice'), same = tipKey === 'status';
+      if (els.run.dataset.owner === 'shiny') { shinyView = 'wild'; store.set('shinyView', shinyView); }
+      goTab(els.run.dataset.owner || 'queue');
+      if (notice && detail && !same) showTip(els.run, 'status', detail);
+    };
+    els.power.onclick = () => {
+      if (autoMode() || shinyAuto) pauseAll();
+      else if (lastMode) resumeAll();
+      else setMode('queue');
     };
     panel.querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => {
       lang = b.dataset.l; store.set('lang', lang); render(true);
     }));
     els.upd.onclick = () => window.open(INSTALL_URL, '_blank', 'noopener');
     els.updNow.onclick = () => { checkUpdate(true); render(); };
-    panel.querySelectorAll('[data-updchk]').forEach((b) => (b.onclick = () => {
-      updateCheck = b.dataset.updchk === '1'; store.set('updateCheck', updateCheck); checkUpdate(); render(true);
-    }));
-    // The step box only sets the step; the rest of its segment picks the mode, like the other buttons
-    els.modes.forEach((b) => (b.onclick = (e) => { if (e.target !== els.stepAt) setMode(b.dataset.mode); }));
-    els.stepSeg.addEventListener('keydown', (e) => { if (e.target === els.stepSeg && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setMode('steps'); } });
-    // An emptied box keeps the step it had
-    els.stepAt.addEventListener('change', () => { if (els.stepAt.value !== '') setStepAt(els.stepAt.value); els.stepAt.value = stepAt; });
+    // The 自动 card's step box only sets the step; an emptied box keeps the step it had
+    body.addEventListener('change', (e) => {
+      if (!e.target.matches?.('[data-stepat]')) return;
+      if (e.target.value !== '') setStepAt(e.target.value);
+      e.target.value = stepAt;
+    });
     // setExtra clamps; the inputs show what it kept
     const onExtra = () => { setExtra(els.min.value, els.max.value); els.min.value = extraMin; els.max.value = extraMax; };
     els.min.addEventListener('change', onExtra);
@@ -9168,7 +9208,6 @@
     const dexInput = (sel, type, set) => panel.querySelector(sel).addEventListener(type, (e) => { set(e.target); dexPage = 0; dexOpen = null; body.scrollTop = 0; render(true); });
     dexInput('[data-dex-scope]', 'change', (el) => { dexScope = el.value; });
     dexInput('[data-dex-filter]', 'change', (el) => { dexFilter = el.value; });
-    dexInput('[data-dex-type]', 'change', (el) => { dexType = el.value; });
     dexInput('[data-dex-forms]', 'change', (el) => { dexForms = el.checked; });
     dexInput('[data-dex-q]', 'input', (el) => { dexQuery = el.value; });
     const stoneInput = (sel, type, set) => panel.querySelector(sel).addEventListener(type, (e) => { set(e.target); stonePage = 0; stoneOpen = null; body.scrollTop = 0; render(true); });
@@ -9178,6 +9217,10 @@
     stoneInput('[data-stone-q]', 'input', (el) => { stoneQuery = el.value; });
     panel.querySelectorAll('[data-dexview]').forEach((b) => b.addEventListener('click', () => {
       dexView = oneOf(b.dataset.dexview, ['mons', 'stones'], 'mons'); store.set('dexView', dexView); stoneOpen = null; body.scrollTop = 0; render(true);
+    }));
+    // The filters fold under the search row, one open state for both views
+    panel.querySelectorAll('[data-dex-fold]').forEach((b) => b.addEventListener('click', () => {
+      store.set('dexFiltersOpen', store.get('dexFiltersOpen', false) !== true); render(true);
     }));
     panel.querySelectorAll('[data-stonekind]').forEach((b) => b.addEventListener('click', () => {
       stoneKind = oneOf(b.dataset.stonekind, ['normal', 'shiny'], 'normal'); store.set('stoneKind', stoneKind); stonePage = 0; stoneOpen = null; body.scrollTop = 0; render(true);
@@ -9204,8 +9247,24 @@
     body.addEventListener('click', (e) => {
       const go = e.target.closest('[data-goto]');
       if (go) { if (go.dataset.goview) { dexView = oneOf(go.dataset.goview, ['mons', 'stones'], 'mons'); store.set('dexView', dexView); } goTab(go.dataset.goto); return; }
-      const add = e.target.closest('[data-dex-add]');
-      if (add) { const id = +add.dataset.dexAdd; if (dexAddOk(+add.dataset.dexRow, id)) addToQueue(id); return; }
+      // The 自动 card: 重玩本章 picks the replay condition last used; the paused choice resumes; 关 is a real off
+      const mode = e.target.closest('[data-mode]');
+      if (mode) {
+        if (e.target.closest('[data-stepat]')) return;
+        const paused = !autoMode() && lastMode?.mode;
+        const m = mode.dataset.mode === 'replay' ? (replayModes.includes(paused) ? paused : replayMode) : mode.dataset.mode;
+        if (paused && m === paused) resumeAll(); else setMode(m);
+        return;
+      }
+      const add = e.target.closest('[data-queue-row]');
+      if (add) { toggleQueueRow(+add.dataset.queueRow, +add.dataset.queueId); return; }
+      const link = e.target.closest('[data-show-dex]');
+      if (link) {
+        const id = +link.dataset.showDex;
+        dexView = 'mons'; store.set('dexView', dexView); dexScope = 'national'; dexFilter = 'all';
+        dexForms = dexBase({ id, num: NS.Game.DEX?.[id]?.num }) !== id; dexQuery = `#${id}`; dexPage = 0; dexOpen = id;
+        goTab('dex'); return;
+      }
       const page = e.target.closest('[data-dex-page]');
       if (page) { dexPage = Math.max(0, dexPage + +page.dataset.dexPage); dexOpen = null; body.scrollTop = 0; render(true); return; }
       const card = e.target.closest('[data-dex-card]');
@@ -9214,7 +9273,7 @@
       const row = e.target.closest('.cc-dexrow[data-dex-id]');
       if (row && !e.target.closest('button, .cc-dexmore')) { const id = +row.dataset.dexId; dexOpen = dexOpen === id ? null : id; render(true); return; }
       const stoneAdd = e.target.closest('[data-stone-add]');
-      if (stoneAdd) { enqueueStone(stoneAdd.dataset.stoneAdd, stoneAdd.dataset.stoneShiny === '1'); tick(true); return; }
+      if (stoneAdd) { toggleStone(stoneAdd.dataset.stoneAdd, stoneAdd.dataset.stoneShiny === '1'); tick(true); return; }
       const stoneCatch = e.target.closest('[data-stone-catch]');
       if (stoneCatch) { stoneCatchGo(stoneCatch.dataset.stoneCatch, stoneCatch.dataset.stoneShiny === '1'); return; }
       const stonePg = e.target.closest('[data-stone-page]');
@@ -9284,8 +9343,6 @@
         else if (act.dataset.act === 'pushauto') { setPushAuto(!pushAuto); render(true); }
         return;
       }
-      const rq = e.target.closest('[data-rq]');
-      if (rq) { toggleQueue(+rq.dataset.rq); return; }
       const del = e.target.closest('[data-qdel]');
       if (del) { queue.splice(+del.dataset.qdel, 1); saveQueue(); tick(true); return; }
       if (e.target.closest('[data-qsort]')) { sortQueue(); tick(true); return; }
@@ -9385,19 +9442,35 @@
   // The automatic mode: one at a time, so picking one turns the others off
   function setMode(m) {
     if (!MODES.includes(m)) return;
+    if (lastMode) { lastMode = null; store.del('lastMode'); }
+    if (replayModes.includes(m)) { replayMode = m; store.set('replayMode', m); }
     const next = { auto: m === 'chapter', itemAuto: m === 'items', stepAuto: m === 'steps', qauto: m === 'queue' };
-    if (auto === next.auto && itemAuto === next.itemAuto && stepAuto === next.stepAuto && qauto === next.qauto) return;
+    if (auto === next.auto && itemAuto === next.itemAuto && stepAuto === next.stepAuto && qauto === next.qauto) { render(true); return; }
     ({ auto, itemAuto, stepAuto, qauto } = next);
     for (const k in next) store.set(k, next[k]);
     cancelQueued(); notice = ''; emptyRuns = 0; pausedByGuard = false; itemEmpty = null; queueEmpty = null; zoneLost.clear(); raidSkip.clear(); raidGo = null; zoneGo = null;
     syncControls();
     tick(true);
   }
+  // Pause stops whatever runs, the hunt mode and shiny steering alike, through their own setters; Resume brings both
+  // back. Merged with what an earlier pause remembers, so steering turned on in between keeps the paused hunt mode
+  function pauseAll() {
+    const mode = autoMode(), shiny = !!shinyAuto, prev = lastMode;
+    if (!mode && !shiny) return;
+    if (mode) setMode('off');
+    if (shiny) setShinyAuto(false);
+    lastMode = { mode: mode || prev?.mode || null, shiny: shiny || !!prev?.shiny };
+    store.set('lastMode', lastMode); render(true);
+  }
+  function resumeAll() {
+    const was = lastMode;
+    if (!was) return;
+    lastMode = null; store.del('lastMode');
+    if (was.shiny) setShinyAuto(true);
+    if (was.mode) setMode(was.mode); else render(true);
+  }
   function syncControls() {
-    if (!els.modes) return;
-    const m = autoMode() || 'off';
-    for (const b of els.modes) { const on = b.dataset.mode === m; b.classList.toggle('cc-sel', on); b.setAttribute('aria-pressed', on); }
-    btn.classList.toggle('cc-on', rulesAccepted && (m !== 'off' || shinyAuto));
+    if (btn) btn.classList.toggle('cc-on', rulesAccepted && !!(autoMode() || shinyAuto));
   }
 
   // ---------- Queue: drag to reorder ----------
@@ -9520,10 +9593,14 @@
   function toggleQueue(id) {
     if (noHunt(id)) return;
     const q = queueId(id);
-    if (inQueue(q)) queue = queue.filter((e) => e.id !== q); else { addToQueue(id); return; }
+    if (inQueue(q)) queue = queue.filter((e) => e.id !== q || e.gem); else { addToQueue(id); return; }
     saveQueue();
     spotCache.stamp = '';
     tick(true);
+  }
+  // A row's queue button: the entry it shows, still the one its row would add (or that row itself, queued)
+  function toggleQueueRow(row, id) {
+    if ((row === id && inQueue(id)) || dexAddOk(row, id)) toggleQueue(id);
   }
 
   // ---------- Pokédex: "add to queue" button on the species card ----------
@@ -9642,25 +9719,25 @@
     const t = T(), tgt = targets.has(s.id), got = caughtHere(s.id);
     const w = !s.on && s.when.size ? condIcons(s.when) : '', need = s.on ? '' : offNeed(s);
     const ph = s.ph ? ` · ${t.phenom} · ${t.phKinds[s.ph] || s.ph} · ${t.rare}` : s.st ? ` · ${t.types.static}` : '';
-    const tip = `${rawName(s.id)} · ${got ? t.caught : inDex(s.id) ? t.dexApart : t.uncaught}${ph}${need ? ' · ' + need : ''}${tgt ? ' · ' + t.target : ''}`;
+    const tip = `${rawName(s.id)} · ${got ? t.caught : inDex(s.id) ? t.dexApart : t.uncaught}${ph}${need ? ' · ' + need : ''} · ${tgt ? t.monUnset : t.monSet}`;
     return `<button class="cc-mon${tgt ? ' cc-tgt' : ''}${got ? ' cc-got' : ' cc-new'}" type="button" data-id="${s.id}" title="${esc(tip)}">${spr(s.id, 34, 30)}${phIcon(s.ph, 'cc-ph')}${w ? `<span class="cc-w">${w}</span>` : ''}${tgt ? `<span class="cc-badge">${ico('check')}</span>` : ''}</button>`;
   };
 
-  // What automation follows in the current chapter; with nothing running, the hunt tab shows the queue's targets and
-  // the chapter tab its own. The run strip draws against these targets.
+  // What automation follows in the current chapter; with nothing running, the chapter's targets and the queue's hits
+  // here alike. The run strip draws against these targets.
   function huntFocus() {
     const mode = autoMode();
-    // Item replay marks item steps; the Pokémon grid keeps showing the chapter targets. Step replay goes by its step,
-    // the chapter targets still marked
+    // Item replay marks item steps; step replay goes by its step, the chapter targets still marked
     if (mode === 'items') return { kind: 'items', targets: picks, active: true };
     if (mode === 'steps') return { kind: 'steps', targets: picks, active: true };
-    if (mode === 'queue' || (!mode && tab === 'queue')) {
+    if (mode === 'queue') {
       // The queue's targets here, its Pokémon and the stones dropped here alike, as its runs are played out for both;
       // the lead is the entry hunted now
-      const pick = mode !== 'queue' ? null : stoneDue() ? queuePlan(true).pick : queuePlan().pick;
-      return { kind: 'queue', targets: queueTargetsHere(ADV().chapter), active: mode === 'queue', lead: pick && !pick.raid ? pick.id : null };
+      const pick = stoneDue() ? queuePlan(true).pick : queuePlan().pick;
+      return { kind: 'queue', targets: queueTargetsHere(ADV().chapter), active: true, lead: pick && !pick.raid ? pick.id : null };
     }
-    return { kind: 'chapter', targets: picks, active: mode === 'chapter' };
+    if (mode === 'chapter') return { kind: 'chapter', targets: picks, active: true };
+    return { kind: 'chapter', targets: new Set([...picks, ...queueTargetsHere(ADV().chapter)]), active: false };
   }
   function roamAwayText(id) {
     const ch = roamChapter(id);
@@ -9746,21 +9823,23 @@
     // "Suicune at step 6" even when other targets share the run
     const solo = targets.size === 1 ? [...targets][0] : null;
     const lead = focus.lead ?? solo;
-    const leadAt = lead == null ? -1 : r.hits.reduce((a, h, i) => (h.includes(lead) ? i : a), -1);
+    const leadAt = lead == null ? -1 : r.hits.findIndex((h, i) => i >= r.cur && h.includes(lead));
     let sum;
     if (kind === 'steps') sum = t.willReplay(end + 1);
     else if (items) {
       const left = items.last - r.cur;
       sum = !itemRoutes(ch).length ? t.itemNoRoute : items.missing ? esc(t.itemWantNone(wantText(items.wants))) : items.last < 0 ? t.itemNone : left < 0 ? t.itemDone
         : `<b>${left === 0 ? t.itemHere : t.itemLast(off + items.last + 1, left)}</b>${end >= off + r.cur ? `<span class="cc-dim"> · ${t.replayAfter(Math.min(end, off + r.nodes.length - 1) + 1)}</span>` : ''}`;
-    } else if (!targets.size) sum = kind === 'queue' ? t.qNoneHere : tab === 'chapter' ? t.noPicks : t.noTargets;
+    } else if (!targets.size) sum = '';
     else if (!targetNow) sum = solo != null && isRoamer(solo) ? esc(roamAwayText(solo)) : t.noneChapter;
     else if (r.last < 0) sum = solo != null && isRoamer(solo) ? t.roamNotRun(nameOf(solo)) : onlyPhenom(species, targets) ? t.noPhenom : t.noneAhead;
     else if (r.last < r.cur) sum = t.noneAhead;
     else {
       const named = leadAt >= r.cur, at = named ? leadAt : r.last, left = at - r.cur, name = named ? (queueGem(lead) ? esc(targetName(lead)) : nameOf(lead)) : null;
-      sum = `<b>${left === 0 ? (name ? t.hereName(name) : t.lastHere) : name ? t.atName(name, off + at + 1, left) : t.last(off + at + 1, left)}</b>`;
-      if (end >= off + r.cur) sum += `<span class="cc-dim"> · ${t.replayAfter(Math.min(end, off + r.nodes.length - 1) + 1)}</span>`;
+      // The queue's next hit is in the status bar already: only the replay point here
+      if (kind === 'queue' && active && named) sum = end >= off + r.cur ? t.replayAfter(Math.min(end, off + r.nodes.length - 1) + 1) : '';
+      else sum = `<b>${left === 0 ? (name ? t.hereName(name) : t.lastHere) : name ? t.atName(name, off + at + 1, left) : t.last(off + at + 1, left)}</b>`;
+      if (end >= off + r.cur && !(kind === 'queue' && active && named)) sum += `<span class="cc-dim"> · ${t.replayAfter(Math.min(end, off + r.nodes.length - 1) + 1)}</span>`;
     }
     // Rows of at most 15 steps, a multiple of 5 each, so a long chapter wraps and every row starts on a labelled step
     const len = cells.length, per = len <= 15 ? Math.max(1, len) : Math.ceil(len / Math.ceil(len / 15) / 5) * 5;
@@ -9791,13 +9870,13 @@
   const speciesHere = () => { const adv = ADV(); return special(adv) ? [] : chapterSpecies(adv.chapter); };
 
   function chapterHTML() {
-    const t = T(), species = speciesHere(), focus = huntFocus();
-    const card = runCard(species, focus);
+    const t = T(), species = speciesHere();
+    const card = runCard(species, huntFocus());
     if (special(ADV())) return card;
     if (!species.length) return card + previewHTML() + dropsHTML();
-    const now = species.filter((s) => s.on), off = species.filter((s) => !s.on), n = species.filter((s) => focus.targets.has(s.id)).length;
+    const now = species.filter((s) => s.on), off = species.filter((s) => !s.on), n = species.filter((s) => picks.has(s.id)).length;
     return card + `<div class="cc-sec"><div class="cc-label"><span>${t.secMons}</span>${n ? `<span class="cc-meta">${t.nTargets(n)}</span>` : ''}${helpBtn('mons')}</div>
-<div class="cc-mons">${now.map((s) => monCell(s, focus.targets)).join('')}</div>${off.length ? `<div class="cc-offlabel">${t.other}</div><div class="cc-mons cc-off">${off.map((s) => monCell(s, focus.targets)).join('')}</div>` : ''}</div>` + previewHTML() + dropsHTML();
+<div class="cc-mons">${now.map((s) => monCell(s, picks)).join('')}</div>${off.length ? `<div class="cc-offlabel">${t.other}</div><div class="cc-mons cc-off">${off.map((s) => monCell(s, picks)).join('')}</div>` : ''}</div>` + previewHTML() + dropsHTML();
   }
   // The chapters after the furthest reached (chapterPreview), a few lines each: the gym leader and level cap, the
   // leader's team, the species met there first (how often, as the Pokédex says it), gifts and their choices, fixed
@@ -9821,24 +9900,25 @@
         + row(t.pvGift, p.gifts.map((x) => { const k = x.choices.length + x.items.length; return `<span class="cc-pvm">${x.choices.map((id) => pic(id, rawName(id))).join('')}${x.items.map(img).join('')}${[k > 1 ? t.pvPick(k) : '', x.taken ? t.pvTaken : ''].filter(Boolean).map((s) => `<small>${esc(s)}</small>`).join('')}</span>`; }))
         + row(t.pvStatic, p.statics.map((x) => often(x.id, x.spot)))
         + row(t.pvTrade, p.trades.map((x) => `<span class="cc-pvm">${x.item ? img(x.item) : pic(x.give, rawName(x.give))}<small>→</small>${pic(x.id, rawName(x.id))}</span>`))
-        + row(t.pvItems, p.items.map((k) => `<span class="cc-pvm">${img(k)}<small>${esc(itemName(k))}</small></span>`))
+        + row(t.pvItems, p.items.map((k) => `<span class="cc-pvm">${img(k)}</span>`))
         + row(t.pvEggs, p.eggs.map((x) => `<span class="cc-pvm">${x.ids.map((id) => pic(id, rawName(id))).join('')}${x.ids.length > 1 ? `<small>${esc(t.pvRandom)}</small>` : ''}</span>`)) + '</div>';
     }).join('');
     return `<div class="cc-sec"><div class="cc-label"><span>${t.pvTitle}</span></div>${blocks}</div>`;
   }
 
-  // The hunt tab: the run, the berries, the queue across chapters (its Pokémon and Mega Stones, top first) and the
-  // roaming legendaries to add to it
+  // The hunt tab: the auto card, the queue (its Pokémon and Mega Stones, top first), the berries, the least win rate
+  // for raids and legend zones while the queue has one, and the roaming legendaries to add to it. The run is on 本章.
   function huntHTML() {
     normQueue();
-    return runCard(speciesHere(), huntFocus()) + berryCard() + queueCard() + roamCard();
+    const fights = queue.some((e) => !isDone(e) && (e.gem || zoneFor(e.id)));
+    return `${autoCardHTML()}${queueCard()}${berryCard()}${fights ? `<div class="cc-sec">${raidMinHTML()}</div>` : ''}${roamCard()}`;
   }
   // The queue, top first, reordered by drag: a Pokémon where it can be caught, a Mega Stone where it drops and when its
   // chapter's Mega Raid comes up; the one being hunted marked
   function queueCard() {
     const t = T(), left = queue.filter((e) => !isDone(e)).length;
     const sort = left > 1 ? `<button type="button" class="cc-radd" data-qsort title="${esc(t.qSortTip)}">${t.qSort}</button>` : '';
-    const head = `<div class="cc-label"><span>${t.secQueue}</span>${left ? `<span class="cc-meta">${left}</span>` : ''}${helpBtn('queue')}${sort}</div>`;
+    const head = `<div class="cc-label"><span>${t.secQueue}</span>${helpBtn('queue')}${sort}</div>`;
     // A caught entry stays in the queue unseen: for good once caught while queued (got), else pending again when that
     // Pokémon is lost
     if (!left) return `<div class="cc-sec">${head}<div class="cc-empty"><span>${queue.length ? t.qCaught : t.qEmpty}</span><button class="cc-link" type="button" data-goto="dex" data-goview="mons">${ico('plus')}${t.qToDex}</button></div></div>`;
@@ -9971,40 +10051,40 @@
 <span class="cc-qn"><b>${esc(qName(e))}</b>${lines.join('')}</span><button class="cc-qx" type="button" data-qdel="${qi}" aria-label="${esc(t.aRemove)}">${ico('x')}</button></li>`;
   }
   const raidWhere = (r, st) => [Number.isInteger(st.ch) && st.ch >= 0 ? placeName(st.ch) : '', tr(r.at?.[0] || r.chapter || ''), r.when ? cond(r.when).name : ''].filter(Boolean).join(' · ');
-  // The roaming legendaries still free: where each is, and a button that adds it to the queue, which hunts it
+  // The roaming legendaries still free: where each is, and a button that adds it to the queue, which hunts it. When
+  // every one is between places, the card says so once in its label instead of under each row
   function roamCard() {
     const t = T(), all = roamList(), list = all.filter((r) => !r.caught);
-    const head = `<div class="cc-label"><span>${t.secRoam}</span>${helpBtn('roam')}</div>`;
-    if (!list.length) return `<div class="cc-sec">${head}<div class="cc-empty">${all.length ? t.roamAllCaught : t.roamNone}</div></div>`;
+    const label = (meta = '') => `<div class="cc-label"><span>${t.secRoam}</span>${meta ? `<span class="cc-meta">${esc(meta)}</span>` : ''}${helpBtn('roam')}</div>`;
+    if (!list.length) return `<div class="cc-sec">${label()}<div class="cc-empty">${all.length ? t.roamAllCaught : t.roamNone}</div></div>`;
     const now = gameNow();
     const hunting = qauto && !stoneDue() ? queuePlan().pick?.id : null;
-    const rows = list.map((r) => {
-      const queued = inQueue(r.id), active = hunting === r.id;
-      const line = !r.at || r.at.until <= now || !Number.isInteger(r.at.ch) ? t.roamMoving
-        : t.roamAt(placeName(r.at.ch), Math.max(1, Math.ceil((r.at.until - now) / 60000)));
-      return `<li class="cc-qi cc-ri${active ? ' cc-active' : ''}"><span class="cc-sp">${spr(r.id, 32, 30)}</span><span class="cc-qn"><b>${nameOf(r.id)}</b><small${active ? ' class="cc-hunt"' : ''}>${active ? ico('play') : ''}${esc(line)}</small></span><button class="cc-radd${queued ? ' cc-in' : ''}" type="button" data-rq="${r.id}">${ico(queued ? 'check' : 'plus')}<span>${queued ? t.dexIn : t.dexAdd}</span></button></li>`;
+    const lines = list.map((r) => (!r.at || r.at.until <= now || !Number.isInteger(r.at.ch) ? null
+      : t.roamAt(placeName(r.at.ch), Math.max(1, Math.ceil((r.at.until - now) / 60000)))));
+    const allMoving = lines.every((l) => l == null);
+    const rows = list.map((r, i) => {
+      const active = hunting === r.id, line = allMoving ? '' : lines[i] ?? t.roamMoving;
+      const sub = line || active ? `<small${active ? ' class="cc-hunt"' : ''}>${active ? ico('play') : ''}${esc(line)}</small>` : '';
+      return `<li class="cc-qi cc-ri${active ? ' cc-active' : ''}"><span class="cc-sp">${spr(r.id, 32, 30)}</span><span class="cc-qn"><b>${nameOf(r.id)}</b>${sub}</span>${queueBtn(r.id)}</li>`;
     }).join('');
-    return `<div class="cc-sec">${head}<ol class="cc-q">${rows}</ol></div>`;
+    return `<div class="cc-sec">${label(allMoving ? t.roamMoving : '')}<ol class="cc-q">${rows}</ol></div>`;
   }
 
   function dexControls() {
     const t = T(), regions = (NS?.STORY?.REGIONS || []).filter((r) => Array.isArray(r.dex)), scopes = ['national', 'current', 'open', ...regions.map((r) => r.key)];
     if (!scopes.includes(dexScope)) dexScope = 'national';
     if (!scopes.includes(stoneScope)) stoneScope = 'national';
-    const types = Object.keys(NS?.TYPES || t.typeNames);
-    if (dexType !== 'all' && !types.includes(dexType)) dexType = 'all';
     const scopeList = [['national', t.dexNational], ['current', t.dexCurrent], ['open', t.dexOpen],
       ...regions.map((r) => [r.key, regionName(r.key) + (ADV() && regionOpen(r.key) ? '' : ` · ${t.dexLocked}`)])];
     setOptions(panel.querySelector('[data-dex-scope]'), scopeList, dexScope, t.dexScope);
     setOptions(panel.querySelector('[data-dex-filter]'), [['all', t.dexAll], ['missing', t.dexMissing], ['owned', t.dexHeld], ['lost', t.dexLost], ['never', t.dexNever]], dexFilter, t.dexFilter);
-    setOptions(panel.querySelector('[data-dex-type]'), [['all', t.dexAllTypes], ...types.map((k) => [k, t.typeNames[k] || k])], dexType, t.dexType);
     const q = panel.querySelector('[data-dex-q]'), forms = panel.querySelector('[data-dex-forms]');
     q.placeholder = t.dexSearch;
     if (document.activeElement !== q && q.value !== dexQuery) q.value = dexQuery;
     forms.checked = dexForms;
     forms.parentElement.title = t.dexFormsTip;
-    // The Mega Stones' bars, laid out as the Pokémon's: a search and the kind of stone, then region, status (of that
-    // kind) and way
+    // The Mega Stones' bar, laid out as the Pokémon's: a search, then in the fold the kind of stone and the way, then
+    // region and status (of that kind)
     setOptions(panel.querySelector('[data-stone-scope]'), scopeList, stoneScope, t.dexScope);
     stoneFilter = oneOf(stoneFilter, ['all', 'missing', 'got', 'use'], 'all');
     setOptions(panel.querySelector('[data-stone-filter]'), [['all', t.dexAll], ['missing', t.stoneMissing], ['got', t.stoneGot], ['use', t.stoneUnused]], stoneFilter, t.dexFilter);
@@ -10018,7 +10098,18 @@
       b.lastElementChild.textContent = t.stoneKind[b.dataset.stonekind];
     });
     panel.querySelectorAll('[data-dexview]').forEach((b) => b.classList.toggle('cc-sel', b.dataset.dexview === dexView));
-    panel.querySelectorAll('.cc-dextop .cc-dexbar').forEach((el) => { el.hidden = el.hasAttribute('data-stonebar') !== (dexView === 'stones'); });
+    // One row each view: the search (and Forms), then Filter, which names how many filters are set and opens the rest
+    // under the row
+    const stones = dexView === 'stones', open = store.get('dexFiltersOpen', false) === true;
+    const set = stones ? [stoneKind !== 'normal', stoneWay !== 'all', stoneScope !== 'national', stoneFilter !== 'all'] : [dexScope !== 'national', dexFilter !== 'all'];
+    const count = set.filter(Boolean).length;
+    panel.querySelectorAll('.cc-dextop .cc-dexbar').forEach((el) => {
+      el.hidden = el.hasAttribute('data-stonebar') !== stones || (el.hasAttribute('data-dexfold') && !open);
+    });
+    panel.querySelectorAll('[data-dex-fold]').forEach((b) => {
+      b.setAttribute('aria-expanded', open); b.classList.toggle('cc-on', count > 0);
+      b.lastElementChild.textContent = count ? `${t.dexFilters} ${count}` : t.dexFilters;
+    });
   }
   function setOptions(el, list, value, label) {
     const html = list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
@@ -10058,7 +10149,7 @@
   const DEX_PAGE = 30;
   function dexRowHTML(r) {
     const t = T(), open = dexOpen === r.id;
-    const add = r.add != null ? `<button class="cc-radd${r.queued ? ' cc-in' : ''}" type="button" data-dex-add="${r.add}" data-dex-row="${r.id}"${r.queued ? ' disabled' : ''}>${ico(r.queued ? 'check' : 'plus')}<span>${r.queued ? t.dexIn : r.add !== r.id ? t.dexAddBase : t.dexAdd}</span></button>` : '';
+    const add = queueBtn(r.id, r);
     const more = open ? `<div class="cc-dexmore">${dexMore(r).map((s) => `<span>${esc(s)}</span>`).join('')}<button class="cc-link" type="button" data-dex-card="${r.id}">${ico('open')}${t.dexCard}</button></div>` : '';
     const pill = { apart: t.dexApart, form: t.dexOtherForm, lost: t.dexLost }[r.status];
     const mark = r.owned ? `<span class="cc-own" title="${esc(t.dexHeld)}">${ico('ball')}</span>` : pill ? ` <span class="cc-pill">${pill}</span>` : '';
@@ -10074,9 +10165,11 @@
     // sidebar does, and held now, as its Pokédex does
     const scope = dexSpecies(), species = dexForms ? scope.filter((m) => dexBase(m) === m.id) : scope;
     const reg = species.filter((m) => dexAnyOf(m.id)).length, held = species.filter((m) => dexStateOf(m.id) === 'caught').length;
-    const pct = species.length ? reg / species.length * 100 : 0, meta = [t.dexHeldN(num(held)), rows.length !== scope.length && t.dexListed(num(rows.length))].filter(Boolean).join(' · ');
+    // Registered and held now are one figure when they match
+    const same = held === reg, pct = species.length ? reg / species.length * 100 : 0;
+    const meta = [!same && t.dexHeldN(num(held)), rows.length !== scope.length && t.dexListed(num(rows.length))].filter(Boolean).join(' · ');
     const pager = pagerHTML(dexPage, pages, 'data-dex-page');
-    return `<div class="cc-sec cc-dexsum"><div class="cc-label"><span>${t.dexReg}<b class="cc-count">${num(reg)}<small>/${num(species.length)}</small></b></span><span class="cc-meta">${meta}</span>${helpBtn('dex')}</div><div class="cc-prog"><i style="width:${pct.toFixed(1)}%"></i></div></div>
+    return `<div class="cc-sec cc-dexsum"><div class="cc-label"><span>${same ? t.dexRegHeld : t.dexReg}<b class="cc-count">${num(reg)}<small>/${num(species.length)}</small></b></span>${meta ? `<span class="cc-meta">${meta}</span>` : ''}${helpBtn('dex')}</div><div class="cc-prog"><i style="width:${pct.toFixed(1)}%"></i></div></div>
 <div class="cc-sec"><ol class="cc-q">${page.map(dexRowHTML).join('')}</ol>${rows.length ? '' : `<div class="cc-empty">${t.dexNone}</div>`}${pager}</div>`;
   }
   // Back and forth through a list's pages, the buttons carrying the step in attr
@@ -10129,7 +10222,7 @@
     const mark = have ? `<span class="cc-own" title="${esc(shiny ? t.stoneShiny : t.stoneGot)}">${ico('ball')}</span>` : '';
     // Not found yet and one the queue can go for: in it, or a button that adds it
     const queued = !have && stoneQueued(s.key, shiny), can = queued || (!have && stoneCan(s.key, shiny));
-    const add = can ? `<button class="cc-radd${queued ? ' cc-in' : ''}" type="button" data-stone-add="${esc(s.key)}" data-stone-shiny="${shiny ? 1 : 0}"${queued ? ' disabled' : ''}>${ico(queued ? 'check' : 'plus')}<span>${queued ? t.dexIn : t.dexAdd}</span></button>` : '';
+    const add = can ? `<button type="button" class="cc-radd cc-qadd${queued ? ' cc-in' : ''}" data-stone-add="${esc(s.key)}" data-stone-shiny="${shiny ? 1 : 0}" aria-pressed="${queued}"${queued ? ` title="${esc(t.aRemove)}"` : ''}>${ico(queued ? 'check' : 'plus')}${queued ? t.dexIn : t.dexAdd}</button>` : '';
     // Not found yet: a line of its own with the wins or tries still to go for the kind shown, in its chapter's Mega Raid
     // (with when that comes up), where wild Pokémon drop it and at its item spot; it stays when the row is opened
     const raidN = have ? null : raidLeft(s.key, shiny), dropN = have ? null : dropLeft(s.key, shiny), spotN = have ? null : spotLeft(s.key, shiny), wins = [];
@@ -10145,9 +10238,9 @@
     else if (u?.k === 'away') usage = t.stoneAway[u.where](rawName(u.mon.id));
     else if (u?.k === 'need') {
       usage = t.stoneNeed(rawName(u.base), shiny);
-      const id = shiny ? u.pick : u.add, on = shiny ? u.picked : u.queued;
-      const label = on ? (shiny ? t.stonePicked : t.dexIn) : shiny ? t.stonePick : id !== u.base ? t.dexAddBase : t.dexAdd;
-      if (id != null) catchBtn = `<button class="cc-radd${on ? ' cc-in' : ''}" type="button" data-stone-catch="${esc(s.key)}" data-stone-shiny="${shiny ? 1 : 0}"${on ? ' disabled' : ''}>${ico(on ? 'check' : 'plus')}<span>${label}</span></button>`;
+      // The Pokémon to catch for it: the queue button, or for a shiny stone the button that targets its shiny
+      if (!shiny) catchBtn = queueBtn(u.base, u);
+      else if (u.pick != null) catchBtn = `<button class="cc-radd${u.picked ? ' cc-in' : ''}" type="button" data-stone-catch="${esc(s.key)}" data-stone-shiny="1"${u.picked ? ' disabled' : ''}>${ico(u.picked ? 'check' : 'plus')}<span>${u.picked ? t.stonePicked : t.stonePick}</span></button>`;
     }
     const more = open ? `<div class="cc-dexmore">${[...(ways.length ? ways : [t.stoneNoWay]), ...(use ? [howText([use])] : [])].map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '';
     return `<li class="cc-qi cc-ri cc-dexrow${open ? ' cc-open' : ''}" data-stone="${esc(s.key)}" tabindex="0" aria-expanded="${open}"><span class="cc-sp cc-gemsp">${spr(s.mega, 32, 30, shiny)}<img class="cc-gem" src="${esc(itemSrc(s.key))}" alt=""></span><span class="cc-qn"><b>${esc(name)}${mark}</b><small>${esc(s.first ? text(s.first) : ways[0] || t.stoneNoWay)}</small>${wins.length ? `<small class="cc-wrap cc-wins">${esc(wins.join(' · '))}</small>` : ''}${usage ? `<small class="cc-wrap">${esc(usage)}</small>` : ''}</span>${add || catchBtn}${more}</li>`;
@@ -10170,9 +10263,24 @@
     return seg + (shinyView === 'eggs' ? eggHTML() : shinyHTML());
   }
 
-  // The next wild shiny: how many wild battles away and where on this run; steering and its berries; the targets; the
-  // shinies ahead with the ordinary battles between them folded; and what the next one can be wherever steering can
-  // still put it. In an event, league, tower or legend zone its battles take no number, and the rest still holds.
+  // Whether battle n's shiny, at rate mult, can be caught anywhere in reach (berryCatches), for the shiny list's rows:
+  // kept while the run, the clock's minute and the save stay the same, as each look asks again for every row
+  let shCatchMemo = { key: '', map: new Map() };
+  function shCatches(n, mult) {
+    let key = '';
+    try { const adv = ADV(); key = `${trainerKey()}|${adv?.chapter}|${adv?.node}|${wildAfterMove()}|${Math.floor(Date.now() / 60000)}`; } catch {}
+    if (shCatchMemo.key !== key) shCatchMemo = { key, map: new Map() };
+    const k = `${n}|${mult}`;
+    if (!shCatchMemo.map.has(k)) {
+      let ok = true;
+      try { ok = berryCatches(n, mult); } catch {}
+      shCatchMemo.map.set(k, ok);
+    }
+    return shCatchMemo.map.get(k);
+  }
+  // The next wild shiny: how far away and where on this run; steering and its berries; the targets; the shinies ahead;
+  // and what the next one can be wherever steering can still put it. In an event, league, tower or legend zone its
+  // battles take no number, and the rest still holds.
   function shinyHTML() {
     const t = T(), adv = ADV();
     try { normShinyPicks(); } catch {}
@@ -10188,28 +10296,32 @@
     try { aim = landNext(); } catch {}
     const bn = aim?.berry ? aim.n : null, hn = bn ?? n, bName = bn != null ? esc(itemName(aim.berry)) : '';
     let head = `<div class="cc-label"><span>${t.shNextLabel}</span>${helpBtn('shNext')}</div>`;
-    if (f.live) head += sub(`<b class="cc-warn">${spark()} ${t.shOn(f.live.n)} · ${nameOf(f.live.id)}</b>`);
+    if (f.live) head += sub(`<b class="cc-warn">${spark()} ${t.shOn} · ${nameOf(f.live.id)}</b>`);
     if (hn == null) head += sub(`<b>${t.shNone(num(SHINY_SCAN))}</b>`);
     else {
-      const k = hn - f.w;
-      const line = bn != null ? `<img class="cc-hb" src="${esc(itemSrc(aim.berry))}" alt="">${k ? t.shAheadBerry(hn, bName) : t.shNextUpBerry(hn, bName)}` : k ? t.shAhead(hn) : t.shNextUp(hn);
-      head += `<div class="cc-hero"><b class="cc-big">${num(k)}</b><span>${line}</span></div>`;
-      if (pace) head += sub(`${t.shEta(hm(k / pace * HOUR))} · ${t.shPace(Math.round(pace))}`);
-      if (bn != null && n != null) head += sub(t.shPlainNext(n, num(n - f.w), bName));
+      // The figure is how far away (the battle's own number only in its tooltip), with one short line under it: when,
+      // and where it falls on this run
+      const k = hn - f.w, sh = adv && !special(adv) ? shinyStep(adv) : null;
+      const bTip = bn != null ? esc(t.shOnlyBerry(itemName(aim.berry))) : '';
+      const bi = bn != null ? `<img class="cc-hb" src="${esc(itemSrc(aim.berry))}" alt="${bTip}" title="${bTip}">` : '';
+      head += `<div class="cc-hero"><b class="cc-big" title="${esc(t.shBattle(num(hn)))}">${num(k)}</b><span>${bi}${k ? t.shAhead : t.shNextUp}</span></div>`;
+      const where = !sh ? '' : sh.away?.length ? esc(t.shOnlyIn(sh.away.map(regionName))) : sh.i < 0 ? t.shNotRun : t.shStepHere(sh.i + 1, sh.i - Math.max(0, adv.node | 0));
+      const eta = pace ? `<span title="${esc(t.shPace(Math.round(pace)))}">${t.shEta(hm(k / pace * HOUR))}</span>` : '';
+      const line = [eta, where].filter(Boolean).join(' · ');
+      if (line) head += sub(line);
+      if (bn != null && n != null) head += sub(t.shPlainNext(num(n - f.w), bName));
     }
     const away1 = f.away.find((x) => x.plain);
-    if (away1 && (hn == null || away1.n < hn)) head += sub(esc(t.shAwayFirst(away1.n, num(away1.n - f.w), away1.away.map(regionName))));
-    // Where the next one falls on this run
-    const sh = adv && !special(adv) ? shinyStep(adv) : null;
-    if (sh) head += sub(sh.away?.length ? esc(t.shOnlyRun(sh.n, sh.away.map(regionName))) : sh.i < 0 ? t.shNotRun(sh.n) : t.shStepHere(sh.n, sh.i + 1, sh.i - Math.max(0, adv.node | 0)));
+    if (away1 && (hn == null || away1.n < hn)) head += sub(esc(t.shAwayFirst(num(away1.n - f.w), away1.away.map(regionName))));
     let have = 0;
     try { have = f.top ? Math.max(0, +NS.Game.itemCount(f.top[0]) || 0) : 0; } catch {}
     const EAT = { lasts: t.shEatLasts, at: t.shEatAt, soon: t.shEatSoon, none: t.shEatNone, failed: t.shEatFailed, nobag: t.shEatNoBag, miss: t.shEatMiss };
     const berry = f.top ? esc(itemName(f.top[0])) : '';
-    // The switches: steering, picking for you and the shiny berry
+    // The switches: steering, and only while it is on, picking for you and the shiny berry (which, once on, also runs
+    // without steering, so it stays in view while it is on)
     const steerTip = t.shAutoTip(LAND_AHEAD) + '\n' + t.shAutoPickTip(LAND_AHEAD) + (f.top ? '\n' + t.shEatTip(itemName(f.top[0])) : '');
     let steer = tog('shauto', shinyAuto, t.shAuto) + (shinyAuto && catchState ? sub(EAT[catchState.k](esc(itemName(catchState.key)), catchState.n)) : '')
-      + (shinyAuto && drawState ? sub(EAT[drawState.k](esc(itemName(drawState.key)), drawState.n)) : '') + tog('shautopick', shinyAutoPick, t.shAutoPick);
+      + (shinyAuto && drawState ? sub(EAT[drawState.k](esc(itemName(drawState.key)), drawState.n)) : '') + (shinyAuto ? tog('shautopick', shinyAutoPick, t.shAutoPick) : '');
     // The list for the region you are in, with the shinies only another opened region gives up to its last row: the first
     // SHINY_LIST of them
     const list = shinyList(f).slice(0, SHINY_LIST);
@@ -10220,18 +10332,21 @@
         const b = berryWhen(h, f, pace);
         return b.covered ? t.shBerryLasts : !b.now ? t.shBerryAt(b.at) : berryMiss(h, f, pace) ? t.shBerryMiss : t.shBerryNow;
       };
-      let at = null;
+      const bIco = (k, label) => `<img class="cc-hb" src="${esc(itemSrc(k))}" alt="${esc(label)}" title="${esc(label)}">`;
+      // A row: how far away, with the Pokémon picked for it; the battle's own number in its tooltip. Its action column
+      // keeps both slots on every row: the shiny berry it needs, then the pick (with its Pokédex link) or that nothing in
+      // reach would catch it
       const rows = list.map((h) => {
-        const k = h.n - f.w, gap = at != null && h.n > at ? `<li class="cc-fold">${t.shGap(num(h.n - at))}</li>` : '';
-        at = h.n + 1;
+        const k = h.n - f.w, c = choiceAt(h.n), mult = h.plain || !f.top ? 1 : +f.top[1].mult || 1;
         const more = h.plain ? (pace ? t.shAbout(hm(k / pace * HOUR)) : '') : tip(h);
         const where = h.away?.length ? `<small class="cc-warn">${esc(t.shOnlyIn(h.away.map(regionName)))}</small>` : '';
-        const c = choiceAt(h.n), pk = c?.id ? `<span class="cc-picked" title="${esc((c.auto ? t.shPickedAuto : t.shPicked)(rawName(c.id)))}">${spr(c.id, 30, 26, true)}</span>` : '';
-        const bi = h.plain || !f.top ? '' : `<img src="${esc(itemSrc(f.top[0]))}" width="22" height="22" alt="" title="${esc(t.shOnlyBerry(itemName(f.top[0])))}">`;
-        return `${gap}<li class="cc-qi cc-ri"><span class="cc-sp">${spark(!h.plain)}</span><span class="cc-qn"><b>#${h.n}</b><small>${t.shToGo(num(k))}${more ? ` · ${more}` : ''}</small>${where}</span><span class="cc-tail">${bi}${pk}</span></li>`;
+        const pk = c?.id ? `<span class="cc-picked" title="${esc((c.auto ? t.shPickedAuto : t.shPicked)(rawName(c.id)))}">${spr(c.id, 30, 26, true)}</span>${dexLink(c.id)}`
+          : shCatches(h.n, mult) ? '' : `<span class="cc-nocatch" title="${esc(t.shNoCatchTip)}">${t.shNoCatch}</span>`;
+        const bi = h.plain || !f.top ? '' : bIco(f.top[0], t.shOnlyBerry(itemName(f.top[0])));
+        return `<li class="cc-qi cc-ri" title="${esc(t.shBattle(num(h.n)))}"><span class="cc-sp">${spark()}</span><span class="cc-qn"><b>${t.shToGo(num(k))}${c?.id ? ` · ${nameOf(c.id)}` : ''}</b>${more ? `<small>${more}</small>` : ''}${where}</span><span class="cc-tail"><span class="cc-tslot">${bi}</span><span class="cc-tslot cc-tpick">${pk}</span></span></li>`;
       }).join('');
-      const state = f.active ? t.shBerryOn(esc(itemName(f.active)), Math.ceil(f.left / 60000)) : f.top ? t.shBerryHave(berry, num(have)) : '';
-      if (f.top) steer += tog('shberry', berryAuto, t.shEat(berry)) + (berryState ? sub(EAT[berryState.k](berry, berryState.n)) : '');
+      const state = f.active ? bIco(f.active, itemName(f.active)) + t.shBerryOn(esc(itemName(f.active)), Math.ceil(f.left / 60000)) : f.top ? bIco(f.top[0], itemName(f.top[0])) + t.shBerryHave(berry, num(have)) : '';
+      if (f.top && (shinyAuto || berryAuto)) steer += tog('shberry', berryAuto, t.shEat(berry)) + (berryAuto && berryState ? sub(EAT[berryState.k](berry, berryState.n)) : '');
       seq = `<div class="cc-sec"><div class="cc-label"><span>${t.shSeqLabel}</span>${state ? `<span class="cc-meta">${state}</span>` : ''}${helpBtn('shList')}</div><ol class="cc-q">${rows}</ol></div>`;
     }
     const switches = `<div class="cc-sec"><div class="cc-label"><span>${t.autoLabel}</span>${helpBtn('shSteer', steerTip)}</div>${steer}</div>`;
@@ -10311,7 +10426,7 @@
         }
       }
       const MISS = { draw: t.shMissDraw, rate: t.shMissRate, roam: t.shMissRoam, none: t.shMissNone, ball: t.shMissBall, late: t.shMissLate, later: t.shMissLater };
-      const missLine = [...why].map(([k, names]) => `<div class="cc-missline">${esc(MISS[k](wn, names))}</div>`).join('');
+      const missLine = [...why].map(([k, names]) => `<div class="cc-missline">${esc(MISS[k](names))}</div>`).join('');
       // The pick shows as its row; a line names it, to cancel, while that row is on another page or not listed
       const offPage = chosen != null && !pageRows.some((o) => o.base === r.pick);
       // A pick of yours can be held (holdFor): its switch, and once on, where battles pass (Stay put, or a region and
@@ -10327,16 +10442,19 @@
           + `<span>${t.shIdleLeague}</span>${idleSeg('data-idle-league', leagues.map((L) => [L[0], regionName(regionOfCh(L[0]))]), lsel)}</div>`;
       }
       const pick = (offPage ? sub(`${esc((choiceAt(wn)?.auto ? t.shPickedAuto : t.shPicked)(rawName(chosen)))}${dead ? ` · <b class="cc-warn">${dead === 'later' ? t.shPickWait : t.shPickDead}</b>` : ''} <button class="cc-link" type="button" data-shchoose="${chosen}" data-shn="${wn}">${t.shUnchoose}</button>`) : '')
-        + (dead ? `<div class="cc-missline">${esc(MISS[dead](wn, [rawName(chosen)]))}</div>${sub(esc(deadTip))}` : '')
+        + (dead ? `<div class="cc-missline">${esc(MISS[dead]([rawName(chosen)]))}</div>${sub(esc(deadTip))}` : '')
         + holdUi
         + (chosen != null && !shinyAuto ? sub(esc(t.shChoiceOff), ' cc-warn') : '');
       const awayAt = shinyElsewhere(wn, sel.mult);
-      const label = (r.all ? t.shCanBe(wn) : t.shCanBeNone(wn)) + (sel.berry ? t.shWhenBerry(esc(itemName(sel.berry))) : '') + (awayAt ? esc(t.shWhenAway(awayAt.map(regionName))) : '');
-      const turnTip = (x) => { const a = shinyElsewhere(x.n, x.mult); return [x.berry ? t.shOnlyBerry(itemName(x.berry)) : '', a ? t.shOnlyIn(a.map(regionName)) : ''].filter(Boolean).join(' · '); };
-      const turnSeg = turns.length > 1 ? `<div class="cc-seg cc-wide cc-turns cc-grid3">${turns.map((x) => `<button type="button" data-shopt-n="${x.n}"${x === sel ? ' class="cc-sel"' : ''} title="${esc(turnTip(x))}">#${x.n}${x.berry ? `<img src="${esc(itemSrc(x.berry))}" width="14" height="14" alt="">` : ''}${choiceFor(x.n) ? ico('check') : ''}</button>`).join('')}</div>` : '';
+      // The title in a few words: whether anything can be caught, the berry it needs as the game's icon, and where else
+      const bTip = sel.berry ? esc(t.shOnlyBerry(itemName(sel.berry))) : '';
+      const label = (r.all ? t.shCanBe : t.shCanBeNone) + (sel.berry ? ` <img class="cc-hb" src="${esc(itemSrc(sel.berry))}" alt="${bTip}" title="${bTip}">` : '') + (awayAt ? esc(t.shWhenAway(awayAt.map(regionName))) : '');
+      // Each battle to choose by how far it is; its own number and its needs in its tooltip
+      const turnTip = (x) => { const a = shinyElsewhere(x.n, x.mult); return [t.shBattle(num(x.n)), x.berry ? t.shOnlyBerry(itemName(x.berry)) : '', a ? t.shOnlyIn(a.map(regionName)) : ''].filter(Boolean).join(' · '); };
+      const turnSeg = turns.length > 1 ? `<div class="cc-seg cc-wide cc-turns cc-grid3">${turns.map((x) => `<button type="button" data-shopt-n="${x.n}"${x === sel ? ' class="cc-sel"' : ''} title="${esc(turnTip(x))}">${t.shToGo(num(x.n - f.w))}${x.berry ? `<img src="${esc(itemSrc(x.berry))}" width="14" height="14" alt="">` : ''}${choiceFor(x.n) ? ico('check') : ''}</button>`).join('')}</div>` : '';
       const seg = r.all ? `<div class="cc-seg cc-wide">${[[false, t.shOptWorth(r.worth)], [true, t.shOptAll(r.all)]].map(([v, l]) => `<button type="button" data-shopt-view="${v ? 'all' : 'worth'}"${v === shinyOptAll ? ' class="cc-sel"' : ''}>${l}</button>`).join('')}</div>` : '';
       // Nothing to list says why, pointing to the other battles above when there are any
-      const none = r.all || r.failed ? '' : `<div class="cc-empty">${esc(t.shNoneWhy(wn, shinyNoneWhy(r), turns.length > 1))}</div>`;
+      const none = r.all || r.failed ? '' : `<div class="cc-empty">${esc(t.shNoneWhy(shinyNoneWhy(r)))}</div>`;
       const opts = r.rows.length ? `<ol class="cc-q">${rows}</ol>${pager}` : r.all ? `<div class="cc-empty">${t.shOptNoWorth(r.all)}</div>` : none;
       where = `<div class="cc-sec"><div class="cc-label cc-wrapl"><span>${label}</span>${helpBtn('shOpts', t.help.shOpts + '\n' + t.shRecSrc)}</div>${turnSeg}${seg}${pick}${missLine}${opts ? `<div class="cc-optlist">${opts}</div>` : ''}</div>`;
     }
@@ -10394,12 +10512,12 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     const top = f.top.length ? f.top.map((b) => `<div class="cc-kv"><span>${t.pcAt(b.at)}</span><b>${icon(b)}${esc(name(b))}</b></div>`).join('')
       : `<div class="cc-empty">${t.pcNoTop(PACHI_SCAN)}</div>`;
     const cells = f.next.map((b) => `<span class="cc-cell${b.top ? ' cc-top' : b.stone ? ' cc-stone' : ''}" title="${esc(`${t.pcAt(b.at)} · ${name(b)}`)}">${icon(b)}<small>${b.at}</small></span>`).join('');
-    return `<div class="cc-sec"><div class="cc-label"><span>${t.pcTop}</span><span class="cc-meta">${t.pcCounts(big(f.shots), big(f.boxes))}</span>${helpBtn('pachi')}</div>${top}</div>
+    return `<div class="cc-sec"><div class="cc-label"><span>${t.pcTop}</span>${helpBtn('pachi')}</div>${top}</div>
 <div class="cc-sec"><div class="cc-label"><span>${t.pcNext(f.next.length)}</span></div><div class="cc-grid">${cells}</div></div>`;
   }
-  // The coin pusher: where the next medal lands (behind a prize, else the middle) and whether that landing is exact,
-  // what the pusher paid back by the game's own count, the drops and the goal, the prizes on the table (sure once past
-  // the fences), and the prizes to come with the medals until each, the jackpots among them to set as the goal
+  // The coin pusher: whether the landing is exact, what the pusher paid back by the game's own count, the drops and the
+  // goals, the prizes on the table (sure once past the fences), and the prizes to come with the medals until each, the
+  // jackpots among them to set as the goal. A goal is named once: in the goals, not again on the table or the jackpots.
   function pushHTML() {
     const t = T();
     if (!pushOn()) return `<div class="cc-sec cc-empty">${t.puLocked}</div>`;
@@ -10414,14 +10532,10 @@ ${jack(L7, f.seven, afford)}${jack(LBAR, f.bar, afford)}${jack(f.small ? three(f
     let body;
     if (!tb) body = `<div class="cc-empty">${t.puClosed}</div>`;
     else {
-      const lost = pushClock?.tb === tb && pushClock.lost, s = pushExact(tb) ? pushRng : null, aim = pushSteer(tb).o;
+      const lost = pushClock?.tb === tb && pushClock.lost, s = pushExact(tb) ? pushRng : null;
       const recovering = !lost && !s && pushRng?.tb === tb && pushRng.recover;
       const state = lost ? t.puRough : s ? (s.fixed ? t.puExact : t.puCal) : recovering ? t.puRecover : t.puRough;
-      // How many of the landings checked lately fit, while the landings are worked out
-      const a = s ? pushAccuracy(tb) : null, count = a ? t.puHit(a.pct, a.hits, a.n) : '';
-      const meter = a ? `<div class="cc-prog" role="meter" aria-label="${t.puLand}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${a.pct}" aria-valuetext="${count}"><i style="width:${a.pct}%;background:var(--${{ good: 'good', gold: 'acc', bad: 'bad' }[a.color]})"></i></div>` : '';
-      body = `<div class="cc-kv"><span>${t.puNext1}</span><b>${aim ? t.puPushIt(esc(name(pushPrizeFrom(aim.item, aim.g)))) : t.puMid}</b></div>
-<div class="cc-kv"><span>${t.puLand}</span><b>${state}${a ? ` <span class="cc-pill cc-${a.color}">${count}</span>` : ''}</b></div>${meter}
+      body = `<div class="cc-kv"><span>${t.puLand}</span><b>${state}</b></div>
 ${lost ? `<div class="cc-sub cc-warn">${t.puSync}</div>` : s || recovering ? '' : `<div class="cc-sub">${t.puReload}</div>`}`;
     }
     const back = (k, s) => (s.drops > 0 ? `<div class="cc-kv"><span>${k}</span><b>${t.puBack(big(s.drops), big(s.won), s.paid > 0 ? Math.round((100 * s.won) / s.paid) : 0)}</b></div>` : '');
@@ -10442,39 +10556,41 @@ ${lost ? `<div class="cc-sub cc-warn">${t.puSync}</div>` : s || recovering ? '' 
     };
     // The goals: each on the table, coming (the medals until it), or not among the prizes to come
     let goal = '';
-    if (pushGoals.length) {
-      const rows = (f ? f.goals : pushGoals.map((key) => ({ key, g: null }))).map(({ key, g }) => {
+    const goals = pushGoals.length ? (f ? f.goals : pushGoals.map((key) => ({ key, g: null }))) : [];
+    if (goals.length) {
+      const rows = goals.map(({ key, g }) => {
         const gem = /^gem-([a-z]+):(\d)$/.exec(key), p = gem ? { id: 'gem', type: gem[1], tier: +gem[2] } : { id: key };
         const where = !g ? t.puGoalNone : g.on ? t.puFate[fateOf(g)] : g.n ? t.puAt(g.n, big(g.at)) : t.puIn(big(g.at));
         return row(p, `${esc(where)}${g?.on && !g.fate ? chance(g.o) : ''}`, goalBtn(key));
       });
       const many = pushGoals.length > 1;
-      goal = `<div class="cc-psub">${many ? t.puGoals : t.puGoal}</div>${rows.join('')}<div class="cc-sub">${many ? t.puGoalsStop : t.puGoalStop}</div>`;
+      goal = `<div class="cc-psub" title="${esc(many ? t.puGoalsStop : t.puGoalStop)}">${many ? t.puGoals : t.puGoal}</div>${rows.join('')}`;
     }
+    const named = goals.map(({ g }) => g).filter(Boolean);
     let prizes = '';
     if (f) {
       const items = f.items.slice().sort((a, b) => b.y - a.y);
+      const shown = items.filter((it) => !named.some((g) => g.on && g.o === it.o));
       // Each with where it stands under its name and its odds once worked out; one not settled yet can be made a goal
-      const table = items.length ? items.map((it) => row(it, `${pill(it)}${it.fate ? '' : chance(it.o)}`, it.fate ? '' : goalBtn(pushKey(it)))).join('') : `<div class="cc-empty">${t.puNoPrize}</div>`;
+      const table = shown.length ? shown.map((it) => row(it, `${pill(it)}${it.fate ? '' : chance(it.o)}`, it.fate ? '' : goalBtn(pushKey(it)))).join('')
+        : items.length ? '' : `<div class="cc-empty">${t.puNoPrize}</div>`;
       // Work out odds: for the prizes not settled yet, on the live table in sync
       const active = o && !o.error && o.done < o.runs, open = !!tb && items.some((it) => !it.fate), synced = open && pushOddsReady(tb, pushGameQty());
-      const calc = open ? `<button type="button" class="cc-radd cc-podds" data-push-odds${active || !synced ? ' disabled' : ''}>${t.puOdds}</button>` : '';
+      const calc = open ? `<button type="button" class="cc-radd cc-podds" data-push-odds${active || !synced ? ' disabled' : ''}>${active ? t.puCalcing : t.puOdds}</button>` : '';
       let estimate = '';
       if (o?.error) estimate = t.puOddsSync;
-      else if (active) estimate = o.waiting ? t.puOddsWait : t.puOddsRun(o.done, o.runs);
-      else if (o?.done) {
-        estimate = t.puEstimate(o.done, o.cap, Math.round(o.frameCap * o.tb.P.DT), num(o.spent / o.done), num(o.back / o.done), num((o.spent - o.back) / o.done));
-        if (o.unresolved) estimate += ` · ${t.puUnsettled(o.unresolved)}`;
-      } else if (open && !synced) estimate = t.puOddsSync;
-      if (o && !o.waiting && pushOddsStale()) estimate += ` · ${t.puStale}`;
+      else if (active) estimate = o.waiting ? t.puOddsWait : '';
+      else if (open && !synced && !o?.done) estimate = t.puOddsSync;
+      if (o && !o.waiting && pushOddsStale()) estimate = [estimate, t.puStale].filter(Boolean).join(' · ');
       const cells = f.next.map((p) => `<span class="cc-cell${p.top ? ' cc-top' : ''}${pushGoals.includes(pushKey(p)) ? ' cc-goal' : ''}" title="${esc(`${t.puAt(p.n, big(p.at))} · ${name(p)}`)}">${icon(p)}<small>${p.n}</small></span>`).join('');
-      const tops = f.top.map((p) => row(p, t.puAt(p.n, big(p.at)), goalBtn(pushKey(p))));
-      if (f.mega) tops.unshift(row({ id: f.mega.id }, `${t.puIn(big(f.mega.at))}${f.mega.shiny ? ` · ${t.puShiny}` : ''}`, goalBtn(f.mega.id)));
+      const tops = f.top.filter((p) => !named.some((g) => !g.on && g.n === p.n)).map((p) => row(p, t.puAt(p.n, big(p.at)), goalBtn(pushKey(p))));
+      if (f.mega && !pushGoals.includes(f.mega.id)) tops.unshift(row({ id: f.mega.id }, `${t.puIn(big(f.mega.at))}${f.mega.shiny ? ` · ${t.puShiny}` : ''}`, goalBtn(f.mega.id)));
+      const anyTop = f.top.length || f.mega;
       prizes = `<div class="cc-sec"><div class="cc-label"><span>${t.puOnTable}</span>${calc}</div>${table}${estimate ? `<div class="cc-sub">${esc(estimate)}</div>` : ''}</div>
 <div class="cc-sec"><div class="cc-label"><span>${t.puNext}</span><span class="cc-meta">${t.puNextIn(big(f.need - f.gauge))}</span></div><div class="cc-grid">${cells}</div>
-<div class="cc-psub">${t.puTop}</div>${tops.length ? tops.join('') : `<div class="cc-empty">${t.puNoTop(PUSH_SCAN)}</div>`}</div>`;
+${tops.length || !anyTop ? `<div class="cc-psub">${t.puTop}</div>${tops.length ? tops.join('') : `<div class="cc-empty">${t.puNoTop(PUSH_SCAN)}</div>`}` : ''}</div>`;
     }
-    return `<div class="cc-sec"><div class="cc-label"><span>${t.csPush}</span>${helpBtn('push')}</div>${body}${stats}</div>
+    return `<div class="cc-sec">${body}${stats}</div>
 <div class="cc-sec">${tog('pushauto', pushAuto, t.puAuto, t.puAutoTip)}${round}${keep}${goal}${wait}${note}</div>
 ${prizes}`;
   }
@@ -10483,7 +10599,8 @@ ${prizes}`;
     const seg = `<div class="cc-seg cc-wide cc-views">${[['slots', t.csSlots], ['pachi', t.csPachi], ['push', t.csPush]].map(([k, l]) => `<button type="button" data-casino="${k}"${k === casinoView ? ' class="cc-sel"' : ''}>${l}</button>`).join('')}</div>`;
     let html;
     try { html = casinoView === 'pachi' ? pachiHTML() : casinoView === 'push' ? pushHTML() : slotHTML(); } catch { html = `<div class="cc-sec cc-empty">${t.unknown}</div>`; }
-    return seg + html;
+    // The pusher's card would only repeat the segment's name: its tip ends the segment row, as on Battles
+    return (casinoView === 'push' ? `<div class="cc-btviews">${seg}${helpBtn('push')}</div>` : seg) + html;
   }
 
   // Underground, read only: nothing here sends, recalls or collects. Today's bays, each tunnel's teams and what each bay
@@ -10537,13 +10654,28 @@ ${prizes}`;
       return `<span class="cc-ugmem${out ? ' cc-ugout' : ''}" title="${esc(tip)}"><span class="cc-pic">${spr(m.id, 30, 26, !!m.shiny)}${shinyBadge(m)}${rankBadge(r)}</span><span><b>${nameOf(m.id)}${tw ? tw.mark : ''}</b><small>Lv.${+m.level || 1}${tag ? `<em>${tag}</em>` : ''}</small></span></span>`;
     }).join('')}</div>`;
   }
+  // Each bay once: a free one as a line; one out with its expedition (where it is, its team, what is still to come, all
+  // of it once back), as the game settled it: the floors its result holds as collecting checks them (ugTop)
   function ugTodayHTML(st) {
     const t = T(), now = NS.Game.time(), name = (key) => (key ? ugThemeText(key) : t.ugUnknownTheme);
     // Times on the game's clock, which may run off the device's
     const rows = ugBays(st).map((b) => {
-      if (!b.slot) return `<div class="cc-kv"><span>${t.ugBay(b.bay + 1)} · ${name(b.next)}</span><b class="cc-okc">${t.ugFree}</b></div>`;
-      const state = b.prog?.done ? `<b class="cc-okc">${t.ugBack}</b>` : `<b>${t.ugFloor(b.prog?.floor ?? 0, +b.slot.res?.floors || 0)} · ${t.ugIn(ugHM(b.slot.end - now))}</b>`;
-      return `<div class="cc-kv"><span>${t.ugBay(b.bay + 1)} · ${name(b.slot.theme)}<small>${t.ugThen(name(b.next))}</small></span>${state}</div>`;
+      const s = b.slot;
+      if (!s) return `<div class="cc-kv"><span>${t.ugBay(b.bay + 1)} · ${name(b.next)}</span><b class="cc-okc">${t.ugFree}</b></div>`;
+      if (!s.res || !Array.isArray(s.mons)) {
+        const state = b.prog?.done ? `<b class="cc-okc">${t.ugBack}</b>` : `<b>${t.ugIn(ugHM(s.end - now))}</b>`;
+        return `<div class="cc-kv"><span>${t.ugBay(b.bay + 1)} · ${name(s.theme)}<small>${t.ugThen(name(b.next))}</small></span>${state}</div>`;
+      }
+      let p = null, floors = Math.max(0, Math.floor(+s.res.floors || 0));
+      try { p = NS.Underground.progress(s); } catch {}
+      try { const top = ugTop(s); if (Number.isInteger(top)) floors = top; } catch {}
+      const at = p ? Math.min(p.floor, floors) : 0, loot = Array.isArray(s.res.loot) ? s.res.loot : [];
+      const state = p?.done ? `<b class="cc-ugd cc-okc">${t.ugBack}</b>` : `<b class="cc-ugd">${t.ugFloor(at, floors)}</b>`;
+      const legend = p?.done ? [] : loot.flatMap((list, i) => (i >= at && i < floors ? list.filter((x) => (x.k === 'geode' || x.k === 'plate') && x.t >= 3).map((x) => ({ f: i + 1, t: x.t })) : []));
+      const sum = p?.done ? ugTally(loot, at) : ugTally(loot.map((list, i) => (i >= at ? list : [])), floors);
+      const sub = [!p?.done && t.ugIn(ugHM(s.end - now)), t.ugThen(name(b.next))].filter(Boolean).join(' · ');
+      return `<div class="cc-ugs"><div class="cc-ughd"><b>${t.ugBay(b.bay + 1)} · ${ugThemeTag(s.theme)}</b>${state}</div><small class="cc-ugsub">${sub}</small>${ugTeamHTML(s.mons)}${legend.length ? ugLegendHTML(legend) : ''}
+<div class="cc-ugfoot"><span class="cc-ugn">${p?.done ? t.ugGot : t.ugStill}</span>${ugChips(sum)}</div></div>`;
     }).join('');
     return `<div class="cc-sec"><div class="cc-label"><span>${t.ugToday}</span><span class="cc-meta">${t.ugLeft(st.left, st.perDay)}</span>${helpBtn('ugToday')}</div>${rows}</div>`;
   }
@@ -10555,7 +10687,7 @@ ${prizes}`;
   function ugTeamsHTML(st) {
     const t = T();
     const btn = ugJob ? `<button type="button" class="cc-radd" data-ug="stop">${t.ugStop}</button>`
-      : `<button type="button" class="cc-radd" data-ug="plan"${st.left ? '' : ' disabled'}>${ugBest ? t.ugRecalc : t.ugCalc}</button>`;
+      : `<button type="button" class="cc-radd" data-ug="plan" title="${esc(t.ugTeamsNone)}"${st.left ? '' : ' disabled'}>${ugBest ? t.ugRecalc : t.ugCalc}</button>`;
     let body, bar = '';
     if (ugJob) {
       const p = (ugJob.shown = Math.max(ugJob.shown || 0, Math.min(99, Math.round((100 * ugJob.done) / Math.max(1, ugJob.total)))));
@@ -10563,7 +10695,7 @@ ${prizes}`;
     }
     // While it works, only what this working out has found so far
     if (ugJob && ugBest?.job !== ugJob) body = '';
-    else if (!ugBest) body = `<div class="cc-empty">${st.left ? t.ugTeamsNone : t.ugNoneLeft}</div>`;
+    else if (!ugBest) body = st.left ? '' : `<div class="cc-empty">${t.ugNoneLeft}</div>`;
     else if (ugBest.failed) body = `<div class="cc-empty">${t.ugPlanFail}</div>`;
     else if (!ugBest.rows.length) body = `<div class="cc-empty">${t.ugNoTeam}</div>`;
     else {
@@ -10579,11 +10711,13 @@ ${prizes}`;
           return !x?.mons ? t.ugNextOf(bay) : go.includes(x) ? t.ugSendTo(bay) : b.slot && !b.prog?.done ? t.ugBackTo(bay) : t.ugNextOf(bay);
         }).join(' · ');
         const types = (ugTheme(r.th)?.types || []).map((k) => t.typeNames[k] || k).join(' / ');
+        // A team the plan above sends is shown there only
         const lines = t.ugTeam.map((label, k) => {
           const team = r.teams[k];
           if (!team) return `<div class="cc-ugtm"><span class="cc-ugk">${label}</span><small class="cc-ugnm">${t.ugNoTeam2}</small></div>`;
+          if (picked.has(k)) return '';
           const deep = t.ugDeep(team.floors), tip = ` title="${esc(t.ugDeepTip(team.at))}"`;
-          return `<div class="cc-ugtm${picked.has(k) ? ' cc-ugpick' : ''}"><span class="cc-ugk">${label}</span><span class="cc-ugsp">${team.mons.map((m) => { const w = why(m); return sprRank(m, w ? 'cc-ugout' : '', w); }).join('')}</span><b class="cc-ugd"${tip}>${deep}</b>
+          return `<div class="cc-ugtm"><span class="cc-ugk">${label}</span><span class="cc-ugsp">${team.mons.map((m) => { const w = why(m); return sprRank(m, w ? 'cc-ugout' : '', w); }).join('')}</span><b class="cc-ugd"${tip}>${deep}</b>
 <span class="cc-ugnm">${ugNames(team.mons, twins)}</span>${team.start > 1 ? `<small class="cc-ugst">${t.ugStart(team.start)}</small>` : ''}</div>`;
         }).join('');
         return `<div class="cc-ugs${steps.some((x) => go.includes(x)) ? ' cc-next' : ''}"><div class="cc-ugh"><b>${ugThemeTag(r.th)}</b><span>${esc(types)}</span>${tags ? `<em>${esc(tags)}</em>` : ''}</div>${lines}</div>`;
@@ -10663,23 +10797,6 @@ ${prizes}`;
     }).join('');
     return `<div class="cc-sec"><div class="cc-label"><span>${t.ugLog}</span><span class="cc-meta">${t.ugRuns(runs.length)}</span></div>${pager}${rows}</div>`;
   }
-  // The expeditions out: where they are, and what is still to come (all of it once back), as the game settled it: the
-  // floors its result holds as collecting checks them (ugTop)
-  function ugAwayHTML(st) {
-    const t = T(), now = NS.Game.time();
-    const rows = st.slots.filter((s) => s.res && Array.isArray(s.mons)).map((s) => {
-      let p = null, floors = Math.max(0, Math.floor(+s.res.floors || 0));
-      try { p = NS.Underground.progress(s); } catch {}
-      try { const top = ugTop(s); if (Number.isInteger(top)) floors = top; } catch {}
-      const at = p ? Math.min(p.floor, floors) : 0, loot = Array.isArray(s.res.loot) ? s.res.loot : [];
-      const state = p?.done ? `<b class="cc-ugd cc-okc">${t.ugBack}</b>` : `<b class="cc-ugd">${t.ugFloor(at, floors)}</b>`;
-      const legend = p?.done ? [] : loot.flatMap((list, i) => (i >= at && i < floors ? list.filter((x) => (x.k === 'geode' || x.k === 'plate') && x.t >= 3).map((x) => ({ f: i + 1, t: x.t })) : []));
-      const sum = p?.done ? ugTally(loot, at) : ugTally(loot.map((list, i) => (i >= at ? list : [])), floors);
-      return `<div class="cc-ugs"><div class="cc-ughd"><b>${t.ugBay((Number.isInteger(s.bay) ? s.bay : 0) + 1)} · ${ugThemeTag(s.theme)}</b>${state}</div>${p?.done ? '' : `<small class="cc-ugsub">${t.ugIn(ugHM(s.end - now))}</small>`}${ugTeamHTML(s.mons)}${legend.length ? ugLegendHTML(legend) : ''}
-<div class="cc-ugfoot"><span class="cc-ugn">${p?.done ? t.ugGot : t.ugStill}</span>${ugChips(sum)}</div></div>`;
-    }).join('');
-    return rows ? `<div class="cc-sec"><div class="cc-label"><span>${t.ugAway}</span></div>${rows}</div>` : '';
-  }
   // The fossils' next shiny (fossilShiny), the highest rate first, its regions named when the rates differ, and whether
   // the expeditions out bring it back
   function ugFossilHTML(st) {
@@ -10703,7 +10820,7 @@ ${prizes}`;
     const st = ugState();
     if (!st) return `<div class="cc-sec cc-empty">${t.ugNoSave}</div>`;
     let html = '';
-    for (const part of [ugTodayHTML, ugTeamsHTML, ugAwayHTML, ugFossilHTML, ugLogHTML]) {
+    for (const part of [ugTodayHTML, ugTeamsHTML, ugFossilHTML, ugLogHTML]) {
       try { html += part(st); } catch { html += `<div class="cc-sec cc-empty">${t.unknown}</div>`; }
     }
     return html;
@@ -10732,13 +10849,17 @@ ${prizes}`;
     const t = T();
     return `<span class="cc-ugsp">${uids.map((u) => [u, btMon(u)]).filter(([, m]) => m).map(([u, m]) => {
       const out = !NS.Game.getMon(u), why = cut?.get(u);
-      return sprRank(m, why ? 'cc-btcut' : out ? 'cc-btout' : '', why || (out ? t.btAwayTag : ''));
+      return sprRank(m, why ? 'cc-btcut' : out ? 'cc-btout' : '', why ? t.btCutNote(rawName(m.id), why) : out ? t.btAwayTag : '');
     }).join('')}${more}</span>`;
   }
   // A raid's allies, after your two: each one's pair, set apart, with its rank as the game gives it (a friend's, the
   // higher of what the friend shares for raids and in their team) and whose it is on hover
   const btAllyName = (o) => (o.friend ? T().btRaidFriend(o.name) : o.name);
   const btAlliesHTML = (keys, info) => keys.map((k) => info?.[k]).filter(Boolean).map((o) => o.mons.map((m, i) => sprRank(m, i ? '' : 'cc-btsep', btAllyName(o))).join('')).join('');
+  // A story step's trainer (a gym leader, a chapter boss, a challenger) as the game draws them, from its own assets
+  const btTrainerSrc = (s) => (/^[\w-]+$/.test(s?.sprite || '') ? `assets/trainers/${s.sprite}.png` : '');
+  // An Event page fight whose day the game has not loaded yet; the tab says once which page to open
+  const btUnloaded = (f) => (btDaily(f) && !f.day) || (f.kind === 'raid' && !f.ready);
   // Of a team, those out on an expedition and when they are back: the last of their expeditions to end, or back already
   function btAwayNote(uids) {
     const t = T(), out = uids.filter((u) => !NS.Game.getMon(u) && btAwaySlot(u));
@@ -10779,14 +10900,16 @@ ${prizes}`;
     const t = T(), LZ = NS.LegendZones, ST = NS.STORY, r = btRes[f.key], job = btJob?.key === f.key ? btJob : null;
     // An Elite tier; the ✦ step as the shiny to beat, or to catch with one Ball on each win at the game's rate
     const tier = () => (f.tier === BT_CHROMA ? t.btChroma(f.chroma === 2, +(100 * (NS.CONFIG.ELITE?.CHROMA?.CATCH || 0)).toFixed(2)) : t.btTier(BT_ROMAN[f.tier - 1] || f.tier));
-    let icon = null, name = '', sub = '', img = '', shiny = false;
+    let icon = null, name = '', sub = '', img = '', imgTip = '', badge = '', shiny = false;
     if (btZone(f)) {
       const when = () => { try { return esc(LZ.whenText(LZ.get(f.id)) || ''); } catch { return ''; } };
       icon = f.foe; name = nameOf(f.foe); shiny = f.tier === BT_CHROMA || !!f.shiny;
       // A chapter's Mega Raid: its chapter, or the trainer whose challenge it is (Lucario at the Tower of Mastery) as the
       // game's own message names them; when it is up, and whether the queue is in it or has left it this hour
       const raidAt = () => esc(raidWhen({ k: f.up ? 'now' : f.at != null ? 'next' : 'none', until: f.until ?? gameNow(), at: f.at }, zoneRun?.raid === f.mch && ownZone(ADV()), raidSkipped(f.mch)));
-      sub = f.kind === 'mch' ? [f.trainer ? t.btMchTrainer(esc(tr(f.trainer)), esc(chapterName(f.ch))) : t.btMch(esc(chapterName(f.ch))), raidAt(), f.shiny ? t.btShinyBoss : ''].filter(Boolean).join(' · ')
+      // The trainer shows as the game draws them, named on hover
+      const who = () => { const s = (NS.STORY.CHAPTERS?.[f.ch]?.steps || []).find((x) => x.trainer === f.trainer || x.leader === f.trainer), src = btTrainerSrc(s), n = esc(tr(f.trainer)); return src ? `<img class="cc-bttr" src="${esc(src)}" alt="${n}" title="${n}">` : n; };
+      sub = f.kind === 'mch' ? [f.trainer ? t.btMchTrainer(who(), esc(chapterName(f.ch))) : t.btMch(esc(chapterName(f.ch))), raidAt(), f.shiny ? t.btShinyBoss : ''].filter(Boolean).join(' · ')
         : f.kind === 'mraid' ? `${t.btMegaWeek} · ${tier()}`
         : f.kind === 'elite' ? tier() + (f.shut ? ` · ${when()}` : '') : f.state === 'open' ? t.btOpenNow : f.state === 'sealed' ? t.btSealed : when();
     } else if (f.kind === 'league') {
@@ -10796,10 +10919,17 @@ ${prizes}`;
       name = esc(t.btLeagueName(regionName(f.reg))); sub = tier();
     } else if (f.kind === 'bloc') {
       icon = f.day?.boss; name = f.day ? nameOf(f.day.boss) : esc(t.btBloc);
-      sub = f.day ? [t.btBloc, t.btTastes[f.day.taste] || esc(f.day.taste), f.played ? t.btPlayed : ''].filter(Boolean).join(' · ') : '';
+      // The day's taste as the game's Pokéblock of it (its rainbow one for all tastes), the taste named on hover
+      const taste = () => {
+        const k = f.day.taste, n = esc(t.btTastes[k] || k), fl = NS.CONFIG.TASTES?.FLAVORS?.[k], id = k === 'all' ? 'mystery-candy' : fl ? `taste-${fl}` : '';
+        return id ? `<img class="cc-btic" src="${esc(itemSrc(id))}" width="16" height="16" alt="${n}" title="${n}">` : n;
+      };
+      sub = f.day ? [t.btBloc, taste(), f.played ? t.btPlayed : ''].filter(Boolean).join(' · ') : '';
     } else if (f.kind === 'candy') {
       img = itemSrc('rare-candy'); name = esc(t.btCandy);
-      sub = [f.day ? esc(t.btCandySub(t.typeNames[f.day.type] || f.day.type, f.best)) : '', f.played ? t.btPlayed : ''].filter(Boolean).join(' · ');
+      // The type of the day as the game's own type badge, named on hover; the word when the game gives no badge
+      const type = () => { const n = esc(t.typeNames[f.day.type] || f.day.type); let b = ''; try { b = NS.UI.typeBadge(f.day.type, true) || ''; } catch {} return b ? `<span class="cc-bttype" title="${n}">${b}</span>` : n; };
+      sub = [f.day ? t.btCandySub(type(), f.best) : '', f.played ? t.btPlayed : ''].filter(Boolean).join(' · ');
     } else if (f.kind === 'tower') {
       img = 'assets/trainers/anabel.png'; name = esc(t.btTower);
       sub = [f.best ? t.btTowerBest(f.best) : t.btTowerNone, f.floor ? t.btTowerAt(f.floor) : ''].filter(Boolean).join(' · ');
@@ -10807,7 +10937,10 @@ ${prizes}`;
       // The boss, shiny as the game shows it; today's tries and the Master Ball gauge, full as the game's ready
       const C = NS.CONFIG.RAID, here = esc(t.btRaid(regionName(f.reg)));
       icon = f.form ?? f.boss; shiny = true; name = f.boss != null ? nameOf(f.form ?? f.boss) : here;
-      sub = [f.boss != null ? here : '', f.done ? t.btRaidDone : f.tries ? t.btRaidTries(f.tries) : '', !f.done && f.pity ? (f.pity >= C.PITY - 1 ? t.btRaidPityReady : t.btRaidPity(f.pity, C.PITY)) : ''].filter(Boolean).join(' · ');
+      // Before the day's boss is known, the raid's picture on the game's Event page
+      if (icon == null) img = 'assets/ui/shiny-charm.png';
+      const ball = () => { const n = esc(itemName('master-ball')); return `<span class="cc-btball"><img src="${esc(itemSrc('master-ball'))}" width="16" height="16" alt="${n}" title="${n}">${f.pity >= C.PITY - 1 ? t.btRaidPityReady : `${f.pity}/${C.PITY}`}</span>`; };
+      sub = [f.boss != null ? here : '', f.done ? t.btRaidDone : f.tries ? t.btRaidTries(f.tries) : '', !f.done && f.pity ? ball() : ''].filter(Boolean).join(' · ');
     } else if (f.kind === 'wb') {
       // Arceus: the day of its shield, the day's boost and today's attacks left; or that it can be caught
       const st = f.st, C = NS.CONFIG.WORLDBOSS;
@@ -10815,8 +10948,12 @@ ${prizes}`;
       sub = (st.phase === 'shield' ? [t.btWbDay(st.day + 1, C.SHIELD_DAYS), st.boost > 1 ? t.btWbBoost(st.boost) : '', t.btWbLeft(f.left)] : [t.btWbCatch]).filter(Boolean).join(' · ');
     } else {
       // A gym or a chapter with no gym: the chapter's name (a gym's named after its badge; with its region when another),
-      // the chapter its way starts from when it is another, and whether you are at it; the sprite the leader's or the
-      // boss's last
+      // the chapter its way starts from when it is another, and whether you are at it; the leader or boss as the game
+      // draws them (named on hover), else the boss's last Pokémon, as the opponent row shows the team
+      const st = f.boss || f.gym;
+      img = btTrainerSrc(st); imgTip = img ? tr(st.leader || st.trainer || st.name || '') : '';
+      // A gym's badge as the game draws it, beside the name it gives the chapter
+      if (st?.badge) try { const b = NS.STORY.badgeHtml(st.badge, 1, 'cc-si'); if (b) badge = `<span class="cc-btbadge" title="${esc(placeName(f.ch))}">${b}</span>`; } catch {}
       icon = btGymTeam(f).at(-1)?.[0];
       name = esc(placeName(f.ch));
       sub = [f.from < f.ch ? esc(t.btWayFrom(placeName(f.from))) : '', f.here ? t.btHere : ''].filter(Boolean).join(' · ');
@@ -10836,17 +10973,16 @@ ${prizes}`;
       const p = (job.shown = Math.max(job.shown || 0, Math.min(99, Math.round(100 * (job.part ? (job.part[0] + frac) / job.part[1] : frac)))));
       body = `<div class="cc-btc">${t.btWorking(p)}</div><div class="cc-bar"><i style="width:${p}%"></i></div>`;
     }
-    else if (btDaily(f) && !f.day) body = `<div class="cc-btc">${t.btNoDay}</div>`;
-    else if (f.kind === 'raid' && !f.ready) body = `<div class="cc-btc">${t.btRaidNoDay}</div>`;
+    else if (btUnloaded(f)) body = '';
     else if (f.kind === 'raid' && !f.drawn && !f.done) body = `<div class="cc-btc">${t.btRaidNoAllies}</div>`;
     else if (f.kind === 'wb' && f.st.phase === 'shield' && !f.left) body = `<div class="cc-btc">${t.btWbNoLeft}</div>`;
     else if (f.kind === 'candy' && busy && !r) body = `<div class="cc-btc">${t.btRunning}</div>`;
     else if (r?.update) body = `<div class="cc-btc cc-btlo">${t.btUpdWait}</div>`;
     else if (r?.failed) body = `<div class="cc-btc">${t.btFail}</div>`;
     else if (f.kind === 'tower' && r) {
-      // The run under way, then a fresh one: the floors cleared on average, the runs with the lowest and highest on
-      // hover, and where it starts from
-      const line = (label, x) => `<span class="cc-btk"><span class="cc-btl">${label}</span><b class="cc-btp cc-okc" title="${esc(t.btTowerRuns(x.n, Math.round(x.floor), x.lo, x.hi))}">${esc(t.btFloor(Math.round(x.floor)))}</b></span><span class="cc-btc">${esc(t.btTowerFrom(x.from, x.left))}</span><span class="cc-bte"></span>`;
+      // The run under way, then a fresh one: the floors cleared on average; on hover the runs with the lowest and
+      // highest, and where it starts from
+      const line = (label, x) => `<span class="cc-btk"><span class="cc-btl">${label}</span><b class="cc-btp cc-okc" title="${esc(`${t.btTowerRuns(x.n, Math.round(x.floor), x.lo, x.hi)} · ${t.btTowerFrom(x.from, x.left)}`)}">${esc(t.btFloor(Math.round(x.floor)))}</b></span><span></span><span class="cc-bte"></span>`;
       body = r.closed ? `<div class="cc-btc">${t.btTowerNo}</div>` : `<div class="cc-btg">${r.cont ? line(t.btTowerCont, r.cont) : ''}${line(t.btTowerFresh, r.fresh)}</div>`;
     }
     else if (f.kind === 'wb' && r && !r.none && !r.failed) {
@@ -10858,7 +10994,7 @@ ${prizes}`;
       const head = r.best.uids.join() === base.uids.join() ? line(label, r.now, put ? (r.applied ? doneHTML(t.btApplied) : quiet(t.btSame)) : '')
         : line(label, r.now) + line(t.btBest, r.best, put ? doneHTML(t.btApplied) : `<button type="button" class="cc-radd" data-bt-apply="${esc(f.key)}"${btJob ? ' disabled' : ''}>${t.btApply}</button>`);
       body = `<div class="cc-btg">${head}${r.later.map((x, i) => line(t.btWbNext(i + 2), x)).join('')}</div>`
-        + (r.later.length ? `<div class="cc-btc">${esc(t.btWbTotal(r.later.length + 1, num(r.total), r.total > r.gameTotal ? num(r.gameTotal) : ''))}</div>` : '')
+        + (r.later.length ? `<div class="cc-btc"${r.total > r.gameTotal ? ` title="${esc(t.btWbGameTotal(num(r.gameTotal)))}"` : ''}>${esc(t.btWbTotal(r.later.length + 1, num(r.total)))}</div>` : '')
         + (r.stale ? `<div class="cc-btc cc-btlo">${t.btStale}</div>` : '');
     }
     else if (r?.none) body = `<div class="cc-btc">${t.btNoMons}</div>`;
@@ -10867,8 +11003,8 @@ ${prizes}`;
       // The team in place with its chance; then, when another team does better, the best with Apply. With no team
       // winning there is no best to put in: the team in place says so. Which rows there are is settled by the team in
       // place when worked out (r.was, kept by Apply), so Apply changes what they hold and not the card's shape. The team
-      // in place shows as the game holds it, those its rules leave out faded, with who and why in a line below; a fight
-      // shut now was played as when it opens.
+      // in place shows as the game holds it, those its rules leave out faded, who and why on hover; a fight shut now was
+      // played as when it opens.
       const sent = r.now?.uids || [], lost = !btDaily(f) && !r.best.wins, raid = f.kind === 'raid';
       const cut = new Map((r.now?.held || []).filter((u) => !sent.includes(u) && btMon(u)).map((u) => [u, btCutWhy(f, sent, u)]));
       // A raid's team is your two and its allies' pairs
@@ -10883,15 +11019,13 @@ ${prizes}`;
       if (r.now) rows += line(t.btNow, r.now, split ? '' : lost ? quiet(t.btNoWin) : put ? (r.applied ? doneHTML(t.btApplied) : quiet(t.btSame)) : '');
       if (split || !r.now) rows += line(t.btBest, r.best, lost ? quiet(t.btNoWin) : put ? doneHTML(t.btApplied) : btApplyHTML(f, r.best.uids));
       if (r.trained) rows += btTrainedRowHTML(f, r, split);
-      const allies = raid ? `<div class="cc-btc">${esc(t.btRaidWith((split || !r.now ? r.best : r.now).allies.map((k) => r.allies[k]).filter(Boolean).map(btAllyName).join(lang === 'zh' ? '、' : ', ')))}</div>` : '';
-      const notes = [...new Set(cut.values())].map((why) => `<div class="cc-btc">${esc(t.btCutNote([...cut].filter(([, w]) => w === why).map(([u]) => rawName(btMon(u).id)).join(lang === 'zh' ? '、' : ', '), why))}</div>`).join('')
-        + (r.when ? `<div class="cc-btc">${t.btAtOpen}</div>` : '') + (r.stale ? `<div class="cc-btc cc-btlo">${t.btStale}</div>` : '')
+      const notes = (r.when ? `<div class="cc-btc">${t.btAtOpen}</div>` : '') + (r.stale ? `<div class="cc-btc cc-btlo">${t.btStale}</div>` : '')
         + (moved ? `<div class="cc-btc cc-btlo">${t.btMoved}</div>` : '');
-      body = allies + notes + (r.plan ? btPlanHTML(f, r) : '');
+      body = notes + (r.plan ? btPlanHTML(f, r) : '');
     }
     // A gym's leader's team, its levels on the sprites, under the level cap there, heading the rows
     if (f.kind === 'gym') rows = btLineHTML(t.btFoeTeam, `<span class="cc-btl">${esc(t.btCap(f.cap))}</span>`, `<span class="cc-ugsp">${btGymTeam(f).map(([id, lv]) => `<span class="cc-pic" title="${esc(`${rawName(id)} Lv.${lv}`)}">${spr(id, 30, 26)}<i class="cc-lvb">${lv}</i></span>`).join('')}</span>`) + rows;
-    return `<div class="cc-bt"><div class="cc-bth"><span class="cc-sp">${img ? `<img src="${esc(img)}" width="28" height="28" alt="">` : icon != null ? spr(icon, 32, 28, shiny) : ''}</span><span class="cc-btname"><b>${name}</b><small>${sub}</small></span>${btn}</div>${rows ? `<div class="cc-btg">${rows}</div>` : ''}${body}</div>`;
+    return `<div class="cc-bt"><div class="cc-bth"><span class="cc-sp">${img ? `<img src="${esc(img)}" width="28" height="28" alt=""${imgTip ? ` title="${esc(imgTip)}"` : ''}>` : icon != null ? spr(icon, 32, 28, shiny) : ''}</span>${badge}<span class="cc-btname"><b>${name}</b><small>${sub}</small></span>${btn}</div>${rows ? `<div class="cc-btg">${rows}</div>` : ''}${body}</div>`;
   }
   // Apply for a team (which: the best, or a gym planner's trained one), waiting for the fight, run or raid under way and
   // for Pokémon out on an expedition, saying why on hover
@@ -10964,8 +11098,10 @@ ${prizes}`;
       if (keys.length > 1) regs = seg('', 'data-bt-reg', keys.map((k) => [k, esc(regionName(k)), job && kindOf(job) === view && job.reg === k]), reg);
       list = list.filter((f) => f.reg === reg);
     }
-    const tabs = views.length > 1 ? seg(' cc-views', 'data-bt-view', views.map((v) => [v, t.btTabs[v], job && kindOf(job) === v]), view) : '';
-    const title = { raid: t.btRaids, zone: t.btLegends, elite: t.btElite, mega: t.btMega, league: t.btLeague, gym: t.btGyms }[view];
+    // The selected tab names the card, so with tabs shown the card has no title: "?" sits beside the tabs and the card's
+    // header holds only Work out all; with one kind of fight the card keeps its title
+    const tabs = views.length > 1 ? `<div class="cc-btviews">${seg(' cc-views', 'data-bt-view', views.map((v) => [v, t.btTabs[v], job && kindOf(job) === v]), view)}${helpBtn('battle')}</div>` : '';
+    const title = tabs ? '' : { raid: t.btRaids, zone: t.btLegends, elite: t.btElite, mega: t.btMega, league: t.btLeague, gym: t.btGyms }[view];
     // Work out all: the fights of this tab that can be worked out, in the list's order; while it runs, the one at and Stop
     const keys = list.filter((f) => !btOff(f)).map((f) => f.key);
     const all = btAll ? `<span class="cc-meta">${Math.min(btAll.at + 1, btAll.keys.length)}/${btAll.keys.length}</span><button type="button" class="cc-radd" data-bt-stop>${t.btStop}</button>`
@@ -10973,10 +11109,12 @@ ${prizes}`;
     // The Mega and Legends tabs hold the least share of wins the queue goes into a chapter's Mega Raid with, or puts a
     // team in for a legend zone with (zoneTeamTick)
     const min = (view === 'mega' && list.some((f) => f.kind === 'mch')) || (view === 'zone' && list.length) ? raidMinHTML() : '';
-    return `${tabs}<div class="cc-sec"><div class="cc-label"><span>${title}</span>${helpBtn('battle')}${all}</div>${min}${regs}${view === 'raid' ? btDrawHTML(draw) : ''}${list.map(btRowHTML).join('')}</div>`;
+    const head = tabs ? (all ? `<div class="cc-label"><span></span>${all}</div>` : '') : `<div class="cc-label"><span>${title}</span>${helpBtn('battle')}${all}</div>`;
+    const unloaded = list.some(btUnloaded) ? `<div class="cc-btc cc-btnoday">${t.btNoDay}</div>` : '';
+    return `${tabs}<div class="cc-sec">${head}${min}${regs}${view === 'raid' ? btDrawHTML(draw) : ''}${list.map(btRowHTML).join('')}${unloaded}</div>`;
   }
 
-  // Eggs: the incubator, the next egg and the next shiny egg, and the next 20
+  // Eggs: the incubator, the next egg, and the next shiny egg of each tier
   function eggHTML() {
     const t = T(), v = eggView();
     if (!v) return `<div class="cc-sec cc-empty">${t.eggNoSave}</div>`;
@@ -10984,8 +11122,6 @@ ${prizes}`;
     const card = (title, meta, body, tools = '') => `<div class="cc-sec"><div class="cc-label"><span>${title}</span>${meta ? `<span class="cc-meta">${meta}</span>` : ''}${tools}</div>${body}</div>`;
     const row = (sprite, name, line, tail = '') => `<li class="cc-qi cc-ri"><span class="cc-sp">${sprite}</span><span class="cc-qn"><b>${name}</b><small>${line}</small></span>${tail}</li>`;
     const shinyPill = `<span class="cc-pill cc-shiny">${t.eggShiny}</span>`;
-    // A linked game: the server decides shiny at hatching, which nothing here forecasts; the tab and its help say so
-    const help = helpBtn('eggs', t.help.eggs + (v.linked ? '\n' + t.eggLinked : ''));
 
     const inc = v.incubator.map((e) => {
       const pill = e.shiny === true ? shinyPill : e.shiny === false ? '' : `<span class="cc-pill">${t.eggPending}</span>`;
@@ -10993,24 +11129,20 @@ ${prizes}`;
       return `<li class="cc-qi cc-ri"><span class="cc-sp">${spr(e.id, 32, 28, e.shiny === true)}</span><span class="cc-qn"><b>${nameOf(e.id)}</b><small>${line}</small>${
         e.ready ? '' : `<div class="cc-bar"><i style="width:${e.pct}%"></i></div>`}</span>${pill}</li>`;
     }).join('');
-    let h = card(t.eggInc, v.hatched ? t.eggHatched(num(v.hatched)) : '', inc ? `<ol class="cc-q">${inc}</ol>` : `<div class="cc-empty">${t.eggIncEmpty}</div>`, help);
+    let h = card(t.eggInc, v.hatched ? t.eggHatched(num(v.hatched)) : '', inc ? `<ol class="cc-q">${inc}</ol>` : `<div class="cc-empty">${t.eggIncEmpty}</div>`, helpBtn('eggs'));
 
     if (!v.nextEgg) h += card(t.eggNext, '', `<div class="cc-empty">${t.eggNoParent}</div>`);
     else {
       const e = v.nextEgg, meta = [v.gifts ? t.eggGifts(v.gifts) : '', v.charges ? t.eggBerry(v.charges) : ''].filter(Boolean).join(' · ');
       h += card(t.eggNext, meta, `<div class="cc-eggno"><b class="cc-big">#${e.k}</b></div><ol class="cc-q">${
         row(spr(e.species, 32, 28, !!e.shiny), nameOf(e.species), t.eggFrom(nameOf(e.parent)), e.shiny ? shinyPill : '')}</ol>`);
-      // Egg Stargazing's grid: each egg's number in its tier's colour, a sparkle on the ones shiny as things stand and the
-      // next one outlined; under it, the next eggs of each tier
+      // The next shiny egg of each tier, in its tier's colour, with what it takes in its tooltip
       if (!v.linked) {
-        const cells = v.upcoming.map((u) => {
-          const tip = esc(`#${u.k} · ${rawName(u.parent)} → ${rawName(u.species)}${u.tier >= 0 ? ` · ${t.eggTiers[u.tier]}` : ''}${u.shiny ? ` · ${t.eggShiny}` : ''}`);
-          return `<span class="cc-egg${u.tier >= 0 ? ` cc-et${u.tier}` : ''}${u.k === e.k ? ' cc-cur' : ''}" title="${tip}">${u.k}${u.shiny ? spark() : ''}</span>`;
-        }).join('');
-        const key = v.tiers.map((ks, i) => `<div title="${esc(t.eggTierTips[i])}"><span><i class="cc-et${i}"></i>${t.eggTiers[i]}</span><b>${ks.length ? `#${ks[0]}` : '—'}</b><small>${ks.slice(1).join(' ')}</small></div>`).join('');
-        h += card(t.eggUpcoming(v.upcoming.length), `${spark()} ${t.eggNow}`, `<div class="cc-eggs">${cells}</div><div class="cc-eggkey">${key}</div>`);
+        const key = v.tiers.map((k, i) => `<div title="${esc(t.eggTierTips[i])}"><span><i class="cc-et${i}"></i>${t.eggTiers[i]}</span><b>${k == null ? '—' : `#${k}`}</b></div>`).join('');
+        h += card(t.eggByTier, '', `<div class="cc-eggkey">${key}</div>`);
       }
     }
+    // A linked game: the server decides shiny at hatching, which nothing here forecasts
     if (v.linked) h += `<div class="cc-sec cc-empty">${t.eggLinked}</div>`;
     return h;
   }
@@ -11040,7 +11172,71 @@ ${prizes}`;
     });
     for (let i = olds.length - 1; i >= news.length; i--) olds[i].remove();
   }
-  let lastHtml = '', lastRun = '', namesJob = null;
+  // The queue's first entry still to get, for the status bar while nothing runs: its name, and where it is caught now
+  function queueNext() {
+    const e = queue.find((x) => !isDone(x));
+    if (!e) return '';
+    if (e.gem) return qName(e);
+    const on = (queuePlan().idx.get(qKey(e)) || []).filter((r) => r.on), here = ADV().chapter;
+    return qName(e) + (on.some((r) => r.ch === here) ? ` ${T().offHere}` : on.length ? ` · ${spotWhere(on[0])}` : '');
+  }
+  // A replay's next move in the run under way, read as its tick reads it: the next target ahead (after targets), the
+  // next item step that counts (after items), or the steps left to the set step (at step N); '' when nothing is ahead
+  function replayAhead(t, mode, adv) {
+    if (special(adv)) return '';
+    if (mode === 'chapter') {
+      const r = runInfo(picks), i = r.hits.findIndex((h, j) => j >= r.cur && h.length);
+      return i < 0 ? '' : t.nextHit(rawName(r.hits[i][0]), i + 1, i - r.cur);
+    }
+    if (mode === 'items') {
+      const r = itemRun(), i = r.nodes.findIndex((n, j) => j >= r.cur && r.wanted(n));
+      return i < 0 ? '' : t.itemNext(i + 1, i - r.cur);
+    }
+    const nodes = Array.isArray(adv.nodes) ? adv.nodes : [], lg = leagueRooms(adv);
+    const left = stepReplayAt(nodes) + 1 - (lg ? lg.before.length : 0) - Math.max(0, adv.node | 0);
+    return left > 0 ? t.replayIn(left) : '';
+  }
+  // The status bar: what runs now and what comes next, led by its tab's icon with a state dot. Pause stops the hunt mode
+  // and steering together and Resume brings them back; while nothing runs, its button starts the queue hunt
+  function statusBar(t, mode) {
+    const adv = NS && ADV(), fresh = !!notice && Date.now() - noticeAt < 20000;
+    const running = !!(mode || shinyAuto), shiny = shinyAuto && (!!landing || !mode), replay = replayModes.includes(mode);
+    const was = running ? null : lastMode, missing = !NS && document.readyState === 'complete', waiting = !NS || !adv || !NS.STORY?.CHAPTERS;
+    let pending = 0;
+    try { if (!waiting) pending = queue.filter((e) => !isDone(e)).length; } catch {}
+    const title = shiny ? t.modeShiny : mode ? t.modes[replay ? 'replay' : mode] : was ? t.autoPaused : t.autoOff;
+    const resumes = was && [was.mode && t.modes[replayModes.includes(was.mode) ? 'replay' : was.mode], was.shiny && t.modeShiny].filter(Boolean).join(' + ');
+    let next = '', hunting = '';
+    try { if (!running && !was && !waiting && pending) next = t.offNext(pending, queueNext()); } catch {}
+    try { if (mode === 'queue' && !waiting) hunting = queueNext(); } catch {}
+    const stopped = lockLost() ? t.tabLost : waiting ? '' : !rulesAccepted && running ? t.riskTitle
+      : running && (adv.paused || document.hidden || catchUpOwed()) ? t.gamePaused : pausedByGuard ? t.paused : '';
+    // With no live status, a replay says what comes next in this run (replayAhead) and the queue hunt its next entry;
+    // failing that, a replay names its condition as the Auto card does. The mode buttons' tips keep the full sentences
+    let ahead = '';
+    try { if (replay && !status && !waiting) ahead = replayAhead(t, mode, adv); } catch {}
+    const idle = shiny ? t.shinyWatch : ahead || (mode === 'steps' ? t.modeTips.steps(stepAt) : replay ? t.modes[mode]
+      : mode ? hunting || t.modeTips[mode] : was ? t.lastRun(resumes) : next);
+    const detail = stopped || (fresh && notice) || status || idle;
+    const warn = !!stopped || fresh || (!shiny && mode === 'queue' && !queueEmpty && !zoneRun) || (mode === 'items' && !waiting && itemPaused(adv.chapter));
+    els.run.parentElement.dataset.state = missing || lockLost() ? 'bad' : was ? 'paused' : warn ? 'warn' : running ? 'good' : 'off';
+    els.run.dataset.owner = shiny || (was && !was.mode) ? 'shiny' : replay ? 'chapter' : 'queue';
+    els.run.toggleAttribute('data-notice', !!stopped || fresh);
+    const icon = shiny || (was && !was.mode) ? 'shiny' : replay || replayModes.includes(was?.mode) ? 'map' : 'ball';
+    if (els.stateIcon.dataset.k !== icon) { els.stateIcon.dataset.k = icon; els.stateIcon.innerHTML = pxi(PX[icon], 28); hydrate(els.stateIcon); }
+    const head = esc(title) + (running && shinyAuto && !shiny ? spark() : '');
+    if (els.stateTitle.dataset.html !== head) { els.stateTitle.dataset.html = head; els.stateTitle.innerHTML = head; }
+    statEl.textContent = detail;
+    statEl.hidden = !detail;
+    els.run.title = detail || title;
+    const action = running ? t.pause : was ? t.resume : next ? t.modes.queue : '', label = `${running}:${action}`;
+    els.power.hidden = !action;
+    if (els.power.dataset.label !== label) { els.power.dataset.label = label; els.power.innerHTML = action ? ico(running ? 'pause' : 'play') + esc(action) : ''; }
+    els.qCount.textContent = num(pending);
+    els.qCount.hidden = !pending;
+    els.qCount.parentElement.title = pending ? t.offNext(pending, '') : '';
+  }
+  let lastHtml = '', namesJob = null;
   function render(force) {
     if (!panel) return;
     const t = T(), mode = autoMode();
@@ -11055,20 +11251,6 @@ ${prizes}`;
     panel.querySelectorAll('[data-ta]').forEach((el) => { const v = t[el.dataset.ta]; if (el.getAttribute('aria-label') !== v) el.setAttribute('aria-label', v); });
     panel.querySelectorAll('[data-for]').forEach((el) => { el.hidden = !el.dataset.for.split(' ').includes(tab); });
     panel.querySelector('[data-risk]').hidden = rulesAccepted && !showingRules;
-    for (const b of els.modes) {
-      const m = b.dataset.mode;
-      if (m !== 'steps') b.textContent = t.modes[m];
-      b.title = m === 'steps' ? t.modeTips.steps(stepAt) : t.modeTips[m];
-    }
-    // The step box follows the setting, except while it is typed in
-    if (document.activeElement !== els.stepAt) els.stepAt.value = stepAt;
-    els.stepAt.setAttribute('aria-label', t.stepNum);
-    // The head's chip: what runs (with the queue's stones while one is hunted), with a sparkle while steering is on too
-    const label = [mode && (mode === 'steps' ? t.modeSteps(stepAt) : t.modes[mode]), stoneDue() && t.modeStones].filter(Boolean).join(' · ');
-    const run = rulesAccepted && (label || shinyAuto) ? esc(label || t.modeShiny) + (label && shinyAuto ? spark() : '') : '';
-    if (run !== lastRun) { els.run.innerHTML = run; lastRun = run; }
-    els.run.hidden = !run;
-    els.run.title = [mode && (mode === 'steps' ? t.modeTips.steps(stepAt) : t.modeTips[mode]), shinyAuto && t.shAuto].filter(Boolean).join(' · ');
     els.set.title = t.setTitle;
     els.set.setAttribute('aria-label', t.setTitle);
     // A newer version: the head's chip, and in the settings the version with links to update and to what's new; Check
@@ -11077,8 +11259,7 @@ ${prizes}`;
     const nv = newVersion();
     els.upd.hidden = !nv;
     if (nv) { els.upd.textContent = t.updChip(nv); els.upd.title = t.updTip(nv, VERSION); }
-    panel.querySelectorAll('[data-updchk]').forEach((b) => { const on = b.dataset.updchk === '1'; b.textContent = on ? t.updOn : t.updOff; b.classList.toggle('cc-sel', on === updateCheck); });
-    els.ver.textContent = nv ? `${VERSION} → ${nv}` : `${VERSION}${(updateCheck || updateAsked) && update?.tag && !updateFailed ? ` · ${t.updLatest}` : ''}`;
+    els.ver.textContent = nv ? `${VERSION} → ${nv}` : `${VERSION}${update?.tag && !updateFailed ? ` · ${t.updLatest}` : ''}`;
     els.updNow.textContent = updateAsking ? t.updAsking : t.updNow;
     els.updNow.disabled = updateAsking;
     els.updRow.hidden = !nv;
@@ -11089,12 +11270,7 @@ ${prizes}`;
     searchEl.placeholder = tab === 'shiny' ? t.shSearch : t.qSearch;
     formsEl.checked = searchForms;
     formsEl.parentElement.title = t.dexFormsTip;
-    const fresh = notice && Date.now() - noticeAt < 20000;
-    const stat = (fresh && notice) || status || (replays ? t.restarted(replays) : '');
-    statEl.textContent = stat;
-    statEl.title = stat;   // one line in the footer; the full text on hover, or in a tip at a tap
-    statEl.classList.toggle('cc-gold', !!fresh);
-    statEl.hidden = !stat;
+    statusBar(t, mode);
     syncControls();
     if (!panel.classList.contains('cc-open') || dragging != null) return;
     // Names, then form labels for a language the game has not loaded: what is at hand is taken before drawing; a
