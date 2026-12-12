@@ -5752,7 +5752,7 @@ function battleGame({ mons, need, rule = null, pace = null, zoneTeam = null, eli
     sandbox: (state, fn) => { const real = G.S; G.S = state; try { return fn(); } finally { G.S = real; } },
     awayDice: (seed) => ({ seed: +String(seed).split('|').pop() }), setDice: (d) => { dice = d; }, now, setClock: (t) => { clock = t; },
     enterRegion: () => false, healTeam: () => {}, activeTeam: () => G.S.team, maxHp: () => 100, can: () => null,
-    getMon, allMons: () => [...G.S.mons], underMons: () => (G.S.under?.slots || []).flatMap((s) => s.mons || []), isLegend, speciesOf: species, beingOf: being, oneSpecies,
+    getMon, allMons: () => [...G.S.mons], underMons: () => (G.S.under?.slots || []).flatMap((s) => s.mons || []), isLegend, speciesOf: species, beingOf: being, oneSpecies, rankOf: (m) => m?.rank || 0,
     eliteTeam: (list) => { let n = 0; return oneSpecies(list).filter((u) => !isLegend(getMon(u)?.id) || n++ < 1); },
     holdsOne: (list, m) => list.some((u) => being(getMon(u)) === being(m) || apart(m, getMon(u))),
     eventTeam: (key) => (G.S.eventTeams[key] ||= []),
@@ -5829,6 +5829,28 @@ test('battles: the best team keeps to the game\'s team rules: Reshiram or Zekrom
   const cut = await battleOf(battleGame({ elite: true, need: () => 140, zoneTeam: held, mons: [{ uid: 'mewtwo', id: 150, power: 100 }, { uid: 'lugia', id: 249, power: 95 }, { uid: 'hooh', id: 250, power: 90 }, ...fillers()] }));
   assert.deepEqual(Array.from(cut.now.uids), ['mewtwo', 'f1', 'f2', 'f3']);
   assert.deepEqual(Array.from(cut.now.held), held);
+});
+test('battles: below Elite V the box is weighed as it fights at the tier, a rank past the tier counting a tenth, so of two of a kind the one stronger there is kept', async () => {
+  // Two Charizards: one ranked up to V and levelled back to 80 only, one at rank II and level 100. The game's matchup
+  // reckoning rates a Pokémon at its full rank (here its power, × 1.15 a rank, times the stat multiplier it is handed)
+  const mons = [{ uid: 'r5', id: 6, power: 80, rank: 5 }, { uid: 'r2', id: 6, power: 100, rank: 2 }];
+  const pool = async (elite) => {
+    const g = battleGame({ elite, need: () => 140, mons });
+    g.ns.CONFIG.ELITE.OVER = 0.1;
+    g.ns.CONFIG.UNDERGROUND = { RANK_STAT: 1.15 };
+    g.ns.Adventure.counterParts = (m) => ({ value: m.power * (m.statMult || 1) * 1.15 ** (m.rank || 0), dot: 0, para: 0 });
+    let res = null;
+    g.run('btPool(btFights()[0], [{ id: 145, level: 100, boss: true }], { stop: false })').then((r) => { res = r; });
+    for (let i = 0; i < 50 && !res; i++) {
+      await new Promise((resolve) => setImmediate(resolve));
+      for (const [id, t] of [...g.timers]) { g.timers.delete(id); t.fn(); }
+    }
+    return Array.from(res, (p) => [p.mon.uid, Math.round(p.value)]);
+  };
+  // Elite I counts rank V as 1.4 and rank II as 1.1: 80 × 1.15^1.4 ≈ 97 against 100 × 1.15^1.1 ≈ 117
+  assert.deepEqual(await pool(true), [['r2', 117]]);
+  // The legend zone itself counts ranks in full: 80 × 1.15^5 ≈ 161 against 100 × 1.15^2 ≈ 132
+  assert.deepEqual(await pool(false), [['r5', 161]]);
 });
 test('battles: a team winning every run the search plays is played on more, and a swap winning the runs it loses there is offered', async () => {
   // Every run asks 140 power, but one in twenty past the search's own runs asks 200: the team in place, Kyurem and five

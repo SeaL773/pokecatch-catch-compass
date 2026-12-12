@@ -7172,6 +7172,14 @@
   const btParts = (m, foes) => {
     try { return foes.length === 1 ? NS.Adventure.counterParts(m, foes[0]) : { value: foes.reduce((s, x) => s + (+NS.Adventure.counterParts(m, x).value || 0), 0) / Math.max(1, foes.length) }; } catch { return {}; }
   };
+  // The reckoning rates a Pokémon at its full rank, where an Elite or league fight counts a rank above its tier as the
+  // tier's and a tenth of each rank past it (CONFIG.ELITE.OVER): it is handed each one as strong as it fights there, its
+  // stat multiplier scaled down to that rank, so one ranked up and not yet levelled back does not hide one of its kind
+  // stronger at the tier
+  const btAtTier = (f, m) => {
+    const C = NS.CONFIG, tier = btElite(f) ? btFightTier(f) : f.kind === 'league' ? f.tier : 0, over = tier ? NS.Game.rankOf(m) - tier : 0;
+    return over > 0 ? { ...m, statMult: (m.statMult || 1) * C.UNDERGROUND.RANK_STAT ** (over * ((C.ELITE?.OVER || 0) - 1)) } : m;
+  };
   async function btPool(f, foes, job, box = null, cost = null) {
     const G = NS.Game, kind = btElite(f) || f.kind === 'league' ? G.speciesOf : G.beingOf;
     const away = new Set(btAwayMons().map((m) => m?.uid)), uids = new Set(), out = [];
@@ -7180,7 +7188,7 @@
       if (job.stop) throw new Error('stopped');
       if (!m || uids.has(m.uid) || !btCan(f, m)) continue;
       uids.add(m.uid);
-      const p = btParts(m, foes);
+      const p = btParts(btAtTier(f, m), foes);
       out.push({ mon: m, out: away.has(m.uid), value: +p.value || 0, dot: +p.dot || 0, para: +p.para || 0, legend: !!G.isLegend(m.id) });
       if (Date.now() - slice > 30) { await btYield(); slice = Date.now(); }
     }
