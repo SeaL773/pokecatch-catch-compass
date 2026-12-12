@@ -31,6 +31,8 @@ function game({ queueMode = false, overlap = false, stored = {}, more = () => ({
       S: state, time: () => Date.now(), now: () => Date.now(), inDex: id => !!state.dex[id] && state.mons.some(m => m.id === id), save: () => calls.push(['save']),
       // As the game's before v0.6.2, from the Pokémon's own entry only
       dexState: id => (ns.Game.inDex(id) ? 'caught' : state.dex[id] ? 'lost' : state.seen?.[id] ? 'seen' : 'unknown'),
+      // As the game's: its own entry or a form's but a Mega's
+      dexAny: id => !!state.dex[id] || Object.keys(state.dex).some(k => state.dex[k] && +k !== id && ns.FORMS.baseOf(+k) === id && !ns.FORMS.isMega?.(+k)),
       groupOf: reg => reg, withWallet: (_group, fn) => fn(), homeKey: reg => reg, tierOf: () => ({ key: 'normal' }), caughtHere: () => false,
     },
     App: { current: 'adventure' }, CatchUp: { held: false, pending: false, busy: false },
@@ -844,7 +846,7 @@ test('Pokédex: a Mega is listed after its region, never hunted, with its stone 
   g.ns.STORY.CHAPTERS.push({ steps: [{ kind: 'static', name: 'Boss', id: 500, nocatch: true }, { kind: 'static', name: 'Lake', id: 501 }] });
   assert.deepEqual(Array.from(g.run('laterCache.stamp = ""; [laterIndex().has(500), laterIndex().has(501)]')), [false, true]);
 });
-test('Pokédex: since v0.6.21 a Mega sits right after its species once Mega Evolution is open and Kalos unlocked, as in the game; no form counts', () => {
+test('Pokédex: since v0.6.21 a Mega sits right after its species once Mega Evolution is open and Kalos unlocked, as in the game; a registered Mega never counts for its species, since v0.6.231 another form does', () => {
   const g = dexTab(dexGame());
   g.ns.Game.DEX[70031] = {}; g.ns.Game.DEX[38701] = {};
   Object.assign(g.ns.FORMS, { baseOf: (id) => ({ 70031: 3, 38701: 387 })[id] ?? id, regionOf: (id) => (id === 70031 ? 'kalos' : undefined), isMega: (id) => id === 70031 });
@@ -866,6 +868,11 @@ test('Pokédex: since v0.6.21 a Mega sits right after its species once Mega Evol
   g.run('dexForms = false');
   assert.deepEqual(ids(), [1, 2, 3, 7, 243, 333, 387]);
   assert.deepEqual(sum(), ['2', '7']);
+  // Since v0.6.231 the game's sidebar counts a species registered only in a form but a Mega: Turtwig's (387) brings it in
+  g.state.dex[38701] = { regs: { sinnoh: true } };
+  assert.deepEqual(sum(), ['3', '7']);
+  g.run('dexForms = true');
+  assert.deepEqual(sum(), ['3', '7']);
 });
 test('Pokédex: since v0.6.21 the Spiky-eared Pichu (PENSION.ONE_ONLY) comes from the Daycare, one of each colour, not as an event-only Pokémon', () => {
   const g = dexGame();
@@ -5051,13 +5058,13 @@ test('eggs: Egg Stargazing check records carry over; one cap, other trainers go 
 });
 test("build check: any of the game's own bundles passes under the verified BUILD; another build, origin, path, query or hash does not", () => {
   const check = source.slice(source.indexOf('  const BUILD ='), source.indexOf('  const warn ='));
-  const window = { BUILD: '53e07250b5' };
+  const window = { BUILD: '2df7d0f5fb' };
   const verified = vm.runInNewContext(`(() => {\n${check}\nreturn verified; })()`, { window, location: { origin: 'https://pokecatch-online.app' }, URL });
   const ok = (href, script = true) => verified(new URL(href), script);
   const base = 'https://pokecatch-online.app/bundle/app.';
   for (const h of ['8a5d825966', '04653a29e3']) assert.equal(ok(`${base}${h}.js`), true);
-  assert.equal(ok(`${base}8a5d825966.js?r=53e07250b5`), true);
-  assert.equal(ok(`${base}8a5d825966.js?r=53e07250b5`, false), false);
+  assert.equal(ok(`${base}8a5d825966.js?r=2df7d0f5fb`), true);
+  assert.equal(ok(`${base}8a5d825966.js?r=2df7d0f5fb`, false), false);
   assert.equal(ok(`${base}8a5d825966.js?r=cf7808a773`), false);
   for (const href of [`${base}f203bbb4dc.js?r=x`, `${base}f203bbb4dc.js#x`, `${base}F203BBB4DC.js`, `${base}f203bbb4d.js`,
     'https://pokecatch-online.app/bundle/app.js', 'https://example.com/bundle/app.f203bbb4dc.js', 'https://pokecatch-online.app/assets/app.f203bbb4dc.js']) {
